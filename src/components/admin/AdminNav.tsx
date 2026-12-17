@@ -1,0 +1,64 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
+  { label: "Overview", items: [{ href: "/admin", label: "Dashboard" }] },
+  {
+    label: "Competition",
+    items: [
+      { href: "/admin/seasons", label: "Seasons" },
+      { href: "/admin/races", label: "Races" },
+      { href: "/admin/points-systems", label: "Points Systems" },
+      { href: "/admin/series", label: "Series" },
+    ],
+  },
+  {
+    label: "Register",
+    items: [
+      { href: "/admin/people", label: "Drivers & People" },
+      { href: "/admin/teams", label: "Teams" },
+      { href: "/admin/manufacturers", label: "Manufacturers" },
+      { href: "/admin/tracks", label: "Tracks" },
+    ],
+  },
+  { label: "Editorial", items: [{ href: "/admin/content", label: "Recaps, Bios & Articles" }] },
+  {
+    label: "Continuity",
+    items: [
+      { href: "/admin/divergence", label: "Divergence Ledger" },
+      { href: "/admin/history", label: "Change History" },
+    ],
+  },
+  { label: "System", items: [{ href: "/admin/settings", label: "Universe Settings" }] },
+];
+
+export function AdminNav() {
+  const path = usePathname();
+  return (
+    <nav aria-label="Administration" className="space-y-4 text-sm">
+      {GROUPS.map((g) => (
+        <div key={g.label}>
+          <div className="display text-[0.7rem] tracking-[0.2em] text-gold-2 font-semibold px-3 mb-1">{g.label}</div>
+          <ul>
+            {g.items.map((i) => {
+              const active = i.href === "/admin" ? path === "/admin" : path.startsWith(i.href);
+              return (
+                <li key={i.href}>
+                  <Link
+                    href={i.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`block px-3 py-1 border-l-4 ${active ? "border-red bg-paper/10 text-paper" : "border-transparent text-paper/75 hover:text-paper hover:bg-paper/5"}`}
+                  >
+                    {i.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}

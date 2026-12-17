@@ -1,0 +1,745 @@
+// NASCAR Rewritten — canonical data model.
+// See docs/ARCHITECTURE.md §5. Conventions:
+//   * null always means "unknown" — never store 0 for an unknown value.
+//   * champions, winners, poles and points totals are NEVER stored here;
+//     they are derived by the statistics engine (Phase 2).
+//   * partial dates are stored as the first day of the known period, with a
+//     *Precision column saying how much of the date is actually known.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enumerations ─────────────────────────────
+
+enum DatePrecision {
+  DAY
+  MONTH
+  YEAR
+  UNKNOWN
+}
+
+/// Admin-only alternate-history classification. Never rendered publicly.
+enum CanonStatus {
+  UNREVIEWED
+  HISTORICAL // matches real-world history
+  ALTERED // a real event with a different outcome
+  INVENTED // has no real-world counterpart
+}
+
+enum SeasonStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETE
+}
+
+enum RaceType {
+  POINTS
+  NON_POINTS
+  EXHIBITION
+  QUALIFYING_RACE
+}
+
+enum RaceStatus {
+  SCHEDULED
+  COMPLETED
+  POSTPONED
+  CANCELLED
+}
+
+enum EntryOutcome {
+  STARTED
+  DID_NOT_QUALIFY
+  WITHDRAWN
+  DID_NOT_START
+  DISQUALIFIED
+  UNKNOWN
+}
+
+enum FinishStatusCategory {
+  RUNNING
+  MECHANICAL
+  ACCIDENT
+  FLAGGED // black-flagged / parked by officials
+  OTHER
+  UNKNOWN
+}
+
+enum TrackSurface {
+  DIRT
+  PAVED
+  MIXED
+  SAND // beach courses
+  UNKNOWN
+}
+
+enum TrackShape {
+  OVAL
+  TRI_OVAL
+  QUAD_OVAL
+  D_OVAL
+  TRIANGLE
+  ROAD_COURSE
+  BEACH_ROAD_COURSE
+  STREET_COURSE
+  OTHER
+  UNKNOWN
+}
+
+enum PersonRole {
+  DRIVER
+  OWNER
+  CREW_CHIEF
+  OFFICIAL
+  OTHER
+}
+
+enum AliasType {
+  NICKNAME
+  LEGAL_NAME
+  VARIANT
+  MISSPELLING
+}
+
+enum TimelineEventType {
+  EARLY_CAREER
+  OTHER_SERIES
+  TEAM_CHANGE
+  MILESTONE
+  INJURY
+  AWARD
+  HALL_OF_FAME
+  RETIREMENT
+  COMEBACK
+  PERSONAL
+  OTHER
+}
+
+enum OwnershipRole {
+  PRINCIPAL
+  CO_OWNER
+  PARTNER
+}
+
+enum Championship {
+  DRIVER
+  OWNER
+}
+
+enum PointsRuleKind {
+  POSITION_TABLE
+}
+
+enum ContentKind {
+  RACE_RECAP
+  SEASON_SUMMARY
+  BIOGRAPHY
+  TEAM_HISTORY
+  TRACK_HISTORY
+  MANUFACTURER_HISTORY
+  ARTICLE
+}
+
+enum ContentOrigin {
+  MANUAL
+  AI_ASSISTED
+}
+
+enum RevisionStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  SUPERSEDED
+  REJECTED
+}
+
+enum AdminRole {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum ChangeSetStatus {
+  DRAFT
+  PUBLISHED
+  REVERTED
+}
+
+enum ChangeOperation {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+// ───────────────────────────── Universe ─────────────────────────────
+
+/// Singleton (id = 1). The universe clock: the public site behaves as if
+/// today is `currentDate`.
+model UniverseSetting {
+  id          Int      @id @default(1)
+  currentDate DateTime @db.Date
+  siteTitle   String   @default("NASCAR Rewritten")
+  tagline     String?
+  updatedAt   DateTime @updatedAt
+}
+
+// ───────────────────────────── Series & seasons ─────────────────────────────
+
+model Series {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  name        String
+  shortName   String?
+  isPremier   Boolean      @default(false)
+  description String?
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  names       SeriesName[]
+  seasons     Season[]
+}
+
+/// What the series was called in a span of years (inclusive).
+model SeriesName {
+  id        String  @id @default(cuid())
+  seriesId  String
+  series    Series  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  name      String
+  startYear Int
+  endYear   Int?
+  notes     String?
+
+  @@index([seriesId, startYear])
+}
+
+model Season {
+  id                   String             @id @default(cuid())
+  seriesId             String
+  series               Series             @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  year                 Int
+  status               SeasonStatus       @default(PLANNED)
+  isLocked             Boolean            @default(false)
+  lockReason           String?
+  driverPointsSystemId String?
+  driverPointsSystem   PointsSystem?      @relation("SeasonDriverPoints", fields: [driverPointsSystemId], references: [id], onDelete: SetNull)
+  ownerPointsSystemId  String?
+  ownerPointsSystem    PointsSystem?      @relation("SeasonOwnerPoints", fields: [ownerPointsSystemId], references: [id], onDelete: SetNull)
+  /// How many points races were scheduled, if known (independent of how many are entered).
+  scheduledRaceCount   Int?
+  notes                String?
+  canonStatus          CanonStatus        @default(UNREVIEWED)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  races                Race[]
+  pointsAdjustments    PointsAdjustment[]
+  content              ContentDocument[]
+
+  @@unique([seriesId, year])
+  @@index([year])
+}
+
+// ───────────────────────────── Points ─────────────────────────────
+
+/// A points system is data. `rules` is validated by Zod against `kind`
+/// (see src/lib/validation/points.ts); the engine interprets it.
+model PointsSystem {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  name          String
+  description   String?
+  kind          PointsRuleKind @default(POSITION_TABLE)
+  rules         Json
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  driverSeasons Season[]       @relation("SeasonDriverPoints")
+  ownerSeasons  Season[]       @relation("SeasonOwnerPoints")
+  raceOverrides Race[]         @relation("RacePointsOverride")
+}
+
+/// Documented correction to a championship total (penalty, bonus, ruling).
+model PointsAdjustment {
+  id           String       @id @default(cuid())
+  seasonId     String
+  season       Season       @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  championship Championship
+  personId     String?
+  person       Person?      @relation(fields: [personId], references: [id], onDelete: Restrict)
+  teamId       String?
+  team         Team?        @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  /// Owner points are per car: team + car number.
+  carNumber    String?
+  raceId       String?
+  race         Race?        @relation(fields: [raceId], references: [id], onDelete: SetNull)
+  delta        Int
+  reason       String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([seasonId, championship])
+}
+
+// ───────────────────────────── Tracks ─────────────────────────────
+
+model Track {
+  id          String            @id @default(cuid())
+  slug        String            @unique
+  name        String
+  city        String?
+  state       String?
+  country     String?           @default("USA")
+  openedYear  Int?
+  closedYear  Int?
+  notes       String?
+  canonStatus CanonStatus       @default(UNREVIEWED)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  names       TrackName[]
+  layouts     TrackLayout[]
+  races       Race[]
+  content     ContentDocument[]
+}
+
+model TrackName {
+  id        String @id @default(cuid())
+  trackId   String
+  track     Track  @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  name      String
+  startYear Int?
+  endYear   Int?
+
+  @@index([trackId])
+}
+
+/// A physical configuration of a track, valid for a span of years.
+model TrackLayout {
+  id          String       @id @default(cuid())
+  trackId     String
+  track       Track        @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  name        String
+  lengthMiles Decimal?     @db.Decimal(6, 3)
+  surface     TrackSurface @default(UNKNOWN)
+  shape       TrackShape   @default(UNKNOWN)
+  banking     String?
+  validFrom   Int?
+  validTo     Int?
+  notes       String?
+  races       Race[]
+
+  @@index([trackId])
+}
+
+// ───────────────────────────── Races ─────────────────────────────
+
+model Race {
+  id                     String             @id @default(cuid())
+  seasonId               String
+  season                 Season             @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  /// Championship round number; null for non-points events.
+  round                  Int?
+  /// Chronological order within the season, including non-points events.
+  sequence               Int
+  slug                   String
+  name                   String
+  date                   DateTime?          @db.Date
+  datePrecision          DatePrecision      @default(DAY)
+  trackId                String
+  track                  Track              @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  layoutId               String?
+  layout                 TrackLayout?       @relation(fields: [layoutId], references: [id], onDelete: SetNull)
+  type                   RaceType           @default(POINTS)
+  status                 RaceStatus         @default(SCHEDULED)
+  countsForPoints        Boolean            @default(true)
+  countsForWins          Boolean            @default(true)
+  pointsSystemOverrideId String?
+  pointsSystemOverride   PointsSystem?      @relation("RacePointsOverride", fields: [pointsSystemOverrideId], references: [id], onDelete: SetNull)
+  scheduledLaps          Int?
+  scheduledDistanceMiles Decimal?           @db.Decimal(7, 2)
+  actualLaps             Int?
+  actualDistanceMiles    Decimal?           @db.Decimal(7, 2)
+  shortenedReason        String?
+  cautions               Int?
+  cautionLaps            Int?
+  leadChanges            Int?
+  leaders                Int?
+  marginOfVictory        String?
+  averageSpeedMph        Decimal?           @db.Decimal(7, 3)
+  durationSeconds        Int?
+  attendance             Int?
+  totalPurse             Decimal?           @db.Decimal(12, 2)
+  weather                String?
+  notes                  String?
+  canonStatus            CanonStatus        @default(UNREVIEWED)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  entries                RaceEntry[]
+  pointsAdjustments      PointsAdjustment[]
+  content                ContentDocument[]
+
+  @@unique([seasonId, slug])
+  @@unique([seasonId, round])
+  @@index([seasonId, sequence])
+  @@index([trackId])
+  @@index([date])
+}
+
+/// One car on the entry list of one race — finishers, DNQs, withdrawals,
+/// DNS and disqualifications alike.
+model RaceEntry {
+  id                   String                @id @default(cuid())
+  raceId               String
+  race                 Race                  @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  /// Credited (starting) driver. Null only when the identity is unresolved.
+  driverId             String?
+  driver               Person?               @relation("EntryDriver", fields: [driverId], references: [id], onDelete: Restrict)
+  /// Name exactly as the source recorded it (required when driverId is null).
+  recordedDriverName   String?
+  /// The driver originally entered / regular driver this driver replaced before the start.
+  substituteForId      String?
+  substituteFor        Person?               @relation("EntrySubstituteFor", fields: [substituteForId], references: [id], onDelete: Restrict)
+  teamId               String?
+  team                 Team?                 @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  carNumber            String?
+  manufacturerId       String?
+  manufacturer         Manufacturer?         @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
+  carModelId           String?
+  carModel             CarModel?             @relation(fields: [carModelId], references: [id], onDelete: Restrict)
+  sponsor              String?
+  crewChiefId          String?
+  crewChief            Person?               @relation("EntryCrewChief", fields: [crewChiefId], references: [id], onDelete: Restrict)
+  entryOutcome         EntryOutcome          @default(UNKNOWN)
+  qualifyingPosition   Int?
+  qualifyingSpeedMph   Decimal?              @db.Decimal(7, 3)
+  qualifyingTimeSec    Decimal?              @db.Decimal(8, 3)
+  qualifyingNote       String?
+  startPosition        Int?
+  finishPosition       Int?
+  lapsCompleted        Int?
+  lapsLed              Int?
+  finishStatusText     String?
+  finishStatusCategory FinishStatusCategory?
+  prizeMoney           Decimal?              @db.Decimal(12, 2)
+  notes                String?
+  canonStatus          CanonStatus           @default(UNREVIEWED)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  reliefDrivers        ReliefDriver[]
+
+  @@unique([raceId, finishPosition])
+  @@index([driverId])
+  @@index([teamId])
+  @@index([manufacturerId])
+}
+
+/// A driver who took over a car during the race. Official credit stays with
+/// the entry's starting driver.
+model ReliefDriver {
+  id         String    @id @default(cuid())
+  entryId    String
+  entry      RaceEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  personId   String
+  person     Person    @relation(fields: [personId], references: [id], onDelete: Restrict)
+  fromLap    Int?
+  toLap      Int?
+  lapsDriven Int?
+  notes      String?
+
+  @@index([personId])
+}
+
+// ───────────────────────────── People ─────────────────────────────
+
+/// Drivers, owners, crew chiefs. May exist before ever appearing in a race.
+model Person {
+  id                 String                @id @default(cuid())
+  slug               String                @unique
+  firstName          String
+  middleName         String?
+  lastName           String
+  suffix             String?
+  nickname           String?
+  roles              PersonRole[]
+  birthDate          DateTime?             @db.Date
+  birthDatePrecision DatePrecision         @default(UNKNOWN)
+  birthPlace         String?
+  deathDate          DateTime?             @db.Date
+  deathDatePrecision DatePrecision         @default(UNKNOWN)
+  deathPlace         String?
+  hometown           String?
+  nationality        String?
+  notes              String?
+  /// Whether the person has a public archive page (e.g. keep prospects hidden until their era).
+  isPublic           Boolean               @default(true)
+  canonStatus        CanonStatus           @default(UNREVIEWED)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  aliases            PersonAlias[]
+  timeline           PersonTimelineEvent[]
+  entriesAsDriver    RaceEntry[]           @relation("EntryDriver")
+  entriesSubstituted RaceEntry[]           @relation("EntrySubstituteFor")
+  entriesAsCrewChief RaceEntry[]           @relation("EntryCrewChief")
+  reliefStints       ReliefDriver[]
+  ownerships         TeamOwnership[]
+  pointsAdjustments  PointsAdjustment[]
+  content            ContentDocument[]
+
+  @@index([lastName, firstName])
+}
+
+model PersonAlias {
+  id       String    @id @default(cuid())
+  personId String
+  person   Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  alias    String
+  type     AliasType @default(VARIANT)
+
+  @@unique([personId, alias])
+  @@index([alias])
+}
+
+model PersonTimelineEvent {
+  id            String            @id @default(cuid())
+  personId      String
+  person        Person            @relation(fields: [personId], references: [id], onDelete: Cascade)
+  date          DateTime?         @db.Date
+  datePrecision DatePrecision     @default(YEAR)
+  type          TimelineEventType @default(OTHER)
+  title         String
+  description   String?
+  isPublic      Boolean           @default(true)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([personId, date])
+}
+
+// ───────────────────────────── Teams & manufacturers ─────────────────────────────
+
+model Team {
+  id                String             @id @default(cuid())
+  slug              String             @unique
+  name              String
+  foundedYear       Int?
+  closedYear        Int?
+  baseLocation      String?
+  notes             String?
+  canonStatus       CanonStatus        @default(UNREVIEWED)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  names             TeamName[]
+  ownerships        TeamOwnership[]
+  entries           RaceEntry[]
+  pointsAdjustments PointsAdjustment[]
+  content           ContentDocument[]
+}
+
+model TeamName {
+  id        String @id @default(cuid())
+  teamId    String
+  team      Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  name      String
+  startYear Int?
+  endYear   Int?
+
+  @@index([teamId])
+}
+
+model TeamOwnership {
+  id             String        @id @default(cuid())
+  teamId         String
+  team           Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  personId       String
+  person         Person        @relation(fields: [personId], references: [id], onDelete: Restrict)
+  role           OwnershipRole @default(PRINCIPAL)
+  startDate      DateTime?     @db.Date
+  startPrecision DatePrecision @default(YEAR)
+  endDate        DateTime?     @db.Date
+  endPrecision   DatePrecision @default(YEAR)
+  sharePercent   Decimal?      @db.Decimal(5, 2)
+  notes          String?
+
+  @@index([teamId])
+  @@index([personId])
+}
+
+model Manufacturer {
+  id        String            @id @default(cuid())
+  slug      String            @unique
+  name      String
+  country   String?
+  notes     String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  models    CarModel[]
+  entries   RaceEntry[]
+  content   ContentDocument[]
+}
+
+model CarModel {
+  id             String       @id @default(cuid())
+  manufacturerId String
+  manufacturer   Manufacturer @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
+  name           String
+  firstYear      Int?
+  lastYear       Int?
+  notes          String?
+  entries        RaceEntry[]
+
+  @@unique([manufacturerId, name])
+}
+
+// ───────────────────────────── Content ─────────────────────────────
+
+/// A piece of editorial writing. Public pages read only `publishedRevision`.
+model ContentDocument {
+  id                  String            @id @default(cuid())
+  kind                ContentKind
+  title               String
+  slug                String?           @unique
+  /// In-universe dateline for articles.
+  inUniverseDate      DateTime?         @db.Date
+  raceId              String?
+  race                Race?             @relation(fields: [raceId], references: [id], onDelete: Restrict)
+  seasonId            String?
+  season              Season?           @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  personId            String?
+  person              Person?           @relation(fields: [personId], references: [id], onDelete: Restrict)
+  teamId              String?
+  team                Team?             @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  trackId             String?
+  track               Track?            @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  manufacturerId      String?
+  manufacturer        Manufacturer?     @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
+  publishedRevisionId String?           @unique
+  publishedRevision   ContentRevision?  @relation("PublishedRevision", fields: [publishedRevisionId], references: [id], onDelete: SetNull)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  revisions           ContentRevision[] @relation("DocumentRevisions")
+
+  @@unique([kind, raceId])
+  @@unique([kind, seasonId])
+  @@unique([kind, personId])
+  @@unique([kind, teamId])
+  @@unique([kind, trackId])
+  @@unique([kind, manufacturerId])
+  @@index([kind, updatedAt])
+}
+
+model ContentRevision {
+  id           String           @id @default(cuid())
+  documentId   String
+  document     ContentDocument  @relation("DocumentRevisions", fields: [documentId], references: [id], onDelete: Cascade)
+  body         String
+  summary      String?
+  origin       ContentOrigin    @default(MANUAL)
+  status       RevisionStatus   @default(DRAFT)
+  authorId     String?
+  author       AdminUser?       @relation("RevisionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  approvedById String?
+  approvedBy   AdminUser?       @relation("RevisionApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt   DateTime?
+  /// For AI-assisted drafts: model and the database facts supplied to it.
+  aiContext    Json?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  publishedFor ContentDocument? @relation("PublishedRevision")
+
+  @@index([documentId, createdAt])
+}
+
+// ───────────────────────────── Continuity ─────────────────────────────
+
+/// A unit of change. Phase 1 publishes immediately; Phase 6 adds drafts and
+/// impact previews.
+model ChangeSet {
+  id          String          @id @default(cuid())
+  authorId    String?
+  author      AdminUser?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  summary     String
+  reason      String?
+  status      ChangeSetStatus @default(PUBLISHED)
+  revertOfId  String?
+  createdAt   DateTime        @default(now())
+  publishedAt DateTime?
+  revertedAt  DateTime?
+  records     ChangeRecord[]
+
+  @@index([createdAt])
+}
+
+model ChangeRecord {
+  id          String          @id @default(cuid())
+  changeSetId String
+  changeSet   ChangeSet       @relation(fields: [changeSetId], references: [id], onDelete: Cascade)
+  entityType  String
+  entityId    String
+  operation   ChangeOperation
+  before      Json?
+  after       Json?
+  createdAt   DateTime        @default(now())
+
+  @@index([entityType, entityId])
+  @@index([changeSetId])
+}
+
+model SlugRedirect {
+  id         String   @id @default(cuid())
+  entityType String
+  oldSlug    String
+  entityId   String
+  createdAt  DateTime @default(now())
+
+  @@unique([entityType, oldSlug])
+}
+
+/// Admin-only ledger of where this universe departs from real history.
+model DivergenceNote {
+  id               String      @id @default(cuid())
+  title            String
+  year             Int?
+  entityType       String?
+  entityId         String?
+  realWorldOutcome String?
+  alternateOutcome String
+  rationale        String?
+  consequences     String?
+  status           CanonStatus @default(ALTERED)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([year])
+}
+
+// ───────────────────────────── Administration ─────────────────────────────
+
+model AdminUser {
+  id                String            @id @default(cuid())
+  email             String            @unique
+  name              String
+  passwordHash      String
+  role              AdminRole         @default(ADMIN)
+  isActive          Boolean           @default(true)
+  lastLoginAt       DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  sessions          AdminSession[]
+  changeSets        ChangeSet[]
+  authoredRevisions ContentRevision[] @relation("RevisionAuthor")
+  approvedRevisions ContentRevision[] @relation("RevisionApprover")
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  userAgent String?
+
+  @@index([userId])
+}

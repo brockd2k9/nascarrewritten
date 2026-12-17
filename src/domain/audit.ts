@@ -1,0 +1,131 @@
+import "server-only";
+import { Prisma } from "@/generated/prisma/client";
+import { db, type Tx } from "@/lib/db";
+import { DomainError } from "@/lib/validation/form";
+
+/**
+ * Every write in the system goes through `audited`. It opens one database
+ * transaction, records a ChangeSet, and lets the caller log each entity
+ * change with a before/after snapshot. If anything throws, nothing is saved —
+ * neither the data nor the audit trail.
+ */
+
+export type EntityType =
+  | "UniverseSetting"
+  | "Series"
+  | "SeriesName"
+  | "Season"
+  | "PointsSystem"
+  | "PointsAdjustment"
+  | "Track"
+  | "TrackName"
+  | "TrackLayout"
+  | "Race"
+  | "RaceEntry"
+  | "ReliefDriver"
+  | "Person"
+  | "PersonAlias"
+  | "PersonTimelineEvent"
+  | "Team"
+  | "TeamName"
+  | "TeamOwnership"
+  | "Manufacturer"
+  | "CarModel"
+  | "ContentDocument"
+  | "ContentRevision"
+  | "DivergenceNote";
+
+export interface Actor {
+  id: string;
+}
+
+/** JSON-safe snapshot (Decimal -> string, Date -> ISO string). */
+export function snapshot(row: unknown): Prisma.InputJsonValue {
+  return JSON.parse(JSON.stringify(row)) as Prisma.InputJsonValue;
+}
+
+export interface ChangeLog {
+  created(type: EntityType, row: { id: string | number }): Promise<void>;
+  updated(type: EntityType, before: { id: string | number }, after: { id: string | number }): Promise<void>;
+  deleted(type: EntityType, before: { id: string | number }): Promise<void>;
+}
+
+export interface AuditOptions {
+  /** Why the change was made (shown in history; required for some operations). */
+  reason?: string | null;
+}
+
+export async function audited<T>(
+  actor: Actor,
+  summary: string,
+  fn: (tx: Tx, log: ChangeLog) => Promise<T>,
+  options: AuditOptions = {},
+): Promise<T> {
+  try {
+    return await db.$transaction(async (tx) => {
+      const changeSet = await tx.changeSet.create({
+        data: {
+          authorId: actor.id,
+          summary: summary.slice(0, 300),
+          reason: options.reason ?? null,
+          status: "PUBLISHED",
+          publishedAt: new Date(),
+        },
+      });
+      let count = 0;
+      const record = async (
+        entityType: EntityType,
+        entityId: string | number,
+        operation: "CREATE" | "UPDATE" | "DELETE",
+        before: unknown,
+        after: unknown,
+      ) => {
+        count++;
+        await tx.changeRecord.create({
+          data: {
+            changeSetId: changeSet.id,
+            entityType,
+            entityId: String(entityId),
+            operation,
+            before: before === null ? Prisma.DbNull : snapshot(before),
+            after: after === null ? Prisma.DbNull : snapshot(after),
+          },
+        });
+      };
+      const log: ChangeLog = {
+        created: (type, row) => record(type, row.id, "CREATE", null, row),
+        updated: async (type, before, after) => {
+          if (JSON.stringify(snapshot(before)) === JSON.stringify(snapshot(after))) return;
+          await record(type, after.id, "UPDATE", before, after);
+        },
+        deleted: (type, before) => record(type, before.id, "DELETE", before, null),
+      };
+      const result = await fn(tx, log);
+      // A change set with no records (e.g. an edit that changed nothing) is noise.
+      if (count === 0) await tx.changeSet.delete({ where: { id: changeSet.id } });
+      return result;
+    });
+  } catch (e) {
+    throw translatePrismaError(e);
+  }
+}
+
+/** Turn database constraint errors into messages an administrator can act on. */
+export function translatePrismaError(e: unknown): unknown {
+  if (e instanceof DomainError) return e;
+  if (e instanceof Prisma.PrismaClientKnownRequestError) {
+    if (e.code === "P2002") {
+      const target = (e.meta?.target as string[] | string | undefined) ?? "";
+      const fields = Array.isArray(target) ? target.join(", ") : String(target);
+      return new DomainError(`That value is already in use (${fields || "unique field"}).`);
+    }
+    if (e.code === "P2003" || e.code === "P2014") {
+      return new DomainError("This record is still referenced by other records (for example race entries). Remove those references first.");
+    }
+    if (e.code === "P2025") return new DomainError("The record no longer exists. It may have been deleted.");
+  }
+  const msg = e instanceof Error ? e.message : String(e);
+  const check = /violates check constraint "([^"]+)"/.exec(msg);
+  if (check) return new DomainError(`The database rejected this change (rule: ${check[1]}).`);
+  return e;
+}
