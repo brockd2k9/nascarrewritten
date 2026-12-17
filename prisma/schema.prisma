@@ -52,7 +52,11 @@ enum RaceStatus {
   CANCELLED
 }
 
+/// How an entry's day ended. FINISHED / DNF / DISQUALIFIED / STARTED are starts;
+/// STARTED means "started, but whether it was running at the end is unknown".
 enum EntryOutcome {
+  FINISHED
+  DNF
   STARTED
   DID_NOT_QUALIFY
   WITHDRAWN
@@ -132,7 +136,67 @@ enum Championship {
 }
 
 enum PointsRuleKind {
+  /// Phase 1 format: a single finishing-position table plus bonuses.
   POSITION_TABLE
+  /// Phase 2 format: an ordered list of reusable rule components.
+  COMPOSITE
+}
+
+/// Whether a race's official results are entered and public.
+enum ResultsState {
+  NOT_ENTERED
+  DRAFT
+  PUBLISHED
+}
+
+/// How weather affected a race. Null on the race = unknown.
+enum WeatherOutcome {
+  AS_SCHEDULED
+  DELAYED
+  SHORTENED
+  DELAYED_AND_SHORTENED
+  POSTPONED
+  CANCELLED
+  OTHER
+}
+
+/// How complete and trustworthy one category of a race's data is.
+enum DataStatus {
+  VERIFIED
+  PROVISIONAL
+  INCOMPLETE
+  UNKNOWN
+}
+
+enum DataCategory {
+  RESULTS
+  QUALIFYING
+  LAPS_LED
+  CAUTIONS
+  RED_FLAGS
+  WEATHER
+  FASTEST_LAP
+  PRIZE_MONEY
+}
+
+/// Derived-statistics vocabulary (engine output only).
+enum StatScope {
+  CAREER
+  SEASON
+  TRACK
+}
+
+enum StatSubject {
+  DRIVER
+  TEAM
+  MANUFACTURER
+  OWNER_CAR
+}
+
+enum StatsRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
 }
 
 enum ContentKind {
@@ -371,20 +435,146 @@ model Race {
   durationSeconds        Int?
   attendance             Int?
   totalPurse             Decimal?           @db.Decimal(12, 2)
+  /// Weather conditions in words ("Overcast, light rain after lap 140").
   weather                String?
   notes                  String?
   canonStatus            CanonStatus        @default(UNREVIEWED)
+  /// Draft results are invisible to the public and to the statistics engine.
+  resultsState           ResultsState       @default(NOT_ENTERED)
+  resultsPublishedAt     DateTime?
+  /// Does this race count toward career/season/track statistics at all?
+  /// (Exhibitions usually do not; kept separate from points eligibility.)
+  countsForStats         Boolean            @default(true)
+  /// Numeric margin for records: laps down first, then seconds.
+  marginLaps             Int?
+  marginSeconds          Decimal?           @db.Decimal(8, 3)
+  // ── Weather ──
+  weatherOutcome         WeatherOutcome?
+  /// The originally scheduled date when the race was postponed.
+  originalDate           DateTime?          @db.Date
+  rain                   Boolean?
+  trackConditions        String?
+  temperatureF           Int?
+  /// Aggregate totals, used when individual delays are not itemised.
+  weatherDelayCount      Int?
+  weatherDelayMinutes    Int?
+  weatherNotes           String?
+  // ── Pole and fastest lap ──
+  /// Explicit official pole winner; when null the entry with qualifying position 1 is the pole.
+  poleEntryId            String?            @unique
+  poleEntry              RaceEntry?         @relation("RacePole", fields: [poleEntryId], references: [id], onDelete: SetNull)
+  /// No official pole was awarded (e.g. qualifying rained out, field set by points).
+  poleNotAwarded         Boolean            @default(false)
+  fastestLapEntryId      String?            @unique
+  fastestLapEntry        RaceEntry?         @relation("RaceFastestLap", fields: [fastestLapEntryId], references: [id], onDelete: SetNull)
+  fastestLapTimeSec      Decimal?           @db.Decimal(8, 3)
+  fastestLapSpeedMph     Decimal?           @db.Decimal(7, 3)
+  fastestLapNumber       Int?
   createdAt              DateTime           @default(now())
   updatedAt              DateTime           @updatedAt
   entries                RaceEntry[]
   pointsAdjustments      PointsAdjustment[]
   content                ContentDocument[]
+  weatherDelays          WeatherDelay[]
+  cautionPeriods         Caution[]
+  redFlags               RedFlag[]
+  leadSegments           LeadSegment[]
+  dataStatuses           RaceDataStatus[]
 
   @@unique([seasonId, slug])
   @@unique([seasonId, round])
   @@index([seasonId, sequence])
   @@index([trackId])
   @@index([date])
+}
+
+/// One weather delay (rain, lightning, fog...). A race may have several.
+/// A delay never changes positions and never makes anyone a DNF.
+model WeatherDelay {
+  id              String    @id @default(cuid())
+  raceId          String
+  race            Race      @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  sequence        Int
+  /// Lap on which the delay began (0 = before the start).
+  lap             Int?
+  durationMinutes Int?
+  startedAt       DateTime?
+  resumedAt       DateTime?
+  reason          String?
+  notes           String?
+
+  @@unique([raceId, sequence])
+}
+
+/// One caution period. Race.cautions / Race.cautionLaps remain the official
+/// totals; these rows itemise them (never added on top).
+model Caution {
+  id       String          @id @default(cuid())
+  raceId   String
+  race     Race            @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  number   Int
+  startLap Int?
+  /// Lap on which the green flag flew again.
+  greenLap Int?
+  laps     Int?
+  reason   String?
+  notes    String?
+  involved CautionDriver[]
+
+  @@unique([raceId, number])
+}
+
+model CautionDriver {
+  cautionId String
+  caution   Caution @relation(fields: [cautionId], references: [id], onDelete: Cascade)
+  personId  String
+  person    Person  @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@id([cautionId, personId])
+  @@index([personId])
+}
+
+/// A red-flag stoppage. Separate from cautions: red-flag time is never
+/// counted as caution laps.
+model RedFlag {
+  id              String    @id @default(cuid())
+  raceId          String
+  race            Race      @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  number          Int
+  lap             Int?
+  reason          String?
+  durationMinutes Int?
+  startedAt       DateTime?
+  resumedAt       DateTime?
+  notes           String?
+
+  @@unique([raceId, number])
+}
+
+/// Lap-by-lap leadership (optional, future-ready). When present for a race,
+/// the engine checks it against RaceEntry.lapsLed and Race.leadChanges.
+model LeadSegment {
+  id      String    @id @default(cuid())
+  raceId  String
+  race    Race      @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  entryId String
+  entry   RaceEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  fromLap Int
+  toLap   Int
+
+  @@unique([raceId, fromLap])
+}
+
+/// Administrator's assessment of one category of a race's data. A missing
+/// row means UNKNOWN.
+model RaceDataStatus {
+  raceId   String
+  race     Race         @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  category DataCategory
+  status   DataStatus
+  notes    String?
+
+  @@id([raceId, category])
 }
 
 /// One car on the entry list of one race — finishers, DNQs, withdrawals,
@@ -423,11 +613,19 @@ model RaceEntry {
   finishStatusText     String?
   finishStatusCategory FinishStatusCategory?
   prizeMoney           Decimal?              @db.Decimal(12, 2)
+  /// False when this entry was ineligible for championship points (e.g. not
+  /// registered for points). The finish still counts as a start, win, etc.
+  pointsEligible       Boolean               @default(true)
+  /// Row order in the admin results grid (entry list order for non-starters).
+  sortOrder            Int                   @default(0)
   notes                String?
   canonStatus          CanonStatus           @default(UNREVIEWED)
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
   reliefDrivers        ReliefDriver[]
+  poleFor              Race?                 @relation("RacePole")
+  fastestLapFor        Race?                 @relation("RaceFastestLap")
+  leadSegments         LeadSegment[]
 
   @@unique([raceId, finishPosition])
   @@index([driverId])
@@ -486,6 +684,7 @@ model Person {
   ownerships         TeamOwnership[]
   pointsAdjustments  PointsAdjustment[]
   content            ContentDocument[]
+  cautionsInvolved   CautionDriver[]
 
   @@index([lastName, firstName])
 }
@@ -712,6 +911,224 @@ model DivergenceNote {
   updatedAt        DateTime    @updatedAt
 
   @@index([year])
+}
+
+// ───────────────────────────── Derived statistics ─────────────────────────────
+// Written ONLY by the statistics engine (src/stats) inside a rebuild
+// transaction. Never edit by hand: `npm run stats:rebuild` regenerates them,
+// `npm run stats:verify` checks them against a fresh computation.
+
+/// Per-entry derived flags and points.
+model EntryStat {
+  entryId        String   @id
+  raceId         String
+  seasonId       String
+  driverId       String?
+  teamId         String?
+  carNumber      String?
+  manufacturerId String?
+  trackId        String
+  layoutId       String?
+  isStart        Boolean
+  isWin          Boolean
+  isPole         Boolean
+  isTop5         Boolean
+  isTop10        Boolean
+  isDnf          Boolean
+  isDq           Boolean
+  countsForStats Boolean
+  driverPoints   Decimal? @db.Decimal(9, 2)
+  ownerPoints    Decimal? @db.Decimal(9, 2)
+  /// Itemised points: [{ rule, label, points }].
+  pointsDetail   Json?
+
+  @@index([raceId])
+  @@index([driverId])
+  @@index([seasonId])
+}
+
+/// Race-level derived summary (winner, pole, cautions, weather, leaders...).
+model RaceStat {
+  raceId         String   @id
+  seasonId       String
+  trackId        String
+  layoutId       String?
+  winnerEntryId  String?
+  poleEntryId    String?
+  starters       Int
+  cautions       Int?
+  cautionLaps    Int?
+  redFlags       Int?
+  redFlagMinutes Int?
+  leaders        Int?
+  leadChanges    Int?
+  weatherDelays  Int?
+  weatherMinutes Int?
+  isDelayed      Boolean?
+  isShortened    Boolean?
+  isPostponed    Boolean?
+  isCancelled    Boolean?
+  completeness   Json
+  issues         Json
+
+  @@index([seasonId])
+  @@index([trackId])
+}
+
+/// One statistical line: (scope, subject) e.g. DRIVER career, DRIVER at a
+/// track, TEAM in a season. Counts are sums of KNOWN values; the `known`
+/// columns and `completeness` say how many inputs were unknown.
+model StatLine {
+  key                 String      @id
+  scope               StatScope
+  subjectType         StatSubject
+  subjectId           String
+  seriesId            String
+  seasonId            String?
+  trackId             String?
+  entries             Int
+  starts              Int
+  wins                Int
+  poles               Int
+  top5                Int
+  top10               Int
+  dnf                 Int
+  dq                  Int
+  dnq                 Int
+  finishesKnown       Int
+  avgFinish           Decimal?    @db.Decimal(6, 2)
+  startsKnown         Int
+  avgStart            Decimal?    @db.Decimal(6, 2)
+  bestFinish          Int?
+  lapsCompleted       Int
+  lapsCompletedKnown  Int
+  lapsLed             Int
+  lapsLedKnown        Int
+  racesLed            Int
+  prizeMoney          Decimal?    @db.Decimal(14, 2)
+  prizeMoneyKnown     Int
+  winPct              Decimal?    @db.Decimal(6, 2)
+  top5Pct             Decimal?    @db.Decimal(6, 2)
+  top10Pct            Decimal?    @db.Decimal(6, 2)
+  dnfPct              Decimal?    @db.Decimal(6, 2)
+  points              Decimal?    @db.Decimal(10, 2)
+  finalPosition       Int?
+  behindLeader        Decimal?    @db.Decimal(10, 2)
+  championships       Int?
+  winsFromPole        Int
+  winsOutsideTop10    Int
+  fastestLaps         Int
+  shortenedWins       Int
+  delayedWins         Int
+  longestWinStreak    Int?
+  longestTop5Streak   Int?
+  longestTop10Streak  Int?
+  longestStartStreak  Int?
+  winningSeasonStreak Int?
+  bestQualifyingSpeed Decimal?    @db.Decimal(7, 3)
+  fastestRaceLapSpeed Decimal?    @db.Decimal(7, 3)
+  extra               Json
+
+  @@index([scope, subjectType, subjectId])
+  @@index([scope, subjectType, seasonId])
+  @@index([scope, subjectType, trackId])
+}
+
+/// Standings after every championship round (drivers and owners).
+model StandingsRow {
+  id                 String       @id @default(cuid())
+  seasonId           String
+  championship       Championship
+  round              Int
+  raceId             String
+  position           Int
+  /// DRIVER: personId. OWNER: "teamId#carNumber".
+  subjectKey         String
+  driverId           String?
+  teamId             String?
+  carNumber          String?
+  points             Decimal      @db.Decimal(10, 2)
+  unknownPointsRaces Int
+  starts             Int
+  wins               Int
+  poles              Int
+  top5               Int
+  top10              Int
+  dnf                Int
+  lapsLed            Int
+  behind             Decimal      @db.Decimal(10, 2)
+  change             Int?
+  tied               Boolean
+  isFinal            Boolean
+  tiebreak           String?
+
+  @@unique([seasonId, championship, round, subjectKey])
+  @@index([seasonId, championship, round, position])
+  @@index([driverId])
+}
+
+/// Event-side aggregates (season, track, layout, all-time): races, weather,
+/// cautions, red flags, leaders.
+model EventAggregate {
+  key                 String  @id
+  /// "ALL", "SEASON", "TRACK", "LAYOUT"
+  scope               String
+  scopeId             String?
+  races               Int
+  delayed             Int
+  shortened           Int
+  postponed           Int
+  cancelled           Int
+  weatherKnown        Int
+  cautions            Int
+  cautionsKnown       Int
+  cautionLaps         Int
+  cautionLapsKnown    Int
+  redFlags            Int
+  redFlagsKnown       Int
+  redFlagMinutes      Int
+  redFlagMinutesKnown Int
+  leadChanges         Int
+  leadChangesKnown    Int
+  extra               Json
+
+  @@index([scope, scopeId])
+}
+
+/// A ranked record-book line. Ties share a rank.
+model RecordEntry {
+  id          String  @id @default(cuid())
+  recordKey   String
+  /// "ALL" or a decade like "1960s" (track records by period).
+  period      String  @default("ALL")
+  trackId     String?
+  layoutId    String?
+  rank        Int
+  value       Decimal @db.Decimal(14, 3)
+  display     String
+  subjectType String
+  subjectId   String
+  seasonId    String?
+  raceId      String?
+  detail      Json?
+
+  @@index([recordKey, trackId, layoutId, period, rank])
+  @@index([subjectType, subjectId])
+}
+
+/// One execution of the engine.
+model StatsRun {
+  id            String         @id @default(cuid())
+  status        StatsRunStatus
+  trigger       String
+  engineVersion String
+  inputChecksum String?
+  startedAt     DateTime       @default(now())
+  finishedAt    DateTime?
+  summary       Json?
+  error         String?
+
+  @@index([startedAt])
 }
 
 // ───────────────────────────── Administration ─────────────────────────────

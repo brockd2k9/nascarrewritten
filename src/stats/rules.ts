@@ -1,0 +1,190 @@
+import { z } from "zod";
+import { TIEBREAKERS, positionTableRulesSchema, type Tiebreaker } from "@/lib/validation/points";
+
+/**
+ * Points rules (v2). A points system is an ordered list of reusable rule
+ * components plus championship-wide settings. Each component type has one
+ * handler in HANDLERS below; adding a historical rule means adding a schema
+ * branch and a handler — nothing else in the engine changes.
+ *
+ * Nothing here assumes modern rules: every bonus is opt-in and zero unless
+ * configured.
+ */
+
+const pts = z.number().min(0).max(100000);
+const table = z.array(pts).min(1, "Enter at least one position value");
+
+export const distanceBandSchema = z.object({
+  minMiles: z.number().min(0),
+  /** Inclusive upper bound; null = no upper limit. */
+  maxMiles: z.number().min(0).nullable(),
+  positions: table,
+  beyondTable: pts.default(0),
+});
+
+export const componentSchema = z.discriminatedUnion("type", [
+  /** Points by official finishing position. */
+  z.object({ type: z.literal("POSITION_TABLE"), positions: table, beyondTable: pts.default(0) }),
+  /** A different position table depending on the race's distance. */
+  z.object({
+    type: z.literal("DISTANCE_BANDS"),
+    basis: z.enum(["SCHEDULED", "ACTUAL"]).default("SCHEDULED"),
+    bands: z.array(distanceBandSchema).min(1, "Add at least one distance band"),
+  }),
+  /** Points for every lap completed. */
+  z.object({ type: z.literal("LAPS_COMPLETED"), perLap: z.number().min(0).max(1000) }),
+  /** Points for starting the race at all. */
+  z.object({ type: z.literal("START_BONUS"), points: pts }),
+  /** Bonus for the race winner on top of the table. */
+  z.object({ type: z.literal("WIN_BONUS"), points: pts }),
+  /** Bonus for leading at least one lap. */
+  z.object({ type: z.literal("LED_LAP_BONUS"), points: pts }),
+  /** Bonus for leading the most laps (all tied leaders receive it). */
+  z.object({ type: z.literal("MOST_LAPS_LED_BONUS"), points: pts }),
+  /** Bonus for the official pole winner. */
+  z.object({ type: z.literal("POLE_BONUS"), points: pts }),
+  /** Points by qualifying position (1st, 2nd, ...). */
+  z.object({ type: z.literal("QUALIFYING_TABLE"), positions: table }),
+]);
+
+export type RuleComponent = z.infer<typeof componentSchema>;
+export type ComponentType = RuleComponent["type"];
+
+export const compositeRulesSchema = z.object({
+  components: z.array(componentSchema).min(1, "Add at least one rule"),
+  /** Do disqualified entries keep points for their classified position? */
+  disqualifiedEarnPoints: z.boolean().default(false),
+  /** Applied to each entry's total. */
+  rounding: z.enum(["NONE", "ROUND", "FLOOR"]).default("NONE"),
+  tiebreakers: z.array(z.enum(TIEBREAKERS)).default(["MOST_WINS", "BEST_FINISH_COUNTBACK"]),
+});
+
+export type PointsRules = z.infer<typeof compositeRulesSchema>;
+
+export const COMPONENT_LABELS: Record<ComponentType, string> = {
+  POSITION_TABLE: "Finishing position",
+  DISTANCE_BANDS: "Finishing position (by race distance)",
+  LAPS_COMPLETED: "Laps completed",
+  START_BONUS: "Starting the race",
+  WIN_BONUS: "Win bonus",
+  LED_LAP_BONUS: "Led a lap",
+  MOST_LAPS_LED_BONUS: "Led the most laps",
+  POLE_BONUS: "Pole bonus",
+  QUALIFYING_TABLE: "Qualifying position",
+};
+
+/**
+ * Read stored rules of either format into v2. Phase 1 POSITION_TABLE rules
+ * become an equivalent component list. Throws on invalid data — stored rules
+ * were validated on save, so this indicates corruption.
+ */
+export function normalizeRules(kind: string, rules: unknown): PointsRules {
+  if (kind === "POSITION_TABLE") {
+    const r = positionTableRulesSchema.parse(rules);
+    const components: RuleComponent[] = [{ type: "POSITION_TABLE", positions: r.positions, beyondTable: r.beyondTable }];
+    if (r.ledLapBonus > 0) components.push({ type: "LED_LAP_BONUS", points: r.ledLapBonus });
+    if (r.mostLapsLedBonus > 0) components.push({ type: "MOST_LAPS_LED_BONUS", points: r.mostLapsLedBonus });
+    return { components, disqualifiedEarnPoints: r.disqualifiedEarnPoints, rounding: "NONE", tiebreakers: r.tiebreakers };
+  }
+  return compositeRulesSchema.parse(rules);
+}
+
+/** What a handler may know about one entry in one race. Null = unknown. */
+export interface PointsContext {
+  finishPosition: number | null;
+  qualifyingPosition: number | null;
+  lapsCompleted: number | null;
+  /** Effective laps led (null = unknown). */
+  lapsLed: number | null;
+  isWin: boolean;
+  /** null = unknown whether this entry won the pole. */
+  isPole: boolean | null;
+  /** null = unknown who led the most laps. */
+  ledMostLaps: boolean | null;
+  scheduledDistanceMiles: number | null;
+  actualDistanceMiles: number | null;
+}
+
+export interface PointsLine {
+  rule: ComponentType;
+  label: string;
+  /** null = could not be calculated because an input is unknown. */
+  points: number | null;
+  note?: string;
+}
+
+type Handler<T extends RuleComponent> = (c: T, ctx: PointsContext) => PointsLine;
+
+function fromTable(positions: number[], beyond: number, pos: number) {
+  return positions[pos - 1] ?? beyond;
+}
+
+const HANDLERS: { [K in ComponentType]: Handler<Extract<RuleComponent, { type: K }>> } = {
+  POSITION_TABLE: (c, ctx) => ({
+    rule: c.type,
+    label: COMPONENT_LABELS[c.type],
+    points: ctx.finishPosition === null ? null : fromTable(c.positions, c.beyondTable, ctx.finishPosition),
+  }),
+  DISTANCE_BANDS: (c, ctx) => {
+    const label = COMPONENT_LABELS[c.type];
+    const miles = c.basis === "ACTUAL" ? ctx.actualDistanceMiles : ctx.scheduledDistanceMiles;
+    if (miles === null) return { rule: c.type, label, points: null, note: "Race distance unknown" };
+    const band = c.bands.find((b) => miles >= b.minMiles && (b.maxMiles === null || miles <= b.maxMiles));
+    if (!band) return { rule: c.type, label, points: 0, note: `No band covers ${miles} miles` };
+    if (ctx.finishPosition === null) return { rule: c.type, label, points: null };
+    return { rule: c.type, label, points: fromTable(band.positions, band.beyondTable, ctx.finishPosition) };
+  },
+  LAPS_COMPLETED: (c, ctx) => ({
+    rule: c.type,
+    label: COMPONENT_LABELS[c.type],
+    points: ctx.lapsCompleted === null ? null : c.perLap * ctx.lapsCompleted,
+  }),
+  START_BONUS: (c) => ({ rule: c.type, label: COMPONENT_LABELS[c.type], points: c.points }),
+  WIN_BONUS: (c, ctx) => ({ rule: c.type, label: COMPONENT_LABELS[c.type], points: ctx.isWin ? c.points : 0 }),
+  LED_LAP_BONUS: (c, ctx) => ({
+    rule: c.type,
+    label: COMPONENT_LABELS[c.type],
+    points: ctx.lapsLed === null ? null : ctx.lapsLed > 0 ? c.points : 0,
+  }),
+  MOST_LAPS_LED_BONUS: (c, ctx) => ({
+    rule: c.type,
+    label: COMPONENT_LABELS[c.type],
+    points: ctx.ledMostLaps === null ? null : ctx.ledMostLaps ? c.points : 0,
+  }),
+  POLE_BONUS: (c, ctx) => ({
+    rule: c.type,
+    label: COMPONENT_LABELS[c.type],
+    points: ctx.isPole === null ? null : ctx.isPole ? c.points : 0,
+  }),
+  QUALIFYING_TABLE: (c, ctx) => ({
+    rule: c.type,
+    label: COMPONENT_LABELS[c.type],
+    points: ctx.qualifyingPosition === null ? null : (c.positions[ctx.qualifyingPosition - 1] ?? 0),
+  }),
+};
+
+/** Round to cents to keep sums exact (per-lap rules produce fractions). */
+export function cents(n: number) {
+  return Math.round(n * 100) / 100;
+}
+
+export interface EntryPoints {
+  /** null when any rule could not be evaluated. */
+  total: number | null;
+  lines: PointsLine[];
+}
+
+/** Points for one started, eligible entry. */
+export function scoreEntry(rules: PointsRules, ctx: PointsContext, opts: { disqualified: boolean }): EntryPoints {
+  if (opts.disqualified && !rules.disqualifiedEarnPoints) {
+    return { total: 0, lines: [{ rule: "POSITION_TABLE", label: "Disqualified — no points", points: 0 }] };
+  }
+  const lines = rules.components.map((c) => (HANDLERS[c.type] as Handler<RuleComponent>)(c, ctx));
+  if (lines.some((l) => l.points === null)) return { total: null, lines };
+  let total = cents(lines.reduce((s, l) => s + (l.points ?? 0), 0));
+  if (rules.rounding === "ROUND") total = Math.round(total);
+  if (rules.rounding === "FLOOR") total = Math.floor(total);
+  return { total, lines };
+}
+
+export type { Tiebreaker };
