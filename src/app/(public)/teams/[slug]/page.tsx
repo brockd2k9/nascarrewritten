@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
 import { Markdown } from "@/components/ui/Markdown";
+import { SubjectStatistics } from "@/components/public/SubjectStatistics";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { db } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
@@ -50,6 +51,7 @@ export default async function TeamPage({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
           {history ? <Markdown>{history.body}</Markdown> : <EmptyState title="A team history has not been published yet." />}
+          <SubjectStatistics subjectType="TEAM" subjectId={team.id} />
           {team.ownerships.length > 0 && (
             <section>
               <SectionHeading>Ownership</SectionHeading>

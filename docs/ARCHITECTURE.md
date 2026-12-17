@@ -127,23 +127,42 @@ Three groups of tables.
   completed season is derived from it.
 - **Series** → **SeriesName** (name history by year range) → **Season**
   (`year`, `status`, `isLocked`, driver and owner points systems, summary).
-- **PointsSystem**: `kind` + `rules` JSON validated by Zod.
+- **PointsSystem**: `kind` + `rules` JSON validated by Zod. From Phase 2 every
+  system is saved as `COMPOSITE` rules (see §6.3); legacy `POSITION_TABLE` rules
+  are normalised on read.
   **PointsAdjustment**: season, championship (DRIVER/OWNER), person or team +
   car number, optional race, `delta`, mandatory `reason`.
 - **Track** → **TrackName** (name history) and **TrackLayout** (length, surface,
   shape, banking, valid years).
 - **Race**: season, round (null for non-points events), date + precision, track
-  and layout, type, status, `countsForPoints`, `countsForWins`, scheduled/actual
-  laps and distance, cautions, lead changes, margin, average speed, duration,
-  attendance, purse, weather, optional points-system override.
+  and layout, type, status, `countsForPoints`, `countsForWins`, `countsForStats`
+  (false for exhibitions by default), scheduled/actual laps and distance, average
+  speed, duration, attendance, purse, optional points-system override.
+  Phase 2 race-day facts: `resultsState` (NOT_ENTERED / DRAFT / PUBLISHED) and
+  `resultsPublishedAt`; official aggregates `cautions`, `cautionLaps`, `leaders`,
+  `leadChanges`; margin (`marginOfVictory` text plus `marginLaps`/`marginSeconds`);
+  weather (`weatherOutcome`, `weather` conditions text, `rain`, `trackConditions`,
+  `temperatureF`, `originalDate`, `weatherDelayCount`, `weatherDelayMinutes`,
+  `weatherNotes`, `shortenedReason`); pole (`poleEntryId`, `poleNotAwarded`);
+  fastest race lap (`fastestLapEntryId`, time, speed, lap number).
+- **WeatherDelay** (many per race: lap, minutes, stop/resume times, reason),
+  **Caution** (number, start lap, green lap, laps, reason, involved drivers via
+  **CautionDriver**), **RedFlag** (number, lap, minutes, times, reason; never
+  counted as caution laps), **LeadSegment** (entry, from lap, to lap: the
+  lap-by-lap structure, ready for detail; today leaders are entered as laps led
+  per entry), **RaceDataStatus** (race × category → VERIFIED / PROVISIONAL /
+  INCOMPLETE / UNKNOWN with notes; categories RESULTS, QUALIFYING, LAPS_LED,
+  CAUTIONS, RED_FLAGS, WEATHER, FASTEST_LAP, PRIZE_MONEY).
 - **Person** (drivers, owners, crew chiefs — one person can hold several roles)
   → **PersonAlias**, **PersonTimelineEvent**. Birth/death dates carry a precision.
 - **Team** → **TeamName** (name history), **TeamOwnership** (person, dates, share).
 - **Manufacturer** → **CarModel**.
 - **RaceEntry**: one row per car per race. Credited driver, `substituteForId`,
   team, car number (string: "0", "00", "7A"), make and model, sponsor, crew chief,
-  `entryOutcome`, qualifying position/speed/time, start and finish position, laps
-  completed, laps led, finish status, prize money. `recordedDriverName` keeps the
+  `entryOutcome` (FINISHED, DNF, STARTED = started/status unknown,
+  DID_NOT_QUALIFY, WITHDRAWN, DID_NOT_START, DISQUALIFIED, UNKNOWN), qualifying
+  position/speed/time, start and finish position, laps completed, laps led,
+  finish status text, prize money, `pointsEligible`, grid `sortOrder`. `recordedDriverName` keeps the
   name exactly as a source recorded it when the identity is unresolved.
 - **ReliefDriver**: entry, person, laps/lap range.
 
@@ -166,42 +185,149 @@ Three groups of tables.
   on races, entries, people, teams, tracks: the admin-only alternate-history ledger.
 - **AdminUser**, **AdminSession**.
 
-### 5.4 Derived statistics (Phase 2; written only by the engine)
+### 5.4 Derived statistics (written only by the engine)
 
-EntryPoints, DriverSeasonStats, DriverCareerStats, DriverTrackStats,
-OwnerSeasonStats, ManufacturerSeasonStats, StandingsSnapshot (drivers and owners,
-after every round), RecordEntry, RecordProgression, StatsRun (engine version,
-input checksum, timestamps). These tables are created together with the engine so
-that their shape is driven by tested engine output.
+Every row is replaced by each rebuild; nothing here is edited by hand.
+
+| Table | Key | Contents |
+|---|---|---|
+| **EntryStat** | entry | start / win / pole / top 5 / top 10 / DNF / DQ flags, counts-for-stats, driver and owner points (null = unknown), itemised points detail |
+| **RaceStat** | race | winner and pole entry, starters, cautions, caution laps, red flags and minutes, leaders, lead changes, weather delays and minutes, delayed / shortened / postponed / cancelled, completeness per category, validation issues |
+| **StatLine** | scope, subject, id, season, track | one line per (CAREER / SEASON / TRACK) × (DRIVER / TEAM / MANUFACTURER, plus OWNER_CAR season lines): entries, starts, wins, poles, top 5/10, DNF, DQ, DNQ, average start/finish with known counts, laps completed and led with known counts, races led, prize money, percentages, points, final position, behind, championships, wins from pole / outside top 10, fastest laps, shortened/delayed wins, streaks, best qualifying and race-lap speeds |
+| **StandingsRow** | season, championship, round, subject | position (ties share), points, unknown-points races, starts, wins, poles, top 5/10, DNF, laps led, behind, change, tied, tiebreak text, final flag |
+| **EventAggregate** | ALL / SEASON / TRACK / LAYOUT scope | races; delayed, shortened, postponed, cancelled (with a weather-known count); cautions, caution laps, red flags, red-flag minutes, lead changes (each with a known count); averages and maxima |
+| **RecordEntry** | record, track, layout, period, rank | ranked holders with display value, subject, season and race context |
+| **StatsRun** | run | status, trigger (ChangeSet or script), engine version, input checksum, timings, summary |
 
 ### 5.5 Key integrity rules
 
-- Champions, winners and poles are never stored on Season or Race.
+- Champions, winners and standings are never stored on Season or Race; a pole is
+  stored only when it was not simply the fastest qualifier (`poleEntryId`).
+- Database CHECK constraints: non-negative weather and margin values, positive
+  fastest lap, a published race has a publish time, caution green lap ≥ start
+  lap, lead segment end ≥ start, non-negative delay and red-flag minutes.
 - A car model's manufacturer must match the entry's manufacturer.
 - Finish positions are unique per race; started entries only.
 - Partial dates (`DatePrecision`: DAY / MONTH / YEAR / UNKNOWN) are stored as the
   first day of the known period and always displayed at their precision.
 - Money is `Decimal(12,2)`; speeds are `Decimal(7,3)`.
 
-## 6. Statistics engine (Phase 2)
+## 6. Statistics engine
 
-Pure functions in `src/stats/`, deterministic for a given input:
+`src/stats/` is pure TypeScript with no database or framework imports:
+`computeAll(input)` takes plain race, entry and season records and returns every
+derived row. `src/stats/db.ts` loads the input, runs the engine and replaces the
+derived tables in one transaction. The same function backs automatic
+recalculation, `npm run stats:rebuild` and `npm run stats:verify`, so there is
+exactly one place where any statistic is defined.
 
-1. Load canonical results per season.
-2. Race level: points per entry from the season (or race override) points system;
-   apply PointsAdjustments; flag wins, top 5/10, poles (qualifying position 1),
-   DNFs, laps led. Only `countsForPoints` / `countsForWins` races count.
-3. Standings progression: replay each season round by round, write a snapshot
-   after every round for drivers and owners; configurable tiebreakers.
-4. Aggregates: season, career, track, owner, manufacturer — each with
-   completeness metadata (counts of unknown inputs).
-5. Records: declarative registry (metric, scope, filters, minimums, ties);
-   rankings plus record progression by chronological replay.
-6. Persist in one transaction, stamped with engine version + input checksum.
+### 6.1 What the engine reads
 
-Recompute runs after a ChangeSet is published; `stats:verify` recomputes in
-shadow and diffs. Golden-fixture tests lock down points systems and tiebreakers.
-Prose embeds live values with tokens such as `{{driver:richard-petty|career.wins}}`.
+- Premier-series races whose results are **PUBLISHED** (plus CANCELLED races, for
+  weather counts). Draft results never reach any statistic.
+- The universe clock: a race counts if its date is on or before `currentDate`;
+  an undated race counts if its season is before the current year.
+- `countsForStats = false` (exhibitions by default) keeps a race out of career,
+  season, track and record statistics. `countsForPoints` and `countsForWins`
+  apply separately, so career eligibility and points eligibility are independent.
+
+### 6.2 Definitions
+
+| Term | Rule |
+|---|---|
+| Start | outcome FINISHED, DNF, STARTED or DISQUALIFIED — or UNKNOWN with a start or finish position. DNQ, withdrawn and DNS are never starts. |
+| Win | a starter classified 1st, not disqualified, in a race that `countsForWins`. Credit goes to the starting driver; relief drivers are recorded but get no win. |
+| Top 5 / Top 10 | a starter, not disqualified, finishing 1–5 / 1–10. |
+| DNF | outcome DNF only. A weather delay or a weather-shortened race is never a DNF; a car running at the end of a shortened race finished it. |
+| DQ | a start and a DQ; no win, top 5, top 10 or finishing-position credit, and no points unless the system sets `disqualifiedEarnPoints`. |
+| Pole | none when `poleNotAwarded`; otherwise `poleEntryId` if set; otherwise the single entry with qualifying position 1; otherwise unknown. |
+| Laps led | unknown values count as 0 only when the known values already add up to the laps run. |
+| Led most laps | known when the highest known figure is more than any unknown entry could have led. |
+| Cautions | the official aggregate if entered; else the number of itemised cautions; else 0 if the CAUTIONS data status is Verified/Provisional; else unknown. Caution laps likewise (itemised laps are summed only when every row has laps and the count matches). |
+| Red flags | itemised rows; 0 when the RED_FLAGS status is Verified/Provisional; else unknown. Red-flag time is never added to caution laps. |
+| Weather | delayed = outcome DELAYED or DELAYED_AND_SHORTENED (or delays recorded when no outcome is set); shortened = SHORTENED or DELAYED_AND_SHORTENED; postponed and cancelled by outcome. Delay totals use the aggregate fields, else the itemised delays. |
+| Averages | sums of known values divided by the count of known values; the known count is stored beside every total. |
+
+Unknown is never zero: a total built from incomplete inputs is shown with a "+"
+(a minimum), and an average with no known inputs is unknown.
+
+### 6.3 Points
+
+A points system is a list of reusable rule components, each handled by one
+function in `src/stats/rules.ts`. An entry's total is the sum of its components;
+if any component needs a fact that is unknown the total is unknown.
+
+| Component | Points |
+|---|---|
+| POSITION_TABLE | by finishing position, with a value for positions beyond the table |
+| DISTANCE_BANDS | position table chosen by race distance (scheduled or actual miles) |
+| LAPS_COMPLETED | `perLap` × laps completed |
+| START_BONUS | for starting |
+| WIN_BONUS | for winning |
+| LED_LAP_BONUS | for leading at least one lap |
+| MOST_LAPS_LED_BONUS | for leading the most laps (every driver tied for the most receives it) |
+| POLE_BONUS | for the pole |
+| QUALIFYING_TABLE | by qualifying position |
+
+Plus `disqualifiedEarnPoints`, `rounding` (none / round / floor) and an ordered
+list of tiebreakers. Owner points use the owner system, else the driver system;
+a race-level override applies to both. Entries with `pointsEligible = false`
+score nothing but keep every other statistic.
+
+### 6.4 Standings
+
+Replayed race by race for each season and championship (drivers; owners keyed by
+team + car number). Order: points, then the season's tiebreakers in the order configured (choices:
+most wins, best-finish countback, most top 5s, top 10s, poles, laps led; default
+most wins then countback). Subjects still
+equal share a position and are marked tied. PointsAdjustments carry a mandatory
+reason; one linked to a race applies from that round on, otherwise to the final
+standings. Champions are awarded only when the season status is COMPLETE.
+
+### 6.5 Streaks
+
+Win, top-5, top-10 and pole streaks run over a driver's own starts in order; an
+unknown result ends the streak. Consecutive starts run over every stat-counting
+race of the season sequence. Winning-season streaks run over seasons that have
+results.
+
+### 6.6 Records
+
+`RECORD_DEFS` in `src/stats/records.ts` declares every record (key, title, group,
+scope GLOBAL / TRACK / LAYOUT, unit, direction, minimum). Rankings use
+competition ranking with everyone tied at the cut-off included (top 25 globally,
+top 10 at a track). Track records are produced for all time and for each decade.
+Speed and lap-time records are always per layout, never combined across
+configurations; race fastest laps are kept separate from qualifying and from
+official track records. Rate records have minimums (50 starts for career rates,
+10 finishes in a season, 5 at a track).
+
+### 6.7 Validation and completeness
+
+`analyzeRace` reports errors (block publishing) and warnings: duplicate
+finish/start/qualifying positions, finishes beyond the field or with gaps, a
+non-starter with a finish, no winner, laps led over the laps run, laps over the
+race distance, fastest lap by a non-starter, itemised cautions/delays exceeding
+the totals, caution laps exceeding the race, overlapping lead segments, a
+VERIFIED status with gaps, and more. Each data category gets a completeness
+status: the administrator's status wins (but VERIFIED with gaps becomes
+INCOMPLETE with a warning); with no status, no data → UNKNOWN, gaps →
+INCOMPLETE, otherwise PROVISIONAL.
+
+### 6.8 Recalculation
+
+- Any audited write that touches published results (results, race-day details,
+  cautions, red flags, delays, data status, adjustments, a points system in use,
+  a season or race with published results, the universe clock) rebuilds every
+  derived table **inside the same transaction** as the change. If the rebuild
+  fails, the change is rolled back.
+- Rebuilds are serialised with a Postgres advisory lock and stamped in StatsRun
+  with the engine version and an input checksum.
+- `npm run stats:rebuild` recalculates everything. `npm run stats:verify`
+  recalculates in memory and diffs against the stored tables (exit 1 on
+  differences). Both are also on **Admin → Statistics Engine**.
+- Season locking still applies: a locked season refuses result edits until it is
+  unlocked with a reason, and every change remains in the ChangeSet history.
 
 ## 7. Alternate-history continuity
 
@@ -225,13 +351,13 @@ mastheads, racing red and gold accents.
 | Section | URL |
 |---|---|
 | Home | `/` |
-| Seasons | `/seasons`, `/seasons/[year]` (+ `/standings`, `/schedule`) |
+| Seasons | `/seasons`, `/seasons/[year]`, `/seasons/[year]/standings` (`?round=`, `?owners=1`) |
 | Races | `/seasons/[year]/races/[slug]` |
-| Drivers | `/drivers`, `/drivers/[slug]` (+ season logs, track splits) |
+| Drivers | `/drivers`, `/drivers/[slug]`, `/drivers/[slug]/tracks/[trackSlug]` (race log at a track) |
 | Teams | `/teams`, `/teams/[slug]` |
 | Manufacturers | `/manufacturers`, `/manufacturers/[slug]` |
-| Tracks | `/tracks`, `/tracks/[slug]` |
-| Record Book | `/records/...` (Phase 5) |
+| Tracks | `/tracks`, `/tracks/[slug]` (`?period=1960s`) |
+| Record Book | `/records` (search, category filter, sortable tables) |
 | Compare / Search | `/compare`, `/search` (Phase 5) |
 | Admin | `/admin/...` |
 
@@ -240,9 +366,9 @@ mastheads, racing red and gold accents.
 | Phase | Scope |
 |---|---|
 | 1 | Foundation: scaffold, full canonical schema + migrations, audited write layer, auth, design system, navigation, data-driven homepage, admin dashboard with management of series, seasons, points systems, tracks, people, teams, manufacturers, races, content (recap/summary/bio editor), divergence notes and change history. |
-| 2 | Results entry grid, statistics engine v1, derived tables, standings, season/race/standings pages with results, golden-fixture tests. |
+| 2 | **Done.** Results grid, race-day editors (weather, delays, cautions, red flags, pole, fastest lap, completeness), composite points systems, adjustments, statistics engine with derived tables, automatic recalculation, rebuild/verify, standings, record book, statistics on race, season, driver, track, team and manufacturer pages, hand-verified engine tests. |
 | 3 | CSV/JSON import: templates, mapping, validation, name resolution, dry-run impact. |
 | 4 | Full driver/team/manufacturer/track pages, live statistic tokens in prose, articles, AI-assisted drafting with mandatory approval. |
-| 5 | Record book, record progression, full-text search, driver comparison. |
+| 5 | Record progression, full-text search, driver comparison. |
 | 6 | Continuity tooling: draft ChangeSets, shadow impact diffs, rollback UI, integrity report, stale-prose flags. |
 | 7 | Population (by the administrator via import), performance, deployment. |

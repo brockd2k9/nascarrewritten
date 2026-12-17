@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { Card, PageHeader, SavedNotice } from "@/components/admin/ui";
 import { db } from "@/lib/db";
+import { ordinal } from "@/lib/format";
 import { describeRules, normalizeRules } from "@/stats/rules";
 import { deletePointsSystemAction, updatePointsSystemAction } from "../actions";
 import { PointsSystemForm } from "../PointsSystemForm";
@@ -19,8 +20,12 @@ export default async function EditPointsSystemPage({ params, searchParams }: { p
   });
   if (!system) notFound();
   let summary: string[] = [];
+  let table: { positions: number[]; beyond: number } | null = null;
   try {
-    summary = describeRules(normalizeRules(system.kind, system.rules));
+    const rules = normalizeRules(system.kind, system.rules);
+    summary = describeRules(rules);
+    const pt = rules.components.find((c) => c.type === "POSITION_TABLE");
+    if (pt && pt.type === "POSITION_TABLE") table = { positions: pt.positions, beyond: pt.beyondTable };
   } catch {
     summary = ["These stored rules are invalid. Re-save the form to repair them."];
   }
@@ -54,6 +59,19 @@ export default async function EditPointsSystemPage({ params, searchParams }: { p
               ))}
             </ul>
           </Card>
+          {table && (
+            <Card title="Finishing-Position Table">
+              <table className="agate">
+                <thead><tr><th>Pos.</th><th className="r">Pts</th></tr></thead>
+                <tbody>
+                  {table.positions.map((p, i) => (
+                    <tr key={i}><td>{ordinal(i + 1)}</td><td className="r">{p}</td></tr>
+                  ))}
+                  <tr><td className="text-ink-3">Beyond</td><td className="r">{table.beyond}</td></tr>
+                </tbody>
+              </table>
+            </Card>
+          )}
         </div>
       </div>
     </>

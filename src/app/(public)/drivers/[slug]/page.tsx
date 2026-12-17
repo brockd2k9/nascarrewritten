@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { DriverStatistics } from "@/components/public/DriverStatistics";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
 import { Markdown } from "@/components/ui/Markdown";
@@ -64,6 +65,8 @@ export default async function DriverPage({ params }: Props) {
           <section>
             {bio ? <Markdown>{bio.body}</Markdown> : <EmptyState title="A biography has not been published yet." />}
           </section>
+
+          <DriverStatistics personId={person.id} slug={person.slug} />
 
           {person.timeline.length > 0 && (
             <section>

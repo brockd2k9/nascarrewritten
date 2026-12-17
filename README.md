@@ -71,6 +71,8 @@ npm run admin:create -- --email you@example.com --name "Your Name"
 | `npm run db:deploy` | Apply existing migrations |
 | `npm run db:seed` | Bootstrap records (safe to re-run; never creates historical data) |
 | `npm run db:studio` | Browse the database |
+| `npm run stats:rebuild` | Recalculate every statistic from published results |
+| `npm run stats:verify` | Recalculate in memory and compare with the stored statistics (exit 1 on any difference; `--all` lists every one) |
 
 ## End-to-end tests
 
@@ -97,10 +99,37 @@ each run).
    E2E_DATABASE_URL="postgresql://nascar:nascar@localhost:5432/nascar_rewritten_test" E2E_ADMIN_PASSWORD="your-admin-password" npm run test:e2e
    ```
 
+## Entering a historical race
+
+1. **Admin → Seasons**: the season exists with its drivers' (and optionally
+   owners') points system. Build systems in **Admin → Points Systems** from rule
+   components: position table, distance bands, laps completed, start / win /
+   lap-led / most-laps-led / pole bonuses, qualifying table, rounding, tiebreakers.
+2. **Admin → Races → New race**: date, track and layout, scheduled and actual
+   laps, status Completed.
+3. **Results grid** tab: one row per car, including DNQs and withdrawals.
+   Type a driver or team to pick from the database, or use *Create driver* /
+   *Create team*. Leave anything unknown blank. Keys: Enter / Shift+Enter move
+   down / up (Enter on the last row adds a row), Alt+↑/↓ reorder, Alt+N insert,
+   Alt+Backspace remove, Ctrl+S save. Tools: sort by finish, number finishes in
+   row order, fill starts from qualifying, bulk edit selected rows. Relief drivers
+   are added below the grid. **Save draft** as often as you like; drafts are private.
+4. **Race day** tab: weather outcome and conditions, delays, official caution and
+   lead-change totals, itemised cautions and red flags, margin, pole (only if it
+   was not simply the fastest qualifier, or "no pole awarded"), fastest lap, and a
+   Verified / Provisional / Incomplete / Unknown status per data category.
+5. Back on the grid, **Validate & publish**. Errors (for example duplicate
+   finishing positions) block publishing; warnings do not. Publishing recalculates
+   every statistic in the same transaction.
+6. To correct a published race, edit it and give a reason; standings, records and
+   every page update automatically and the change is kept in Change History. A
+   locked season must be unlocked (with a reason) first.
+
 ## Data rules (short version)
 
-- Race results are the single source of truth; standings, champions and records
-  are computed, never typed in.
+- Race results are the single source of truth; points, standings, champions and
+  records are computed by one engine (`src/stats`), never typed in. Penalties are
+  documented points adjustments, never overrides.
 - A blank field means **unknown** and is stored as `null` — never as zero.
 - Dates can be partial (`1937`, `1937-07`, `1937-07-02`) and are shown only as
   precisely as they are known.
