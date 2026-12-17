@@ -71,3 +71,42 @@ export function positionPoints(rules: PositionTableRules, finishPosition: number
   if (finishPosition === null) return null;
   return rules.positions[finishPosition - 1] ?? rules.beyondTable;
 }
+
+/**
+ * Distance bands, one per line:  "0-249.99: 100, 90, 80 / 5"
+ * (min-max miles inclusive: points by position / points beyond the table).
+ * An open-ended band is written "250+: 200, 190".
+ */
+export interface DistanceBandText {
+  minMiles: number;
+  maxMiles: number | null;
+  positions: number[];
+  beyondTable: number;
+}
+
+export function parseDistanceBands(text: string): { bands: DistanceBandText[] } | { error: string } {
+  const bands: DistanceBandText[] = [];
+  const lines = text.split(/\n/).map((l) => l.trim()).filter(Boolean);
+  for (const [i, line] of lines.entries()) {
+    const m = /^(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?)|\+)\s*:\s*([^/]+?)\s*(?:\/\s*(\d+))?$/.exec(line);
+    if (!m) return { error: `Line ${i + 1}: use "min-max: points, points… / beyond" or "min+: …"` };
+    const positions = parsePositionList(m[3]!);
+    if (!positions) return { error: `Line ${i + 1}: points must be whole numbers` };
+    const minMiles = Number(m[1]);
+    const maxMiles = m[2] === undefined ? null : Number(m[2]);
+    if (maxMiles !== null && maxMiles < minMiles) return { error: `Line ${i + 1}: maximum is below minimum` };
+    bands.push({ minMiles, maxMiles, positions, beyondTable: m[4] ? Number(m[4]) : 0 });
+  }
+  const sorted = [...bands].sort((a, b) => a.minMiles - b.minMiles);
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = sorted[i - 1]!;
+    if (prev.maxMiles === null || prev.maxMiles >= sorted[i]!.minMiles) return { error: "Distance bands overlap" };
+  }
+  return { bands: sorted };
+}
+
+export function formatDistanceBands(bands: DistanceBandText[]): string {
+  return bands
+    .map((b) => `${b.minMiles}${b.maxMiles === null ? "+" : `-${b.maxMiles}`}: ${b.positions.join(", ")}${b.beyondTable ? ` / ${b.beyondTable}` : ""}`)
+    .join("\n");
+}

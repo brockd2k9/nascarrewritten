@@ -90,11 +90,20 @@ export const pointsSystemFormSchema = z.object({
   slug: slugField(),
   name: reqText(120),
   description: optText(4000),
-  positions: reqText(4000),
-  beyondTable: optInt(0, 10000),
-  ledLapBonus: optInt(0, 10000),
-  mostLapsLedBonus: optInt(0, 10000),
+  /** Each rule component is optional; blank / 0 means "not part of this system". */
+  positions: optText(4000),
+  beyondTable: optInt(0, 100000),
+  distanceBasis: z.enum(["SCHEDULED", "ACTUAL"]).default("SCHEDULED"),
+  distanceBands: optText(8000),
+  perLap: optDecimal(3),
+  startBonus: optInt(0, 100000),
+  winBonus: optInt(0, 100000),
+  ledLapBonus: optInt(0, 100000),
+  mostLapsLedBonus: optInt(0, 100000),
+  poleBonus: optInt(0, 100000),
+  qualifyingPositions: optText(4000),
   disqualifiedEarnPoints: checkbox(),
+  rounding: z.enum(["NONE", "ROUND", "FLOOR"]).default("NONE"),
   tiebreakers: z.array(z.enum(TIEBREAKERS)).default([]),
 });
 
@@ -243,22 +252,16 @@ export const raceSchema = z
     status: enumField(ENUMS.raceStatus),
     countsForPoints: checkbox(),
     countsForWins: checkbox(),
+    countsForStats: checkbox(),
     pointsSystemOverrideId: optId(),
     scheduledLaps: optInt(1, 10000),
     scheduledDistanceMiles: optDecimal(2),
     actualLaps: optInt(0, 10000),
     actualDistanceMiles: optDecimal(2),
-    shortenedReason: optText(300),
-    cautions: optInt(0, 1000),
-    cautionLaps: optInt(0, 10000),
-    leadChanges: optInt(0, 1000),
-    leaders: optInt(0, 200),
-    marginOfVictory: optText(120),
     averageSpeedMph: optDecimal(3),
     duration: durationField(),
     attendance: optInt(0, 10_000_000),
     totalPurse: optDecimal(2),
-    weather: optText(200),
     notes: optText(4000),
     canonStatus: enumField(ENUMS.canon),
   })
@@ -269,10 +272,6 @@ export const raceSchema = z
   .refine((v) => v.actualLaps === null || v.scheduledLaps === null || v.actualLaps <= v.scheduledLaps || !!v.notes, {
     message: "Actual laps exceed scheduled laps — explain in notes if this is correct",
     path: ["actualLaps"],
-  })
-  .refine((v) => v.cautionLaps === null || v.actualLaps === null || v.cautionLaps <= v.actualLaps, {
-    message: "Caution laps cannot exceed laps run",
-    path: ["cautionLaps"],
   });
 
 // ── Content ──

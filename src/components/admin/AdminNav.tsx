@@ -31,7 +31,13 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
       { href: "/admin/history", label: "Change History" },
     ],
   },
-  { label: "System", items: [{ href: "/admin/settings", label: "Universe Settings" }] },
+  {
+    label: "System",
+    items: [
+      { href: "/admin/statistics", label: "Statistics Engine" },
+      { href: "/admin/settings", label: "Universe Settings" },
+    ],
+  },
 ];
 
 export function AdminNav() {

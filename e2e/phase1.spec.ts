@@ -196,7 +196,7 @@ test("locked season refuses race edits; unlocking needs a reason", async () => {
 
   await page.goto("/admin/races?season=");
   await page.getByRole("link", { name: `Test 200 ${RUN}` }).click();
-  await fill(page, { cautions: "4" });
+  await fill(page, { attendance: "41000" });
   await submit(page, "Save race");
   await expect(page.locator(`main [role="alert"]`).first()).toContainText("locked");
 

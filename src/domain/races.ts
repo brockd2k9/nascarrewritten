@@ -40,7 +40,11 @@ export async function createRace(actor: Actor, input: RaceInput) {
   });
 }
 
+/** Published results and cancelled races feed the statistics engine. */
+const statsRelevant = (r: { resultsState: string; status: string }) => r.resultsState === "PUBLISHED" || r.status === "CANCELLED";
+
 export async function updateRace(actor: Actor, id: string, input: RaceInput, reason?: string | null) {
+  let affectsStats = false;
   return audited(
     actor,
     `Updated race ${input.name}`,
@@ -54,20 +58,27 @@ export async function updateRace(actor: Actor, id: string, input: RaceInput, rea
       // Race slugs are unique per season, so redirects are keyed "seasonId:slug".
       await rememberOldSlug(tx, "Race", id, `${before.seasonId}:${before.slug}`, `${input.seasonId}:${slug}`);
       await log.updated("Race", before, after);
+      affectsStats = statsRelevant(before) || statsRelevant(after);
+      if (before.resultsState === "PUBLISHED" && !reason)
+        throw new DomainError("This race's results are published. Give a reason for the change.", { _reason: ["Explain what is being corrected and why"] });
+      if (before.resultsState === "PUBLISHED" && after.status !== "COMPLETED")
+        throw new DomainError("A race with published results must stay completed. Withdraw the results first.", { status: ["Withdraw the results first"] });
       return after;
     },
-    { reason },
+    { reason, rebuildStats: async () => affectsStats },
   );
 }
 
 export async function deleteRace(actor: Actor, id: string) {
+  let affectsStats = false;
   return audited(actor, "Deleted race", async (tx, log) => {
     const before = await tx.race.findUniqueOrThrow({ where: { id }, include: { _count: { select: { entries: true } } } });
     await assertSeasonWritable(tx, before.seasonId);
     if (before._count.entries > 0) throw new DomainError("This race has entries. Remove its results before deleting it.");
     const { _count, ...row } = before;
     void _count;
+    affectsStats = statsRelevant(row);
     await tx.race.delete({ where: { id } });
     await log.deleted("Race", row);
-  });
+  }, { rebuildStats: async () => affectsStats });
 }

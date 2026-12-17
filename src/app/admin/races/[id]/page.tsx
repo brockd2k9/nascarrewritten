@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
+import { RaceTabs, ResultsStatePill } from "@/components/admin/RaceTabs";
 import { Card, Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { deleteRaceAction, updateRaceAction } from "../actions";
@@ -25,6 +26,7 @@ export default async function EditRacePage({ params, searchParams }: { params: P
           </>
         }
       />
+      <RaceTabs raceId={id} active="race" />
       <SavedNotice saved={saved} />
       {race.season.isLocked && (
         <div className="mb-4"><Notice tone="warn">The {race.season.year} season is locked. Changes to this race will be refused until it is unlocked.</Notice></div>
@@ -33,10 +35,11 @@ export default async function EditRacePage({ params, searchParams }: { params: P
         <RaceForm action={updateRaceAction.bind(null, id)} race={race} />
         <div className="space-y-6">
           <Card title="Results">
+            <p className="text-sm mb-2"><ResultsStatePill state={race.resultsState} /></p>
             <p className="text-sm"><strong className="num">{race._count.entries}</strong> entries on file.</p>
-            <p className="text-xs text-ink-3 mt-2">
-              The results entry grid (finishers, DNQs, withdrawals, disqualifications, substitute and relief drivers) and the
-              statistics engine arrive in Phase 2.
+            <p className="text-sm mt-2 space-x-3">
+              <Link className="link" href={`/admin/races/${id}/results`}>Open the results grid</Link>
+              <Link className="link" href={`/admin/races/${id}/race-day`}>Race-day details</Link>
             </p>
           </Card>
           <Card title="Race Recap">

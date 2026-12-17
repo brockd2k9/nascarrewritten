@@ -40,7 +40,7 @@ export async function updateSeason(actor: Actor, id: string, input: SeasonInput,
       await log.updated("Season", before, after);
       return after;
     },
-    { reason },
+    { reason, rebuildStats: (tx) => hasPublishedResults(tx, id) },
   );
 }
 
@@ -54,6 +54,10 @@ export async function deleteSeason(actor: Actor, id: string) {
     await tx.season.delete({ where: { id } });
     await log.deleted("Season", row);
   });
+}
+
+async function hasPublishedResults(tx: Tx, seasonId: string) {
+  return (await tx.race.count({ where: { seasonId, OR: [{ resultsState: "PUBLISHED" }, { status: "CANCELLED" }] } })) > 0;
 }
 
 /** Guard used by every race/result write. */

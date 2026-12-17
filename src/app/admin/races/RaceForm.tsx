@@ -64,6 +64,7 @@ export async function RaceForm({
         <div className="flex flex-wrap gap-6">
           <Checkbox name="countsForPoints" label="Counts for championship points" defaultChecked={race ? race.countsForPoints : true} />
           <Checkbox name="countsForWins" label="Counts as an official win" defaultChecked={race ? race.countsForWins : true} />
+          <Checkbox name="countsForStats" label="Counts toward career and season statistics" defaultChecked={race ? race.countsForStats : true} hint="Untick for exhibitions and other events kept on record but outside the statistics." />
         </div>
         <Select name="pointsSystemOverrideId" label="Points system override" options={points.map((p) => ({ value: p.id, label: p.name }))} placeholder="— Use the season's points system —" defaultValue={race?.pointsSystemOverrideId} />
       </Fieldset>
@@ -80,25 +81,15 @@ export async function RaceForm({
           <NumberField name="actualLaps" label="Laps run" defaultValue={race?.actualLaps} />
           <NumberField name="actualDistanceMiles" label="Miles run" decimal defaultValue={race?.actualDistanceMiles?.toString()} />
         </FieldRow>
-        <TextField name="shortenedReason" label="Shortened because" defaultValue={race?.shortenedReason} placeholder="e.g. rain" />
       </Fieldset>
-      <Fieldset legend="Race statistics (blank = unknown)">
+      <Fieldset legend="Race facts (blank = unknown)">
+        <p className="text-xs text-ink-3">Weather, cautions, red flags, leaders, margin, pole and fastest lap are entered on the race&apos;s Race-day page.</p>
         <FieldRow cols={4}>
-          <NumberField name="cautions" label="Cautions" defaultValue={race?.cautions} />
-          <NumberField name="cautionLaps" label="Caution laps" defaultValue={race?.cautionLaps} />
-          <NumberField name="leadChanges" label="Lead changes" defaultValue={race?.leadChanges} />
-          <NumberField name="leaders" label="Different leaders" defaultValue={race?.leaders} />
-        </FieldRow>
-        <FieldRow cols={4}>
-          <TextField name="marginOfVictory" label="Margin of victory" defaultValue={race?.marginOfVictory} placeholder="e.g. 2 car lengths" />
           <NumberField name="averageSpeedMph" label="Average speed (mph)" decimal defaultValue={race?.averageSpeedMph?.toString()} />
           <TextField name="duration" label="Time of race" defaultValue={fmtDuration(race?.durationSeconds) ?? ""} placeholder="H:MM:SS" />
           <NumberField name="attendance" label="Attendance" defaultValue={race?.attendance} />
         </FieldRow>
-        <FieldRow>
-          <NumberField name="totalPurse" label="Total purse ($)" decimal defaultValue={race?.totalPurse?.toString()} />
-          <TextField name="weather" label="Weather" defaultValue={race?.weather} />
-        </FieldRow>
+        <NumberField name="totalPurse" label="Total purse ($)" decimal defaultValue={race?.totalPurse?.toString()} />
       </Fieldset>
       <Fieldset legend="Admin">
         <Select name="canonStatus" label="Canon status (admin only)" options={enumOptions(ENUMS.canon)} defaultValue={race?.canonStatus ?? "UNREVIEWED"} />

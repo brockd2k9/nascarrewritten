@@ -1,0 +1,340 @@
+import { createHash } from "node:crypto";
+import { Prisma } from "@/generated/prisma/client";
+import type { Db, Tx } from "@/lib/db";
+import { ENGINE_VERSION, computeAll } from "./engine";
+import { normalizeRules } from "./rules";
+import { analyzeRace } from "./race";
+import { scoreEntry } from "./rules";
+import type { DataCategory, DataStatus, EngineInput, EngineOutput, EntryInput, Outcome, RaceInput } from "./types";
+
+/**
+ * Database side of the engine: load canonical data → run the pure engine →
+ * replace every derived table in ONE transaction. No other code writes the
+ * derived tables. Works with the app's Prisma client or a script's own.
+ */
+
+type Client = Db | Tx;
+const num = (d: Prisma.Decimal | number | null | undefined) => (d === null || d === undefined ? null : Number(d));
+
+
+const RACE_INCLUDE = {
+  pointsSystemOverride: true,
+  weatherDelays: { orderBy: { sequence: "asc" } },
+  cautionPeriods: { orderBy: { number: "asc" } },
+  redFlags: { orderBy: { number: "asc" } },
+  leadSegments: { orderBy: { fromLap: "asc" } },
+  dataStatuses: true,
+  season: { select: { year: true } },
+} satisfies Prisma.RaceInclude;
+type RaceRow = Prisma.RaceGetPayload<{ include: typeof RACE_INCLUDE }>;
+type EntryRow = Prisma.RaceEntryGetPayload<object>;
+const rules = (p: { kind: string; rules: Prisma.JsonValue } | null) => (p ? normalizeRules(p.kind, p.rules) : null);
+
+function toRaceInput(r: RaceRow): RaceInput {
+  return {
+      id: r.id,
+      seasonId: r.seasonId,
+      round: r.round,
+      sequence: r.sequence,
+      trackId: r.trackId,
+      layoutId: r.layoutId,
+      status: r.status,
+      published: r.resultsState === "PUBLISHED",
+      countsForPoints: r.countsForPoints,
+      countsForWins: r.countsForWins,
+      countsForStats: r.countsForStats,
+      pointsRulesOverride: rules(r.pointsSystemOverride),
+      scheduledLaps: r.scheduledLaps,
+      actualLaps: r.actualLaps,
+      scheduledDistanceMiles: num(r.scheduledDistanceMiles),
+      actualDistanceMiles: num(r.actualDistanceMiles),
+      cautions: r.cautions,
+      cautionLaps: r.cautionLaps,
+      leadChanges: r.leadChanges,
+      leaders: r.leaders,
+      marginLaps: r.marginLaps,
+      marginSeconds: num(r.marginSeconds),
+      averageSpeedMph: num(r.averageSpeedMph),
+      weatherOutcome: r.weatherOutcome,
+      weatherDelayCount: r.weatherDelayCount,
+      weatherDelayMinutes: r.weatherDelayMinutes,
+      delays: r.weatherDelays.map((d) => ({ durationMinutes: d.durationMinutes })),
+      cautionDetails: r.cautionPeriods.map((c) => ({ laps: c.laps })),
+      redFlagDetails: r.redFlags.map((f) => ({ durationMinutes: f.durationMinutes })),
+      leadSegments: r.leadSegments.map((s) => ({ entryId: s.entryId, fromLap: s.fromLap, toLap: s.toLap })),
+      poleEntryId: r.poleEntryId,
+      poleNotAwarded: r.poleNotAwarded,
+      fastestLap:
+        r.fastestLapEntryId || r.fastestLapTimeSec || r.fastestLapSpeedMph
+          ? { entryId: r.fastestLapEntryId, timeSec: num(r.fastestLapTimeSec), speedMph: num(r.fastestLapSpeedMph), lap: r.fastestLapNumber }
+          : null,
+      dataStatus: Object.fromEntries(r.dataStatuses.map((d) => [d.category, d.status])) as Partial<Record<DataCategory, DataStatus>>,
+    };
+}
+
+function toEntryInput(e: EntryRow): EntryInput {
+  return {
+      id: e.id,
+      raceId: e.raceId,
+      driverId: e.driverId,
+      teamId: e.teamId,
+      carNumber: e.carNumber,
+      manufacturerId: e.manufacturerId,
+      outcome: e.entryOutcome as Outcome,
+      qualifyingPosition: e.qualifyingPosition,
+      qualifyingSpeedMph: num(e.qualifyingSpeedMph),
+      startPosition: e.startPosition,
+      finishPosition: e.finishPosition,
+      lapsCompleted: e.lapsCompleted,
+      lapsLed: e.lapsLed,
+      prizeMoney: num(e.prizeMoney),
+      pointsEligible: e.pointsEligible,
+    };
+}
+
+/** The universe clock decides which races have "happened" and may count. */
+async function universeCutoff(client: Client) {
+  const u = await client.universeSetting.findUnique({ where: { id: 1 } });
+  const currentDate = u?.currentDate ?? new Date();
+  return { currentDate, currentYear: currentDate.getUTCFullYear() };
+}
+
+export async function loadEngineInput(client: Client): Promise<EngineInput | null> {
+  const series = await client.series.findFirst({ where: { isPremier: true }, orderBy: { sortOrder: "asc" } });
+  if (!series) return null;
+  const { currentDate, currentYear } = await universeCutoff(client);
+  const seasons = await client.season.findMany({
+    where: { seriesId: series.id, year: { lte: currentYear } },
+    include: { driverPointsSystem: true, ownerPointsSystem: true, pointsAdjustments: { orderBy: { id: "asc" } } },
+    orderBy: { year: "asc" },
+  });
+  const seasonIds = seasons.map((s) => s.id);
+  const races = await client.race.findMany({
+    where: {
+      seasonId: { in: seasonIds },
+      OR: [{ resultsState: "PUBLISHED" }, { status: "CANCELLED" }],
+    },
+    include: RACE_INCLUDE,
+    orderBy: { id: "asc" },
+  });
+  // A race counts once the universe clock has passed it. Undated races count
+  // when their season is already over.
+  const happened = races.filter((r) => (r.date ? r.date.getTime() <= currentDate.getTime() : r.season.year < currentYear));
+  const raceIds = happened.filter((r) => r.resultsState === "PUBLISHED").map((r) => r.id);
+  const entries = await client.raceEntry.findMany({ where: { raceId: { in: raceIds } }, orderBy: { id: "asc" } });
+  return {
+    seriesId: series.id,
+    seasons: seasons.map((s) => ({
+      id: s.id,
+      year: s.year,
+      seriesId: s.seriesId,
+      complete: s.status === "COMPLETE",
+      driverRules: rules(s.driverPointsSystem),
+      ownerRules: rules(s.ownerPointsSystem),
+      adjustments: s.pointsAdjustments.map((a) => ({
+        id: a.id,
+        championship: a.championship,
+        personId: a.personId,
+        teamId: a.teamId,
+        carNumber: a.carNumber,
+        raceId: a.raceId,
+        delta: a.delta,
+        reason: a.reason,
+      })),
+    })),
+    races: happened.map(toRaceInput),
+    entries: entries.map(toEntryInput),
+  };
+}
+
+export function checksum(input: EngineInput | null) {
+  return createHash("sha256").update(JSON.stringify(input)).digest("hex");
+}
+
+const EMPTY: EngineOutput = { entryStats: [], raceStats: [], standings: [], statLines: [], eventAggregates: [], records: [] };
+
+export function compute(input: EngineInput | null): EngineOutput {
+  return input ? computeAll(input) : EMPTY;
+}
+
+const jsonReq = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
+const json = (v: unknown) => (v === null || v === undefined ? Prisma.DbNull : (JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue));
+
+/** Engine output → exact rows for the derived tables (also used by verify). */
+export function toRows(o: EngineOutput) {
+  return {
+    entryStat: o.entryStats.map((e) => ({ ...e, pointsDetail: json(e.pointsDetail) })),
+    raceStat: o.raceStats.map((r) => ({ ...r, completeness: jsonReq(r.completeness), issues: jsonReq(r.issues) })),
+    standingsRow: o.standings,
+    statLine: o.statLines.map((l) => ({ ...l, extra: jsonReq(l.extra) })),
+    eventAggregate: o.eventAggregates.map((e) => ({ ...e, extra: jsonReq(e.extra) })),
+    recordEntry: o.records.map((r) => ({ ...r, detail: json(r.detail) })),
+  };
+}
+
+const DERIVED = ["entryStat", "raceStat", "standingsRow", "statLine", "eventAggregate", "recordEntry"] as const;
+
+async function chunked<T>(rows: T[], fn: (chunk: T[]) => Promise<unknown>) {
+  for (let i = 0; i < rows.length; i += 1000) await fn(rows.slice(i, i + 1000));
+}
+
+/**
+ * Recompute everything and replace the derived tables inside `tx`. Callers
+ * pass the transaction that made the data change, so the change and its
+ * statistics commit (or roll back) together.
+ */
+export async function rebuildStats(tx: Tx, trigger: string) {
+  // Serialise rebuilds: a second one waits for the first to commit.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(7240192)`;
+  const started = Date.now();
+  const input = await loadEngineInput(tx);
+  const output = compute(input);
+  const rows = toRows(output);
+  for (const t of DERIVED) await (tx[t] as unknown as { deleteMany: (a: object) => Promise<unknown> }).deleteMany({});
+  await chunked(rows.entryStat, (data) => tx.entryStat.createMany({ data }));
+  await chunked(rows.raceStat, (data) => tx.raceStat.createMany({ data }));
+  await chunked(rows.standingsRow, (data) => tx.standingsRow.createMany({ data }));
+  await chunked(rows.statLine, (data) => tx.statLine.createMany({ data }));
+  await chunked(rows.eventAggregate, (data) => tx.eventAggregate.createMany({ data }));
+  await chunked(rows.recordEntry, (data) => tx.recordEntry.createMany({ data }));
+  const summary = {
+    races: input?.races.length ?? 0,
+    entries: input?.entries.length ?? 0,
+    statLines: rows.statLine.length,
+    standings: rows.standingsRow.length,
+    records: rows.recordEntry.length,
+    ms: Date.now() - started,
+  };
+  await tx.statsRun.create({
+    data: { status: "SUCCEEDED", trigger: trigger.slice(0, 200), engineVersion: ENGINE_VERSION, inputChecksum: checksum(input), finishedAt: new Date(), summary },
+  });
+  return summary;
+}
+
+/** Long enough for a full rebuild of ~44 seasons. */
+export const REBUILD_TX_OPTIONS = { timeout: 300_000, maxWait: 30_000 } as const;
+
+// ───────────── verify ─────────────
+
+type Row = Record<string, unknown>;
+
+function normalize(v: unknown): unknown {
+  if (v instanceof Prisma.Decimal) return Number(v);
+  if (v instanceof Date) return v.toISOString();
+  if (Array.isArray(v)) return v.map(normalize);
+  if (v && typeof v === "object") {
+    const out: Row = {};
+    for (const k of Object.keys(v).sort()) {
+      const x = (v as Row)[k];
+      if (x !== undefined) out[k] = normalize(x);
+    }
+    return out;
+  }
+  return v;
+}
+
+const KEYS: Record<(typeof DERIVED)[number], (r: Row) => string> = {
+  entryStat: (r) => String(r.entryId),
+  raceStat: (r) => String(r.raceId),
+  standingsRow: (r) => `${r.seasonId}|${r.championship}|${r.round}|${r.subjectKey}`,
+  statLine: (r) => String(r.key),
+  eventAggregate: (r) => String(r.key),
+  recordEntry: (r) => `${r.recordKey}|${r.period}|${r.trackId}|${r.layoutId}|${r.subjectType}|${r.subjectId}|${r.raceId}|${r.seasonId}`,
+};
+
+export interface Discrepancy {
+  table: string;
+  key: string;
+  kind: "missing" | "unexpected" | "changed";
+  fields?: { field: string; stored: unknown; expected: unknown }[];
+}
+
+/**
+ * Recompute in memory and compare with what is stored. Read-only.
+ */
+export async function verifyStats(client: Db) {
+  const input = await loadEngineInput(client);
+  const fresh = toRows(compute(input));
+  const lastRun = await client.statsRun.findFirst({ where: { status: "SUCCEEDED" }, orderBy: { startedAt: "desc" } });
+  const discrepancies: Discrepancy[] = [];
+  const counts: Record<string, { stored: number; expected: number }> = {};
+  for (const table of DERIVED) {
+    const stored = (await (client[table] as unknown as { findMany: () => Promise<Row[]> }).findMany()).map((r) => {
+      const { id: _id, ...rest } = r;
+      void _id;
+      return normalize(rest) as Row;
+    });
+    const expected = (fresh[table] as Row[]).map((r) => normalize(JSON.parse(JSON.stringify(r, (_k, v) => (v === Prisma.DbNull ? null : v)))) as Row);
+    counts[table] = { stored: stored.length, expected: expected.length };
+    const key = KEYS[table];
+    const s = new Map(stored.map((r) => [key(r), r]));
+    const e = new Map(expected.map((r) => [key(r), r]));
+    for (const [k, exp] of e) {
+      const got = s.get(k);
+      if (!got) {
+        discrepancies.push({ table, key: k, kind: "missing" });
+        continue;
+      }
+      const fields = Object.keys(exp)
+        .filter((f) => JSON.stringify(got[f] ?? null) !== JSON.stringify(exp[f] ?? null))
+        .map((f) => ({ field: f, stored: got[f] ?? null, expected: exp[f] ?? null }));
+      if (fields.length) discrepancies.push({ table, key: k, kind: "changed", fields });
+    }
+    for (const k of s.keys()) if (!e.has(k)) discrepancies.push({ table, key: k, kind: "unexpected" });
+  }
+  return {
+    ok: discrepancies.length === 0 && !!lastRun,
+    engineVersion: ENGINE_VERSION,
+    lastRun: lastRun ? { at: lastRun.startedAt, engineVersion: lastRun.engineVersion, checksum: lastRun.inputChecksum, trigger: lastRun.trigger } : null,
+    inputChecksum: checksum(input),
+    staleVersion: lastRun ? lastRun.engineVersion !== ENGINE_VERSION : false,
+    counts,
+    discrepancies,
+  };
+}
+
+// ───────────── single race (admin preview and publish validation) ─────────────
+
+/**
+ * Analyse one race exactly as the engine would if it were published:
+ * validation issues, completeness and the points each entry would earn.
+ * Used by the results grid (points preview) and by publishing.
+ */
+export async function analyzeOneRace(client: Client, raceId: string) {
+  const r = await client.race.findUnique({
+    where: { id: raceId },
+    include: { ...RACE_INCLUDE, season: { select: { year: true, driverPointsSystem: true, ownerPointsSystem: true } } },
+  });
+  if (!r) return null;
+  const entries = (await client.raceEntry.findMany({ where: { raceId }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }] })).map(toEntryInput);
+  const raceInput = { ...toRaceInput(r as unknown as RaceRow), published: true };
+  const analysis = analyzeRace(raceInput, entries, r.seasonId);
+  const driverRules = raceInput.pointsRulesOverride ?? rules(r.season.driverPointsSystem);
+  const ownerRules = raceInput.pointsRulesOverride ?? rules(r.season.ownerPointsSystem) ?? driverRules;
+  const pointsRace = r.countsForPoints && r.round !== null;
+  const points = new Map<string, { driver: number | null; owner: number | null; applicable: boolean }>();
+  for (const e of entries) {
+    const f = analysis.facts.get(e.id)!;
+    if (!pointsRace || !f.isStart || !e.pointsEligible) {
+      points.set(e.id, { driver: null, owner: null, applicable: false });
+      continue;
+    }
+    const ctx = {
+      finishPosition: e.finishPosition,
+      qualifyingPosition: e.qualifyingPosition,
+      lapsCompleted: e.lapsCompleted,
+      lapsLed: f.lapsLed,
+      isWin: f.isOfficialWinner,
+      isPole: f.isPole,
+      ledMostLaps: f.ledMostLaps,
+      scheduledDistanceMiles: raceInput.scheduledDistanceMiles,
+      actualDistanceMiles: raceInput.actualDistanceMiles,
+    };
+    points.set(e.id, {
+      applicable: true,
+      driver: driverRules ? scoreEntry(driverRules, ctx, { disqualified: f.isDq }).total : null,
+      owner: ownerRules ? scoreEntry(ownerRules, ctx, { disqualified: f.isDq }).total : null,
+    });
+  }
+  return { analysis, points, hasPointsSystem: !!driverRules, pointsRace };
+}

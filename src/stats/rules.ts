@@ -188,3 +188,36 @@ export function scoreEntry(rules: PointsRules, ctx: PointsContext, opts: { disqu
 }
 
 export type { Tiebreaker };
+
+const list = (ns: number[]) => (ns.length > 8 ? `${ns.slice(0, 8).join(", ")} … (${ns.length} positions)` : ns.join(", "));
+
+/** Plain-English description of a points system, for admin and public pages. */
+export function describeRules(r: PointsRules): string[] {
+  const out = r.components.map((c): string => {
+    switch (c.type) {
+      case "POSITION_TABLE":
+        return `By finishing position: ${list(c.positions)}${c.beyondTable ? `; ${c.beyondTable} for each position beyond` : ""}.`;
+      case "DISTANCE_BANDS":
+        return `By finishing position, scaled by ${c.basis === "ACTUAL" ? "distance actually run" : "scheduled distance"}: ${c.bands
+          .map((b) => `${b.minMiles}${b.maxMiles === null ? "+" : `–${b.maxMiles}`} mi → winner ${b.positions[0]}`)
+          .join("; ")}.`;
+      case "LAPS_COMPLETED":
+        return `${c.perLap} point${c.perLap === 1 ? "" : "s"} per lap completed.`;
+      case "START_BONUS":
+        return `${c.points} points for starting.`;
+      case "WIN_BONUS":
+        return `${c.points}-point bonus for the winner.`;
+      case "LED_LAP_BONUS":
+        return `${c.points}-point bonus for leading a lap.`;
+      case "MOST_LAPS_LED_BONUS":
+        return `${c.points}-point bonus for leading the most laps.`;
+      case "POLE_BONUS":
+        return `${c.points}-point bonus for the pole winner.`;
+      case "QUALIFYING_TABLE":
+        return `By qualifying position: ${list(c.positions)}.`;
+    }
+  });
+  if (r.disqualifiedEarnPoints) out.push("Disqualified cars keep points for their classified position.");
+  if (r.rounding !== "NONE") out.push(r.rounding === "ROUND" ? "Totals rounded to the nearest point." : "Totals rounded down.");
+  return out;
+}

@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
-import { Card, EmptyRow, PageHeader, SavedNotice } from "@/components/admin/ui";
+import { Card, PageHeader, SavedNotice } from "@/components/admin/ui";
 import { db } from "@/lib/db";
-import { ordinal } from "@/lib/format";
-import { positionTableRulesSchema } from "@/lib/validation/points";
+import { describeRules, normalizeRules } from "@/stats/rules";
 import { deletePointsSystemAction, updatePointsSystemAction } from "../actions";
 import { PointsSystemForm } from "../PointsSystemForm";
 
@@ -19,7 +18,12 @@ export default async function EditPointsSystemPage({ params, searchParams }: { p
     },
   });
   if (!system) notFound();
-  const rules = positionTableRulesSchema.safeParse(system.rules);
+  let summary: string[] = [];
+  try {
+    summary = describeRules(normalizeRules(system.kind, system.rules));
+  } catch {
+    summary = ["These stored rules are invalid. Re-save the form to repair them."];
+  }
   return (
     <>
       <PageHeader
@@ -43,20 +47,13 @@ export default async function EditPointsSystemPage({ params, searchParams }: { p
               {system.driverSeasons.length + system.ownerSeasons.length === 0 && <li className="text-ink-3">Not assigned to any season.</li>}
             </ul>
           </Card>
-          {rules.success && (
-            <Card title="Table Preview">
-              <table className="agate">
-                <thead><tr><th>Pos.</th><th className="r">Pts</th></tr></thead>
-                <tbody>
-                  {rules.data.positions.length === 0 && <EmptyRow cols={2}>Empty</EmptyRow>}
-                  {rules.data.positions.map((p, i) => (
-                    <tr key={i}><td>{ordinal(i + 1)}</td><td className="r">{p}</td></tr>
-                  ))}
-                  <tr><td className="text-ink-3">Beyond</td><td className="r">{rules.data.beyondTable}</td></tr>
-                </tbody>
-              </table>
-            </Card>
-          )}
+          <Card title="How Points Are Earned">
+            <ul className="text-sm space-y-1 list-disc pl-4">
+              {summary.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </Card>
         </div>
       </div>
     </>

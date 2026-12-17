@@ -233,3 +233,59 @@
     font-size: 0.78rem;
   }
 }
+
+/* ── Admin results grid (spreadsheet-style) ── */
+@layer components {
+  .results-grid {
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    min-width: 100%;
+  }
+  .results-grid th {
+    position: sticky;
+    top: 0;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: left;
+    padding: 0.25rem 0.3rem;
+    white-space: nowrap;
+  }
+  .results-grid td {
+    border-bottom: 1px solid var(--color-rule);
+    padding: 0.1rem 0.15rem;
+    vertical-align: top;
+  }
+  .grid-cell {
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 0.15rem 0.25rem;
+    font: inherit;
+  }
+  .grid-cell:hover {
+    border-color: var(--color-rule);
+  }
+  .grid-cell:focus {
+    border-color: var(--color-ink);
+    background: #fffdf8;
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-gold-2);
+  }
+  .grid-cell:disabled {
+    color: var(--color-ink-3);
+    background: repeating-linear-gradient(45deg, transparent 0 4px, rgb(0 0 0 / 0.04) 4px 8px);
+  }
+  .grid-cell[aria-invalid="true"] {
+    border-color: var(--color-red);
+    background: rgb(200 16 46 / 0.08);
+  }
+  .grid-btn {
+    padding: 0 0.3rem;
+    color: var(--color-ink-3);
+  }
+  .grid-btn:hover {
+    color: var(--color-ink);
+  }
+}

@@ -16,6 +16,7 @@ export async function updateUniverse(actor: Actor, input: z.infer<typeof univers
       else await log.created("UniverseSetting", after);
       return after;
     },
-    { reason },
+    // The clock decides which races count, so moving it recalculates everything.
+    { reason, rebuildStats: true },
   );
 }

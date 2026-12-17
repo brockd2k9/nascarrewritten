@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
+import { REBUILD_TX_OPTIONS, rebuildStats } from "@/stats/db";
 
 /**
  * Every write in the system goes through `audited`. It opens one database
@@ -33,7 +34,12 @@ export type EntityType =
   | "CarModel"
   | "ContentDocument"
   | "ContentRevision"
-  | "DivergenceNote";
+  | "DivergenceNote"
+  | "WeatherDelay"
+  | "Caution"
+  | "RedFlag"
+  | "LeadSegment"
+  | "RaceDataStatus";
 
 export interface Actor {
   id: string;
@@ -53,6 +59,12 @@ export interface ChangeLog {
 export interface AuditOptions {
   /** Why the change was made (shown in history; required for some operations). */
   reason?: string | null;
+  /**
+   * Recalculate all derived statistics inside the same transaction, after
+   * the change. Pass a function to decide once the change is made (e.g. only
+   * when the race's results are published).
+   */
+  rebuildStats?: boolean | ((tx: Tx) => Promise<boolean>);
 }
 
 export async function audited<T>(
@@ -102,9 +114,14 @@ export async function audited<T>(
       };
       const result = await fn(tx, log);
       // A change set with no records (e.g. an edit that changed nothing) is noise.
-      if (count === 0) await tx.changeSet.delete({ where: { id: changeSet.id } });
+      if (count === 0) {
+        await tx.changeSet.delete({ where: { id: changeSet.id } });
+        return result;
+      }
+      const rebuild = typeof options.rebuildStats === "function" ? await options.rebuildStats(tx) : !!options.rebuildStats;
+      if (rebuild) await rebuildStats(tx, `ChangeSet ${changeSet.id}: ${summary}`);
       return result;
-    });
+    }, options.rebuildStats ? REBUILD_TX_OPTIONS : undefined);
   } catch (e) {
     throw translatePrismaError(e);
   }

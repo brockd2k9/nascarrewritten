@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EmptyRow, PageHeader } from "@/components/admin/ui";
 import { db } from "@/lib/db";
-import { positionTableRulesSchema } from "@/lib/validation/points";
+import { describeRules, normalizeRules } from "@/stats/rules";
 
 export const metadata = { title: "Points Systems" };
 
@@ -18,16 +18,20 @@ export default async function PointsSystemsList() {
         overridden for a single race). Points systems are data — create one per historical scoring era.
       </p>
       <table className="agate">
-        <thead><tr><th>Name</th><th>Winner</th><th>Positions</th><th className="r">Seasons</th><th className="r">Race overrides</th></tr></thead>
+        <thead><tr><th>Name</th><th>Rules</th><th className="r">Seasons</th><th className="r">Race overrides</th></tr></thead>
         <tbody>
-          {systems.length === 0 && <EmptyRow cols={5}>No points systems yet.</EmptyRow>}
+          {systems.length === 0 && <EmptyRow cols={4}>No points systems yet.</EmptyRow>}
           {systems.map((s) => {
-            const r = positionTableRulesSchema.safeParse(s.rules);
+            let summary: string;
+            try {
+              summary = describeRules(normalizeRules(s.kind, s.rules)).join(" ");
+            } catch {
+              summary = "Invalid rules — open and re-save.";
+            }
             return (
               <tr key={s.id}>
                 <td><Link className="link font-semibold" href={`/admin/points-systems/${s.id}`}>{s.name}</Link></td>
-                <td className="num">{r.success ? r.data.positions[0] : "invalid"}</td>
-                <td className="num">{r.success ? r.data.positions.length : "—"}</td>
+                <td className="text-xs text-ink-2 max-w-xl">{summary}</td>
                 <td className="r">{s._count.driverSeasons + s._count.ownerSeasons}</td>
                 <td className="r">{s._count.raceOverrides}</td>
               </tr>
