@@ -18,7 +18,8 @@
     "postinstall": "prisma generate",
     "test:e2e": "playwright test --trace off",
     "stats:rebuild": "tsx scripts/stats-rebuild.ts",
-    "stats:verify": "tsx scripts/stats-verify.ts"
+    "stats:verify": "tsx scripts/stats-verify.ts",
+    "test:db": "vitest run --config vitest.db.config.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

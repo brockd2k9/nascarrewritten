@@ -105,7 +105,7 @@ export default async function EditDocumentPage({
               {live && <div className="text-xs text-ink-3">Approved by {live.approvedBy?.name ?? "—"}</div>}
               {draft ? (
                 <div className="space-y-2 pt-2 border-t border-rule">
-                  <div>Draft saved {stamp(draft.updatedAt)} {draft.origin === "AI_ASSISTED" && <Pill tone="bad">AI-assisted</Pill>}</div>
+                  <div>Draft saved {stamp(draft.updatedAt)} {draft.origin === "AI_ASSISTED" && <Pill tone="bad">AI-assisted</Pill>}{draft.origin === "IMPORTED" && <Pill tone="warn">Imported</Pill>}</div>
                   <ActionButton
                     action={publishAction.bind(null, id, draft.id)}
                     label="Publish this draft"
@@ -156,7 +156,7 @@ export default async function EditDocumentPage({
                     <Pill tone={r.status === "PUBLISHED" ? "ok" : r.status === "REJECTED" ? "bad" : r.status === "SUPERSEDED" ? "muted" : "warn"}>
                       {humanize(r.status)}
                     </Pill>
-                    {r.origin === "AI_ASSISTED" && <Pill tone="bad">AI</Pill>}
+                    {r.origin === "AI_ASSISTED" && <Pill tone="bad">AI</Pill>}{r.origin === "IMPORTED" && <Pill tone="warn">Imported</Pill>}
                     <span className="text-xs text-ink-3">{stamp(r.createdAt)}</span>
                   </div>
                   <div className="text-xs text-ink-3">

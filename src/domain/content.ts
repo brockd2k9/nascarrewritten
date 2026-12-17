@@ -70,7 +70,7 @@ export async function saveDraft(
   documentId: string,
   input: z.infer<typeof revisionSchema>,
   /** Text that came from an AI-assisted revision keeps that origin (and its approval requirement). */
-  origin: "MANUAL" | "AI_ASSISTED" = "MANUAL",
+  origin: "MANUAL" | "AI_ASSISTED" | "IMPORTED" = "MANUAL",
 ) {
   return audited(actor, "Saved draft", async (tx, log) => {
     const latest = await tx.contentRevision.findFirst({

@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Don't let `next dev` write AGENTS.md files into the repository.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  // Historical data imports upload whole seasons as CSV/JSON files.
+  experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: "25mb" } },
 };
 
 export default nextConfig;

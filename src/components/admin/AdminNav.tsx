@@ -10,6 +10,7 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
     items: [
       { href: "/admin/seasons", label: "Seasons" },
       { href: "/admin/races", label: "Races" },
+      { href: "/admin/import", label: "Import Data" },
       { href: "/admin/points-systems", label: "Points Systems" },
       { href: "/admin/series", label: "Series" },
     ],

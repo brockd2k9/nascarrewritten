@@ -212,6 +212,7 @@ enum ContentKind {
 enum ContentOrigin {
   MANUAL
   AI_ASSISTED
+  IMPORTED
 }
 
 enum RevisionStatus {
@@ -1145,6 +1146,8 @@ model AdminUser {
   updatedAt         DateTime          @updatedAt
   sessions          AdminSession[]
   changeSets        ChangeSet[]
+  importBatches     ImportBatch[]     @relation("ImportCreator")
+  importApprovals   ImportBatch[]     @relation("ImportApprover")
   authoredRevisions ContentRevision[] @relation("RevisionAuthor")
   approvedRevisions ContentRevision[] @relation("RevisionApprover")
 }
@@ -1159,4 +1162,81 @@ model AdminSession {
   userAgent String?
 
   @@index([userId])
+}
+
+// ───────────────────────────── Historical data import ─────────────────────────────
+
+enum ImportStatus {
+  UPLOADED // files stored, nothing analysed yet
+  ANALYZED // dry run done; waiting for decisions / approval
+  COMMITTED // written to the archive
+  FAILED // the commit was attempted and rolled back
+  CANCELLED
+  ROLLED_BACK // committed, then reverted
+}
+
+enum ImportFormat {
+  CSV
+  JSON
+}
+
+/// One import: its files, the administrator's decisions, the dry-run report
+/// and, once approved, the ChangeSet that wrote it.
+model ImportBatch {
+  id                  String       @id @default(cuid())
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  createdById         String?
+  createdBy           AdminUser?   @relation("ImportCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  /// Import type id from the registry (season, results, drivers…), or "mixed".
+  type                String
+  label               String
+  status              ImportStatus @default(UPLOADED)
+  options             Json
+  /// { refs: { key: decision }, races: { key: "skip" | "update" } }
+  decisions           Json
+  /// Last dry-run report (counts, issues, references, race comparisons).
+  report              Json?
+  analyzedAt          DateTime?
+  reason              String?
+  approvedAt          DateTime?
+  approvedById        String?
+  approvedBy          AdminUser?   @relation("ImportApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  committedAt         DateTime?
+  changeSetId         String?
+  rollbackChangeSetId String?
+  rolledBackAt        DateTime?
+  createdCount        Int          @default(0)
+  updatedCount        Int          @default(0)
+  skippedCount        Int          @default(0)
+  rejectedCount       Int          @default(0)
+  errorCount          Int          @default(0)
+  warningCount        Int          @default(0)
+  /// NOT_NEEDED, SUCCEEDED, FAILED
+  statsStatus         String?
+  statsDetail         Json?
+  error               String?
+  files               ImportFile[]
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model ImportFile {
+  id        String       @id @default(cuid())
+  batchId   String
+  batch     ImportBatch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  filename  String
+  format    ImportFormat
+  /// Import type id this file holds.
+  type      String
+  content   String
+  /// Column headers as found (row-based types).
+  columns   Json?
+  /// { header: fieldKey | "" }.
+  mapping   Json?
+  rowCount  Int          @default(0)
+  sortOrder Int          @default(0)
+
+  @@index([batchId])
 }

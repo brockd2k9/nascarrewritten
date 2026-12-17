@@ -4,7 +4,7 @@ A historical statistics archive and encyclopedia for an alternate-history NASCAR
 universe that begins in 1948. The public site behaves as if it is early 1992:
 records are complete through the 1991 season.
 
-**Status: Phase 1 (foundation).** See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+**Status: Phases 1–3 complete** (foundation; results, statistics engine; historical data import). See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 for the approved architecture, data model, rules and roadmap.
 
 ## Running locally
@@ -66,6 +66,7 @@ npm run admin:create -- --email you@example.com --name "Your Name"
 | `npm run build` / `npm start` | Production build / server |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests (Vitest) |
+| `npm run test:db` | Database integration tests (import pipeline) on a throwaway `nascar_rewritten_unit_test` database — created and migrated automatically, wiped by every test file |
 | `npm run test:e2e` | End-to-end walkthrough (Playwright) — see below |
 | `npm run db:migrate` | Create/apply a migration after editing `prisma/schema.prisma` |
 | `npm run db:deploy` | Apply existing migrations |
@@ -124,6 +125,54 @@ each run).
 6. To correct a published race, edit it and give a reason; standings, records and
    every page update automatically and the change is kept in Change History. A
    locked season must be unlocked (with a reason) first.
+
+## Importing historical data
+
+**Admin → Import Data.** Nothing reaches the archive until you have reviewed a
+complete dry run and approved it.
+
+1. **Templates.** Download a CSV or JSON template for any of the 18 types
+   (full season, schedule, results, qualifying, drivers, teams, tracks,
+   manufacturers & models, seasons & points systems, standings to check, points
+   adjustments, cautions, red flags, weather & delays, lap leaders, fastest laps,
+   recaps / summaries / biographies, divergence notes). Each lists every
+   accepted column with example values. `e2e/fixtures/import/test-season-1987.json`
+   is a complete worked example (a fictional test season, not archive data).
+2. **Upload** one or more files. Several CSVs make one import (e.g. a season's
+   schedule + results + cautions + lap leaders); the type is detected from the
+   file name or chosen by you. A whole season is one JSON file.
+3. **Files & columns.** Headers are matched loosely (`Fin`, `Pos`, `Finish` all
+   work); correct the mapping where needed.
+4. **Match records.** Every driver, owner, team, track, configuration, make and
+   model is matched against the archive. Only certain matches are accepted
+   automatically (an `id:`/`slug:` pin, the exact full name or a recorded alias,
+   or the name written without the recorded middle name — each only when it is
+   the sole candidate and no birth year conflicts). Everything else
+   ("Dewie Hargrove", "Bob Allison", "Brisco Bros Racing", two spellings inside
+   one file) is shown with candidates and reasons for you to decide: *same as*,
+   *create new*, *keep name only*, or link by slug. Your decisions are remembered
+   as aliases.
+5. **Preview & approve.** The dry run performs the whole import in a
+   transaction that is always rolled back — including the statistics rebuild and
+   verification — and shows records created / updated / removed / skipped /
+   rejected, the statistics and championship impact, each race (new, identical,
+   or *compare archive → import* with every changed field), and errors
+   (blocking) vs warnings vs notes. An existing race that differs needs
+   *update* or *skip*; changing existing records needs a reason. Choose the
+   publishing workflow (publish results or keep them as drafts; content as
+   drafts or published; canon status for new records — *Unreviewed* by default,
+   because real-world data is not assumed to be Rewritten history).
+6. **Approve**: tick the confirmation and commit. The import runs again in one
+   recorded change set, statistics are rebuilt and verified, and the commit is
+   refused if anything differs from the preview or does not verify.
+7. **History** (bottom of the Import page): every import with date, files,
+   type, counts, errors/warnings, statistics status and administrator, a
+   downloadable error report (CSV), and **Roll back** for committed imports
+   (refused if later changes depend on them, or if the season is now locked).
+
+Population can go race by race or season by season, in any order; a race can
+be imported before its whole season exists (the season is created *in
+progress*). Locked seasons are never changed by an import.
 
 ## Data rules (short version)
 

@@ -184,6 +184,11 @@ Three groups of tables.
 - **DivergenceNote** + `canonStatus` (HISTORICAL / ALTERED / INVENTED / UNREVIEWED)
   on races, entries, people, teams, tracks: the admin-only alternate-history ledger.
 - **AdminUser**, **AdminSession**.
+- **ImportBatch** / **ImportFile** (Phase 3): one import — files (raw content,
+  type, column mapping), match decisions, publishing options, the stored dry-run
+  report, approval (who, when, reason), the committed ChangeSet, counts, statistics
+  status, and its rollback ChangeSet. `ContentOrigin.IMPORTED` marks text that
+  came from an import.
 
 ### 5.4 Derived statistics (written only by the engine)
 
@@ -361,13 +366,79 @@ mastheads, racing red and gold accents.
 | Compare / Search | `/compare`, `/search` (Phase 5) |
 | Admin | `/admin/...` |
 
-## 9. Roadmap
+## 9. Historical data import (Phase 3)
+
+All code is in `src/import/`. Every source is converted into one intermediate
+form, the **bundle** (`bundle.ts`, zod-validated): points systems, seasons,
+people, teams, tracks (with layouts), manufacturers (with models), races (with
+entries, qualifying, cautions with involved drivers, red flags, weather delays,
+lap-leader segments or totals, fastest lap, pole, data-completeness status,
+recap), adjustments, standings claims, content and divergence notes.
+
+| Module | Role |
+|---|---|
+| `csv.ts` | RFC-4180 parser (delimiter detection, quotes, BOM) and writer |
+| `registry.ts` | The 18 import types, declared once: fields, synonyms for auto-mapping, examples, and the row → bundle converter. The wizard, templates and field reference are generated from it. **A new source or format only needs a converter to a bundle.** |
+| `templates.ts` | CSV/JSON templates per type and the full-season template |
+| `names.ts`, `match.ts` | Name parsing ("Petty, Richard", suffixes, nicknames), diminutives, similarity; scored candidates for people, teams (current and historical names), tracks (with city), makes (aliases), models and layouts (valid years) |
+| `world.ts`, `load-world.ts` | A read-only snapshot of the archive the planner matches against |
+| `plan.ts` | **Pure** planning: race identity (round → name → date), references and decisions, within-import duplicates, historical-consistency checks (ages, founded/closed and opened/closed years, model years, layout validity) and validation |
+| `apply.ts` | Writes a plan through the audited layer; the **same code** runs for the dry run and the commit. Each race is written in a savepoint so one refused race does not abort the preview |
+| `service.ts` | Batches: upload, mapping, decisions, options, `analyzeBatch` (dry run), `approveBatch` (commit), `rollbackBatch`, error-report CSV |
+| `rollback.ts` | Generic reversal of a ChangeSet (newest first), refused when later changes touch the same records or the season is locked |
+
+**Dry run.** `analyzeBatch` runs `applyPlan` in a database transaction, then
+`rebuildStats`, `verifyStats`, champion comparison and printed-standings checks,
+and always throws to roll back; the report is stored on the batch. Published
+history is never modified by a preview.
+
+**Commit.** `approveBatch` requires explicit confirmation, a clean preview, all
+references decided, a skip/update decision for every differing existing race,
+and a reason when existing records change. It runs inside `audited()` (one
+ChangeSet), rebuilds statistics, verifies them in the same transaction, and
+compares the counts with the preview; any difference ("the archive changed since
+the preview"), error or verification failure rolls everything back and the batch
+is marked FAILED with the reason.
+
+**Matching rules.** Automatic only for an `id:`/`slug:` pin, a unique exact
+full-name/alias match, or the full name written without the recorded middle
+name when it is the sole candidate — and never with a conflicting birth year.
+Everything else is presented with scored candidates; nothing uncertain is merged.
+Decided spellings are stored as `PersonAlias`es.
+
+**Updates.** Incoming race fields replace only what the file gives; incoming
+lists (entries, cautions, red flags, delays, lead segments) replace the
+archived list unless identical; a blank incoming value never erases a known
+one. Existing people/teams/tracks named in entity files only have blanks filled
+(conflicts are kept and reported). Published content is never replaced: an
+import adds a draft revision.
+
+**Validation.** Errors block (duplicate races/entries/finishing positions,
+invalid references, dates outside the season or after the universe date, laps
+beyond the race distance, laps led beyond laps, invalid cautions/red flags,
+cancelled races with results, locked seasons, plus the engine's own race
+checks). Missing historical information, printed points or standings that
+differ from the engine, and historical inconsistencies are warnings — unknown
+stays `null`.
+
+**Continuity.** Canon status is taken from the file or the chosen default
+(*Unreviewed*); divergence notes import into the ledger; the dashboard's
+historical-vs-altered ratio counts imported records like any other.
+
+**Tests.** `src/import/import.test.ts` (pure: CSV, names, matching, mapping,
+templates, planning) and `src/import/import.dbtest.ts` (`npm run test:db`, on
+the isolated `nascar_rewritten_unit_test` database: full-season import, preview
+isolation, commit + verify, re-import, conflicts, matching decisions, invalid
+data, missing information, locked seasons, divergence, rollback).
+`e2e/phase3.spec.ts` drives the wizard end to end.
+
+## 10. Roadmap
 
 | Phase | Scope |
 |---|---|
 | 1 | Foundation: scaffold, full canonical schema + migrations, audited write layer, auth, design system, navigation, data-driven homepage, admin dashboard with management of series, seasons, points systems, tracks, people, teams, manufacturers, races, content (recap/summary/bio editor), divergence notes and change history. |
 | 2 | **Done.** Results grid, race-day editors (weather, delays, cautions, red flags, pole, fastest lap, completeness), composite points systems, adjustments, statistics engine with derived tables, automatic recalculation, rebuild/verify, standings, record book, statistics on race, season, driver, track, team and manufacturer pages, hand-verified engine tests. |
-| 3 | CSV/JSON import: templates, mapping, validation, name resolution, dry-run impact. |
+| 3 | **Done.** CSV/JSON import of every record type and whole seasons: templates, column mapping, entity matching with manual confirmation, validation (errors vs warnings), full dry run with statistics impact, conflict comparison and skip/update decisions, approval with reason, audited commit with rebuild + verification, import history, error reports, rollback. |
 | 4 | Full driver/team/manufacturer/track pages, live statistic tokens in prose, articles, AI-assisted drafting with mandatory approval. |
 | 5 | Record progression, full-text search, driver comparison. |
 | 6 | Continuity tooling: draft ChangeSets, shadow impact diffs, rollback UI, integrity report, stale-prose flags. |

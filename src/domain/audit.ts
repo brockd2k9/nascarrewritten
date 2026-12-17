@@ -51,6 +51,8 @@ export function snapshot(row: unknown): Prisma.InputJsonValue {
 }
 
 export interface ChangeLog {
+  /** The ChangeSet these records belong to. */
+  changeSetId: string;
   created(type: EntityType, row: { id: string | number }): Promise<void>;
   updated(type: EntityType, before: { id: string | number }, after: { id: string | number }): Promise<void>;
   deleted(type: EntityType, before: { id: string | number }): Promise<void>;
@@ -65,6 +67,10 @@ export interface AuditOptions {
    * when the race's results are published).
    */
   rebuildStats?: boolean | ((tx: Tx) => Promise<boolean>);
+  /** Runs after the rebuild, still inside the transaction (e.g. verification). Throw to roll everything back. */
+  afterRebuild?: (tx: Tx, changeSetId: string) => Promise<void>;
+  /** Keep an empty ChangeSet instead of deleting it. */
+  keepEmpty?: boolean;
 }
 
 export async function audited<T>(
@@ -105,6 +111,7 @@ export async function audited<T>(
         });
       };
       const log: ChangeLog = {
+        changeSetId: changeSet.id,
         created: (type, row) => record(type, row.id, "CREATE", null, row),
         updated: async (type, before, after) => {
           if (JSON.stringify(snapshot(before)) === JSON.stringify(snapshot(after))) return;
@@ -114,12 +121,13 @@ export async function audited<T>(
       };
       const result = await fn(tx, log);
       // A change set with no records (e.g. an edit that changed nothing) is noise.
-      if (count === 0) {
+      if (count === 0 && !options.keepEmpty) {
         await tx.changeSet.delete({ where: { id: changeSet.id } });
         return result;
       }
       const rebuild = typeof options.rebuildStats === "function" ? await options.rebuildStats(tx) : !!options.rebuildStats;
       if (rebuild) await rebuildStats(tx, `ChangeSet ${changeSet.id}: ${summary}`);
+      if (options.afterRebuild) await options.afterRebuild(tx, changeSet.id);
       return result;
     }, options.rebuildStats ? REBUILD_TX_OPTIONS : undefined);
   } catch (e) {

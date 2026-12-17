@@ -1,0 +1,673 @@
+{
+  "format": "nascar-rewritten-import",
+  "version": 1,
+  "pointsSystems": [
+    {
+      "name": "1987 Test Points",
+      "positions": [
+        175,
+        170,
+        165,
+        160,
+        155,
+        150
+      ],
+      "ledLapBonus": 5,
+      "mostLapsLedBonus": 5,
+      "tiebreakers": [
+        "MOST_WINS",
+        "BEST_FINISH_COUNTBACK"
+      ]
+    }
+  ],
+  "seasons": [
+    {
+      "year": 1987,
+      "status": "COMPLETE",
+      "driverPointsSystem": "1987 Test Points",
+      "ownerPointsSystem": "1987 Test Points",
+      "scheduledRaceCount": 3,
+      "canonStatus": "INVENTED",
+      "summaryTitle": "1987: Brisco by five",
+      "summary": "Alton Brisco edged Dewey Hargrove by five points in a three-race test season."
+    }
+  ],
+  "people": [
+    {
+      "name": "Alton Brisco",
+      "birth": "1950-04-11",
+      "hometown": "Pinecrest, N.C.",
+      "roles": [
+        "DRIVER"
+      ],
+      "canonStatus": "INVENTED",
+      "aliases": [
+        "A. J. Brisco"
+      ],
+      "biography": "Alton Brisco is an invented driver used to test the import system."
+    },
+    {
+      "name": "Dewey Hargrove",
+      "birth": "1948",
+      "hometown": "Harbor Point, S.C.",
+      "roles": [
+        "DRIVER",
+        "OWNER"
+      ],
+      "canonStatus": "INVENTED"
+    },
+    {
+      "name": "Lyle Penwright",
+      "birth": "1955-09",
+      "canonStatus": "INVENTED"
+    },
+    {
+      "name": "Cass Tolliver",
+      "birth": "1952",
+      "canonStatus": "INVENTED"
+    },
+    {
+      "name": "Rory Vantreese",
+      "birth": "1958",
+      "canonStatus": "INVENTED"
+    },
+    {
+      "name": "Emmett Sorrell",
+      "birth": "1945",
+      "canonStatus": "INVENTED"
+    }
+  ],
+  "teams": [
+    {
+      "name": "Brisco Brothers Racing",
+      "foundedYear": 1979,
+      "baseLocation": "Pinecrest, N.C.",
+      "canonStatus": "INVENTED"
+    },
+    {
+      "name": "Hargrove Motorsports",
+      "foundedYear": 1975,
+      "owner": "Dewey Hargrove",
+      "canonStatus": "INVENTED"
+    },
+    {
+      "name": "Coastal Speed Shop",
+      "foundedYear": 1984,
+      "canonStatus": "INVENTED"
+    }
+  ],
+  "tracks": [
+    {
+      "name": "Pinecrest Speedway",
+      "city": "Pinecrest",
+      "state": "NC",
+      "openedYear": 1960,
+      "canonStatus": "INVENTED",
+      "layouts": [
+        {
+          "name": "Half-mile oval",
+          "lengthMiles": 0.5,
+          "surface": "PAVED",
+          "shape": "OVAL",
+          "validFrom": 1960
+        }
+      ]
+    },
+    {
+      "name": "Harbor Point Raceway",
+      "city": "Harbor Point",
+      "state": "SC",
+      "openedYear": 1971,
+      "canonStatus": "INVENTED",
+      "layouts": [
+        {
+          "name": "Mile oval",
+          "lengthMiles": 1,
+          "surface": "PAVED",
+          "shape": "OVAL",
+          "validFrom": 1971
+        }
+      ]
+    }
+  ],
+  "manufacturers": [
+    {
+      "name": "Chevrolet",
+      "models": [
+        {
+          "name": "Monte Carlo"
+        }
+      ]
+    },
+    {
+      "name": "Ford",
+      "models": [
+        {
+          "name": "Thunderbird"
+        }
+      ]
+    }
+  ],
+  "races": [
+    {
+      "season": 1987,
+      "round": 1,
+      "name": "Brisco 200",
+      "date": "1987-03-08",
+      "track": "Pinecrest Speedway",
+      "status": "COMPLETED",
+      "canonStatus": "INVENTED",
+      "scheduledLaps": 200,
+      "actualLaps": 200,
+      "scheduledDistanceMiles": 100,
+      "actualDistanceMiles": 100,
+      "averageSpeedMph": 71.5,
+      "attendance": 12000,
+      "cautions": 3,
+      "cautionLaps": 14,
+      "leaders": 3,
+      "leadChanges": 3,
+      "weatherOutcome": "AS_SCHEDULED",
+      "weather": "Sunny",
+      "temperatureF": 72,
+      "fastestLapDriver": "Dewey Hargrove",
+      "fastestLapTimeSec": 18.9,
+      "fastestLapNumber": 77,
+      "recapTitle": "Brisco wins the opener",
+      "recap": "Alton Brisco led 120 laps to win the Brisco 200.",
+      "entries": [
+        {
+          "finish": 1,
+          "start": 2,
+          "carNumber": "12",
+          "driver": "Alton Brisco",
+          "team": "Brisco Brothers Racing",
+          "make": "Chevrolet",
+          "model": "Monte Carlo",
+          "laps": 200,
+          "lapsLed": 120,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 5000,
+          "points": 185
+        },
+        {
+          "finish": 2,
+          "start": 1,
+          "carNumber": "4",
+          "driver": "Dewey Hargrove",
+          "team": "Hargrove Motorsports",
+          "make": "Ford",
+          "model": "Thunderbird",
+          "laps": 200,
+          "lapsLed": 60,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 3000,
+          "points": 175
+        },
+        {
+          "finish": 3,
+          "start": 3,
+          "carNumber": "27",
+          "driver": "Lyle Penwright",
+          "team": "Coastal Speed Shop",
+          "make": "Chevy",
+          "model": "Monte Carlo",
+          "laps": 199,
+          "lapsLed": 20,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 2000,
+          "points": 170
+        },
+        {
+          "finish": 4,
+          "start": 4,
+          "carNumber": "9",
+          "driver": "Cass Tolliver",
+          "team": "Coastal Speed Shop",
+          "make": "Ford",
+          "model": "Thunderbird",
+          "laps": 198,
+          "lapsLed": 0,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 1500,
+          "points": 160
+        },
+        {
+          "finish": 5,
+          "start": 5,
+          "carNumber": "55",
+          "driver": "Rory Vantreese",
+          "team": "Brisco Brothers Racing",
+          "make": "Chevrolet",
+          "model": "Monte Carlo",
+          "laps": 150,
+          "lapsLed": 0,
+          "status": "DNF",
+          "reason": "Engine",
+          "prizeMoney": 1000,
+          "points": 155
+        },
+        {
+          "finish": 6,
+          "start": 6,
+          "carNumber": "7",
+          "driver": "Emmett Sorrell",
+          "team": "Hargrove Motorsports",
+          "make": "Ford",
+          "model": "Thunderbird",
+          "laps": 80,
+          "lapsLed": 0,
+          "status": "DNF",
+          "reason": "Accident",
+          "prizeMoney": 800,
+          "points": 150
+        }
+      ],
+      "lapLeaders": [
+        {
+          "driver": "Alton Brisco",
+          "fromLap": 1,
+          "toLap": 50
+        },
+        {
+          "driver": "Dewey Hargrove",
+          "fromLap": 51,
+          "toLap": 110
+        },
+        {
+          "driver": "Lyle Penwright",
+          "fromLap": 111,
+          "toLap": 130
+        },
+        {
+          "driver": "Alton Brisco",
+          "fromLap": 131,
+          "toLap": 200
+        }
+      ],
+      "cautionList": [
+        {
+          "startLap": 40,
+          "greenLap": 45,
+          "reason": "Debris"
+        },
+        {
+          "startLap": 81,
+          "greenLap": 86,
+          "reason": "Accident",
+          "involved": [
+            "Emmett Sorrell"
+          ]
+        },
+        {
+          "startLap": 150,
+          "greenLap": 154,
+          "reason": "Engine",
+          "involved": [
+            "Rory Vantreese"
+          ]
+        }
+      ],
+      "dataStatus": {
+        "RESULTS": "VERIFIED"
+      }
+    },
+    {
+      "season": 1987,
+      "round": 2,
+      "name": "Harbor 300",
+      "date": "1987-04-12",
+      "track": "Harbor Point Raceway",
+      "status": "COMPLETED",
+      "canonStatus": "INVENTED",
+      "scheduledLaps": 300,
+      "actualLaps": 250,
+      "scheduledDistanceMiles": 300,
+      "actualDistanceMiles": 250,
+      "shortenedReason": "Rain",
+      "cautions": 2,
+      "cautionLaps": 13,
+      "leaders": 3,
+      "leadChanges": 3,
+      "weatherOutcome": "DELAYED_AND_SHORTENED",
+      "weather": "Showers",
+      "rain": true,
+      "weatherDelayCount": 1,
+      "weatherDelayMinutes": 30,
+      "fastestLapDriver": "Alton Brisco",
+      "fastestLapTimeSec": 31.2,
+      "fastestLapNumber": 12,
+      "entries": [
+        {
+          "finish": 1,
+          "start": 3,
+          "carNumber": "4",
+          "driver": "Dewey Hargrove",
+          "team": "Hargrove Motorsports",
+          "make": "Ford",
+          "model": "Thunderbird",
+          "laps": 250,
+          "lapsLed": 140,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 6000,
+          "points": 185
+        },
+        {
+          "finish": 2,
+          "start": 1,
+          "carNumber": "12",
+          "driver": "Alton Brisco",
+          "team": "Brisco Brothers Racing",
+          "make": "Chevrolet",
+          "model": "Monte Carlo",
+          "laps": 250,
+          "lapsLed": 90,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 4000,
+          "points": 175
+        },
+        {
+          "finish": 3,
+          "start": 2,
+          "carNumber": "9",
+          "driver": "Cass Tolliver",
+          "team": "Coastal Speed Shop",
+          "make": "Ford",
+          "model": "Thunderbird",
+          "laps": 249,
+          "lapsLed": 20,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 2500,
+          "points": 170
+        },
+        {
+          "finish": 4,
+          "start": 4,
+          "carNumber": "55",
+          "driver": "Rory Vantreese",
+          "team": "Brisco Brothers Racing",
+          "make": "Chevrolet",
+          "model": "Monte Carlo",
+          "laps": 248,
+          "lapsLed": 0,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 1800,
+          "points": 160
+        },
+        {
+          "finish": 5,
+          "start": 6,
+          "carNumber": "7",
+          "driver": "Emmett Sorrell",
+          "team": "Hargrove Motorsports",
+          "make": "Ford",
+          "model": "Thunderbird",
+          "laps": 240,
+          "lapsLed": 0,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 1200,
+          "points": 155
+        },
+        {
+          "finish": 6,
+          "start": 5,
+          "carNumber": "27",
+          "driver": "Lyle Penwright",
+          "team": "Coastal Speed Shop",
+          "make": "Chevy",
+          "model": "Monte Carlo",
+          "laps": 190,
+          "lapsLed": 0,
+          "status": "DNF",
+          "reason": "Overheating",
+          "prizeMoney": 900,
+          "points": 150
+        }
+      ],
+      "lapLeaders": [
+        {
+          "driver": "Alton Brisco",
+          "fromLap": 1,
+          "toLap": 90
+        },
+        {
+          "driver": "Dewey Hargrove",
+          "fromLap": 91,
+          "toLap": 200
+        },
+        {
+          "driver": "Cass Tolliver",
+          "fromLap": 201,
+          "toLap": 220
+        },
+        {
+          "driver": "Dewey Hargrove",
+          "fromLap": 221,
+          "toLap": 250
+        }
+      ],
+      "cautionList": [
+        {
+          "startLap": 100,
+          "greenLap": 108,
+          "reason": "Rain shower"
+        },
+        {
+          "startLap": 225,
+          "greenLap": 230,
+          "reason": "Debris"
+        }
+      ],
+      "redFlags": [
+        {
+          "lap": 101,
+          "durationMinutes": 45,
+          "reason": "Rain"
+        }
+      ],
+      "weatherDelays": [
+        {
+          "lap": 0,
+          "durationMinutes": 30,
+          "reason": "Start delayed by rain"
+        }
+      ]
+    },
+    {
+      "season": 1987,
+      "round": 3,
+      "name": "Pinecrest Finale 250",
+      "date": "1987-05-17",
+      "track": "Pinecrest Speedway",
+      "status": "COMPLETED",
+      "canonStatus": "INVENTED",
+      "scheduledLaps": 250,
+      "actualLaps": 250,
+      "scheduledDistanceMiles": 125,
+      "actualDistanceMiles": 125,
+      "cautions": 1,
+      "cautionLaps": 5,
+      "leaders": 3,
+      "leadChanges": 2,
+      "weatherOutcome": "AS_SCHEDULED",
+      "weather": "Overcast",
+      "entries": [
+        {
+          "finish": 1,
+          "start": 4,
+          "carNumber": "27",
+          "driver": "Lyle Penwright",
+          "team": "Coastal Speed Shop",
+          "make": "Chevy",
+          "model": "Monte Carlo",
+          "laps": 250,
+          "lapsLed": 100,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 7000,
+          "points": 185
+        },
+        {
+          "finish": 2,
+          "start": 1,
+          "carNumber": "12",
+          "driver": "Alton Brisco",
+          "team": "Brisco Brothers Racing",
+          "make": "Chevrolet",
+          "model": "Monte Carlo",
+          "laps": 250,
+          "lapsLed": 80,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 4500,
+          "points": 175
+        },
+        {
+          "finish": 3,
+          "start": 2,
+          "carNumber": "4",
+          "driver": "Dewey Hargrove",
+          "team": "Hargrove Motorsports",
+          "make": "Ford",
+          "model": "Thunderbird",
+          "laps": 250,
+          "lapsLed": 70,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 3000,
+          "points": 170
+        },
+        {
+          "finish": 4,
+          "start": 3,
+          "carNumber": "55",
+          "driver": "Rory Vantreese",
+          "team": "Brisco Brothers Racing",
+          "make": "Chevrolet",
+          "model": "Monte Carlo",
+          "laps": 249,
+          "lapsLed": 0,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 2000,
+          "points": 160
+        },
+        {
+          "finish": 5,
+          "start": 5,
+          "carNumber": "9",
+          "driver": "Cass Tolliver",
+          "team": "Coastal Speed Shop",
+          "make": "Ford",
+          "model": "Thunderbird",
+          "laps": 248,
+          "lapsLed": 0,
+          "status": "Running",
+          "reason": null,
+          "prizeMoney": 1500,
+          "points": 155
+        },
+        {
+          "finish": 6,
+          "start": 6,
+          "carNumber": "7",
+          "driver": "Emmett Sorrell",
+          "team": "Hargrove Motorsports",
+          "make": "Ford",
+          "model": "Thunderbird",
+          "laps": 170,
+          "lapsLed": 0,
+          "status": "DNF",
+          "reason": "Transmission",
+          "prizeMoney": 900,
+          "points": 150
+        }
+      ],
+      "lapLeaders": [
+        {
+          "driver": "Dewey Hargrove",
+          "fromLap": 1,
+          "toLap": 70
+        },
+        {
+          "driver": "Alton Brisco",
+          "fromLap": 71,
+          "toLap": 150
+        },
+        {
+          "driver": "Lyle Penwright",
+          "fromLap": 151,
+          "toLap": 250
+        }
+      ],
+      "cautionList": [
+        {
+          "startLap": 120,
+          "greenLap": 125,
+          "reason": "Debris"
+        }
+      ],
+      "redFlags": [
+        {
+          "lap": 180,
+          "durationMinutes": 12,
+          "reason": "Oil on track"
+        }
+      ]
+    }
+  ],
+  "standings": [
+    {
+      "season": 1987,
+      "championship": "DRIVER",
+      "position": 1,
+      "driver": "Alton Brisco",
+      "points": 535,
+      "wins": 1
+    },
+    {
+      "season": 1987,
+      "championship": "DRIVER",
+      "position": 2,
+      "driver": "Dewey Hargrove",
+      "points": 530,
+      "wins": 1
+    },
+    {
+      "season": 1987,
+      "championship": "DRIVER",
+      "position": 3,
+      "driver": "Lyle Penwright",
+      "points": 505,
+      "wins": 1
+    },
+    {
+      "season": 1987,
+      "championship": "DRIVER",
+      "position": 6,
+      "driver": "Emmett Sorrell",
+      "points": 455,
+      "wins": 0
+    }
+  ],
+  "divergenceNotes": [
+    {
+      "title": "The invented 1987 test season",
+      "year": 1987,
+      "entityType": "Race",
+      "entity": "1987 / 2",
+      "alternateOutcome": "A rain-shortened Harbor 300 won by Dewey Hargrove",
+      "rationale": "Test data for the import system",
+      "status": "INVENTED"
+    }
+  ]
+}
