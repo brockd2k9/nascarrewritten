@@ -2,7 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
-import { Markdown } from "@/components/ui/Markdown";
+import { ArticleHeadlines } from "@/components/public/ArticleHeadlines";
+import { EditorialDoc, PhotoGallery } from "@/components/public/EditorialDoc";
+import { TimelineList } from "@/components/public/TimelineList";
+import { loadTimeline } from "@/editorial/timeline";
+import { articlesInYear, photosFor } from "@/lib/queries/editorial";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Count, pts, Ref } from "@/components/ui/StatBits";
 import { Val } from "@/components/ui/Val";
@@ -94,6 +98,12 @@ export default async function SeasonPage({ params }: Props) {
       </div>
     );
 
+  const [seasonTimeline, seasonArticles, seasonPhotos] = await Promise.all([
+    loadTimeline(u, { yearFrom: year, yearTo: year, detail: 3 }),
+    articlesInYear(u, year),
+    photosFor(u, { seasonId: season.id }),
+  ]);
+
   return (
     <>
       <nav className="display text-sm tracking-wider flex justify-between mb-2 text-ink-3">
@@ -119,7 +129,7 @@ export default async function SeasonPage({ params }: Props) {
         <div className="space-y-8 min-w-0">
           {summary ? (
             <section>
-              <Markdown>{summary.body}</Markdown>
+              <EditorialDoc doc={summary} />
             </section>
           ) : null}
 
@@ -252,6 +262,20 @@ export default async function SeasonPage({ params }: Props) {
               <p className="mt-1 text-xs text-ink-3"><Link className="link" href="/records">See the record book</Link>.</p>
             </section>
           )}
+
+          {seasonTimeline.length > 0 && (
+            <section>
+              <SectionHeading>The Season in Brief</SectionHeading>
+              <TimelineList items={seasonTimeline} groupByYear={false} />
+            </section>
+          )}
+          {seasonArticles.length > 0 && (
+            <section>
+              <SectionHeading>From the {year} News Archive</SectionHeading>
+              <ArticleHeadlines articles={seasonArticles} />
+            </section>
+          )}
+          <PhotoGallery photos={seasonPhotos} />
         </div>
 
         <div className="space-y-6">

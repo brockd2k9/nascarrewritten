@@ -2,7 +2,11 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
-import { Markdown } from "@/components/ui/Markdown";
+import { ArticleHeadlines } from "@/components/public/ArticleHeadlines";
+import { EditorialDoc, PhotoGallery } from "@/components/public/EditorialDoc";
+import { TimelineList } from "@/components/public/TimelineList";
+import { loadTimeline } from "@/editorial/timeline";
+import { articlesAbout, photosFor, teamLineups } from "@/lib/queries/editorial";
 import { SubjectStatistics } from "@/components/public/SubjectStatistics";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { db } from "@/lib/db";
@@ -42,7 +46,13 @@ export default async function TeamPage({ params }: Props) {
     }
     notFound();
   }
-  const history = await publishedContent(u, { kind: "TEAM_HISTORY", teamId: team.id });
+  const [history, lineups, timeline, photos, articles] = await Promise.all([
+    publishedContent(u, { kind: "TEAM_HISTORY", teamId: team.id }),
+    teamLineups(u, team.id),
+    loadTimeline(u, { teamId: team.id }),
+    photosFor(u, { teamId: team.id }),
+    articlesAbout(u, { teamId: team.id }),
+  ]);
   const closed = team.closedYear && team.closedYear <= u.currentYear ? team.closedYear : null;
 
   return (
@@ -50,8 +60,35 @@ export default async function TeamPage({ params }: Props) {
       <SectionHeading as="h1" kicker="Team">{team.name}</SectionHeading>
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
-          {history ? <Markdown>{history.body}</Markdown> : <EmptyState title="A team history has not been published yet." />}
+          {history ? <EditorialDoc doc={history} /> : <EmptyState title="A team history has not been published yet." />}
           <SubjectStatistics subjectType="TEAM" subjectId={team.id} />
+          {lineups.length > 0 && (
+            <section>
+              <SectionHeading>Season-by-Season Lineups</SectionHeading>
+              <table className="agate">
+                <thead><tr><th>Year</th><th>Drivers (car)</th><th className="r">Starts</th><th className="r">Wins</th><th>Make</th></tr></thead>
+                <tbody>
+                  {lineups.map((l) => (
+                    <tr key={l.year}>
+                      <td><Link className="link" href={`/seasons/${l.year}`}>{l.year}</Link></td>
+                      <td>
+                        {l.drivers.map((d, n) => (
+                          <span key={n}>
+                            {n > 0 && ", "}
+                            {d.slug ? <Link className="link" href={`/drivers/${d.slug}`}>{d.name}</Link> : d.name}
+                            {d.cars.size > 0 && <span className="text-ink-3"> (#{[...d.cars].join(", #")})</span>}
+                          </span>
+                        ))}
+                      </td>
+                      <td className="r num">{l.starts}</td>
+                      <td className="r num">{l.wins}</td>
+                      <td className="text-xs">{l.makes.map((m) => m.name).join(", ")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
           {team.ownerships.length > 0 && (
             <section>
               <SectionHeading>Ownership</SectionHeading>
@@ -70,6 +107,19 @@ export default async function TeamPage({ params }: Props) {
               </table>
             </section>
           )}
+          {timeline.length > 0 && (
+            <section>
+              <SectionHeading>Team Timeline</SectionHeading>
+              <TimelineList items={timeline} />
+            </section>
+          )}
+          {articles.length > 0 && (
+            <section>
+              <SectionHeading>From the News Archive</SectionHeading>
+              <ArticleHeadlines articles={articles} />
+            </section>
+          )}
+          <PhotoGallery photos={photos} />
         </div>
         <FactBox
           title="Team Facts"

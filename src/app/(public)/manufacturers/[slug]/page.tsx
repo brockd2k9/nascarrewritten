@@ -1,7 +1,10 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
-import { Markdown } from "@/components/ui/Markdown";
+import { EditorialDoc, PhotoGallery } from "@/components/public/EditorialDoc";
+import { TimelineList } from "@/components/public/TimelineList";
+import { loadTimeline } from "@/editorial/timeline";
+import { photosFor } from "@/lib/queries/editorial";
 import { SubjectStatistics } from "@/components/public/SubjectStatistics";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Val } from "@/components/ui/Val";
@@ -38,14 +41,19 @@ export default async function ManufacturerPage({ params }: Props) {
     }
     notFound();
   }
-  const history = await publishedContent(u, { kind: "MANUFACTURER_HISTORY", manufacturerId: make.id });
+  const [history, timeline, photos] = await Promise.all([
+    publishedContent(u, { kind: "MANUFACTURER_HISTORY", manufacturerId: make.id }),
+    loadTimeline(u, { manufacturerId: make.id }),
+    photosFor(u, { manufacturerId: make.id }),
+  ]);
+  const makeTimeline = timeline.filter((e) => e.category !== "MAJOR_VICTORY" || e.source === "curated");
 
   return (
     <>
       <SectionHeading as="h1" kicker="Manufacturer">{make.name}</SectionHeading>
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
-          {history ? <Markdown>{history.body}</Markdown> : <EmptyState title="A manufacturer history has not been published yet." />}
+          {history ? <EditorialDoc doc={history} /> : <EmptyState title="A manufacturer history has not been published yet." />}
           <SubjectStatistics subjectType="MANUFACTURER" subjectId={make.id} />
           <section>
             <SectionHeading>Models</SectionHeading>
@@ -65,6 +73,13 @@ export default async function ManufacturerPage({ params }: Props) {
               </table>
             )}
           </section>
+          {makeTimeline.length > 0 && (
+            <section>
+              <SectionHeading>Timeline</SectionHeading>
+              <TimelineList items={makeTimeline} />
+            </section>
+          )}
+          <PhotoGallery photos={photos} />
         </div>
         <FactBox title="Make Facts" facts={[{ label: "Country", value: make.country }]} />
       </div>

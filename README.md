@@ -4,7 +4,7 @@ A historical statistics archive and encyclopedia for an alternate-history NASCAR
 universe that begins in 1948. The public site behaves as if it is early 1992:
 records are complete through the 1991 season.
 
-**Status: Phases 1–3 complete** (foundation; results, statistics engine; historical data import). See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+**Status: Phases 1–4 complete** (foundation; results, statistics engine; historical data import; editorial system). See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 for the approved architecture, data model, rules and roadmap.
 
 ## Running locally
@@ -66,7 +66,7 @@ npm run admin:create -- --email you@example.com --name "Your Name"
 | `npm run build` / `npm start` | Production build / server |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:db` | Database integration tests (import pipeline) on a throwaway `nascar_rewritten_unit_test` database — created and migrated automatically, wiped by every test file |
+| `npm run test:db` | Database integration tests (import pipeline, editorial system) on a throwaway `nascar_rewritten_unit_test` database — created and migrated automatically, wiped by every test file |
 | `npm run test:e2e` | End-to-end walkthrough (Playwright) — see below |
 | `npm run db:migrate` | Create/apply a migration after editing `prisma/schema.prisma` |
 | `npm run db:deploy` | Apply existing migrations |
@@ -174,6 +174,70 @@ Population can go race by race or season by season, in any order; a race can
 be imported before its whole season exists (the season is created *in
 progress*). Locked seasons are never changed by an import.
 
+## Writing the editorial archive
+
+Admin → **Editorial Desk** lists texts needing review, AI-assisted drafts
+awaiting approval, and drivers, races, seasons, teams and tracks that have no
+published text yet (each with a "write" link).
+
+1. **Create** a document (Admin → Recaps, Bios & Articles → New). Articles get
+   a dateline, headline, slug, subheadline, byline (only as printed — leave
+   blank if unknown), category and tags.
+2. **Write** in the section boxes. Use tokens for every figure, so it always
+   matches the statistics:
+
+   | Token | Renders |
+   |---|---|
+   | `{{wins driver:slug}}` | career wins (also `starts`, `poles`, `top5`, `top10`, `lapsled`, `avgfinish`, `earnings`, …) |
+   | `{{wins driver:slug season:1987}}` / `track:slug` | in one season / at one track |
+   | `{{championships driver:slug}}`, `{{position driver:slug season:1987}}` | titles, final standing |
+   | `{{winner race:1987/race-slug}}` | race winner (also `pole`, `cautions`, `leadchanges`, `laps`, …) |
+   | `{{champion season:1987}}`, `{{runnerup season:1987}}` | champion and runner-up |
+   | `{{name driver:slug}}` | linked name (driver, team, manufacturer, track, race, season) |
+   | `{{photo media:slug caption:"…"}}` | an image from the library, with credit |
+
+3. **Preview & check facts.** Errors (e.g. a recap naming the wrong winner, a
+   wrong champion, a year after 1991) must be fixed — there is no override.
+   Warnings are advice.
+4. **Relate** articles to their drivers, races, teams, tracks, makes and seasons
+   (`driver:slug`, `race:1987/slug`, `season:1987`, `team:slug`, `track:slug`,
+   `manufacturer:slug`) so they appear on those pages and in the archive filters.
+5. **Publish.** Every revision is kept; any can be restored as a new draft.
+   An article dated after the universe date stays hidden until the clock
+   reaches it.
+6. **Review flags.** When results change, published texts whose facts changed
+   are flagged *Needs review* with the old and new values. Correct and
+   republish, or mark reviewed.
+
+**Photographs.** Admin → Media Library: upload, then record title, type,
+caption, year, and the photographer/source/rights *only if known*. Place an
+image on a page from the document editor ("Place photo") or inline with a photo
+token. Files are stored under `storage/media` (set `MEDIA_DIR` to change it).
+
+**Timeline.** Championships, wins, debuts, team and track milestones and rule
+changes appear automatically. Admin → Timeline adds curated events; a
+divergence note can start one (only its in-universe outcome is copied, and the
+event starts hidden).
+
+**Front page.** Admin → Front Page places stories, a driver spotlight, a race of
+the week, a photo, retrospectives, championship features and rivalries. Empty
+slots fill themselves from the archive.
+
+### Drafting assistant
+
+"Generate draft" in the document editor builds a draft **only** from the
+archive's records and lists what the archive does not hold. Methods:
+
+- **Archive template** — always available, no network, figures as tokens.
+- **AI model** — needs, in `.env`: `ANTHROPIC_API_KEY` and
+  `EDITORIAL_AI_MODEL` (the model ID to use; there is no default).
+  `EDITORIAL_AI_PROVIDER=off` disables it; `mock` uses a local test double.
+
+Generated drafts are saved as **AI-assisted drafts** and never published
+automatically: publishing requires ticking the review confirmation and passing
+the fact check. The editor shows the facts the draft was given and its stated
+limitations.
+
 ## Data rules (short version)
 
 - Race results are the single source of truth; points, standings, champions and
@@ -184,3 +248,6 @@ progress*). Locked seasons are never changed by an import.
   precisely as they are known.
 - Every change is recorded in **Admin → Change History** with before/after values.
 - Alternate-history markers (canon status, divergence ledger) are admin-only.
+- Prose never hard-codes a statistic it can take from a token; texts that
+  contradict the results cannot be published; generated text is never
+  published without an administrator's approval.

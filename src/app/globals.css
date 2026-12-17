@@ -289,3 +289,37 @@
     color: var(--color-ink);
   }
 }
+
+@layer components {
+  /* Photographs in editorial text and galleries. */
+  .photo-inline {
+    display: block;
+    margin: 1.2em 0;
+    border-top: 3px solid var(--color-ink);
+    padding-top: 0.4em;
+  }
+  .photo-inline img {
+    display: block;
+    max-width: 100%;
+    filter: contrast(1.02);
+  }
+  .photo-caption {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    margin-top: 0.35em;
+    color: var(--color-ink-2);
+  }
+  .photo-credit {
+    font-style: italic;
+    color: var(--color-ink-3);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .prose-archive .lede p {
+    font-size: 1.2rem;
+    line-height: 1.5;
+  }
+}

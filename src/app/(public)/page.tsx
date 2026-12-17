@@ -1,26 +1,58 @@
 import Link from "next/link";
+import { PhotoFigure } from "@/components/public/EditorialDoc";
+import { TimelineList } from "@/components/public/TimelineList";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
 import { Markdown } from "@/components/ui/Markdown";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Val } from "@/components/ui/Val";
 import { db } from "@/lib/db";
-import { formatPartialDate, parts } from "@/lib/dates";
+import { formatPartialDate } from "@/lib/dates";
 import { fmtInt, humanize } from "@/lib/format";
+import { loadFrontPage, linkedDocs, type LinkedDoc } from "@/lib/queries/front-page";
 import { getPremierSeries, publishedContent, seriesNameIn } from "@/lib/queries/public";
 import { raceIsPast, visible } from "@/lib/queries/visibility";
 import { getUniverse } from "@/lib/universe";
 
 /** First paragraph of a markdown body, for teasers. */
 function lede(body: string): string {
-  return body.split(/\n\s*\n/).find((p) => p.trim() && !p.trim().startsWith("#"))?.trim() ?? "";
+  return body.split(/\n\s*\n/).find((p) => p.trim() && !p.trim().startsWith("#") && !p.trim().startsWith("!["))?.trim() ?? "";
+}
+
+function plain(md: string, n = 220) {
+  const t = md.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[#*_>`]/g, "").replace(/\s+/g, " ").trim();
+  return t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}…` : t;
+}
+
+function Kicker({ children }: { children: React.ReactNode }) {
+  return <div className="display text-xs text-red tracking-[0.15em] font-semibold uppercase">{children}</div>;
+}
+
+function docKicker(d: LinkedDoc) {
+  return d.category ? humanize(d.category) : humanize(d.kind);
+}
+
+function StoryTeaser({ d, size = "sm" }: { d: LinkedDoc; size?: "lg" | "sm" }) {
+  return (
+    <article>
+      <Kicker>
+        {docKicker(d)}
+        {d.date && <> · {formatPartialDate(d.date, "DAY", "short")}</>}
+      </Kicker>
+      <Link href={d.href ?? "#"} className={`font-serif font-bold leading-tight link block ${size === "lg" ? "text-3xl md:text-4xl mt-1" : "text-lg"}`}>
+        {d.title}
+      </Link>
+      {d.subtitle && <p className={`font-serif italic text-ink-2 ${size === "lg" ? "text-lg mt-1" : "text-sm"}`}>{d.subtitle}</p>}
+      <p className={`font-serif text-ink-2 ${size === "lg" ? "mt-2" : "text-sm line-clamp-3"}`}>{plain(d.body, size === "lg" ? 420 : 180)}</p>
+    </article>
+  );
 }
 
 export default async function HomePage() {
   const u = await getUniverse();
   const series = await getPremierSeries();
 
-  const [lastSeason, currentSeason, counts, seasons, latestContent, datedRaces] = await Promise.all([
+  const [lastSeason, currentSeason, counts, seasons, latestContent, front] = await Promise.all([
     db.season.findFirst({
       where: { year: u.lastCompletedYear, series: { isPremier: true } },
       include: { _count: { select: { races: { where: { countsForPoints: true } } } } },
@@ -41,216 +73,314 @@ export default async function HomePage() {
       db.track.count({ where: visible.track(u) }),
     ]),
     db.season.findMany({ where: visible.season(u), select: { year: true }, orderBy: { year: "asc" } }),
-    db.contentDocument.findMany({
-      where: { ...visible.content(u), kind: { in: ["RACE_RECAP", "SEASON_SUMMARY"] } /* articles get public pages in Phase 4 */ },
-      orderBy: [{ inUniverseDate: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }],
-      take: 4,
-      include: {
-        publishedRevision: { select: { body: true } },
-        race: { select: { slug: true, season: { select: { year: true } } } },
-        season: { select: { year: true } },
-      },
-    }),
-    db.race.findMany({
-      where: { ...visible.race(u), date: { not: null, lt: u.currentDate }, datePrecision: "DAY" },
-      select: { id: true, name: true, slug: true, date: true, season: { select: { year: true } }, track: { select: { name: true } } },
-    }),
+    linkedDocs(u, { kind: { in: ["RACE_RECAP", "SEASON_SUMMARY", "BIOGRAPHY"] } }, { take: 4 }),
+    loadFrontPage(u),
   ]);
 
   const lastSummary = lastSeason ? await publishedContent(u, { kind: "SEASON_SUMMARY", seasonId: lastSeason.id }) : null;
-
-  // "This week in history": completed-era races within three days of today's month/day.
-  const today = parts(u.currentDate);
-  const dayOfYear = (m: number, d: number) => Date.UTC(2000, m, d) / 86_400_000;
-  const todayDoy = dayOfYear(today.m, today.day);
-  const thisWeek = datedRaces
-    .filter((r) => {
-      const p = parts(r.date!);
-      const diff = Math.abs(dayOfYear(p.m, p.day) - todayDoy);
-      return Math.min(diff, 366 - diff) <= 3 && p.y < today.y;
-    })
-    .sort((a, b) => a.date!.getTime() - b.date!.getTime());
-
   const decades = new Map<number, number[]>();
   for (const s of seasons) {
     const d = Math.floor(s.year / 10) * 10;
     decades.set(d, [...(decades.get(d) ?? []), s.year]);
   }
-
   const [seasonCount, raceCount, driverCount, trackCount] = counts;
+  const { stories, spotlight, raceOfWeek, thisWeek, photo, retrospectives, championships, rivalries } = front;
+  const [leadStory, ...moreStories] = stories;
+  // One photograph is not printed twice on the same page.
+  const photoFeature = photo && photo.photo.id !== leadStory?.lead?.id ? photo : null;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
-      <div className="space-y-10 min-w-0">
-        {/* Lead story: the most recently completed season */}
-        <section>
-          <SectionHeading as="h1" kicker={seriesNameIn(series, u.lastCompletedYear) ?? undefined}>
-            The {u.lastCompletedYear} Season
-          </SectionHeading>
-          {lastSeason ? (
-            <div className="grid gap-6 md:grid-cols-[1fr_15rem]">
-              <div>
-                {lastSummary ? (
-                  <>
-                    <Markdown>{lede(lastSummary.body)}</Markdown>
-                    <Link href={`/seasons/${lastSeason.year}`} className="display text-red font-semibold tracking-wider">
-                      Read the {lastSeason.year} season review →
-                    </Link>
-                  </>
-                ) : (
-                  <EmptyState title={`The ${lastSeason.year} season review has not been published yet.`}>
-                    <Link href={`/seasons/${lastSeason.year}`} className="link">
-                      View the {lastSeason.year} season page
-                    </Link>
-                  </EmptyState>
+    <div className="space-y-10">
+      {/* Featured stories */}
+      {leadStory && (
+        <section className="border-b-4 border-double border-ink pb-8">
+          <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+            <div className={leadStory.lead ? "grid gap-5 md:grid-cols-[1fr_1fr]" : ""}>
+              {leadStory.lead && <PhotoFigure p={leadStory.lead} />}
+              <StoryTeaser d={leadStory} size="lg" />
+            </div>
+            {moreStories.length > 0 && (
+              <div className="space-y-4 lg:border-l lg:border-rule lg:pl-6">
+                <div className="display font-bold uppercase tracking-wider text-sm border-b-2 border-ink">Also in the Archive</div>
+                {moreStories.map((d) => <StoryTeaser key={d.id} d={d} />)}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
+        <div className="space-y-10 min-w-0">
+          {/* The most recently completed season */}
+          <section>
+            <SectionHeading as={leadStory ? "h2" : "h1"} kicker={seriesNameIn(series, u.lastCompletedYear) ?? undefined}>
+              The {u.lastCompletedYear} Season
+            </SectionHeading>
+            {lastSeason ? (
+              <div className="grid gap-6 md:grid-cols-[1fr_15rem]">
+                <div>
+                  {lastSummary ? (
+                    <>
+                      <Markdown>{lede(lastSummary.body)}</Markdown>
+                      <Link href={`/seasons/${lastSeason.year}`} className="display text-red font-semibold tracking-wider">
+                        Read the {lastSeason.year} season review →
+                      </Link>
+                    </>
+                  ) : (
+                    <EmptyState title={`The ${lastSeason.year} season review has not been published yet.`}>
+                      <Link href={`/seasons/${lastSeason.year}`} className="link">
+                        View the {lastSeason.year} season page
+                      </Link>
+                    </EmptyState>
+                  )}
+                </div>
+                <FactBox
+                  title={`${lastSeason.year} at a glance`}
+                  facts={[
+                    { label: "Status", value: humanize(lastSeason.status) },
+                    { label: "Points races", value: fmtInt(lastSeason.scheduledRaceCount) },
+                    { label: "Races on file", value: fmtInt(lastSeason._count.races) },
+                  ]}
+                />
+              </div>
+            ) : (
+              <EmptyState title={`The ${u.lastCompletedYear} season has not been added to the archive yet.`} />
+            )}
+          </section>
+
+          {/* Race of the week */}
+          {raceOfWeek && (
+            <section>
+              <SectionHeading kicker={`${raceOfWeek.year} · ${raceOfWeek.track}`}>Race of the Week</SectionHeading>
+              <div className="border-2 border-ink p-4 bg-paper-2/40">
+                <Link href={raceOfWeek.href} className="font-serif font-bold text-2xl link">
+                  {raceOfWeek.headline ?? raceOfWeek.recap?.title ?? `${raceOfWeek.year} ${raceOfWeek.name}`}
+                </Link>
+                <p className="display text-xs tracking-wider text-ink-3 uppercase mt-1">
+                  {raceOfWeek.name} · <Val v={formatPartialDate(raceOfWeek.date, raceOfWeek.datePrecision as never)} />
+                  {raceOfWeek.winner && (
+                    <>
+                      {" "}· Won by <Link className="link" href={raceOfWeek.winner.href}>{raceOfWeek.winner.name}</Link>
+                    </>
+                  )}
+                </p>
+                {(raceOfWeek.blurb || raceOfWeek.recap) && (
+                  <p className="font-serif text-ink-2 mt-2">{raceOfWeek.blurb ?? plain(raceOfWeek.recap!.body, 360)}</p>
+                )}
+                <Link href={raceOfWeek.href} className="display text-red font-semibold tracking-wider text-sm mt-2 inline-block">
+                  {raceOfWeek.recap ? "Read the race report →" : "Results and box score →"}
+                </Link>
+              </div>
+            </section>
+          )}
+
+          {/* This week in history */}
+          <section>
+            <SectionHeading kicker={formatPartialDate(u.currentDate, "DAY") ?? undefined}>This Week in History</SectionHeading>
+            {thisWeek.length > 0 ? (
+              <ul className="divide-y divide-rule border-y border-rule">
+                {thisWeek.map((r) => (
+                  <li key={r.id} className="py-2 flex gap-4">
+                    <span className="display font-bold text-red text-lg w-14 shrink-0 num">{r.year}</span>
+                    <span>
+                      <Link className="link font-semibold" href={`/seasons/${r.year}/races/${r.slug}`}>
+                        {r.name}
+                      </Link>{" "}
+                      <span className="text-ink-3">
+                        — {r.track}, {formatPartialDate(r.date, "DAY", "short")}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState title="No races on file were run this week in past seasons." />
+            )}
+          </section>
+
+          {/* Season retrospectives */}
+          {retrospectives.length > 0 && (
+            <section>
+              <SectionHeading kicker="Looking back">Season Retrospectives</SectionHeading>
+              <div className="grid gap-6 md:grid-cols-3">
+                {retrospectives.map(({ label, doc }) => (
+                  <article key={doc.id} className="border-t-2 border-ink pt-2">
+                    <Kicker>{label}</Kicker>
+                    <Link href={doc.href ?? "#"} className="font-serif font-bold text-lg leading-tight link block">{doc.title}</Link>
+                    <p className="text-sm text-ink-2 font-serif line-clamp-4">{plain(doc.body, 200)}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Championship features */}
+          {(championships.docs.length > 0 || championships.champions.length > 0) && (
+            <section>
+              <SectionHeading kicker="The title chase">Championship Features</SectionHeading>
+              <div className="grid gap-6 md:grid-cols-[1fr_16rem]">
+                <div className="space-y-5">
+                  {championships.docs.length ? (
+                    championships.docs.map((d) => <StoryTeaser key={d.id} d={d} />)
+                  ) : (
+                    <p className="font-serif text-ink-2">The champions of recent seasons, as decided in the final standings.</p>
+                  )}
+                </div>
+                {championships.champions.length > 0 && (
+                  <div>
+                    <div className="display font-bold uppercase tracking-wider text-sm border-b-2 border-ink mb-2">Recent Champions</div>
+                    <TimelineList items={championships.champions} groupByYear={false} />
+                  </div>
                 )}
               </div>
-              <FactBox
-                title={`${lastSeason.year} at a glance`}
-                facts={[
-                  { label: "Status", value: humanize(lastSeason.status) },
-                  { label: "Points races", value: fmtInt(lastSeason.scheduledRaceCount) },
-                  { label: "Races on file", value: fmtInt(lastSeason._count.races) },
-                ]}
-              />
-            </div>
-          ) : (
-            <EmptyState title={`The ${u.lastCompletedYear} season has not been added to the archive yet.`} />
+            </section>
           )}
-        </section>
 
-        {/* The coming season */}
-        <section>
-          <SectionHeading kicker="Schedule">{u.currentYear} Season</SectionHeading>
-          {currentSeason && currentSeason.races.length > 0 ? (
-            <table className="agate">
-              <thead>
-                <tr>
-                  <th className="r">Rd.</th>
-                  <th>Date</th>
-                  <th>Race</th>
-                  <th>Track</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {currentSeason.races.map((r) => (
-                  <tr key={r.id}>
-                    <td className="r">
-                      <Val v={r.round} unknownLabel="Non-points event" />
-                    </td>
-                    <td className="whitespace-nowrap">
-                      <Val v={formatPartialDate(r.date, r.datePrecision, "short")} />
-                    </td>
-                    <td>
-                      <Link className="link" href={`/seasons/${currentSeason.year}/races/${r.slug}`}>
-                        {r.name}
-                      </Link>
-                    </td>
-                    <td>
-                      <Link className="link" href={`/tracks/${r.track.slug}`}>
-                        {r.track.name}
-                      </Link>
-                    </td>
-                    <td className="text-ink-3">{raceIsPast(r.date, u) ? humanize(r.status) : "Upcoming"}</td>
+          {/* Rivalries */}
+          {(rivalries.docs.length > 0 || rivalries.events.length > 0) && (
+            <section>
+              <SectionHeading kicker="Head to head">Great Rivalries</SectionHeading>
+              <div className="grid gap-6 md:grid-cols-2">
+                {rivalries.docs.map((d) => <StoryTeaser key={d.id} d={d} />)}
+                {rivalries.events.length > 0 && <TimelineList items={rivalries.events} groupByYear={false} />}
+              </div>
+            </section>
+          )}
+
+          {/* The coming season */}
+          <section>
+            <SectionHeading kicker="Schedule">{u.currentYear} Season</SectionHeading>
+            {currentSeason && currentSeason.races.length > 0 ? (
+              <table className="agate">
+                <thead>
+                  <tr>
+                    <th className="r">Rd.</th>
+                    <th>Date</th>
+                    <th>Race</th>
+                    <th>Track</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <EmptyState title={`The ${u.currentYear} schedule has not been announced in the archive yet.`} />
+                </thead>
+                <tbody>
+                  {currentSeason.races.map((r) => (
+                    <tr key={r.id}>
+                      <td className="r">
+                        <Val v={r.round} unknownLabel="Non-points event" />
+                      </td>
+                      <td className="whitespace-nowrap">
+                        <Val v={formatPartialDate(r.date, r.datePrecision, "short")} />
+                      </td>
+                      <td>
+                        <Link className="link" href={`/seasons/${currentSeason.year}/races/${r.slug}`}>
+                          {r.name}
+                        </Link>
+                      </td>
+                      <td>
+                        <Link className="link" href={`/tracks/${r.track.slug}`}>
+                          {r.track.name}
+                        </Link>
+                      </td>
+                      <td className="text-ink-3">{raceIsPast(r.date, u) ? humanize(r.status) : "Upcoming"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <EmptyState title={`The ${u.currentYear} schedule has not been announced in the archive yet.`} />
+            )}
+          </section>
+        </div>
+
+        <div className="space-y-8">
+          <FactBox
+            title="The Archive"
+            facts={[
+              { label: "Seasons", value: fmtInt(seasonCount) },
+              { label: "Races", value: fmtInt(raceCount) },
+              { label: "Drivers", value: fmtInt(driverCount) },
+              { label: "Tracks", value: fmtInt(trackCount) },
+            ]}
+            footer="Counts reflect records entered to date. The archive grows season by season."
+          />
+
+          {spotlight && (
+            <section>
+              <SectionHeading as="h3">Driver Spotlight</SectionHeading>
+              {spotlight.photo && <PhotoFigure p={spotlight.photo} />}
+              <Link href={spotlight.href} className="font-serif font-bold text-2xl link block mt-2">{spotlight.headline ?? spotlight.name}</Link>
+              {spotlight.headline && <div className="display text-xs tracking-wider uppercase text-ink-3">{spotlight.name}</div>}
+              {spotlight.career && (
+                <dl className="grid grid-cols-5 text-center border-y-2 border-ink my-2 py-1 num">
+                  {([["Starts", spotlight.career.starts], ["Wins", spotlight.career.wins], ["Poles", spotlight.career.poles], ["Top 5", spotlight.career.top5], ["Titles", spotlight.career.titles]] as const).map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="display text-[0.65rem] tracking-wider uppercase text-ink-3">{k}</dt>
+                      <dd className="display font-bold text-lg">{fmtInt(v)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <p className="text-sm font-serif text-ink-2">{spotlight.blurb ?? (spotlight.bio ? plain(spotlight.bio.body, 200) : "")}</p>
+              <Link href={spotlight.href} className="display text-red font-semibold tracking-wider text-sm">Career record →</Link>
+            </section>
           )}
-        </section>
 
-        {/* This week in history */}
-        <section>
-          <SectionHeading kicker={formatPartialDate(u.currentDate, "DAY") ?? undefined}>This Week in History</SectionHeading>
-          {thisWeek.length > 0 ? (
-            <ul className="divide-y divide-rule border-y border-rule">
-              {thisWeek.map((r) => (
-                <li key={r.id} className="py-2 flex gap-4">
-                  <span className="display font-bold text-red text-lg w-14 shrink-0 num">{parts(r.date!).y}</span>
-                  <span>
-                    <Link className="link font-semibold" href={`/seasons/${r.season.year}/races/${r.slug}`}>
-                      {r.name}
-                    </Link>{" "}
-                    <span className="text-ink-3">
-                      — {r.track.name}, {formatPartialDate(r.date, "DAY", "short")}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState title="No races on file were run this week in past seasons." />
+          {photoFeature && (
+            <section>
+              <SectionHeading as="h3">From the Photo Files</SectionHeading>
+              <PhotoFigure p={photoFeature.photo} />
+              {photoFeature.headline && <div className="font-serif font-bold mt-1">{photoFeature.href ? <Link className="link" href={photoFeature.href}>{photoFeature.headline}</Link> : photoFeature.headline}</div>}
+              {photoFeature.blurb && <p className="text-sm font-serif text-ink-2">{photoFeature.blurb}</p>}
+            </section>
           )}
-        </section>
-      </div>
 
-      <div className="space-y-8">
-        <FactBox
-          title="The Archive"
-          facts={[
-            { label: "Seasons", value: fmtInt(seasonCount) },
-            { label: "Races", value: fmtInt(raceCount) },
-            { label: "Drivers", value: fmtInt(driverCount) },
-            { label: "Tracks", value: fmtInt(trackCount) },
-          ]}
-          footer="Counts reflect records entered to date. The archive grows season by season."
-        />
-
-        <section>
-          <SectionHeading as="h3">Seasons</SectionHeading>
-          {decades.size > 0 ? (
-            <div className="space-y-2 text-sm">
-              {[...decades.entries()].map(([decade, years]) => (
-                <div key={decade}>
-                  <div className="display font-semibold text-ink-3 tracking-wider">{decade}s</div>
-                  <div className="flex flex-wrap gap-x-2 num">
-                    {years.map((y) => (
-                      <Link key={y} href={`/seasons/${y}`} className="link">
-                        {y}
-                      </Link>
-                    ))}
+          <section>
+            <SectionHeading as="h3">Seasons</SectionHeading>
+            {decades.size > 0 ? (
+              <div className="space-y-2 text-sm">
+                {[...decades.entries()].map(([decade, years]) => (
+                  <div key={decade}>
+                    <div className="display font-semibold text-ink-3 tracking-wider">{decade}s</div>
+                    <div className="flex flex-wrap gap-x-2 num">
+                      {years.map((y) => (
+                        <Link key={y} href={`/seasons/${y}`} className="link">
+                          {y}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyState title="No seasons on file yet." />
-          )}
-        </section>
+                ))}
+              </div>
+            ) : (
+              <EmptyState title="No seasons on file yet." />
+            )}
+            <p className="mt-3 text-sm">
+              <Link className="link" href="/timeline">The historical timeline →</Link>
+              <br />
+              <Link className="link" href="/news">The news archive →</Link>
+            </p>
+          </section>
 
-        <section>
-          <SectionHeading as="h3">From the Archive</SectionHeading>
-          {latestContent.length > 0 ? (
-            <ul className="space-y-4">
-              {latestContent.map((c) => {
-                const href =
-                  c.kind === "RACE_RECAP" && c.race
-                    ? `/seasons/${c.race.season.year}/races/${c.race.slug}`
-                    : c.kind === "SEASON_SUMMARY" && c.season
-                      ? `/seasons/${c.season.year}`
-                      : null;
-                return (
+          <section>
+            <SectionHeading as="h3">From the Archive</SectionHeading>
+            {latestContent.length > 0 ? (
+              <ul className="space-y-4">
+                {latestContent.map((c) => (
                   <li key={c.id}>
-                    <div className="display text-xs text-red tracking-wider font-semibold">{humanize(c.kind)}</div>
-                    {href ? (
-                      <Link href={href} className="display text-lg font-bold leading-tight link">
-                        {c.title}
-                      </Link>
+                    <Kicker>{humanize(c.kind)}</Kicker>
+                    {c.href ? (
+                      <Link href={c.href} className="display text-lg font-bold leading-tight link">{c.title}</Link>
                     ) : (
                       <div className="display text-lg font-bold leading-tight">{c.title}</div>
                     )}
-                    <p className="text-sm text-ink-2 line-clamp-3 font-serif">{lede(c.publishedRevision?.body ?? "")}</p>
+                    <p className="text-sm text-ink-2 line-clamp-3 font-serif">{plain(c.body, 180)}</p>
                   </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <EmptyState title="No articles have been published yet." />
-          )}
-        </section>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState title="No recaps, reviews or biographies have been published yet." />
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,173 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { DomainError } from "@/lib/validation/form";
+import { fromDateInput } from "@/lib/dates";
+import { MIME_EXT } from "@/editorial/media-format";
+import { sniffImage } from "@/media/image";
+import { storage } from "@/media/storage";
+import { audited, type Actor } from "./audit";
+import { resolveSlug } from "./crud";
+
+export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+
+export interface MediaMeta {
+  title: string;
+  slug?: string | null;
+  description?: string | null;
+  caption?: string | null;
+  kind?: string;
+  year?: number | null;
+  date?: string | null;
+  photographer?: string | null;
+  source?: string | null;
+  rights?: string | null;
+  notes?: string | null;
+  isPublic?: boolean;
+  featured?: boolean;
+}
+
+function metaData(m: MediaMeta) {
+  const date = m.date ? fromDateInput(m.date) : null;
+  return {
+    title: m.title,
+    description: m.description ?? null,
+    caption: m.caption ?? null,
+    kind: (m.kind ?? "OTHER") as never,
+    year: m.year ?? (date ? date.getUTCFullYear() : null),
+    date,
+    datePrecision: (date ? "DAY" : m.year ? "YEAR" : "UNKNOWN") as never,
+    // Credits are stored exactly as entered — blank stays blank (unknown).
+    photographer: m.photographer?.trim() || null,
+    source: m.source?.trim() || null,
+    rights: m.rights?.trim() || null,
+    notes: m.notes ?? null,
+    isPublic: m.isPublic ?? true,
+    featured: m.featured ?? false,
+  };
+}
+
+/** Store an uploaded image. The bytes decide the type; identical files are stored once. */
+export async function uploadMedia(actor: Actor, file: { name: string; bytes: Uint8Array }, meta: MediaMeta) {
+  if (file.bytes.length === 0) throw new DomainError("The file is empty.");
+  if (file.bytes.length > MAX_IMAGE_BYTES) throw new DomainError(`Images can be at most ${MAX_IMAGE_BYTES / 1024 / 1024} MB.`);
+  const info = sniffImage(file.bytes);
+  if (!info) throw new DomainError("This file is not a JPEG, PNG, GIF or WebP image.");
+  if (meta.year && (meta.year < 1900 || meta.year > 2100)) throw new DomainError("The year looks wrong.", { year: ["Use a four-digit year"] });
+  const sha256 = createHash("sha256").update(file.bytes).digest("hex");
+  const dup = await (await import("@/lib/db")).db.mediaAsset.findUnique({ where: { sha256 }, select: { title: true, slug: true } });
+  if (dup) throw new DomainError(`This image is already in the library as "${dup.title}" (${dup.slug}).`);
+  const storageKey = `${sha256.slice(0, 2)}/${sha256}.${MIME_EXT[info.mime]}`;
+  await storage.put(storageKey, file.bytes);
+  try {
+    return await audited(actor, `Uploaded image: ${meta.title}`, async (tx, log) => {
+      const slug = await resolveSlug(tx, "mediaAsset", meta.slug ?? null, meta.title);
+      const row = await tx.mediaAsset.create({
+        data: { ...metaData(meta), slug, originalFilename: file.name.slice(0, 200), mimeType: info.mime, bytes: file.bytes.length, width: info.width, height: info.height, sha256, storageKey, uploadedById: actor.id },
+      });
+      await log.created("MediaAsset", row);
+      return row;
+    });
+  } catch (e) {
+    await storage.remove(storageKey);
+    throw e;
+  }
+}
+
+export async function updateMedia(actor: Actor, id: string, meta: MediaMeta) {
+  return audited(actor, `Updated image: ${meta.title}`, async (tx, log) => {
+    const before = await tx.mediaAsset.findUniqueOrThrow({ where: { id } });
+    const slug = meta.slug && meta.slug !== before.slug ? await resolveSlug(tx, "mediaAsset", meta.slug, meta.title, id) : before.slug;
+    if (slug !== before.slug && (await usedInText(tx, before.slug)).length) throw new DomainError("This image is placed in text with {{photo media:" + before.slug + "}}; its slug cannot change.");
+    const after = await tx.mediaAsset.update({ where: { id }, data: { ...metaData(meta), slug } });
+    await log.updated("MediaAsset", before, after);
+    return after;
+  });
+}
+
+/** Revisions (drafts or published) that place an image with a photo token. */
+async function usedInText(tx: Parameters<Parameters<typeof audited>[2]>[0], slug: string) {
+  return tx.contentRevision.findMany({
+    where: { body: { contains: `media:${slug}` }, status: { in: ["DRAFT", "PENDING_REVIEW", "PUBLISHED"] } },
+    select: { document: { select: { title: true } } },
+  });
+}
+
+export async function deleteMedia(actor: Actor, id: string) {
+  const row = await audited(actor, "Deleted image", async (tx, log) => {
+    const before = await tx.mediaAsset.findUniqueOrThrow({ where: { id }, include: { links: true } });
+    const used = await usedInText(tx, before.slug);
+    if (used.length) throw new DomainError(`This image is placed in the text of: ${[...new Set(used.map((u) => u.document.title))].join(", ")}. Remove it there first.`);
+    const { links, ...plain } = before;
+    for (const l of links) await log.deleted("MediaLink", l);
+    await tx.mediaAsset.delete({ where: { id } });
+    await log.deleted("MediaAsset", plain);
+    return plain;
+  });
+  // Bytes go only after the record is gone (the change history keeps the metadata).
+  await storage.remove(row.storageKey);
+}
+
+export type LinkTarget = { documentId?: string; personId?: string; teamId?: string; trackId?: string; manufacturerId?: string; raceId?: string; seasonId?: string };
+
+/** Place an image on a page (gallery or primary portrait/photo). One image can be used anywhere. */
+export async function linkMedia(actor: Actor, mediaId: string, target: LinkTarget, opts: { role?: "PRIMARY" | "GALLERY"; caption?: string | null } = {}) {
+  const keys = Object.entries(target).filter(([, v]) => v);
+  if (keys.length !== 1) throw new DomainError("Choose exactly one page to place the image on.");
+  return audited(actor, "Placed image", async (tx, log) => {
+    const where = { mediaId, ...target };
+    if (await tx.mediaLink.findFirst({ where })) throw new DomainError("The image is already on that page.");
+    // A page has at most one primary image.
+    if (opts.role === "PRIMARY") {
+      const prev = await tx.mediaLink.findFirst({ where: { ...target, role: "PRIMARY" } });
+      if (prev) {
+        const after = await tx.mediaLink.update({ where: { id: prev.id }, data: { role: "GALLERY" } });
+        await log.updated("MediaLink", prev, after);
+      }
+    }
+    const max = await tx.mediaLink.aggregate({ where: target, _max: { sortOrder: true } });
+    const row = await tx.mediaLink.create({ data: { ...where, role: opts.role ?? "GALLERY", caption: opts.caption?.trim() || null, sortOrder: (max._max.sortOrder ?? 0) + 1 } });
+    await log.created("MediaLink", row);
+    return row;
+  });
+}
+
+export async function updateMediaLink(actor: Actor, linkId: string, data: { role?: "PRIMARY" | "GALLERY"; caption?: string | null; move?: -1 | 1 }) {
+  return audited(actor, "Updated image placement", async (tx, log) => {
+    const before = await tx.mediaLink.findUniqueOrThrow({ where: { id: linkId } });
+    const scope = { documentId: before.documentId, personId: before.personId, teamId: before.teamId, trackId: before.trackId, manufacturerId: before.manufacturerId, raceId: before.raceId, seasonId: before.seasonId };
+    if (data.role === "PRIMARY") {
+      const prev = await tx.mediaLink.findFirst({ where: { ...scope, role: "PRIMARY", NOT: { id: linkId } } });
+      if (prev) await log.updated("MediaLink", prev, await tx.mediaLink.update({ where: { id: prev.id }, data: { role: "GALLERY" } }));
+    }
+    if (data.move) {
+      const siblings = await tx.mediaLink.findMany({ where: scope, orderBy: [{ sortOrder: "asc" }, { id: "asc" }] });
+      const i = siblings.findIndex((s) => s.id === linkId);
+      const j = i + data.move;
+      if (j >= 0 && j < siblings.length) {
+        const order = siblings.map((s) => s.id);
+        [order[i], order[j]] = [order[j]!, order[i]!];
+        for (const [k, id] of order.entries()) {
+          const s = siblings.find((x) => x.id === id)!;
+          if (s.sortOrder !== k + 1 && s.id !== linkId) await log.updated("MediaLink", s, await tx.mediaLink.update({ where: { id }, data: { sortOrder: k + 1 } }));
+        }
+        const after = await tx.mediaLink.update({ where: { id: linkId }, data: { sortOrder: order.indexOf(linkId) + 1 } });
+        await log.updated("MediaLink", before, after);
+        return after;
+      }
+    }
+    const after = await tx.mediaLink.update({
+      where: { id: linkId },
+      data: { ...(data.role ? { role: data.role } : {}), ...(data.caption !== undefined ? { caption: data.caption?.trim() || null } : {}) },
+    });
+    await log.updated("MediaLink", before, after);
+    return after;
+  });
+}
+
+export async function unlinkMedia(actor: Actor, linkId: string) {
+  return audited(actor, "Removed image from page", async (tx, log) => {
+    const before = await tx.mediaLink.findUniqueOrThrow({ where: { id: linkId } });
+    await tx.mediaLink.delete({ where: { id: linkId } });
+    await log.deleted("MediaLink", before);
+  });
+}

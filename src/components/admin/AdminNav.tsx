@@ -24,7 +24,16 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
       { href: "/admin/tracks", label: "Tracks" },
     ],
   },
-  { label: "Editorial", items: [{ href: "/admin/content", label: "Recaps, Bios & Articles" }] },
+  {
+    label: "Editorial",
+    items: [
+      { href: "/admin/editorial", label: "Editorial Desk" },
+      { href: "/admin/content", label: "Recaps, Bios & Articles" },
+      { href: "/admin/media", label: "Media Library" },
+      { href: "/admin/timeline", label: "Timeline" },
+      { href: "/admin/front-page", label: "Front Page" },
+    ],
+  },
   {
     label: "Continuity",
     items: [

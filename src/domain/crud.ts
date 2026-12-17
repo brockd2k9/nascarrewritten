@@ -35,7 +35,10 @@ export type ModelKey =
   | "manufacturer"
   | "carModel"
   | "divergenceNote"
-  | "contentDocument";
+  | "contentDocument"
+  | "mediaAsset"
+  | "timelineEvent"
+  | "featureSlot";
 
 export function delegate(tx: Tx, model: ModelKey): Delegate {
   return (tx as unknown as Record<ModelKey, Delegate>)[model];

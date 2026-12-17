@@ -3,6 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
 import { REBUILD_TX_OPTIONS, rebuildStats } from "@/stats/db";
+import { flagStaleContent } from "@/editorial/stale";
 
 /**
  * Every write in the system goes through `audited`. It opens one database
@@ -39,7 +40,13 @@ export type EntityType =
   | "Caution"
   | "RedFlag"
   | "LeadSegment"
-  | "RaceDataStatus";
+  | "RaceDataStatus"
+  | "ContentRelation"
+  | "ContentReviewFlag"
+  | "MediaAsset"
+  | "MediaLink"
+  | "TimelineEvent"
+  | "FeatureSlot";
 
 export interface Actor {
   id: string;
@@ -126,7 +133,11 @@ export async function audited<T>(
         return result;
       }
       const rebuild = typeof options.rebuildStats === "function" ? await options.rebuildStats(tx) : !!options.rebuildStats;
-      if (rebuild) await rebuildStats(tx, `ChangeSet ${changeSet.id}: ${summary}`);
+      if (rebuild) {
+        await rebuildStats(tx, `ChangeSet ${changeSet.id}: ${summary}`);
+        // Published writing that depended on what changed is flagged for editorial review.
+        await flagStaleContent(tx, { changeSetId: changeSet.id });
+      }
       if (options.afterRebuild) await options.afterRebuild(tx, changeSet.id);
       return result;
     }, options.rebuildStats ? REBUILD_TX_OPTIONS : undefined);

@@ -3,7 +3,11 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { DriverStatistics } from "@/components/public/DriverStatistics";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
-import { Markdown } from "@/components/ui/Markdown";
+import { ArticleHeadlines } from "@/components/public/ArticleHeadlines";
+import { EditorialDoc, PhotoFigure, PhotoGallery } from "@/components/public/EditorialDoc";
+import { TimelineList } from "@/components/public/TimelineList";
+import { loadTimeline } from "@/editorial/timeline";
+import { articlesAbout, photosFor } from "@/lib/queries/editorial";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { db } from "@/lib/db";
 import { ageOn, formatPartialDate } from "@/lib/dates";
@@ -26,7 +30,6 @@ export default async function DriverPage({ params }: Props) {
   const person = await db.person.findFirst({
     where: { ...visible.person(u), slug },
     include: {
-      timeline: { where: visible.timeline(u), orderBy: [{ date: "asc" }, { createdAt: "asc" }] },
       ownerships: {
         where: { OR: [{ startDate: null }, { startDate: { lte: u.currentDate } }] },
         include: { team: { select: { slug: true, name: true } } },
@@ -43,7 +46,13 @@ export default async function DriverPage({ params }: Props) {
     notFound();
   }
 
-  const bio = await publishedContent(u, { kind: "BIOGRAPHY", personId: person.id });
+  const [bio, timeline, photos, articles] = await Promise.all([
+    publishedContent(u, { kind: "BIOGRAPHY", personId: person.id }),
+    loadTimeline(u, { personId: person.id }),
+    photosFor(u, { personId: person.id }),
+    articlesAbout(u, { personId: person.id }),
+  ]);
+  const portrait = photos.find((p) => p.role === "PRIMARY") ?? null;
   const alive = !person.deathDate || person.deathDate > u.currentDate;
   const age = alive ? ageOn(person.birthDate, person.birthDatePrecision, u.currentDate) : null;
   const born = [formatPartialDate(person.birthDate, person.birthDatePrecision), person.birthPlace].filter(Boolean).join(" — ");
@@ -63,31 +72,30 @@ export default async function DriverPage({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
           <section>
-            {bio ? <Markdown>{bio.body}</Markdown> : <EmptyState title="A biography has not been published yet." />}
+            {bio ? <EditorialDoc doc={bio} /> : <EmptyState title="A biography has not been published yet." />}
           </section>
 
           <DriverStatistics personId={person.id} slug={person.slug} />
 
-          {person.timeline.length > 0 && (
+          {timeline.length > 0 && (
             <section>
               <SectionHeading>Career Timeline</SectionHeading>
-              <ol className="border-l-4 border-red ml-1">
-                {person.timeline.map((e) => (
-                  <li key={e.id} className="pl-4 pb-4 relative">
-                    <span className="absolute -left-[0.55rem] top-1.5 w-3 h-3 bg-paper border-2 border-ink rounded-full" aria-hidden />
-                    <div className="display text-sm text-red font-semibold tracking-wider">
-                      {formatPartialDate(e.date, e.datePrecision) ?? "Date unknown"} · {humanize(e.type)}
-                    </div>
-                    <div className="font-semibold">{e.title}</div>
-                    {e.description && <p className="text-sm text-ink-2 font-serif">{e.description}</p>}
-                  </li>
-                ))}
-              </ol>
+              <TimelineList items={timeline} />
             </section>
           )}
+
+          {articles.length > 0 && (
+            <section>
+              <SectionHeading>From the News Archive</SectionHeading>
+              <ArticleHeadlines articles={articles} />
+            </section>
+          )}
+
+          <PhotoGallery photos={photos.filter((p) => p !== portrait)} />
         </div>
 
         <div className="space-y-6">
+          {portrait && <PhotoFigure p={portrait} />}
           <FactBox
             title="Vital Statistics"
             facts={[

@@ -45,7 +45,7 @@ export function ActionButton({
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <Btn label={label} variant={variant} />
-      {!state.ok && state.message && <span className="text-xs text-red max-w-xs">{state.message}</span>}
+      {!state.ok && state.message && <span role="alert" className="text-xs text-red max-w-xs whitespace-pre-line">{state.message}</span>}
     </form>
   );
 }

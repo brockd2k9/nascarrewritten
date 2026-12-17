@@ -163,7 +163,7 @@ test("recap: draft stays private until published", async () => {
   await page.getByRole("link", { name: `Test 200 ${RUN}` }).click();
   await page.getByRole("link", { name: "Write a recap" }).click();
   await submit(page, "Create and open editor");
-  await page.locator('textarea[name="body"]').fill(`Testy Driver${RUN} won the opener under clear skies.\n\nSecond paragraph.`);
+  await page.locator('textarea[name="section.recap"]').fill(`Testy Driver${RUN} won the opener under clear skies.\n\nSecond paragraph.`);
   await submit(page, "Save draft");
   await expect(page.getByText("Saved.")).toBeVisible();
 

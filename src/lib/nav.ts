@@ -11,4 +11,6 @@ export const PUBLIC_NAV = [
   { href: "/manufacturers", label: "Manufacturers" },
   { href: "/tracks", label: "Tracks" },
   { href: "/records", label: "Record Book" },
+  { href: "/timeline", label: "Timeline" },
+  { href: "/news", label: "News Archive" },
 ] as const;

@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import type { Universe } from "@/lib/universe";
+import type { Prisma } from "@/generated/prisma/client";
+import { publishedDocument } from "./editorial";
 import { visible } from "./visibility";
 
 export const getPremierSeries = cache(async () => {
@@ -21,20 +23,15 @@ export function seriesNameIn(
   return hit?.name ?? series.name;
 }
 
-/** Published body of a document attached to an entity, respecting the universe clock. */
+/**
+ * The published document of a kind attached to an entity, respecting the
+ * universe clock, with live tokens resolved (see queries/editorial.ts).
+ */
 export async function publishedContent(
   u: Universe,
-  where: { kind: "RACE_RECAP" | "SEASON_SUMMARY" | "BIOGRAPHY" | "TEAM_HISTORY" | "TRACK_HISTORY" | "MANUFACTURER_HISTORY" } & Record<
-    string,
-    unknown
-  >,
+  where: { kind: "RACE_RECAP" | "SEASON_SUMMARY" | "BIOGRAPHY" | "TEAM_HISTORY" | "TRACK_HISTORY" | "MANUFACTURER_HISTORY" } & Record<string, unknown>,
 ) {
-  const doc = await db.contentDocument.findFirst({
-    where: { ...where, ...visible.content(u) },
-    include: { publishedRevision: { select: { body: true, approvedAt: true } } },
-  });
-  if (!doc?.publishedRevision?.body.trim()) return null;
-  return { title: doc.title, body: doc.publishedRevision.body };
+  return publishedDocument(u, where as Prisma.ContentDocumentWhereInput);
 }
 
 export async function findRedirect(entityType: string, oldSlug: string) {

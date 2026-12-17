@@ -114,6 +114,9 @@ src/domain/            entity services — every write goes through here (audite
 src/lib/               db client, auth, universe clock, formatting, validation
 src/stats/             statistics engine (Phase 2) — pure, framework-free
 src/import/            CSV/JSON import pipeline (Phase 3)
+src/editorial/         editorial system (Phase 4): sections, live tokens, fact checker,
+                       staleness, timeline, AI drafting (src/editorial/ai)
+src/media/             image identification and file storage (Phase 4)
 docs/                  this document and later references
 ```
 
@@ -175,6 +178,12 @@ Three groups of tables.
   (DRAFT, PENDING_REVIEW, PUBLISHED, SUPERSEDED, REJECTED), author, approver,
   approval time, AI generation context. The public site only ever reads the
   revision referenced by `publishedRevisionId`.
+- Phase 4 additions — see §10: document subtitle, byline, article category,
+  tags, `featured`, `needsReview`, `factSnapshot`; revision `sections` (JSON,
+  the source of the text) and `checks` (the stored fact check);
+  **ContentRelation** (article ↔ drivers, races, teams, tracks, makes, seasons),
+  **ContentReviewFlag**, **MediaAsset** / **MediaLink**, **TimelineEvent**
+  (optionally linked to a divergence note), **FeatureSlot** (front page).
 
 ### 5.3 Continuity and administration
 
@@ -363,6 +372,9 @@ mastheads, racing red and gold accents.
 | Manufacturers | `/manufacturers`, `/manufacturers/[slug]` |
 | Tracks | `/tracks`, `/tracks/[slug]` (`?period=1960s`) |
 | Record Book | `/records` (search, category filter, sortable tables) |
+| Timeline | `/timeline` (`?decade=`, `from`/`to`, `driver`, `team`, `track`, `make`, `category`, `detail=1–3`) |
+| News archive | `/news` (`?category=`, `year`, `decade`, `q`, `driver`, `team`, `track`, `tag`, `page`), `/news/[slug]` |
+| Media | `/media/[id]/[file]` (public images only; private or future-dated images to admins) |
 | Compare / Search | `/compare`, `/search` (Phase 5) |
 | Admin | `/admin/...` |
 
@@ -432,14 +444,119 @@ isolation, commit + verify, re-import, conflicts, matching decisions, invalid
 data, missing information, locked seasons, divergence, rollback).
 `e2e/phase3.spec.ts` drives the wizard end to end.
 
-## 10. Roadmap
+## 10. Editorial system (Phase 4)
+
+The archive's prose — biographies, race recaps, season summaries, team, track
+and manufacturer histories, and in-universe news articles — is written in the
+admin and published through one workflow. The system is built; the historical
+archive of texts is to be written with it, not generated in bulk.
+
+**Structured text.** Every kind has fixed sections (`src/editorial/sections.ts`):
+a biography has background, early career, debut, first victory, first title,
+highlights, accomplishments, team changes, rivalries, championship battles,
+setbacks, retirement and significance; a recap has preview, the race, key
+moments, final laps, the winner, championship implications and significance;
+and so on. Sections are stored as JSON on the revision and the markdown body is
+composed from them. Articles have a single body. Every kind except articles has
+a small-print "sources" aside.
+
+**Live tokens.** Figures in prose are written as tokens, e.g.
+`{{wins driver:alton-brisco season:1987}}`, `{{winner race:1987/brisco-200}}`,
+`{{champion season:1987}}`, `{{name team:slug}}`,
+`{{photo media:slug caption:"…"}}` (`tokens.ts`, resolved in one batch by
+`token-resolve.ts` from the statistics engine's tables at render time). A
+biography therefore never shows an out-of-date total. A broken token is an
+error.
+
+**Fact checker** (`factcheck.ts`, pure; context loaded by `fact-context.ts`).
+Errors block publication with no override: a recap naming the wrong winner,
+pole, finishing position or laps led; a wrong champion or title count; a wrong
+statistic typed as a number; a driver placed on the wrong team; a driver who was
+not in the race; text about unpublished results; references to years after the
+universe date; article anachronisms; datelines before 1948; broken tokens and
+links. Warnings do not block: no related records, statistics typed instead of
+tokenised, unknown values, an incomplete season, a winner not mentioned, a
+future dateline. The check runs on preview, on save (stored on the revision) and
+again at publication.
+
+**Staleness.** At publication the facts a text relied on are stored as
+`factSnapshot` with dependency keys. After any audited change that rebuilds
+statistics, `flagStaleContent` re-checks the published texts whose dependencies
+changed; if a fact differs, the document is marked `needsReview` and a
+**ContentReviewFlag** records the before/after. The editorial desk lists them.
+"Mark reviewed" re-runs the check (refused if the text now contradicts the
+record); publishing a corrected revision resolves the flag.
+
+**Workflow.** Draft → preview & fact check → publish (approver and time
+recorded) → unpublish / restore any earlier revision as a new draft. Imports add
+drafts, never replace published text.
+
+**News archive.** Articles have a dateline, category (race report, driver
+news, team news, championship update, manufacturer news, track news, rule
+change, historical development, interview, feature), byline as entered, tags,
+related records and photographs. An article is public only when published
+**and** its dateline is on or before the universe date; one dated after
+February 1, 1992 may be written and approved in advance but stays hidden until
+the clock reaches it.
+
+**Media.** Images are uploaded to the library (JPEG, PNG, GIF, WebP,
+identified by their bytes; SVG refused; 15 MB), stored content-addressed
+(`storage/media/ab/<sha256>.<ext>`, or `MEDIA_DIR`) with metadata: title,
+type (portrait, race, victory lane, track, team, advertisement, editorial,
+document), description, caption, year/date, photographer, source, rights,
+public flag, admin notes. Credits are stored exactly as entered; blank is shown
+as "Photographer unknown" — never invented. One image can be placed on any
+number of documents, drivers, races, teams, tracks, makes and seasons
+(**MediaLink**, lead or gallery, per-page caption), or inline with a photo
+token. Deletion is refused while text places it.
+
+**Timeline** (`timeline.ts`). Merged at read time from the record — titles,
+first wins (driver, team, make), wins, debuts, team foundings and closures,
+track openings, reconfigurations and closures, points-system changes — plus
+curated **TimelineEvent**s and public person events. Filters: years, driver,
+team, track, make, category, and three detail levels. A curated event can be
+started from a divergence note: only the in-universe outcome is copied, it
+starts hidden, and the link to the note is admin-only. Nothing about canon
+status or the ledger is shown publicly.
+
+**Drafting assistant** (`src/editorial/ai`). `facts.ts` builds a fact sheet
+for the document from the database only (results, statistics, standings,
+recorded events; never admin notes, canon status or the ledger), as of the
+article's dateline, with every gap listed. Two modes:
+
+- *Archive template* — a deterministic scaffold from the sheet using tokens;
+  no network.
+- *AI model* — the sheet, rules and kind-specific JSON schema are sent through
+  the Anthropic SDK (`provider.ts`). The model is chosen only by
+  `EDITORIAL_AI_MODEL`; `EDITORIAL_AI_PROVIDER=mock|off` switches to a test
+  double or disables it.
+
+Either way the answer is parsed, fact-checked and saved as an **AI_ASSISTED
+draft** with its context (sheet, gaps, model's stated limitations, check
+result). It is never published automatically; publishing it requires the
+reviewer's confirmation and a passing fact check.
+
+**Front page.** Featured stories, driver spotlight, race of the week, this week
+in history, photo feature, season retrospectives, championship features and
+rivalries. Each takes an administrator's **FeatureSlot** first and otherwise
+fills itself from the archive; a module with nothing to show is omitted.
+
+**Tests.** `src/editorial/editorial.test.ts` and `ai/ai.test.ts` (pure:
+sections, tokens, fact checker, prompt and parsing, template drafter, fact
+sheets, image identification, credits); `src/editorial/editorial.dbtest.ts`
+(bios, recaps, summaries, team and track histories, articles, date gating,
+token rendering, publication refused on contradictions, revision restore,
+review flags after a results change, media, drafts in template and mock-model
+modes, timeline and divergence privacy); `e2e/phase4.spec.ts`.
+
+## 11. Roadmap
 
 | Phase | Scope |
 |---|---|
 | 1 | Foundation: scaffold, full canonical schema + migrations, audited write layer, auth, design system, navigation, data-driven homepage, admin dashboard with management of series, seasons, points systems, tracks, people, teams, manufacturers, races, content (recap/summary/bio editor), divergence notes and change history. |
 | 2 | **Done.** Results grid, race-day editors (weather, delays, cautions, red flags, pole, fastest lap, completeness), composite points systems, adjustments, statistics engine with derived tables, automatic recalculation, rebuild/verify, standings, record book, statistics on race, season, driver, track, team and manufacturer pages, hand-verified engine tests. |
 | 3 | **Done.** CSV/JSON import of every record type and whole seasons: templates, column mapping, entity matching with manual confirmation, validation (errors vs warnings), full dry run with statistics impact, conflict comparison and skip/update decisions, approval with reason, audited commit with rebuild + verification, import history, error reports, rollback. |
-| 4 | Full driver/team/manufacturer/track pages, live statistic tokens in prose, articles, AI-assisted drafting with mandatory approval. |
+| 4 | **Done.** Editorial system: sectioned biographies, recaps, season summaries, team/track/manufacturer histories; live statistic tokens; fact checker that blocks contradictions; review flags when results change; news archive with dateline gating; media library; historical timeline; AI-assisted drafting with mandatory approval; front-page features. |
 | 5 | Record progression, full-text search, driver comparison. |
-| 6 | Continuity tooling: draft ChangeSets, shadow impact diffs, rollback UI, integrity report, stale-prose flags. |
+| 6 | Continuity tooling: draft ChangeSets, shadow impact diffs, rollback UI, integrity report. |
 | 7 | Population (by the administrator via import), performance, deployment. |

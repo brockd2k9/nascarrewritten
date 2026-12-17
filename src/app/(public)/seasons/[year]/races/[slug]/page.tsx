@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
-import { Markdown } from "@/components/ui/Markdown";
+import { ArticleHeadlines } from "@/components/public/ArticleHeadlines";
+import { EditorialDoc, PhotoGallery } from "@/components/public/EditorialDoc";
+import { articlesAbout, photosFor } from "@/lib/queries/editorial";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { DataBadge, pts, Ref } from "@/components/ui/StatBits";
 import { Val } from "@/components/ui/Val";
@@ -53,6 +55,7 @@ export default async function RacePage({ params }: Props) {
 
   const past = raceIsPast(race.date, u);
   const showResults = past && race.resultsState === "PUBLISHED" && race.status === "COMPLETED";
+  const [racePhotos, raceArticles] = await Promise.all([photosFor(u, { raceId: race.id }), articlesAbout(u, { raceId: race.id })]);
   const [recap, prev, next, stat, entries, entryStats, cautions, redFlags, delays] = await Promise.all([
     publishedContent(u, { kind: "RACE_RECAP", raceId: race.id }),
     db.race.findFirst({ where: { seasonId: race.seasonId, sequence: { lt: race.sequence } }, orderBy: { sequence: "desc" }, select: { name: true, slug: true } }),
@@ -131,7 +134,7 @@ export default async function RacePage({ params }: Props) {
           )}
           {recap && (
             <section>
-              <Markdown>{recap.body}</Markdown>
+              <EditorialDoc doc={recap} showHeader headline />
             </section>
           )}
 
@@ -397,6 +400,13 @@ export default async function RacePage({ params }: Props) {
               </ul>
             </section>
           )}
+          {raceArticles.length > 0 && (
+            <section>
+              <SectionHeading>From the News Archive</SectionHeading>
+              <ArticleHeadlines articles={raceArticles} />
+            </section>
+          )}
+          <PhotoGallery photos={racePhotos} />
         </div>
 
         <FactBox

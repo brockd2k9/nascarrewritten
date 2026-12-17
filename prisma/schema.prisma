@@ -304,6 +304,11 @@ model Season {
   pointsAdjustments    PointsAdjustment[]
   content              ContentDocument[]
 
+  contentRelations ContentRelation[]
+  mediaLinks       MediaLink[]
+  timelineEvents   TimelineEvent[]   @relation("TimelineSeason")
+  featureSlots     FeatureSlot[]
+
   @@unique([seriesId, year])
   @@index([year])
 }
@@ -351,22 +356,26 @@ model PointsAdjustment {
 // ───────────────────────────── Tracks ─────────────────────────────
 
 model Track {
-  id          String            @id @default(cuid())
-  slug        String            @unique
-  name        String
-  city        String?
-  state       String?
-  country     String?           @default("USA")
-  openedYear  Int?
-  closedYear  Int?
-  notes       String?
-  canonStatus CanonStatus       @default(UNREVIEWED)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-  names       TrackName[]
-  layouts     TrackLayout[]
-  races       Race[]
-  content     ContentDocument[]
+  id               String            @id @default(cuid())
+  slug             String            @unique
+  name             String
+  city             String?
+  state            String?
+  country          String?           @default("USA")
+  openedYear       Int?
+  closedYear       Int?
+  notes            String?
+  canonStatus      CanonStatus       @default(UNREVIEWED)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  names            TrackName[]
+  layouts          TrackLayout[]
+  races            Race[]
+  content          ContentDocument[]
+  contentRelations ContentRelation[]
+  mediaLinks       MediaLink[]
+  timelineEvents   TimelineEvent[]   @relation("TimelineTrack")
+  featureSlots     FeatureSlot[]
 }
 
 model TrackName {
@@ -481,6 +490,11 @@ model Race {
   redFlags               RedFlag[]
   leadSegments           LeadSegment[]
   dataStatuses           RaceDataStatus[]
+
+  contentRelations ContentRelation[]
+  mediaLinks       MediaLink[]
+  timelineEvents   TimelineEvent[]   @relation("TimelineRace")
+  featureSlots     FeatureSlot[]
 
   @@unique([seasonId, slug])
   @@unique([seasonId, round])
@@ -687,6 +701,12 @@ model Person {
   content            ContentDocument[]
   cautionsInvolved   CautionDriver[]
 
+  contentRelations ContentRelation[]
+  mediaLinks       MediaLink[]
+  timelineEvents   TimelineEvent[]   @relation("TimelinePerson")
+  timelineEvents2  TimelineEvent[]   @relation("TimelinePerson2")
+  featureSlots     FeatureSlot[]
+
   @@index([lastName, firstName])
 }
 
@@ -735,6 +755,10 @@ model Team {
   entries           RaceEntry[]
   pointsAdjustments PointsAdjustment[]
   content           ContentDocument[]
+  contentRelations  ContentRelation[]
+  mediaLinks        MediaLink[]
+  timelineEvents    TimelineEvent[]    @relation("TimelineTeam")
+  featureSlots      FeatureSlot[]
 }
 
 model TeamName {
@@ -767,16 +791,20 @@ model TeamOwnership {
 }
 
 model Manufacturer {
-  id        String            @id @default(cuid())
-  slug      String            @unique
-  name      String
-  country   String?
-  notes     String?
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
-  models    CarModel[]
-  entries   RaceEntry[]
-  content   ContentDocument[]
+  id               String            @id @default(cuid())
+  slug             String            @unique
+  name             String
+  country          String?
+  notes            String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  models           CarModel[]
+  entries          RaceEntry[]
+  content          ContentDocument[]
+  contentRelations ContentRelation[]
+  mediaLinks       MediaLink[]
+  timelineEvents   TimelineEvent[]   @relation("TimelineManufacturer")
+  featureSlots     FeatureSlot[]
 }
 
 model CarModel {
@@ -802,6 +830,19 @@ model ContentDocument {
   slug                String?           @unique
   /// In-universe dateline for articles.
   inUniverseDate      DateTime?         @db.Date
+  /// Subheadline / deck.
+  subtitle            String?
+  /// In-universe byline as entered by the administrator (never generated).
+  byline              String?
+  category            ArticleCategory?
+  /// Free tags, e.g. "rivalry", "retrospective" (drive homepage features).
+  tags                String[]          @default([])
+  featured            Boolean           @default(false)
+  /// Set when an underlying result changed after publication (see ContentReviewFlag).
+  needsReview         Boolean           @default(false)
+  /// The database facts the published text depended on, at publication or last review.
+  factSnapshot        Json?
+  factCheckedAt       DateTime?
   raceId              String?
   race                Race?             @relation(fields: [raceId], references: [id], onDelete: Restrict)
   seasonId            String?
@@ -819,6 +860,12 @@ model ContentDocument {
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
   revisions           ContentRevision[] @relation("DocumentRevisions")
+
+  relations      ContentRelation[]
+  mediaLinks     MediaLink[]
+  reviewFlags    ContentReviewFlag[]
+  timelineEvents TimelineEvent[]     @relation("TimelineDocument")
+  featureSlots   FeatureSlot[]
 
   @@unique([kind, raceId])
   @@unique([kind, seasonId])
@@ -844,6 +891,10 @@ model ContentRevision {
   approvedAt   DateTime?
   /// For AI-assisted drafts: model and the database facts supplied to it.
   aiContext    Json?
+  /// Structured text: { sectionKey: markdown } (see src/editorial/sections.ts). `body` is composed from it.
+  sections     Json?
+  /// Fact-check result when the revision was last saved or published.
+  checks       Json?
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
   publishedFor ContentDocument? @relation("PublishedRevision")
@@ -910,6 +961,8 @@ model DivergenceNote {
   status           CanonStatus @default(ALTERED)
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
+
+  timelineEvents TimelineEvent[]
 
   @@index([year])
 }
@@ -1135,21 +1188,23 @@ model StatsRun {
 // ───────────────────────────── Administration ─────────────────────────────
 
 model AdminUser {
-  id                String            @id @default(cuid())
-  email             String            @unique
-  name              String
-  passwordHash      String
-  role              AdminRole         @default(ADMIN)
-  isActive          Boolean           @default(true)
-  lastLoginAt       DateTime?
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-  sessions          AdminSession[]
-  changeSets        ChangeSet[]
-  importBatches     ImportBatch[]     @relation("ImportCreator")
-  importApprovals   ImportBatch[]     @relation("ImportApprover")
-  authoredRevisions ContentRevision[] @relation("RevisionAuthor")
-  approvedRevisions ContentRevision[] @relation("RevisionApprover")
+  id                  String              @id @default(cuid())
+  email               String              @unique
+  name                String
+  passwordHash        String
+  role                AdminRole           @default(ADMIN)
+  isActive            Boolean             @default(true)
+  lastLoginAt         DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  sessions            AdminSession[]
+  changeSets          ChangeSet[]
+  importBatches       ImportBatch[]       @relation("ImportCreator")
+  importApprovals     ImportBatch[]       @relation("ImportApprover")
+  authoredRevisions   ContentRevision[]   @relation("RevisionAuthor")
+  approvedRevisions   ContentRevision[]   @relation("RevisionApprover")
+  uploadedMedia       MediaAsset[]
+  resolvedReviewFlags ContentReviewFlag[]
 }
 
 model AdminSession {
@@ -1239,4 +1294,247 @@ model ImportFile {
   sortOrder Int          @default(0)
 
   @@index([batchId])
+}
+
+// ───────────────────────────── Editorial (Phase 4) ─────────────────────────────
+
+enum ArticleCategory {
+  RACE_REPORT
+  DRIVER_NEWS
+  TEAM_NEWS
+  CHAMPIONSHIP_UPDATE
+  MANUFACTURER_NEWS
+  TRACK_NEWS
+  RULE_CHANGE
+  HISTORICAL_DEVELOPMENT
+  INTERVIEW
+  FEATURE
+}
+
+/// An entity an article (or any document) is about or mentions.
+model ContentRelation {
+  id             String          @id @default(cuid())
+  documentId     String
+  document       ContentDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  personId       String?
+  person         Person?         @relation(fields: [personId], references: [id], onDelete: Restrict)
+  teamId         String?
+  team           Team?           @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  trackId        String?
+  track          Track?          @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  manufacturerId String?
+  manufacturer   Manufacturer?   @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
+  raceId         String?
+  race           Race?           @relation(fields: [raceId], references: [id], onDelete: Restrict)
+  seasonId       String?
+  season         Season?         @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+
+  @@index([documentId])
+  @@index([personId])
+  @@index([teamId])
+  @@index([trackId])
+  @@index([manufacturerId])
+  @@index([raceId])
+  @@index([seasonId])
+}
+
+/// Raised when a fact a published document depends on changes.
+model ContentReviewFlag {
+  id           String          @id @default(cuid())
+  documentId   String
+  document     ContentDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdAt    DateTime        @default(now())
+  reason       String
+  /// [{ key, label, before, after }]
+  details      Json
+  changeSetId  String?
+  resolvedAt   DateTime?
+  resolvedById String?
+  resolvedBy   AdminUser?      @relation(fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolution   String?
+
+  @@index([documentId, resolvedAt])
+  @@index([resolvedAt])
+}
+
+enum MediaKind {
+  DRIVER_PORTRAIT
+  RACE_PHOTO
+  VICTORY_LANE
+  TRACK_PHOTO
+  TEAM_PHOTO
+  ADVERTISEMENT
+  EDITORIAL
+  DOCUMENT
+  OTHER
+}
+
+enum MediaRole {
+  PRIMARY
+  GALLERY
+}
+
+/// An image in the media library. Credits are only what the administrator
+/// enters: blank means unknown, and nothing is ever filled in automatically.
+model MediaAsset {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  title            String
+  description      String?
+  caption          String?
+  kind             MediaKind     @default(OTHER)
+  year             Int?
+  date             DateTime?     @db.Date
+  datePrecision    DatePrecision @default(UNKNOWN)
+  photographer     String?
+  /// Collection, publication or archive the image came from.
+  source           String?
+  /// Copyright or ownership statement.
+  rights           String?
+  /// Admin-only provenance notes.
+  notes            String?
+  isPublic         Boolean       @default(true)
+  featured         Boolean       @default(false)
+  originalFilename String
+  mimeType         String
+  bytes            Int
+  width            Int?
+  height           Int?
+  sha256           String        @unique
+  storageKey       String        @unique
+  uploadedById     String?
+  uploadedBy       AdminUser?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  links            MediaLink[]
+  featureSlots     FeatureSlot[]
+
+  @@index([kind, year])
+}
+
+/// Where an image is used. One image can appear on many pages.
+model MediaLink {
+  id             String           @id @default(cuid())
+  mediaId        String
+  media          MediaAsset       @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  role           MediaRole        @default(GALLERY)
+  /// Caption for this use; falls back to the image's caption.
+  caption        String?
+  sortOrder      Int              @default(0)
+  documentId     String?
+  document       ContentDocument? @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  personId       String?
+  person         Person?          @relation(fields: [personId], references: [id], onDelete: Cascade)
+  teamId         String?
+  team           Team?            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  trackId        String?
+  track          Track?           @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  manufacturerId String?
+  manufacturer   Manufacturer?    @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  raceId         String?
+  race           Race?            @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  seasonId       String?
+  season         Season?          @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@index([mediaId])
+  @@index([documentId])
+  @@index([personId])
+  @@index([teamId])
+  @@index([trackId])
+  @@index([raceId])
+  @@index([seasonId])
+}
+
+enum TimelineCategory {
+  CHAMPIONSHIP
+  MAJOR_VICTORY
+  DRIVER_DEBUT
+  RETIREMENT
+  TEAM_FORMATION
+  TEAM_DEVELOPMENT
+  TRACK_DEVELOPMENT
+  MANUFACTURER
+  RULE_CHANGE
+  RIVALRY
+  HISTORICAL_DEVELOPMENT
+  OTHER
+}
+
+/// A curated event in the history of the universe. Championships, wins,
+/// debuts, openings and configuration changes are derived from the record
+/// and need no event; these rows add what the record cannot show.
+model TimelineEvent {
+  id               String           @id @default(cuid())
+  year             Int
+  date             DateTime?        @db.Date
+  datePrecision    DatePrecision    @default(YEAR)
+  category         TimelineCategory @default(HISTORICAL_DEVELOPMENT)
+  title            String
+  description      String?
+  /// 1 = landmark, 2 = notable, 3 = minor.
+  importance       Int              @default(2)
+  isPublic         Boolean          @default(true)
+  personId         String?
+  person           Person?          @relation("TimelinePerson", fields: [personId], references: [id], onDelete: Restrict)
+  person2Id        String?
+  person2          Person?          @relation("TimelinePerson2", fields: [person2Id], references: [id], onDelete: Restrict)
+  teamId           String?
+  team             Team?            @relation("TimelineTeam", fields: [teamId], references: [id], onDelete: Restrict)
+  trackId          String?
+  track            Track?           @relation("TimelineTrack", fields: [trackId], references: [id], onDelete: Restrict)
+  manufacturerId   String?
+  manufacturer     Manufacturer?    @relation("TimelineManufacturer", fields: [manufacturerId], references: [id], onDelete: Restrict)
+  raceId           String?
+  race             Race?            @relation("TimelineRace", fields: [raceId], references: [id], onDelete: Restrict)
+  seasonId         String?
+  season           Season?          @relation("TimelineSeason", fields: [seasonId], references: [id], onDelete: Restrict)
+  documentId       String?
+  document         ContentDocument? @relation("TimelineDocument", fields: [documentId], references: [id], onDelete: SetNull)
+  /// Admin-only: the divergence this event comes from. Never shown publicly.
+  divergenceNoteId String?
+  divergenceNote   DivergenceNote?  @relation(fields: [divergenceNoteId], references: [id], onDelete: SetNull)
+  canonStatus      CanonStatus      @default(UNREVIEWED)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([year, date])
+  @@index([category])
+}
+
+enum FeatureSlotKind {
+  FEATURED_STORY
+  DRIVER_SPOTLIGHT
+  RACE_OF_THE_WEEK
+  PHOTO_FEATURE
+  SEASON_RETROSPECTIVE
+  CHAMPIONSHIP_FEATURE
+  RIVALRY
+}
+
+/// Front-page curation. Empty slots are filled automatically from the archive.
+model FeatureSlot {
+  id             String           @id @default(cuid())
+  kind           FeatureSlotKind
+  sortOrder      Int              @default(0)
+  headline       String?
+  blurb          String?
+  documentId     String?
+  document       ContentDocument? @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  personId       String?
+  person         Person?          @relation(fields: [personId], references: [id], onDelete: Cascade)
+  raceId         String?
+  race           Race?            @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  seasonId       String?
+  season         Season?          @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  mediaId        String?
+  media          MediaAsset?      @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  teamId         String?
+  team           Team?            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  trackId        String?
+  track          Track?           @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  manufacturerId String?
+  manufacturer   Manufacturer?    @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  createdAt      DateTime         @default(now())
+
+  @@index([kind, sortOrder])
 }

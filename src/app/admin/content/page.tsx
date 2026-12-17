@@ -7,9 +7,13 @@ import { ENUMS } from "@/lib/validation/entities";
 
 export const metadata = { title: "Content" };
 
-export default async function ContentAdmin({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
-  const { kind } = await searchParams;
-  const where: Prisma.ContentDocumentWhereInput = kind && (ENUMS.contentKind as string[]).includes(kind) ? { kind: kind as (typeof ENUMS.contentKind)[number] } : {};
+export default async function ContentAdmin({ searchParams }: { searchParams: Promise<{ kind?: string; q?: string; review?: string }> }) {
+  const { kind, q, review } = await searchParams;
+  const where: Prisma.ContentDocumentWhereInput = {
+    ...(kind && (ENUMS.contentKind as string[]).includes(kind) ? { kind: kind as (typeof ENUMS.contentKind)[number] } : {}),
+    ...(q ? { title: { contains: q, mode: "insensitive" as const } } : {}),
+    ...(review ? { needsReview: true } : {}),
+  };
   const docs = await db.contentDocument.findMany({
     where,
     orderBy: { updatedAt: "desc" },
@@ -18,7 +22,21 @@ export default async function ContentAdmin({ searchParams }: { searchParams: Pro
   });
   return (
     <>
-      <PageHeader title="Recaps, Bios & Articles" kicker="Editorial" actions={<Link href="/admin/content/new" className="btn">New document</Link>} />
+      <PageHeader
+        title="Recaps, Bios & Articles"
+        kicker="Editorial"
+        actions={
+          <>
+            <Link href="/admin/editorial" className="btn btn-secondary">Editorial desk</Link>
+            <Link href="/admin/content/new" className="btn">New document</Link>
+          </>
+        }
+      />
+      <form className="flex gap-2 mb-3 max-w-md">
+        {kind && <input type="hidden" name="kind" value={kind} />}
+        <input name="q" defaultValue={q} placeholder="Search titles" className="field-input" />
+        <button className="btn btn-secondary">Search</button>
+      </form>
       <p className="text-sm text-ink-3 mb-4 max-w-3xl">
         Every document keeps a full revision history. Saving creates or updates a draft; nothing reaches the public site until
         you publish it. AI-assisted drafts always require your explicit approval.
@@ -39,6 +57,7 @@ export default async function ContentAdmin({ searchParams }: { searchParams: Pro
               <td className="text-xs">{humanize(d.kind)}</td>
               <td className="space-x-1">
                 {d.publishedRevisionId ? <Pill tone="ok">published</Pill> : <Pill>unpublished</Pill>}
+                {d.needsReview && <Pill tone="bad">needs review</Pill>}
                 {d.revisions.length > 0 && <Pill tone="warn">draft pending</Pill>}
                 {d.revisions.some((r) => r.origin === "AI_ASSISTED") && <Pill tone="bad">AI — needs approval</Pill>}
               </td>

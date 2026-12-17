@@ -2,7 +2,11 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
-import { Markdown } from "@/components/ui/Markdown";
+import { ArticleHeadlines } from "@/components/public/ArticleHeadlines";
+import { EditorialDoc, PhotoGallery } from "@/components/public/EditorialDoc";
+import { TimelineList } from "@/components/public/TimelineList";
+import { loadTimeline } from "@/editorial/timeline";
+import { articlesAbout, photosFor } from "@/lib/queries/editorial";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { RecordGroups } from "@/components/public/RecordGroups";
 import { Count, dec, Ref } from "@/components/ui/StatBits";
@@ -47,7 +51,14 @@ export default async function TrackPage({ params, searchParams }: Props) {
     }
     notFound();
   }
-  const history = await publishedContent(u, { kind: "TRACK_HISTORY", trackId: track.id });
+  const [history, timeline, photos, articles] = await Promise.all([
+    publishedContent(u, { kind: "TRACK_HISTORY", trackId: track.id }),
+    loadTimeline(u, { trackId: track.id, detail: 2 }),
+    photosFor(u, { trackId: track.id }),
+    articlesAbout(u, { trackId: track.id }),
+  ]);
+  // A track's timeline: openings, reconfigurations and first victories — not every winner (the race list has those).
+  const trackTimeline = timeline.filter((e) => e.category !== "MAJOR_VICTORY" || e.key.startsWith("fw:") || e.source === "curated");
   const [entryStats, raceStats, allRecords, driverLines, teamLines, makeLines, events] = await Promise.all([
     db.entryStat.findMany({ where: { trackId: track.id, OR: [{ isWin: true }, { isPole: true }] }, select: { raceId: true, driverId: true, isWin: true, isPole: true } }),
     db.raceStat.findMany({ where: { trackId: track.id } }),
@@ -79,7 +90,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
       <SectionHeading as="h1" kicker={[track.city, track.state].filter(Boolean).join(", ") || "Track"}>{track.name}</SectionHeading>
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
-          {history ? <Markdown>{history.body}</Markdown> : <EmptyState title="A track history has not been published yet." />}
+          {history ? <EditorialDoc doc={history} /> : <EmptyState title="A track history has not been published yet." />}
 
           <section>
             <SectionHeading>Configurations</SectionHeading>
@@ -209,6 +220,19 @@ export default async function TrackPage({ params, searchParams }: Props) {
               </p>
             </section>
           )}
+          {trackTimeline.length > 0 && (
+            <section>
+              <SectionHeading>Track Timeline</SectionHeading>
+              <TimelineList items={trackTimeline} />
+            </section>
+          )}
+          {articles.length > 0 && (
+            <section>
+              <SectionHeading>From the News Archive</SectionHeading>
+              <ArticleHeadlines articles={articles} />
+            </section>
+          )}
+          <PhotoGallery photos={photos} />
         </div>
         <div className="space-y-6">
         <FactBox

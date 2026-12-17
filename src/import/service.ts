@@ -1,4 +1,5 @@
 import "server-only";
+import { baselinePublishedContent } from "@/editorial/stale";
 import type { Prisma } from "@/generated/prisma/client";
 import { db, type Db, type Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
@@ -461,7 +462,9 @@ export async function approveBatch(actor: Actor, batchId: string, input: { reaso
         reason: input.reason?.trim() || `Approved import ${b.label}`,
         keepEmpty: true,
         rebuildStats: async () => !!(result as ApplyResult | null)?.affectsStats,
-        afterRebuild: async (tx) => {
+        afterRebuild: async (tx, changeSetId) => {
+          // Text this import published gets a fact baseline; text that fails the check is flagged for review.
+          await baselinePublishedContent(tx, changeSetId);
           if (!(result as ApplyResult | null)?.affectsStats) return;
           const v = await verifyStats(tx as unknown as Db);
           if (v.discrepancies.length) {
