@@ -297,7 +297,11 @@ describe("historical timeline", () => {
   });
 
   it("starts an event from a divergence note with only the in-universe outcome, hidden", async () => {
-    const note = await db.divergenceNote.findFirstOrThrow();
+    const proposed = await db.divergenceNote.findFirstOrThrow();
+    // Imported decisions arrive as proposals; only approved canon may become a timeline event.
+    expect(proposed.decision).toBe("PROPOSED");
+    await expect(eventFromDivergence(actor, proposed.id)).rejects.toThrow(/approved/);
+    const note = await db.divergenceNote.update({ where: { id: proposed.id }, data: { decision: "APPROVED" } });
     const ev = await eventFromDivergence(actor, note.id);
     expect(ev.isPublic).toBe(false);
     expect(ev.description).toBe(note.alternateOutcome);

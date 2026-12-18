@@ -238,6 +238,50 @@ automatically: publishing requires ticking the review confirmation and passing
 the fact check. The editor shows the facts the draft was given and its stated
 limitations.
 
+## Populating a season (canon management)
+
+Admin → **Canon** holds the private tools for filling the archive one season at
+a time. None of it appears on the public site: a season page appears only once
+its season record exists, and until the season is approved as complete it
+carries the note "The complete record of this season is still being compiled."
+
+- **Archive Completion** (`/admin/canon`) — counts taken from the records for
+  every year 1948–1991: stage, races, published results, standings, texts,
+  continuity, and register gaps. Filter by season range, stage or entity.
+- **Season workspace** (`/admin/canon/<year>`) — the population checklist, the
+  season plan, canon vs. calculation, decisions, research, continuity and
+  approval for one year.
+- **Continuity Checker** (`/admin/canon/continuity`) — cross-season checks with
+  errors, warnings and information. It never changes data; findings are fixed
+  on the record's own page or documented as approved exceptions with a reason.
+- **Decisions & Divergence** — each alternate-history decision is proposed,
+  approved or rejected, linked to the records it concerns, and shows the
+  seasons and texts that need review if it changes.
+- **Research** — sources and notes with a confidence level. A reference is not
+  canon and never says more than the source does.
+
+The workflow, in order:
+
+1. Plan the canon for the year: points races, points system, planned final
+   standings (blank places stay unknown), drivers, teams, makes, tracks,
+   storylines and events; link decisions and research; **approve the canon**.
+2. Set up the points system and create the season record.
+3. Enter the schedule (race editor or import).
+4. Complete the register: drivers' established debuts, teams, makes'
+   participation years, tracks and layouts.
+5. Import or enter results and publish each race.
+6. Add qualifying and 7. race-day details as far as they are known (optional).
+8. Verify standings on the Statistics Engine page.
+9. Confirm the calculated champion matches canon; mark the season Complete.
+10. Write the season summary and race recaps; clear review flags.
+11. Record a continuity check; fix records or document exceptions.
+12. **Approve the season as complete**, optionally locking it.
+
+The stage shown for each year (Not started → Researching → Canon planning →
+Data entry → Verification → Editorial completion → Complete) is computed from
+these records, never set by hand. Approved canon and completed seasons can only
+be reopened with a recorded reason. See `docs/ARCHITECTURE.md` §11.
+
 ## Data rules (short version)
 
 - Race results are the single source of truth; points, standings, champions and
@@ -247,7 +291,10 @@ limitations.
 - Dates can be partial (`1937`, `1937-07`, `1937-07-02`) and are shown only as
   precisely as they are known.
 - Every change is recorded in **Admin → Change History** with before/after values.
-- Alternate-history markers (canon status, divergence ledger) are admin-only.
+- Alternate-history markers (canon status, divergence ledger), season plans,
+  continuity findings and research references are admin-only.
+- A proposed decision is not canon; only approved decisions start timeline
+  events. Warnings never change canon by themselves.
 - Prose never hard-codes a statistic it can take from a token; texts that
   contradict the results cannot be published; generated text is never
   published without an administrator's approval.

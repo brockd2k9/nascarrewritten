@@ -162,6 +162,7 @@ export const personSchema = z
     deathPlace: optText(120),
     hometown: optText(120),
     nationality: optText(60),
+    debutYear: optYear(),
     notes: optText(4000),
     isPublic: checkbox(),
     canonStatus: enumField(ENUMS.canon),
@@ -169,6 +170,10 @@ export const personSchema = z
   .refine((v) => !v.birth || !v.death || v.death.date >= v.birth.date, {
     message: "Death date cannot be before birth date",
     path: ["death"],
+  })
+  .refine((v) => v.debutYear == null || !v.birth || v.debutYear > v.birth.date.getUTCFullYear(), {
+    message: "Debut year must be after the birth year",
+    path: ["debutYear"],
   });
 
 export const personAliasSchema = z.object({
@@ -223,12 +228,20 @@ export const ownershipSchema = z
   });
 
 // ── Manufacturers ──
-export const manufacturerSchema = z.object({
-  slug: slugField(),
-  name: reqText(80),
-  country: optText(60),
-  notes: optText(4000),
-});
+export const manufacturerSchema = z
+  .object({
+    slug: slugField(),
+    name: reqText(80),
+    country: optText(60),
+    /** First and last premier-series seasons the make took part in (canon). Blank = not established. */
+    firstYear: optYear(),
+    lastYear: optYear(),
+    notes: optText(4000),
+  })
+  .refine((v) => v.firstYear == null || v.lastYear == null || v.lastYear >= v.firstYear, {
+    message: "Last year must not be before first year",
+    path: ["lastYear"],
+  });
 
 export const carModelSchema = z
   .object({ manufacturerId: reqText(), name: reqText(80), firstYear: optYear(), lastYear: optYear(), notes: optText(1000) })
@@ -298,5 +311,47 @@ export const divergenceSchema = z.object({
   alternateOutcome: reqText(4000),
   rationale: optText(4000),
   consequences: optText(4000),
+  longTermConsequences: optText(4000),
+  affectedYears: yearListField(),
   status: enumField(ENUMS.canon),
 });
+
+/** "1949, 1951-1953" → [1949, 1951, 1952, 1953]. Blank = none. */
+export function parseYearList(raw: string): number[] | string {
+  const out = new Set<number>();
+  for (const part of raw.split(/[,;\s]+/).filter(Boolean)) {
+    const m = part.match(/^(\d{4})(?:-(\d{4}))?$/);
+    if (!m) return `"${part}" is not a year or a range like 1951-1953`;
+    const a = Number(m[1]);
+    const b = m[2] ? Number(m[2]) : a;
+    if (b < a || b - a > 60) return `"${part}" is not a valid range`;
+    for (let y = a; y <= b; y++) out.add(y);
+  }
+  return [...out].sort((x, y) => x - y);
+}
+
+function yearListField() {
+  return z
+    .union([z.string(), z.undefined()])
+    .transform((v, ctx) => {
+      const r = parseYearList(v ?? "");
+      if (typeof r === "string") {
+        ctx.addIssue({ code: "custom", message: r });
+        return z.NEVER;
+      }
+      return r;
+    });
+}
+
+/** Formats a year list back into compact ranges for display and form defaults. */
+export function formatYearList(years: readonly number[]): string {
+  const ys = [...new Set(years)].sort((a, b) => a - b);
+  const parts: string[] = [];
+  for (let i = 0; i < ys.length; ) {
+    let j = i;
+    while (j + 1 < ys.length && ys[j + 1] === ys[j]! + 1) j++;
+    parts.push(j > i ? `${ys[i]}-${ys[j]}` : String(ys[i]));
+    i = j + 1;
+  }
+  return parts.join(", ");
+}

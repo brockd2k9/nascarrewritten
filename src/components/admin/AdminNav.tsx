@@ -35,9 +35,12 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
     ],
   },
   {
-    label: "Continuity",
+    label: "Canon",
     items: [
-      { href: "/admin/divergence", label: "Divergence Ledger" },
+      { href: "/admin/canon", label: "Archive Completion" },
+      { href: "/admin/canon/continuity", label: "Continuity Checker" },
+      { href: "/admin/divergence", label: "Decisions & Divergence" },
+      { href: "/admin/research", label: "Research" },
       { href: "/admin/history", label: "Change History" },
     ],
   },
@@ -52,6 +55,11 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
 
 export function AdminNav() {
   const path = usePathname();
+  // The most specific matching entry is the active one (/admin/canon vs /admin/canon/continuity).
+  const all = GROUPS.flatMap((g) => g.items.map((i) => i.href));
+  const activeHref = all
+    .filter((h) => (h === "/admin" ? path === "/admin" : path === h || path.startsWith(`${h}/`)))
+    .sort((a, b) => b.length - a.length)[0];
   return (
     <nav aria-label="Administration" className="space-y-4 text-sm">
       {GROUPS.map((g) => (
@@ -59,7 +67,7 @@ export function AdminNav() {
           <div className="display text-[0.7rem] tracking-[0.2em] text-gold-2 font-semibold px-3 mb-1">{g.label}</div>
           <ul>
             {g.items.map((i) => {
-              const active = i.href === "/admin" ? path === "/admin" : path.startsWith(i.href);
+              const active = i.href === activeHref;
               return (
                 <li key={i.href}>
                   <Link

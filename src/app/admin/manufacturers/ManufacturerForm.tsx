@@ -1,5 +1,5 @@
 import { AdminForm } from "@/components/admin/AdminForm";
-import { FieldRow, TextArea, TextField } from "@/components/admin/fields";
+import { FieldRow, NumberField, TextArea, TextField } from "@/components/admin/fields";
 import type { Manufacturer } from "@/generated/prisma/client";
 import type { ActionState } from "@/lib/validation/form";
 
@@ -10,6 +10,10 @@ export function ManufacturerForm({ action, make }: { action: (p: ActionState, fd
         <TextField name="name" label="Name" required defaultValue={make?.name} />
         <TextField name="country" label="Country" defaultValue={make?.country} />
         <TextField name="slug" label="URL slug" defaultValue={make?.slug} hint="Blank = generated." />
+      </FieldRow>
+      <FieldRow cols={3}>
+        <NumberField name="firstYear" label="First season in the series" defaultValue={make?.firstYear} hint="Canon participation. Blank = not established." />
+        <NumberField name="lastYear" label="Last season in the series" defaultValue={make?.lastYear} hint="Blank = still competing or unknown." />
       </FieldRow>
       <TextArea name="notes" label="Notes (admin only)" defaultValue={make?.notes} />
     </AdminForm>

@@ -1,3 +1,4 @@
+import { ResearchPanel } from "@/components/admin/ResearchPanel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
@@ -61,6 +62,9 @@ export default async function EditManufacturerPage({ params, searchParams }: { p
             </FieldRow>
           </AdminForm>
         </Card>
+      </div>
+      <div className="mt-6 max-w-3xl">
+        <ResearchPanel field="manufacturerId" id={id} />
       </div>
     </>
   );

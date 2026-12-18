@@ -308,6 +308,7 @@ model Season {
   mediaLinks       MediaLink[]
   timelineEvents   TimelineEvent[]   @relation("TimelineSeason")
   featureSlots     FeatureSlot[]
+  divergenceLinks  DivergenceLink[]
 
   @@unique([seriesId, year])
   @@index([year])
@@ -329,6 +330,7 @@ model PointsSystem {
   driverSeasons Season[]       @relation("SeasonDriverPoints")
   ownerSeasons  Season[]       @relation("SeasonOwnerPoints")
   raceOverrides Race[]         @relation("RacePointsOverride")
+  seasonPlans   SeasonPlan[]
 }
 
 /// Documented correction to a championship total (penalty, bonus, ruling).
@@ -356,26 +358,29 @@ model PointsAdjustment {
 // ───────────────────────────── Tracks ─────────────────────────────
 
 model Track {
-  id               String            @id @default(cuid())
-  slug             String            @unique
+  id               String              @id @default(cuid())
+  slug             String              @unique
   name             String
   city             String?
   state            String?
-  country          String?           @default("USA")
+  country          String?             @default("USA")
   openedYear       Int?
   closedYear       Int?
   notes            String?
-  canonStatus      CanonStatus       @default(UNREVIEWED)
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  canonStatus      CanonStatus         @default(UNREVIEWED)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
   names            TrackName[]
   layouts          TrackLayout[]
   races            Race[]
   content          ContentDocument[]
   contentRelations ContentRelation[]
   mediaLinks       MediaLink[]
-  timelineEvents   TimelineEvent[]   @relation("TimelineTrack")
+  timelineEvents   TimelineEvent[]     @relation("TimelineTrack")
   featureSlots     FeatureSlot[]
+  planItems        SeasonPlanItem[]
+  divergenceLinks  DivergenceLink[]
+  research         ResearchReference[]
 }
 
 model TrackName {
@@ -493,8 +498,11 @@ model Race {
 
   contentRelations ContentRelation[]
   mediaLinks       MediaLink[]
-  timelineEvents   TimelineEvent[]   @relation("TimelineRace")
+  timelineEvents   TimelineEvent[]     @relation("TimelineRace")
   featureSlots     FeatureSlot[]
+  planItems        SeasonPlanItem[]
+  divergenceLinks  DivergenceLink[]
+  research         ResearchReference[]
 
   @@unique([seasonId, slug])
   @@unique([seasonId, round])
@@ -687,6 +695,8 @@ model Person {
   notes              String?
   /// Whether the person has a public archive page (e.g. keep prospects hidden until their era).
   isPublic           Boolean               @default(true)
+  /// Established year of the premier-series debut (canon). Starts before it are flagged.
+  debutYear          Int?
   canonStatus        CanonStatus           @default(UNREVIEWED)
   createdAt          DateTime              @default(now())
   updatedAt          DateTime              @updatedAt
@@ -703,8 +713,13 @@ model Person {
 
   contentRelations ContentRelation[]
   mediaLinks       MediaLink[]
-  timelineEvents   TimelineEvent[]   @relation("TimelinePerson")
-  timelineEvents2  TimelineEvent[]   @relation("TimelinePerson2")
+  timelineEvents   TimelineEvent[]      @relation("TimelinePerson")
+  timelineEvents2  TimelineEvent[]      @relation("TimelinePerson2")
+  planStandings    SeasonPlanStanding[]
+  planItems        SeasonPlanItem[]     @relation("PlanItemPerson")
+  planItems2       SeasonPlanItem[]     @relation("PlanItemPerson2")
+  divergenceLinks  DivergenceLink[]
+  research         ResearchReference[]
   featureSlots     FeatureSlot[]
 
   @@index([lastName, firstName])
@@ -740,16 +755,16 @@ model PersonTimelineEvent {
 // ───────────────────────────── Teams & manufacturers ─────────────────────────────
 
 model Team {
-  id                String             @id @default(cuid())
-  slug              String             @unique
+  id                String              @id @default(cuid())
+  slug              String              @unique
   name              String
   foundedYear       Int?
   closedYear        Int?
   baseLocation      String?
   notes             String?
-  canonStatus       CanonStatus        @default(UNREVIEWED)
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  canonStatus       CanonStatus         @default(UNREVIEWED)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
   names             TeamName[]
   ownerships        TeamOwnership[]
   entries           RaceEntry[]
@@ -757,8 +772,11 @@ model Team {
   content           ContentDocument[]
   contentRelations  ContentRelation[]
   mediaLinks        MediaLink[]
-  timelineEvents    TimelineEvent[]    @relation("TimelineTeam")
+  timelineEvents    TimelineEvent[]     @relation("TimelineTeam")
   featureSlots      FeatureSlot[]
+  planItems         SeasonPlanItem[]
+  divergenceLinks   DivergenceLink[]
+  research          ResearchReference[]
 }
 
 model TeamName {
@@ -791,20 +809,26 @@ model TeamOwnership {
 }
 
 model Manufacturer {
-  id               String            @id @default(cuid())
-  slug             String            @unique
+  id               String              @id @default(cuid())
+  slug             String              @unique
   name             String
   country          String?
+  /// Established span of premier-series participation (canon); blank = unknown.
+  firstYear        Int?
+  lastYear         Int?
   notes            String?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
   models           CarModel[]
   entries          RaceEntry[]
   content          ContentDocument[]
   contentRelations ContentRelation[]
   mediaLinks       MediaLink[]
-  timelineEvents   TimelineEvent[]   @relation("TimelineManufacturer")
+  timelineEvents   TimelineEvent[]     @relation("TimelineManufacturer")
   featureSlots     FeatureSlot[]
+  planItems        SeasonPlanItem[]
+  divergenceLinks  DivergenceLink[]
+  research         ResearchReference[]
 }
 
 model CarModel {
@@ -949,20 +973,34 @@ model SlugRedirect {
 
 /// Admin-only ledger of where this universe departs from real history.
 model DivergenceNote {
-  id               String      @id @default(cuid())
-  title            String
-  year             Int?
-  entityType       String?
-  entityId         String?
-  realWorldOutcome String?
-  alternateOutcome String
-  rationale        String?
-  consequences     String?
-  status           CanonStatus @default(ALTERED)
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  id                   String              @id @default(cuid())
+  title                String
+  year                 Int?
+  entityType           String?
+  entityId             String?
+  realWorldOutcome     String?
+  alternateOutcome     String
+  rationale            String?
+  /// Immediate consequences.
+  consequences         String?
+  longTermConsequences String?
+  /// Other seasons that may be affected (to review).
+  affectedYears        Int[]               @default([])
+  status               CanonStatus         @default(ALTERED)
+  /// Proposed decisions are not canon until approved.
+  decision             CanonDecisionStatus @default(PROPOSED)
+  decidedAt            DateTime?
+  decidedById          String?
+  decidedBy            AdminUser?          @relation("DivergenceDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decisionNote         String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
 
   timelineEvents TimelineEvent[]
+  links          DivergenceLink[]
+  planItems      SeasonPlanItem[]
+  exceptions     ContinuityException[]
+  research       ResearchReference[]
 
   @@index([year])
 }
@@ -1188,23 +1226,29 @@ model StatsRun {
 // ───────────────────────────── Administration ─────────────────────────────
 
 model AdminUser {
-  id                  String              @id @default(cuid())
-  email               String              @unique
-  name                String
-  passwordHash        String
-  role                AdminRole           @default(ADMIN)
-  isActive            Boolean             @default(true)
-  lastLoginAt         DateTime?
-  createdAt           DateTime            @default(now())
-  updatedAt           DateTime            @updatedAt
-  sessions            AdminSession[]
-  changeSets          ChangeSet[]
-  importBatches       ImportBatch[]       @relation("ImportCreator")
-  importApprovals     ImportBatch[]       @relation("ImportApprover")
-  authoredRevisions   ContentRevision[]   @relation("RevisionAuthor")
-  approvedRevisions   ContentRevision[]   @relation("RevisionApprover")
-  uploadedMedia       MediaAsset[]
-  resolvedReviewFlags ContentReviewFlag[]
+  id                   String                @id @default(cuid())
+  email                String                @unique
+  name                 String
+  passwordHash         String
+  role                 AdminRole             @default(ADMIN)
+  isActive             Boolean               @default(true)
+  lastLoginAt          DateTime?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  sessions             AdminSession[]
+  changeSets           ChangeSet[]
+  importBatches        ImportBatch[]         @relation("ImportCreator")
+  importApprovals      ImportBatch[]         @relation("ImportApprover")
+  authoredRevisions    ContentRevision[]     @relation("RevisionAuthor")
+  approvedRevisions    ContentRevision[]     @relation("RevisionApprover")
+  uploadedMedia        MediaAsset[]
+  resolvedReviewFlags  ContentReviewFlag[]
+  approvedPlans        SeasonPlan[]          @relation("PlanApprover")
+  completedPlans       SeasonPlan[]          @relation("PlanCompleter")
+  canonDecisions       DivergenceNote[]      @relation("DivergenceDecider")
+  continuityExceptions ContinuityException[]
+  continuityRuns       ContinuityRun[]
+  researchReferences   ResearchReference[]
 }
 
 model AdminSession {
@@ -1537,4 +1581,205 @@ model FeatureSlot {
   createdAt      DateTime         @default(now())
 
   @@index([kind, sortOrder])
+}
+
+// ───────────────────────────── Canon management (Phase 5) ─────────────────────────────
+// Admin-only. Nothing here is rendered on public pages.
+
+enum CanonDecisionStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+}
+
+enum PlanStatus {
+  DRAFT
+  APPROVED
+}
+
+enum PlanItemKind {
+  DRIVER
+  TEAM
+  MANUFACTURER
+  TRACK
+  STORYLINE
+  RIVALRY
+  EVENT
+  CHANGE
+}
+
+enum ResearchKind {
+  SOURCE
+  NOTE
+}
+
+/// How far a research reference supports what it is attached to.
+enum ResearchConfidence {
+  VERIFIED
+  SINGLE_SOURCE
+  CONFLICTING
+  UNVERIFIED
+  ALTERNATE_HISTORY
+}
+
+/// A premier-series season's canon plan, keyed by year so research and
+/// planning can begin before any public season record exists.
+model SeasonPlan {
+  id               String               @id @default(cuid())
+  year             Int                  @unique
+  status           PlanStatus           @default(DRAFT)
+  /// Points races the canon calls for (blank = not yet established).
+  plannedRaceCount Int?
+  pointsSystemId   String?
+  pointsSystem     PointsSystem?        @relation(fields: [pointsSystemId], references: [id], onDelete: SetNull)
+  summary          String?
+  notes            String?
+  approvedAt       DateTime?
+  approvedById     String?
+  approvedBy       AdminUser?           @relation("PlanApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  /// Final approval of the populated season.
+  completedAt      DateTime?
+  completedById    String?
+  completedBy      AdminUser?           @relation("PlanCompleter", fields: [completedById], references: [id], onDelete: SetNull)
+  completionNote   String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  standings        SeasonPlanStanding[]
+  items            SeasonPlanItem[]
+}
+
+/// The championship order the canon establishes (1 = champion, 2 = runner-up …),
+/// compared with the engine's calculated standings once results exist.
+model SeasonPlanStanding {
+  id       String     @id @default(cuid())
+  planId   String
+  plan     SeasonPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  position Int
+  personId String
+  person   Person     @relation(fields: [personId], references: [id], onDelete: Restrict)
+  notes    String?
+
+  @@unique([planId, position])
+  @@unique([planId, personId])
+}
+
+/// Important drivers, teams, makes, tracks, storylines, rivalries, events and changes.
+model SeasonPlanItem {
+  id               String          @id @default(cuid())
+  planId           String
+  plan             SeasonPlan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  kind             PlanItemKind
+  title            String?
+  description      String?
+  personId         String?
+  person           Person?         @relation("PlanItemPerson", fields: [personId], references: [id], onDelete: Restrict)
+  person2Id        String?
+  person2          Person?         @relation("PlanItemPerson2", fields: [person2Id], references: [id], onDelete: Restrict)
+  teamId           String?
+  team             Team?           @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  manufacturerId   String?
+  manufacturer     Manufacturer?   @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
+  trackId          String?
+  track            Track?          @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  raceId           String?
+  race             Race?           @relation(fields: [raceId], references: [id], onDelete: SetNull)
+  divergenceNoteId String?
+  divergenceNote   DivergenceNote? @relation(fields: [divergenceNoteId], references: [id], onDelete: SetNull)
+  sortOrder        Int             @default(0)
+  createdAt        DateTime        @default(now())
+
+  @@index([planId, kind])
+}
+
+/// A record affected by an alternate-history decision.
+model DivergenceLink {
+  id             String         @id @default(cuid())
+  noteId         String
+  note           DivergenceNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  personId       String?
+  person         Person?        @relation(fields: [personId], references: [id], onDelete: Cascade)
+  teamId         String?
+  team           Team?          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  manufacturerId String?
+  manufacturer   Manufacturer?  @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  trackId        String?
+  track          Track?         @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  raceId         String?
+  race           Race?          @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  seasonId       String?
+  season         Season?        @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@index([noteId])
+}
+
+/// An approved exception to a continuity rule for one specific finding.
+model ContinuityException {
+  id               String          @id @default(cuid())
+  /// Stable identity of the finding (rule + records), see src/canon/continuity.ts.
+  findingKey       String          @unique
+  ruleCode         String
+  year             Int?
+  summary          String
+  reason           String
+  divergenceNoteId String?
+  divergenceNote   DivergenceNote? @relation(fields: [divergenceNoteId], references: [id], onDelete: SetNull)
+  approvedById     String?
+  approvedBy       AdminUser?      @relation(fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt       DateTime        @default(now())
+
+  @@index([year])
+}
+
+/// A stored run of the continuity checker (read-only snapshot of its findings).
+model ContinuityRun {
+  id         String     @id @default(cuid())
+  yearFrom   Int?
+  yearTo     Int?
+  ranAt      DateTime   @default(now())
+  ranById    String?
+  ranBy      AdminUser? @relation(fields: [ranById], references: [id], onDelete: SetNull)
+  errors     Int
+  warnings   Int
+  infos      Int
+  excepted   Int
+  durationMs Int
+  findings   Json
+
+  @@index([ranAt])
+}
+
+/// A research source or administrative note. Never shown publicly and never canon by itself.
+model ResearchReference {
+  id                 String             @id @default(cuid())
+  kind               ResearchKind       @default(SOURCE)
+  title              String
+  publisher          String?
+  author             String?
+  publishedDate      DateTime?          @db.Date
+  publishedPrecision DatePrecision      @default(UNKNOWN)
+  url                String?
+  /// What the source supports (or the note itself).
+  supports           String?
+  confidence         ResearchConfidence @default(UNVERIFIED)
+  seasonYear         Int?
+  raceId             String?
+  race               Race?              @relation(fields: [raceId], references: [id], onDelete: SetNull)
+  personId           String?
+  person             Person?            @relation(fields: [personId], references: [id], onDelete: SetNull)
+  teamId             String?
+  team               Team?              @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  manufacturerId     String?
+  manufacturer       Manufacturer?      @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
+  trackId            String?
+  track              Track?             @relation(fields: [trackId], references: [id], onDelete: SetNull)
+  divergenceNoteId   String?
+  divergenceNote     DivergenceNote?    @relation(fields: [divergenceNoteId], references: [id], onDelete: SetNull)
+  createdById        String?
+  createdBy          AdminUser?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([seasonYear])
+  @@index([personId])
+  @@index([raceId])
 }

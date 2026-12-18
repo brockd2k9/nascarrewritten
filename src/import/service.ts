@@ -1,4 +1,5 @@
 import "server-only";
+import { canonIssuesForImport } from "@/canon/import-check";
 import { baselinePublishedContent } from "@/editorial/stale";
 import type { Prisma } from "@/generated/prisma/client";
 import { db, type Db, type Tx } from "@/lib/db";
@@ -380,6 +381,7 @@ export async function analyzeBatch(actor: Actor, batchId: string): Promise<Impor
         stats = { status: v.discrepancies.length ? "FAILED" : "SUCCEEDED", discrepancies: v.discrepancies.length, champions: changes, summary };
         if (v.discrepancies.length) extra.push({ level: "error", code: "STATS_VERIFY", message: `Statistics would not verify after this import (${v.discrepancies.length} discrepancies).` });
         for (const c of changes) extra.push({ level: "warning", code: "CHAMPION_CHANGE", message: `The ${c.year} ${c.championship.toLowerCase()} champion would change from ${c.before ?? "none"} to ${c.after ?? "none"}.` });
+        extra.push(...(await canonIssuesForImport(tx, p.plan.seasons.map((s) => s.year))));
       }
       extra.push(...(await checkStandings(tx, res.claims, standingsResolver(p, res.resolveRef))));
       throw new DryRunRollback(assemble(p, { ...res, extraIssues: extra }, stats));

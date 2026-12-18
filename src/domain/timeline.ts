@@ -109,6 +109,7 @@ const ENTITY_FIELD: Record<string, "personId" | "teamId" | "trackId" | "manufact
 export async function eventFromDivergence(actor: Actor, noteId: string) {
   return audited(actor, "Timeline event from divergence note", async (tx, log) => {
     const note = await tx.divergenceNote.findUniqueOrThrow({ where: { id: noteId } });
+    if (note.decision !== "APPROVED") throw new DomainError("Only an approved alternate-history decision can become a timeline event. Approve it first.");
     if (!note.year) throw new DomainError("The divergence note has no year; add one first.");
     const field = note.entityType ? ENTITY_FIELD[note.entityType] : undefined;
     let link: Record<string, string> = {};

@@ -38,7 +38,12 @@ export type ModelKey =
   | "contentDocument"
   | "mediaAsset"
   | "timelineEvent"
-  | "featureSlot";
+  | "featureSlot"
+  | "seasonPlan"
+  | "seasonPlanItem"
+  | "divergenceLink"
+  | "continuityException"
+  | "researchReference";
 
 export function delegate(tx: Tx, model: ModelKey): Delegate {
   return (tx as unknown as Record<ModelKey, Delegate>)[model];

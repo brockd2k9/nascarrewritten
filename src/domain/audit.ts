@@ -46,7 +46,14 @@ export type EntityType =
   | "MediaAsset"
   | "MediaLink"
   | "TimelineEvent"
-  | "FeatureSlot";
+  | "FeatureSlot"
+  | "SeasonPlan"
+  | "SeasonPlanStanding"
+  | "SeasonPlanItem"
+  | "DivergenceLink"
+  | "ContinuityException"
+  | "ContinuityRun"
+  | "ResearchReference";
 
 export interface Actor {
   id: string;

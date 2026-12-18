@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 
 /** The fallback clock if settings have never been saved: February 1, 1992. */
 export const DEFAULT_UNIVERSE_DATE = new Date(Date.UTC(1992, 1, 1));
+/** The first season of the archive. The last is the universe's last completed year. */
+export const ARCHIVE_FIRST_YEAR = 1948;
 
 export interface Universe {
   /** "Today" inside the universe. */

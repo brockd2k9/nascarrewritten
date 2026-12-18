@@ -192,6 +192,21 @@ Three groups of tables.
 - **SlugRedirect**: old slugs keep resolving after renames.
 - **DivergenceNote** + `canonStatus` (HISTORICAL / ALTERED / INVENTED / UNREVIEWED)
   on races, entries, people, teams, tracks: the admin-only alternate-history ledger.
+- **SeasonPlan** (+ **SeasonPlanStanding**, **SeasonPlanItem**) (Phase 5): the
+  established canon for one archive year, keyed by year rather than by Season row
+  so planning never creates a public season page. Draft → approved (read-only
+  until reopened with a reason) → approved as complete.
+- **DivergenceNote** decisions (Phase 5): `decision` PROPOSED / APPROVED /
+  REJECTED, long-term consequences, `affectedYears`, and **DivergenceLink**s to
+  the people, teams, makes, tracks, races and seasons a decision concerns.
+- **ContinuityRun** (stored checker results), **ContinuityException** (an
+  approved, reasoned exception for one finding, keyed by its stable finding key).
+- **ResearchReference**: admin-only sources and notes with confidence
+  (verified, single source, conflicting, unverified, deliberate alternate
+  history), attachable to a season year, race, person, team, make, track or
+  decision.
+- `Person.debutYear` and `Manufacturer.firstYear`/`lastYear`: canon facts the
+  continuity checker tests participation against. Blank = not established.
 - **AdminUser**, **AdminSession**.
 - **ImportBatch** / **ImportFile** (Phase 3): one import — files (raw content,
   type, column mapping), match decisions, publishing options, the stored dry-run
@@ -354,7 +369,8 @@ INCOMPLETE, otherwise PROVISIONAL.
 6. Stable IDs and slug redirects.
 7. Universe clock: `currentDate` controls public visibility (seasons after the
    current year are hidden), ages and "active" status. Moving to 1993 is a setting.
-8. Divergence ledger (admin-only).
+8. Divergence ledger (admin-only), with proposed/approved/rejected decisions (Phase 5).
+9. Cross-season continuity checker and per-season population workflow (Phase 5, §11).
 
 ## 8. Website structure
 
@@ -549,7 +565,134 @@ token rendering, publication refused on contradictions, revision restore,
 review flags after a results change, media, drafts in template and mock-model
 modes, timeline and divergence privacy); `e2e/phase4.spec.ts`.
 
-## 11. Roadmap
+## 11. Canon management and archive population (Phase 5)
+
+### 11.1 Inspection findings (before Phase 5)
+
+The real archive database was empty (no seasons, races, people, teams, tracks,
+points systems, documents or ledger entries; one premier series). Phases 1–4
+already provided, and Phase 5 reuses rather than duplicates:
+
+| Need | Existing piece reused |
+|---|---|
+| Private record of what differs | Divergence ledger (`DivergenceNote`), `canonStatus` flags |
+| Data entry | Race/result editors, the Phase 3 import (dry run, approval, rollback) |
+| Historical consistency at import | Import planner's HISTORICAL_INCONSISTENCY warnings |
+| Standings and champions | Statistics engine, `verifyStats` |
+| Unknown vs zero, start rules, relief drivers | Engine definitions (§6.2) — unchanged |
+| Protecting finished seasons | Season lock with mandatory unlock reason |
+| Audit | `audited()` ChangeSets with reasons |
+| Texts that go out of date | Phase 4 review flags (`ContentReviewFlag`, `needsReview`) |
+
+Gaps found and closed in Phase 5: no per-season plan or workflow; no
+cross-season continuity checker (the import checks only the rows it imports);
+no decision status, links or impact tracing on ledger entries; no way to
+document an intended exception; no research references; no completion
+dashboard; no established debut season or manufacturer participation years.
+
+### 11.2 Season stages
+
+A season's stage is **computed from its records** (`src/canon/stages.ts`), never
+set by hand:
+
+| Stage | When |
+|---|---|
+| Not started | No plan, research, races or entries for the year |
+| Researching | Research references or data exist, but no plan; or a plan with nothing decided |
+| Canon planning | A draft plan with standings or items |
+| Data entry | Canon approved; points system, schedule, linked entries or published results incomplete |
+| Verification | Data entered; standings not verified, champion not matching canon, or continuity not clean |
+| Editorial completion | Verified; season summary, recaps or reviews outstanding — or ready for approval |
+| Complete | Approved as complete by an administrator (only possible when every required step is done) |
+
+The twelve checklist steps are canon, points system, schedule, register links,
+results, qualifying, race-day details, standings verified, champion verified,
+editorial, continuity checked and approval. Qualifying and race-day details are
+shown but never block completion: an unknown qualifying order stays unknown.
+"Continuity checked" means the latest recorded check covering the year is newer
+than the season's last race or entry change and has no unexcepted errors for it.
+"Standings verified" uses `verifyStats`; "champion verified" compares the
+engine's final standings with the approved plan's 1st and 2nd places, and needs
+the season record marked Complete so the title is credited.
+
+### 11.3 Continuity checker
+
+`src/canon/continuity.ts` is pure: `loadWorld` reads the premier-series archive
+and `checkContinuity` returns findings `{key, code, level, year, message, refs}`.
+Rules (level): driver before birth / after death (error), unusual age
+(warning), start before established debut (error), established debut with no
+start once that season is fully published (warning), start after a recorded
+retirement without a comeback (warning), team before formation / after closure
+(error), no ownership covering a raced season (warning), ownership after the
+owner's death (warning), track before opening / after closing (error), layout
+of another track (error) or outside its years (warning), manufacturer outside
+its participation years (error) or with none established (info), car model of
+another make (error) or outside its years (warning), calculated champion or
+runner-up differing from approved canon (error), other planned positions
+(warning), planned driver not eligible that season (error), approved champion
+with no starts in published results (error), points-race count differing from
+the plan (warning), race dated outside its season or after the universe date
+(error), sequence disagreeing with dates (warning), driver starting two races
+the same day (warning), undated race (info), missing points system (warning),
+season system differing from the plan (warning), points-system change (info),
+completed race without results / unpublished results / no qualifying (info),
+published text needing review (warning), proposed decision affecting a season
+(warning), unreviewed canon classification (info).
+
+The checker never changes data. A finding is resolved by correcting the record
+through its own (audited) page, or by an **approved exception** with a reason
+(optionally citing an approved decision). Finding keys are built from the rule,
+year and record ids only, so an exception keeps matching on later runs.
+Approving canon is refused while a planned driver is ineligible, unless that
+finding has an exception.
+
+### 11.4 Decisions and impact
+
+Ledger entries are proposals until approved; imported entries arrive as
+proposals (entries existing before Phase 5 were migrated as approved). Approve,
+reject (with a reason) and reopen are audited. Only approved decisions can
+start a timeline event. The impact view lists the seasons a decision affects
+(its year, `affectedYears`, linked seasons and races) with their plan and
+standings state, record-book entries involved, and every biography, summary,
+recap, history and article tied to an affected season or linked record. "Flag
+for review" raises Phase 4 review flags on the published ones; no text is
+edited and no consequence is invented.
+
+### 11.5 Import integration
+
+After an import's dry-run recalculation, the calculated champion and runner-up
+of each season it touches are compared with approved canon (warning — expected
+while a season is partly entered), and importing into a season approved as
+complete is an error until its completion is reopened.
+
+### 11.6 The season-population workflow
+
+1. **Canon** — Admin → Archive Completion → the year. Start the plan: points
+   races, points system, a brief, private working notes; planned final
+   standings (1st = champion, 2nd = runner-up; undecided places stay blank);
+   drivers, teams, makes, tracks, storylines, rivalries, events and changes as
+   plan items. Record or link the alternate-history decisions involved and
+   approve them. Attach research. Approve the canon.
+2. **Points system** — create it if new; assign it on the season record.
+3. **Schedule** — create the season record (this is when the year becomes
+   public), then its races, via the race editor or an import.
+4. **Register** — drivers (with established debut), teams (formation, owners),
+   makes (participation years), tracks (opening, configurations).
+5. **Results** — import or enter; publish each race.
+6. **Qualifying** and 7. **race-day details** — as far as they are known.
+8. **Standings** — rebuilt automatically; check *verify* on the Statistics
+   Engine page.
+9. **Champion** — the workspace compares canon with the calculation; mark the
+   season record Complete.
+10. **Editorial** — season summary and a recap per race; resolve review flags.
+11. **Continuity** — record a check of the year; correct records or document
+    exceptions until no errors remain.
+12. **Approve** — "Approve as complete", optionally locking the season record.
+
+Reopening approved canon or a completed season needs a reason; unlocking the
+season stays a separate, reasoned decision on the season record.
+
+## 12. Roadmap
 
 | Phase | Scope |
 |---|---|
@@ -557,6 +700,6 @@ modes, timeline and divergence privacy); `e2e/phase4.spec.ts`.
 | 2 | **Done.** Results grid, race-day editors (weather, delays, cautions, red flags, pole, fastest lap, completeness), composite points systems, adjustments, statistics engine with derived tables, automatic recalculation, rebuild/verify, standings, record book, statistics on race, season, driver, track, team and manufacturer pages, hand-verified engine tests. |
 | 3 | **Done.** CSV/JSON import of every record type and whole seasons: templates, column mapping, entity matching with manual confirmation, validation (errors vs warnings), full dry run with statistics impact, conflict comparison and skip/update decisions, approval with reason, audited commit with rebuild + verification, import history, error reports, rollback. |
 | 4 | **Done.** Editorial system: sectioned biographies, recaps, season summaries, team/track/manufacturer histories; live statistic tokens; fact checker that blocks contradictions; review flags when results change; news archive with dateline gating; media library; historical timeline; AI-assisted drafting with mandatory approval; front-page features. |
-| 5 | Record progression, full-text search, driver comparison. |
-| 6 | Continuity tooling: draft ChangeSets, shadow impact diffs, rollback UI, integrity report. |
-| 7 | Population (by the administrator via import), performance, deployment. |
+| 5 | **Done.** Canon management: season plans and approval, computed season stages, cross-season continuity checker with exceptions, decision management with impact tracing, research references, archive completion dashboard, import checks against canon. |
+| 6 | Population of the archive, one approved season at a time, starting with the pilot season. |
+| 7 | Record progression, full-text search, driver comparison; draft ChangeSets and shadow impact diffs; performance, deployment. |

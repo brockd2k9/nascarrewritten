@@ -48,7 +48,8 @@ export default async function SeasonPage({ params }: Props) {
   });
   if (!season) notFound();
 
-  const [summary, prev, next, raceStats, entryStats, standings, leadersLines, events, records] = await Promise.all([
+  const [plan, summary, prev, next, raceStats, entryStats, standings, leadersLines, events, records] = await Promise.all([
+    db.seasonPlan.findUnique({ where: { year }, select: { completedAt: true } }),
     publishedContent(u, { kind: "SEASON_SUMMARY", seasonId: season.id }),
     db.season.findFirst({ where: { ...visible.season(u), year: { lt: year } }, orderBy: { year: "desc" }, select: { year: true } }),
     db.season.findFirst({ where: { ...visible.season(u), year: { gt: year } }, orderBy: { year: "asc" }, select: { year: true } }),
@@ -113,6 +114,11 @@ export default async function SeasonPage({ params }: Props) {
       <SectionHeading as="h1" kicker={seriesNameIn(series, year) ?? undefined}>
         {year} Season
       </SectionHeading>
+      {!plan?.completedAt && (
+        <p className="-mt-2 mb-4 text-sm italic text-ink-3" data-testid="season-compiling">
+          The complete record of this season is still being compiled.
+        </p>
+      )}
       {champions.length > 0 && (
         <p className="-mt-1 mb-6 font-serif text-lg border-l-4 border-gold pl-3">
           Champion: {champions.map((c, i) => (

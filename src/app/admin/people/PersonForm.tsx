@@ -1,5 +1,5 @@
 import { AdminForm } from "@/components/admin/AdminForm";
-import { Checkbox, CheckboxGroup, FieldRow, Fieldset, PartialDateField, Select, TextArea, TextField } from "@/components/admin/fields";
+import { Checkbox, CheckboxGroup, FieldRow, Fieldset, NumberField, PartialDateField, Select, TextArea, TextField } from "@/components/admin/fields";
 import type { Person } from "@/generated/prisma/client";
 import { enumOptions } from "@/lib/admin-actions";
 import { ENUMS } from "@/lib/validation/entities";
@@ -34,6 +34,14 @@ export function PersonForm({ action, person }: { action: (p: ActionState, fd: Fo
         <FieldRow>
           <TextField name="hometown" label="Hometown" defaultValue={person?.hometown} />
           <TextField name="nationality" label="Nationality" defaultValue={person?.nationality} />
+        </FieldRow>
+        <FieldRow>
+          <NumberField
+            name="debutYear"
+            label="Established premier-series debut"
+            defaultValue={person?.debutYear}
+            hint="Canon: the season this person's career begins. Blank = not yet decided. Used by the continuity checker."
+          />
         </FieldRow>
       </Fieldset>
       <Fieldset legend="Publication">
