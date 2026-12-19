@@ -108,6 +108,15 @@ describe("registry and templates", () => {
     expect(bundle.races[0]!.entries.length).toBeGreaterThanOrEqual(1);
     expect(issues.some((i) => i.level === "error")).toBe(true);
   });
+  it("lap leaders without a lap count are accepted as 'led at least one lap', with an optional most-laps leader", () => {
+    const leaders = IMPORT_TYPE_BY_ID.get("lap_leaders")!;
+    const headers = ["Season", "Race", "Driver", "Laps led", "From lap", "Most laps"];
+    const rows = applyMapping(headers, [["1949", "1", "A Driver", "", "", "yes"], ["1949", "1", "B Driver", "", "", ""], ["1949", "1", "C Driver", "", "12", ""]], autoMap(leaders, headers));
+    const { bundle, issues } = leaders.toBundle!(rows, "l.csv");
+    const ls = bundle.races[0]!.lapLeaders;
+    expect(ls.map((l) => [l.driver, l.lapsLed, l.mostLaps])).toEqual([["A Driver", null, true], ["B Driver", null, null]]);
+    expect(issues.filter((i) => i.level === "error")).toHaveLength(1); // C: from lap without to lap
+  });
   it("has a CSV template for every row type and a valid season template", () => {
     for (const t of IMPORT_TYPES.filter((t) => t.fields.length)) {
       const csv = csvTemplate(t);

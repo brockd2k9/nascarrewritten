@@ -60,6 +60,7 @@ export const RULES = {
   MODEL_WRONG_MAKE: { level: "error", label: "Car model belongs to a different manufacturer" },
   MODEL_OUT_OF_RANGE: { level: "warning", label: "Car model outside its model years" },
   CHAMPION_MISMATCH: { level: "error", label: "Calculated champion differs from approved canon" },
+  TITLE_TIED: { level: "error", label: "Championship tied after all tiebreakers — administrator ruling required" },
   RUNNER_UP_MISMATCH: { level: "error", label: "Calculated runner-up differs from approved canon" },
   PLANNED_POSITION_MISMATCH: { level: "warning", label: "Calculated position differs from planned standings" },
   PLANNED_DRIVER_INELIGIBLE: { level: "error", label: "Planned driver not eligible that season" },
@@ -181,7 +182,13 @@ export interface WEntry {
 export interface WFinal {
   year: number;
   position: number;
-  driverId: string;
+  /** Set for the driver championship. */
+  driverId: string | null;
+  /** Default DRIVER. */
+  championship?: "DRIVER" | "OWNER";
+  /** Owner championship: the team of the owner + car entry. */
+  teamId?: string | null;
+  carNumber?: string | null;
 }
 export interface WPlan {
   id: string;
@@ -484,7 +491,7 @@ export function checkContinuity(world: World, opts: CheckOptions = {}): CheckRes
   for (const plan of world.plans) {
     const y = plan.year;
     const planRef: Ref = { kind: "plan", id: plan.id, label: `${y} season plan` };
-    const finals = new Map(world.finals.filter((f) => f.year === y).map((f) => [f.position, f.driverId]));
+    const finals = new Map(world.finals.filter((f) => f.year === y && (f.championship ?? "DRIVER") === "DRIVER").map((f) => [f.position, f.driverId]));
     const hasResults = world.races.some((r) => r.year === y && r.resultsState === "PUBLISHED");
     for (const st of plan.standings) {
       const p = people.get(st.personId);
@@ -503,6 +510,28 @@ export function checkContinuity(world: World, opts: CheckOptions = {}): CheckRes
       const code: RuleCode = st.position === 1 ? "CHAMPION_MISMATCH" : st.position === 2 ? "RUNNER_UP_MISMATCH" : "PLANNED_POSITION_MISMATCH";
       const calcName = calc ? (people.get(calc)?.name ?? "another driver") : "nobody";
       add(code, y, `Approved canon places ${p.name} ${ordinal(st.position)} in ${y}; the calculated standings have ${calcName}.`, [planRef, pRef(p.id), ...(calc ? [pRef(calc)] : [])], st.position, p.id, calc);
+    }
+  }
+
+  // ── a title cannot be shared (scoring decision S1) ──
+  for (const championship of ["DRIVER", "OWNER"] as const) {
+    const byYear = new Map<number, WFinal[]>();
+    for (const f of world.finals) if ((f.championship ?? "DRIVER") === championship && f.position === 1) byYear.set(f.year, [...(byYear.get(f.year) ?? []), f]);
+    for (const [y, tied] of byYear) {
+      if (tied.length < 2) continue;
+      const refs: Ref[] =
+        championship === "DRIVER"
+          ? tied.flatMap((f) => (f.driverId ? [pRef(f.driverId)] : []))
+          : tied.flatMap((f) => (f.teamId ? [{ kind: "team" as const, id: f.teamId, label: `${teams.get(f.teamId)?.name ?? "Team"} #${f.carNumber ?? "?"}` }] : []));
+      const names = refs.map((r) => r.label).join(" and ");
+      add(
+        "TITLE_TIED",
+        y,
+        `The ${y} ${championship === "DRIVER" ? "driver" : "owner"} championship is tied between ${names} after every tiebreaker. The title cannot be shared: the administrator must rule before the season is approved.`,
+        refs,
+        championship,
+        ...refs.map((r) => r.id),
+      );
     }
   }
 

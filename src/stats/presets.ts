@@ -7,15 +7,22 @@ import type { PointsRules } from "./rules";
  */
 
 /**
- * The NASCAR Rewritten finishing-points system (administrator's rules,
- * December 2026): 100-90-80…10 for the top ten, nothing below; 5 for the
- * official pole winner; 1 for leading a lap; 1 more for leading the most
- * laps. Championship points never go below zero.
- *
- * Settings still awaiting the administrator's decision (docs/canon/
- * scoring-decisions.md) are left at the engine defaults and marked here:
- *   - disqualifiedEarnPoints (S3)        - tiebreakers (S1)
- *   - zeroFloor RUNNING vs FINAL (S9)    - tied most-laps-led (S2: all tied leaders receive it today)
+ * The NASCAR Rewritten points system (administrator's rules, December 2026;
+ * scoring decisions S1–S10 approved December 19, 2026 — see
+ * docs/canon/scoring-decisions.md):
+ *   - 100-90-80…10 for the top ten, nothing below.
+ *   - +5 for a pole won by qualifying and officially recorded; never inferred
+ *     from qualifying order, never passed on, nothing for points/draw poles (S4).
+ *   - +1 to every driver documented as leading a lap, even with no lap count;
+ *     +1 more to every driver tied for most laps led, only when that can be
+ *     established (S2, S10). Unknown bonuses are shown as possible, never
+ *     confirmed, and missing lap-leader data is never read as zero.
+ *   - Disqualification forfeits everything (S3).
+ *   - A race pays full points once half its scheduled distance is run (S5).
+ *   - Points never go below zero, applied as penalties happen (S9).
+ *   - Ties: wins, then best-finish countback, then poles; a tie for the
+ *     title is flagged for an administrator ruling (S1).
+ * Owners use the same system (S6), scored per owner + car number (S7).
  */
 export const NASCAR_REWRITTEN_POINTS: PointsRules = {
   components: [
@@ -27,5 +34,6 @@ export const NASCAR_REWRITTEN_POINTS: PointsRules = {
   disqualifiedEarnPoints: false,
   rounding: "NONE",
   zeroFloor: "RUNNING",
-  tiebreakers: ["MOST_WINS", "BEST_FINISH_COUNTBACK"],
+  minimumDistanceForPoints: 0.5,
+  tiebreakers: ["MOST_WINS", "BEST_FINISH_COUNTBACK", "MOST_POLES"],
 };

@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import type { Db, Tx } from "@/lib/db";
-import { ENGINE_VERSION, computeAll } from "./engine";
+import { ENGINE_VERSION, computeAll, reachedMinimumDistance } from "./engine";
 import { normalizeRules } from "./rules";
 import { analyzeRace } from "./race";
-import { scoreEntry } from "./rules";
+import { scoreEntry, type PointsRules } from "./rules";
 import type { DataCategory, DataStatus, EngineInput, EngineOutput, EntryInput, Outcome, RaceInput } from "./types";
 
 /**
@@ -64,6 +64,9 @@ function toRaceInput(r: RaceRow): RaceInput {
       leadSegments: r.leadSegments.map((s) => ({ entryId: s.entryId, fromLap: s.fromLap, toLap: s.toLap })),
       poleEntryId: r.poleEntryId,
       poleNotAwarded: r.poleNotAwarded,
+      poleMethod: r.poleMethod,
+      mostLapsLedEntryId: r.mostLapsLedEntryId,
+      lapLeadersComplete: r.lapLeadersComplete,
       fastestLap:
         r.fastestLapEntryId || r.fastestLapTimeSec || r.fastestLapSpeedMph
           ? { entryId: r.fastestLapEntryId, timeSec: num(r.fastestLapTimeSec), speedMph: num(r.fastestLapSpeedMph), lap: r.fastestLapNumber }
@@ -87,6 +90,7 @@ function toEntryInput(e: EntryRow): EntryInput {
       finishPosition: e.finishPosition,
       lapsCompleted: e.lapsCompleted,
       lapsLed: e.lapsLed,
+      ledLap: e.ledLap,
       prizeMoney: num(e.prizeMoney),
       pointsEligible: e.pointsEligible,
     };
@@ -312,11 +316,12 @@ export async function analyzeOneRace(client: Client, raceId: string) {
   const driverRules = raceInput.pointsRulesOverride ?? rules(r.season.driverPointsSystem);
   const ownerRules = raceInput.pointsRulesOverride ?? rules(r.season.ownerPointsSystem) ?? driverRules;
   const pointsRace = r.countsForPoints && r.round !== null;
-  const points = new Map<string, { driver: number | null; owner: number | null; applicable: boolean }>();
+  type P = { driver: number | null; owner: number | null; driverMax: number | null; ownerMax: number | null; applicable: boolean; note?: string };
+  const points = new Map<string, P>();
   for (const e of entries) {
     const f = analysis.facts.get(e.id)!;
     if (!pointsRace || !f.isStart || !e.pointsEligible) {
-      points.set(e.id, { driver: null, owner: null, applicable: false });
+      points.set(e.id, { driver: null, owner: null, driverMax: null, ownerMax: null, applicable: false });
       continue;
     }
     const ctx = {
@@ -324,17 +329,27 @@ export async function analyzeOneRace(client: Client, raceId: string) {
       qualifyingPosition: e.qualifyingPosition,
       lapsCompleted: e.lapsCompleted,
       lapsLed: f.lapsLed,
+      ledLap: f.ledLap,
       isWin: f.isOfficialWinner,
       isPole: f.isPole,
+      poleByQualifying: f.poleByQualifying,
+      poleCandidate: f.poleCandidate,
       ledMostLaps: f.ledMostLaps,
+      mostLedCandidate: f.mostLedCandidate,
       scheduledDistanceMiles: raceInput.scheduledDistanceMiles,
       actualDistanceMiles: raceInput.actualDistanceMiles,
     };
-    points.set(e.id, {
-      applicable: true,
-      driver: driverRules ? scoreEntry(driverRules, ctx, { disqualified: f.isDq }).total : null,
-      owner: ownerRules ? scoreEntry(ownerRules, ctx, { disqualified: f.isDq }).total : null,
-    });
+    const score = (rules: PointsRules | null) => {
+      if (!rules) return { total: null, max: null, note: undefined as string | undefined };
+      const reached = reachedMinimumDistance(raceInput, rules.minimumDistanceForPoints ?? 0);
+      if (reached === false) return { total: 0, max: 0, note: "Stopped before the minimum distance — no points" };
+      if (reached === null) return { total: null, max: null, note: "Shortened race with no recorded distance — points unknown" };
+      const s = scoreEntry(rules, ctx, { disqualified: f.isDq });
+      return { total: s.total, max: s.max, note: undefined };
+    };
+    const d = score(driverRules);
+    const o = score(ownerRules);
+    points.set(e.id, { applicable: true, driver: d.total, owner: o.total, driverMax: d.max, ownerMax: o.max, note: d.note });
   }
   return { analysis, points, hasPointsSystem: !!driverRules, pointsRace };
 }

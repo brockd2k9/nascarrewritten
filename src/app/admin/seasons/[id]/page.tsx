@@ -30,6 +30,7 @@ export default async function EditSeasonPage({ params, searchParams }: { params:
     teamOptions(),
     db.standingsRow.findMany({ where: { seasonId: id, championship: "DRIVER", isFinal: true }, orderBy: { position: "asc" }, take: 5 }),
   ]);
+  const titleTie = standings.filter((s) => s.position === 1).length > 1;
   const leaderNames = new Map(
     (await db.person.findMany({ where: { id: { in: standings.map((s) => s.driverId!).filter(Boolean) } } })).map((p) => [p.id, displayName(p)]),
   );
@@ -85,13 +86,24 @@ export default async function EditSeasonPage({ params, searchParams }: { params:
               <p className="text-sm text-ink-3">No published points-race results yet.</p>
             ) : (
               <table className="agate">
+                <thead>
+                  <tr><th className="r">Pos</th><th>Driver</th><th className="r">Points</th><th className="r" title="Confirmed points plus undocumented bonuses that are possible (pole, led a lap, most laps led). Not confirmed points.">Possible max</th><th>Tiebreak</th></tr>
+                </thead>
                 <tbody>
                   {standings.map((s) => (
-                    <tr key={s.id}><td className="r">{s.position}{s.tied ? "T" : ""}</td><td>{leaderNames.get(s.driverId ?? "") ?? "?"}</td><td className="r num">{Number(s.points)}</td></tr>
+                    <tr key={s.id}>
+                      <td className="r">{s.position}{s.tied ? "T" : ""}</td>
+                      <td>{leaderNames.get(s.driverId ?? "") ?? "?"}</td>
+                      <td className="r num">{Number(s.points)}{s.unknownPointsRaces > 0 ? "†" : ""}</td>
+                      <td className="r num text-ink-3">{Number(s.maxPoints) > Number(s.points) ? `≤ ${Number(s.maxPoints)}` : "—"}</td>
+                      <td className="text-xs text-ink-3">{s.tiebreak ?? ""}</td>
+                    </tr>
                   ))}
                 </tbody>
               </table>
             )}
+            {titleTie && <Notice tone="warn">The championship is tied after every tiebreaker. A title cannot be shared: no champion is awarded until you rule, and the season cannot be approved.</Notice>}
+            <p className="text-xs text-ink-3 mt-2">“Possible max” is never counted: it shows what undocumented bonuses could add. † points unknown for at least one race.</p>
             <p className="text-xs text-ink-3 mt-2">
               {season.status === "COMPLETE" ? "Season complete: the leader is the champion." : "Season not marked complete: no champion is awarded yet."}{" "}
               <Link className="link" href={`/seasons/${season.year}/standings`} target="_blank">Full standings ↗</Link>

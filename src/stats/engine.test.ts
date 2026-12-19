@@ -5,6 +5,7 @@ import { analyzeRace } from "./race";
 import { SIMPLE_TABLE, LATFORD_LIKE, adjustment, entries, input, nonStarter, race, season } from "./test-fixtures";
 import type { EngineOutput, Scope, Subject } from "./types";
 import { NASCAR_REWRITTEN_POINTS } from "./presets";
+import { TITLE_TIE } from "./standings";
 
 /**
  * Hand-verified fixtures. Every expected number below was worked out by hand
@@ -74,12 +75,21 @@ describe("2. team change", () => {
 });
 
 describe("3. points tie and tiebreakers", () => {
-  it("equal points and equal tiebreakers share the position", () => {
+  it("a tie for the title is flagged and awards no championship until the administrator rules (S1)", () => {
     // a 10+8 = 18 (1 win, 1 second); b 8+10 = 18 (1 win, 1 second) → tied after all tiebreakers
     const o = computeAll(input([S], [race("r1", "s1", 1), race("r2", "s1", 2)], [...entries("r1", ["a", "b"]), ...entries("r2", ["b", "a"])]));
     const f = finalStandings(o, "s1");
     expect(f.map((r) => [r.subjectKey, r.points, r.position, r.tied])).toEqual([["a", 18, 1, true], ["b", 18, 1, true]]);
-    expect(o.statLines.filter((l) => l.scope === "CAREER" && l.subjectType === "DRIVER" && l.championships === 1).map((l) => l.subjectId).sort()).toEqual(["a", "b"]);
+    expect(f[0]!.tiebreak).toBe(TITLE_TIE);
+    expect(line(o, "CAREER", "DRIVER", "a").championships).toBe(0);
+    expect(line(o, "SEASON", "DRIVER", "a", "s1").championships).toBeNull();
+  });
+  it("a tie below first that survives every tiebreaker is shared", () => {
+    // c: 3rd (6) + 4th (4) = 10; d: 4th (4) + 3rd (6) = 10 → same wins, countback, poles.
+    const o = computeAll(input([S], [race("r1", "s1", 1), race("r2", "s1", 2)], [...entries("r1", ["a", "b", "c", "d"]), ...entries("r2", ["a", "b", "d", "c"])]));
+    const f = finalStandings(o, "s1");
+    expect(f.map((r) => [r.subjectKey, r.position, r.tied])).toEqual([["a", 1, false], ["b", 2, false], ["c", 3, true], ["d", 3, true]]);
+    expect(f[2]!.tiebreak).toBe("Tied after all tiebreakers");
   });
   it("most wins breaks a tie on points", () => {
     // a: 1st (10) + 3rd (6) = 16, 1 win.  b: 2nd + 2nd = 16, 0 wins.  c 6, d 10.
@@ -121,6 +131,7 @@ describe("4. different points systems", () => {
     disqualifiedEarnPoints: false,
     rounding: "NONE" as const,
     zeroFloor: "NONE" as const,
+    minimumDistanceForPoints: 0,
     tiebreakers: ["MOST_WINS" as const],
   };
   const perLap = {
@@ -131,6 +142,7 @@ describe("4. different points systems", () => {
     disqualifiedEarnPoints: false,
     rounding: "FLOOR" as const,
     zeroFloor: "NONE" as const,
+    minimumDistanceForPoints: 0,
     tiebreakers: ["MOST_WINS" as const],
   };
   const o = computeAll(
@@ -298,6 +310,7 @@ describe("13. weather-shortened", () => {
     disqualifiedEarnPoints: false,
     rounding: "NONE" as const,
     zeroFloor: "NONE" as const,
+    minimumDistanceForPoints: 0,
     tiebreakers: ["MOST_WINS" as const],
   };
   const o = computeAll(
@@ -389,13 +402,20 @@ describe("17. incomplete laps led", () => {
     // a 50, c 20 known; b unknown can have at most 30 → a led the most.
     const o = computeAll(input([season("s1", 1975, LATFORD_LIKE)], [race("r1", "s1", 1)], entries("r1", ["a", "b", "c"], { a: { lapsLed: 50 }, c: { lapsLed: 20 } })));
     expect(entryStat(o, "r1:a").driverPoints).toBe(185);
-    expect(entryStat(o, "r1:b").driverPoints).toBeNull(); // did b lead a lap? unknown
+    // Did b lead a lap? Unknown: confirmed 170 (2nd), possibly 175 — never read as zero (S10).
+    expect(entryStat(o, "r1:b").driverPoints).toBe(170);
+    expect(entryStat(o, "r1:b").driverMaxPoints).toBe(175);
     expect(raceStat(o, "r1").leaders).toBeNull();
     expect(raceStat(o, "r1").completeness.LAPS_LED.gaps).toContain("Laps led account for 70 of 100 laps");
   });
   it("…and unknown when an unknown entry could have led more", () => {
     const o = computeAll(input([season("s1", 1975, LATFORD_LIKE)], [race("r1", "s1", 1)], entries("r1", ["a", "b", "c"], { a: { lapsLed: 30 }, c: { lapsLed: 20 } })));
-    expect(entryStat(o, "r1:a").driverPoints).toBeNull();
+    // Most-laps leader cannot be established: nobody gets it; a and b could have.
+    expect(entryStat(o, "r1:a").driverPoints).toBe(180); // 175 + 5 led
+    expect(entryStat(o, "r1:a").driverMaxPoints).toBe(185);
+    expect(entryStat(o, "r1:b").driverMaxPoints).toBe(180); // 170 + 5 led + 5 most
+    expect(entryStat(o, "r1:c").driverMaxPoints).toBe(170); // 165 + 5 led; 20 < 30, never the most
+    expect(o.raceStats[0]!.issues.some((i) => i.code === "MOST_LED_UNKNOWN")).toBe(true);
   });
   it("laps led above race laps is a validation error", () => {
     const a = analyzeRace(race("r1", "s1", 1), entries("r1", ["a", "b"], { a: { lapsLed: 80 }, b: { lapsLed: 30 } }), "s1");
@@ -405,7 +425,7 @@ describe("17. incomplete laps led", () => {
 
 describe("18. fastest lap", () => {
   const o = computeAll(
-    input([S], [race("r1", "s1", 1, { fastestLap: { entryId: "r1:b", timeSec: 30.123, speedMph: 150.5, lap: 12 } })], entries("r1", ["a", "b"], { a: { qualifyingSpeedMph: 145 } })),
+    input([S], [race("r1", "s1", 1, { poleEntryId: "r1:a", fastestLap: { entryId: "r1:b", timeSec: 30.123, speedMph: 150.5, lap: 12 } })], entries("r1", ["a", "b"], { a: { qualifyingSpeedMph: 145 } })),
   );
   it("is credited separately from the pole", () => {
     expect(line(o, "CAREER", "DRIVER", "b").fastestLaps).toBe(1);
@@ -561,13 +581,18 @@ describe("NASCAR Rewritten points system", () => {
     expect(entryStat(o, "r1:c").driverPoints).toBe(85); // 80 + 5
   });
   it("a winner who leads no laps gets no lap bonus", () => {
-    const w = computeAll(input([season("nr", 1949, R)], [race("r1", "nr", 1)], entries("r1", ["a", "b"], { a: { lapsLed: 0 }, b: { lapsLed: 100 } })));
-    expect(entryStat(w, "r1:a").driverPoints).toBe(105); // 100 + pole (qualified 1st), no lap bonus
+    const w = computeAll(input([season("nr", 1949, R)], [race("r1", "nr", 1, { poleEntryId: "r1:a" })], entries("r1", ["a", "b"], { a: { lapsLed: 0 }, b: { lapsLed: 100 } })));
+    expect(entryStat(w, "r1:a").driverPoints).toBe(105); // 100 + recorded pole, no lap bonus
     expect(entryStat(w, "r1:b").driverPoints).toBe(92);
   });
-  it("unknown laps led makes the car's points unknown, not guessed", () => {
+  it("undocumented bonuses are confirmed as nothing and shown as possible, never guessed", () => {
+    // No pole recorded, no lap leaders documented.
     const u = computeAll(input([season("nr", 1949, R)], [race("r1", "nr", 1)], entries("r1", ["a", "b"])));
-    expect(entryStat(u, "r1:a").driverPoints).toBeNull();
+    expect(entryStat(u, "r1:a").driverPoints).toBe(100);
+    expect(entryStat(u, "r1:a").driverMaxPoints).toBe(107); // + pole (qualified 1st) 5 + led 1 + most 1
+    expect(entryStat(u, "r1:b").driverMaxPoints).toBe(92); // + led 1 + most 1; did not qualify 1st
+    const f = finalStandings(u, "nr");
+    expect(f.map((r) => [r.subjectKey, r.points, r.maxPoints])).toEqual([["a", 100, 107], ["b", 90, 92]]);
   });
   const floorCase = (zeroFloor: "NONE" | "RUNNING" | "FINAL") =>
     computeAll(
@@ -584,14 +609,137 @@ describe("NASCAR Rewritten points system", () => {
   it("RUNNING floor: a penalty stops at zero and later points build from zero", () => {
     const f = floorCase("RUNNING");
     expect(pts(f, 1)).toBe(0); // 10 − 50 → 0
-    expect(pts(f, 2)).toBe(105); // 0 + win 100 + pole 5 (qualified 1st)
+    expect(pts(f, 2)).toBe(100); // 0 + win 100 (no pole recorded)
   });
   it("FINAL floor: shown as zero, but the penalty still counts against later points", () => {
     const f = floorCase("FINAL");
     expect(pts(f, 1)).toBe(0); // true total −40, shown 0
-    expect(pts(f, 2)).toBe(65); // −40 + 100 + pole 5
+    expect(pts(f, 2)).toBe(60); // −40 + 100
   });
   it("no floor: totals can go negative", () => {
     expect(pts(floorCase("NONE"), 1)).toBe(-40);
+  });
+});
+
+describe("approved scoring decisions S1–S10 (NASCAR Rewritten points)", () => {
+  const R = NASCAR_REWRITTEN_POINTS;
+  const nr = (ext: Parameters<typeof season>[3] = {}) => season("nr", 1949, R, ext);
+  const pts = (o: EngineOutput, id: string) => entryStat(o, id).driverPoints;
+  const max = (o: EngineOutput, id: string) => entryStat(o, id).driverMaxPoints;
+
+  it("S1: poles break a tie that wins and countback leave level", () => {
+    // Two rounds; a and b each have a 1st and a 2nd (190), but only a won a recorded pole.
+    // a: r1 1st 100 + led/most 2 + pole 5 = 107, r2 2nd 90 = 197. b: r1 2nd 90, r2 1st 100 + 2 = 192.
+    // Make points equal by giving b a +5 adjustment: 197 each.
+    const o = computeAll(
+      input(
+        [nr({ adjustments: [adjustment({ personId: "b", delta: 5 })] })],
+        [race("r1", "nr", 1, { poleEntryId: "r1:a" }), race("r2", "nr", 2, { poleEntryId: "r2:c" })],
+        [
+          ...entries("r1", ["a", "b", "c"], { a: { lapsLed: 100 }, b: { lapsLed: 0 }, c: { lapsLed: 0 } }),
+          ...entries("r2", ["b", "a", "c"], { a: { lapsLed: 0 }, b: { lapsLed: 100 }, c: { lapsLed: 0 } }),
+        ],
+      ),
+    );
+    const f = finalStandings(o, "nr");
+    expect(f.slice(0, 2).map((r) => [r.subjectKey, r.points, r.position])).toEqual([["a", 197, 1], ["b", 197, 2]]);
+    expect(f[0]!.tiebreak).toBe("Tie on points broken by: Most poles");
+  });
+
+  it("S2: every driver tied for most laps led receives the bonus", () => {
+    const o = computeAll(input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:c" })], entries("r1", ["a", "b", "c"], { a: { lapsLed: 50 }, b: { lapsLed: 50 }, c: { lapsLed: 0 } })));
+    expect([pts(o, "r1:a"), pts(o, "r1:b")]).toEqual([102, 92]);
+  });
+
+  it("S3: a disqualified car scores nothing, and its laps still decide the most-laps leader", () => {
+    const o = computeAll(
+      input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:a" })], entries("r1", ["a", "b", "c"], { a: { outcome: "DISQUALIFIED", lapsLed: 70 }, b: { lapsLed: 30 }, c: { lapsLed: 0 } })),
+    );
+    expect(pts(o, "r1:a")).toBe(0);
+    expect(max(o, "r1:a")).toBe(0);
+    expect(pts(o, "r1:b")).toBe(91); // 2nd 90 + led 1; not the most (a led 70)
+  });
+
+  it("S4: only a recorded pole won by qualifying pays, and an absent pole winner passes nothing on", () => {
+    const byPoints = computeAll(input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:b", poleMethod: "POINTS" })], entries("r1", ["a", "b"], { a: { lapsLed: 100 }, b: { lapsLed: 0 } })));
+    expect(pts(byPoints, "r1:b")).toBe(90);
+    expect(entryStat(byPoints, "r1:b").isPole).toBe(true); // still recorded as the pole
+    const absent = computeAll(
+      input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:p" })], [
+        ...entries("r1", ["a", "b"], { a: { lapsLed: 100, qualifyingPosition: 2 }, b: { lapsLed: 0, qualifyingPosition: 3 } }),
+        nonStarter("r1", "p", "DID_NOT_START", { qualifyingPosition: 1 }),
+      ]),
+    );
+    expect(entryStat(absent, "r1:p").driverPoints).toBeNull(); // not a starter: no points at all
+    expect(pts(absent, "r1:a")).toBe(102); // no pole bonus handed down
+  });
+
+  it("S5: a race stopped before halfway pays nothing; past halfway it pays in full", () => {
+    const short = computeAll(input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:a", actualLaps: 49 })], entries("r1", ["a", "b"], { a: { lapsLed: 49, lapsCompleted: 49 }, b: { lapsLed: 0, lapsCompleted: 49 } })));
+    expect([pts(short, "r1:a"), pts(short, "r1:b")]).toEqual([0, 0]);
+    expect(entryStat(short, "r1:a").isWin).toBe(true); // still the race winner
+    const half = computeAll(input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:a", actualLaps: 50 })], entries("r1", ["a", "b"], { a: { lapsLed: 50, lapsCompleted: 50 }, b: { lapsLed: 0, lapsCompleted: 50 } })));
+    expect(pts(half, "r1:a")).toBe(107);
+    const unknown = computeAll(
+      input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:a", actualLaps: null, actualDistanceMiles: null, weatherOutcome: "SHORTENED" })], entries("r1", ["a", "b"], { a: { lapsLed: 0 }, b: { lapsLed: 0 } })),
+    );
+    expect(pts(unknown, "r1:a")).toBeNull(); // shortened, distance unrecorded: unknown, not guessed
+  });
+
+  it("S7: owner points are per owner + car number, never combined", () => {
+    const o = computeAll(
+      input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:a" })], entries("r1", ["a", "b", "c"], {
+        a: { teamId: "owner-1", carNumber: "22", lapsLed: 100 },
+        b: { teamId: "owner-1", carNumber: "7", lapsLed: 0 },
+        c: { teamId: "owner-2", carNumber: "22", lapsLed: 0 },
+      })),
+    );
+    expect(finalStandings(o, "nr", "OWNER").map((r) => [r.subjectKey, r.points])).toEqual([["owner-1#22", 107], ["owner-1#7", 90], ["owner-2#22", 80]]);
+  });
+
+  it("S9: penalties stop at zero as they happen and later points build from zero", () => {
+    const o = computeAll(
+      input([nr({ adjustments: [adjustment({ personId: "b", raceId: "r1", delta: -200 })] })], [race("r1", "nr", 1, { poleEntryId: "r1:a" }), race("r2", "nr", 2, { poleEntryId: "r2:a" })], [
+        ...entries("r1", ["a", "b"], { a: { lapsLed: 100 }, b: { lapsLed: 0 } }),
+        ...entries("r2", ["a", "b"], { a: { lapsLed: 100 }, b: { lapsLed: 0 } }),
+      ]),
+    );
+    const b = (round: number) => o.standings.find((s) => s.subjectKey === "b" && s.round === round && s.championship === "DRIVER")!.points;
+    expect([b(1), b(2)]).toEqual([0, 90]);
+  });
+
+  describe("S10: lap leaders", () => {
+    it("a driver documented as leading, with no lap count, gets the +1", () => {
+      const o = computeAll(input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:b" })], entries("r1", ["a", "b"], { a: { ledLap: true }, b: { ledLap: false } })));
+      expect(pts(o, "r1:a")).toBe(101); // most-laps leader not established → no +1 for it
+      expect(max(o, "r1:a")).toBe(102);
+      expect(pts(o, "r1:b")).toBe(95); // pole; documented as not leading
+      expect(max(o, "r1:b")).toBe(95);
+    });
+    it("a documented most-laps leader gets the bonus without lap counts", () => {
+      const o = computeAll(
+        input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:b", mostLapsLedEntryId: "r1:b" })], entries("r1", ["a", "b", "c"], { a: { ledLap: true }, b: { ledLap: true } })),
+      );
+      expect([pts(o, "r1:a"), pts(o, "r1:b")]).toEqual([101, 97]); // b: 90 + 5 + 1 + 1
+      expect(max(o, "r1:a")).toBe(101); // most-led is established: no longer possible for a
+      expect(max(o, "r1:c")).toBe(81); // c's leading is undocumented: confirmed 80, possibly +1
+    });
+    it("when every lap leader is recorded, an unrecorded car did not lead", () => {
+      const o = computeAll(
+        input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:b", mostLapsLedEntryId: "r1:a", lapLeadersComplete: true })], entries("r1", ["a", "b", "c"], { a: { ledLap: true } })),
+      );
+      expect([pts(o, "r1:a"), pts(o, "r1:b"), pts(o, "r1:c")]).toEqual([102, 95, 80]);
+      expect([max(o, "r1:b"), max(o, "r1:c")]).toEqual([95, 80]);
+    });
+    it("most laps led that cannot be established goes to nobody; the race is marked incomplete", () => {
+      const o = computeAll(input([nr()], [race("r1", "nr", 1, { poleEntryId: "r1:a" })], entries("r1", ["a", "b"], { a: { ledLap: true }, b: { ledLap: true } })));
+      expect([pts(o, "r1:a"), pts(o, "r1:b")]).toEqual([106, 91]);
+      expect([max(o, "r1:a"), max(o, "r1:b")]).toEqual([107, 92]);
+      expect(raceStat(o, "r1").completeness.LAPS_LED.gaps).toContain("Most-laps leader cannot be established");
+    });
+    it("a documented most-laps leader that conflicts with the lap counts is an error", () => {
+      const a = analyzeRace(race("r1", "nr", 1, { mostLapsLedEntryId: "r1:b" }), entries("r1", ["a", "b"], { a: { lapsLed: 60 }, b: { lapsLed: 40 } }), "nr");
+      expect(a.stat.issues.find((i) => i.code === "MOST_LED_CONFLICT")?.level).toBe("error");
+    });
   });
 });

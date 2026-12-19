@@ -63,6 +63,11 @@ export const compositeRulesSchema = z.object({
    * never below zero. NONE: no floor.
    */
   zeroFloor: z.enum(["NONE", "RUNNING", "FINAL"]).default("NONE"),
+  /**
+   * A race stopped before this fraction of its scheduled distance pays no
+   * points (0 = no minimum). NASCAR Rewritten: 0.5 (S5).
+   */
+  minimumDistanceForPoints: z.number().min(0).max(1).default(0),
   tiebreakers: z.array(z.enum(TIEBREAKERS)).default(["MOST_WINS", "BEST_FINISH_COUNTBACK"]),
 });
 
@@ -91,7 +96,7 @@ export function normalizeRules(kind: string, rules: unknown): PointsRules {
     const components: RuleComponent[] = [{ type: "POSITION_TABLE", positions: r.positions, beyondTable: r.beyondTable }];
     if (r.ledLapBonus > 0) components.push({ type: "LED_LAP_BONUS", points: r.ledLapBonus });
     if (r.mostLapsLedBonus > 0) components.push({ type: "MOST_LAPS_LED_BONUS", points: r.mostLapsLedBonus });
-    return { components, disqualifiedEarnPoints: r.disqualifiedEarnPoints, rounding: "NONE", zeroFloor: "NONE", tiebreakers: r.tiebreakers };
+    return { components, disqualifiedEarnPoints: r.disqualifiedEarnPoints, rounding: "NONE", zeroFloor: "NONE", minimumDistanceForPoints: 0, tiebreakers: r.tiebreakers };
   }
   return compositeRulesSchema.parse(rules);
 }
@@ -106,8 +111,16 @@ export interface PointsContext {
   isWin: boolean;
   /** null = unknown whether this entry won the pole. */
   isPole: boolean | null;
-  /** null = unknown who led the most laps. */
+  /** The recorded pole was decided by qualifying (only that pole earns the bonus). */
+  poleByQualifying?: boolean;
+  /** The pole is unrecorded and this car qualified 1st: the bonus is possible, not awarded. */
+  poleCandidate?: boolean;
+  /** Led ≥ 1 lap; null = not documented. Falls back to lapsLed when omitted. */
+  ledLap?: boolean | null;
+  /** null = the most-laps leader cannot be established. */
   ledMostLaps: boolean | null;
+  /** Could have led the most laps (when it cannot be established). */
+  mostLedCandidate?: boolean;
   scheduledDistanceMiles: number | null;
   actualDistanceMiles: number | null;
 }
@@ -115,8 +128,10 @@ export interface PointsContext {
 export interface PointsLine {
   rule: ComponentType;
   label: string;
-  /** null = could not be calculated because an input is unknown. */
+  /** Confirmed points. null = could not be calculated because an input is unknown. */
   points: number | null;
+  /** Further points this rule might give if undocumented facts were known (S10). */
+  possible?: number;
   note?: string;
 }
 
@@ -148,21 +163,27 @@ const HANDLERS: { [K in ComponentType]: Handler<Extract<RuleComponent, { type: K
   }),
   START_BONUS: (c) => ({ rule: c.type, label: COMPONENT_LABELS[c.type], points: c.points }),
   WIN_BONUS: (c, ctx) => ({ rule: c.type, label: COMPONENT_LABELS[c.type], points: ctx.isWin ? c.points : 0 }),
-  LED_LAP_BONUS: (c, ctx) => ({
-    rule: c.type,
-    label: COMPONENT_LABELS[c.type],
-    points: ctx.lapsLed === null ? null : ctx.lapsLed > 0 ? c.points : 0,
-  }),
-  MOST_LAPS_LED_BONUS: (c, ctx) => ({
-    rule: c.type,
-    label: COMPONENT_LABELS[c.type],
-    points: ctx.ledMostLaps === null ? null : ctx.ledMostLaps ? c.points : 0,
-  }),
-  POLE_BONUS: (c, ctx) => ({
-    rule: c.type,
-    label: COMPONENT_LABELS[c.type],
-    points: ctx.isPole === null ? null : ctx.isPole ? c.points : 0,
-  }),
+  // Bonuses are awarded only on documented facts. When the fact is not
+  // documented the confirmed points are 0 and the bonus is shown as possible;
+  // missing data is never treated as "did not happen" (S4, S10).
+  LED_LAP_BONUS: (c, ctx) => {
+    const led = ctx.ledLap !== undefined ? ctx.ledLap : ctx.lapsLed === null ? null : ctx.lapsLed > 0;
+    const label = COMPONENT_LABELS[c.type];
+    if (led === null) return { rule: c.type, label, points: 0, possible: c.points, note: "Lap leaders not fully documented" };
+    return { rule: c.type, label, points: led ? c.points : 0 };
+  },
+  MOST_LAPS_LED_BONUS: (c, ctx) => {
+    const label = COMPONENT_LABELS[c.type];
+    if (ctx.ledMostLaps === null)
+      return { rule: c.type, label, points: 0, possible: ctx.mostLedCandidate ? c.points : 0, note: "Most-laps leader cannot be established" };
+    return { rule: c.type, label, points: ctx.ledMostLaps ? c.points : 0 };
+  },
+  POLE_BONUS: (c, ctx) => {
+    const label = COMPONENT_LABELS[c.type];
+    if (ctx.isPole === null) return { rule: c.type, label, points: 0, possible: ctx.poleCandidate ? c.points : 0, note: "Pole not recorded" };
+    if (ctx.isPole && ctx.poleByQualifying === false) return { rule: c.type, label, points: 0, note: "Pole not decided by qualifying" };
+    return { rule: c.type, label, points: ctx.isPole ? c.points : 0 };
+  },
   QUALIFYING_TABLE: (c, ctx) => ({
     rule: c.type,
     label: COMPONENT_LABELS[c.type],
@@ -176,22 +197,24 @@ export function cents(n: number) {
 }
 
 export interface EntryPoints {
-  /** null when any rule could not be evaluated. */
+  /** Confirmed points; null when any rule could not be evaluated. */
   total: number | null;
+  /** Confirmed plus possible points (S10); null when total is null. */
+  max: number | null;
   lines: PointsLine[];
 }
 
 /** Points for one started, eligible entry. */
 export function scoreEntry(rules: PointsRules, ctx: PointsContext, opts: { disqualified: boolean }): EntryPoints {
   if (opts.disqualified && !rules.disqualifiedEarnPoints) {
-    return { total: 0, lines: [{ rule: "POSITION_TABLE", label: "Disqualified — no points", points: 0 }] };
+    return { total: 0, max: 0, lines: [{ rule: "POSITION_TABLE", label: "Disqualified — no points", points: 0 }] };
   }
   const lines = rules.components.map((c) => (HANDLERS[c.type] as Handler<RuleComponent>)(c, ctx));
-  if (lines.some((l) => l.points === null)) return { total: null, lines };
-  let total = cents(lines.reduce((s, l) => s + (l.points ?? 0), 0));
-  if (rules.rounding === "ROUND") total = Math.round(total);
-  if (rules.rounding === "FLOOR") total = Math.floor(total);
-  return { total, lines };
+  if (lines.some((l) => l.points === null)) return { total: null, max: null, lines };
+  const round = (n: number) => (rules.rounding === "ROUND" ? Math.round(n) : rules.rounding === "FLOOR" ? Math.floor(n) : n);
+  const total = round(cents(lines.reduce((s, l) => s + (l.points ?? 0), 0)));
+  const max = round(cents(lines.reduce((s, l) => s + (l.points ?? 0) + (l.possible ?? 0), 0)));
+  return { total, max, lines };
 }
 
 export type { Tiebreaker };
@@ -226,6 +249,8 @@ export function describeRules(r: PointsRules): string[] {
   });
   if (r.disqualifiedEarnPoints) out.push("Disqualified cars keep points for their classified position.");
   if (r.rounding !== "NONE") out.push(r.rounding === "ROUND" ? "Totals rounded to the nearest point." : "Totals rounded down.");
+  if (r.minimumDistanceForPoints > 0)
+    out.push(`A race stopped before ${Math.round(r.minimumDistanceForPoints * 100)}% of its scheduled distance pays no points; past that it pays full points.`);
   if (r.zeroFloor === "RUNNING") out.push("Championship points never go below zero: a penalty larger than a driver's total leaves them at zero.");
   if (r.zeroFloor === "FINAL") out.push("Championship points are never shown below zero; penalties still count in full against later points.");
   return out;

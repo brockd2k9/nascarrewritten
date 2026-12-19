@@ -45,6 +45,7 @@ export async function updateRaceDay(actor: Actor, raceId: string, input: z.infer
       for (const [field, id] of [
         ["poleEntryId", input.poleEntryId],
         ["fastestLapEntryId", input.fastestLapEntryId],
+        ["mostLapsLedEntryId", input.mostLapsLedEntryId],
       ] as const) {
         if (!id) continue;
         const e = await tx.raceEntry.findUnique({ where: { id }, select: { raceId: true } });

@@ -7,7 +7,7 @@ import { RowsEditor } from "@/components/admin/RowsEditor";
 import { Card, EmptyRow, Notice, PageHeader, SavedNotice } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { displayName, fmtDecimal } from "@/lib/format";
-import { DATA_CATEGORY_LABELS, DATA_STATUS_LABELS, DATA_STATUS_VALUES, WEATHER_LABELS, WEATHER_OUTCOMES } from "@/lib/validation/results";
+import { DATA_CATEGORY_LABELS, DATA_STATUS_LABELS, DATA_STATUS_VALUES, POLE_METHOD_LABELS, POLE_METHODS, WEATHER_LABELS, WEATHER_OUTCOMES } from "@/lib/validation/results";
 import { analyzeOneRace } from "@/stats/db";
 import { DATA_CATEGORIES } from "@/stats/types";
 import { saveCautionsAction, saveDataStatusAction, saveDelaysAction, saveRedFlagsAction, updateRaceDayAction } from "./actions";
@@ -105,11 +105,20 @@ export default async function RaceDayPage({ params, searchParams }: { params: Pr
                   <NumberField name="marginSeconds" label="Margin — seconds" decimal defaultValue={str(race.marginSeconds)} />
                 </FieldRow>
               </Fieldset>
+              <Fieldset legend="Lap leaders (when lap counts are incomplete)">
+                <FieldRow>
+                  <Select name="mostLapsLedEntryId" label="Led the most laps (documented)" placeholder="— Not established —" options={entryOpts} defaultValue={race.mostLapsLedEntryId} hint="Set when a source names the most-laps leader but laps led are not all known. Leave blank if it cannot be established: nobody then receives that bonus." />
+                  <Checkbox name="lapLeadersComplete" label="Every lap leader is recorded" hint="Cars not marked as leading did not lead. Leave unticked when the list may be incomplete." defaultChecked={race.lapLeadersComplete} />
+                </FieldRow>
+                <p className="text-xs text-ink-3">Mark individual leaders in the results grid (“Led a lap?”). Missing lap-leader information is never treated as zero: unknown bonuses show as possible points only.</p>
+              </Fieldset>
               <Fieldset legend="Pole and fastest lap">
                 <FieldRow>
-                  <Select name="poleEntryId" label="Official pole winner" placeholder="— Qualifying position 1 (automatic) —" options={entryOpts} defaultValue={race.poleEntryId} hint="Set only when the official pole differs from qualifying position 1." />
-                  <Checkbox name="poleNotAwarded" label="No official pole was awarded" hint="e.g. qualifying rained out and the field set by points." defaultChecked={race.poleNotAwarded} />
+                  <Select name="poleEntryId" label="Official pole winner" placeholder="— Not recorded —" options={entryOpts} defaultValue={race.poleEntryId} hint="Only an officially recorded pole counts; it is never taken from qualifying position 1." />
+                  <Select name="poleMethod" label="How the pole was decided" options={POLE_METHODS.map((m) => ({ value: m, label: POLE_METHOD_LABELS[m] }))} defaultValue={race.poleMethod} />
                 </FieldRow>
+                <Checkbox name="poleNotAwarded" label="No official pole was awarded" hint="e.g. qualifying rained out and the field set by points." defaultChecked={race.poleNotAwarded} />
+                <p className="text-xs text-ink-3">A pole winner who does not start receives nothing, and the bonus is not passed to anyone else.</p>
                 <FieldRow cols={4}>
                   <Select name="fastestLapEntryId" label="Fastest race lap — car" placeholder="— Unknown —" options={entryOpts} defaultValue={race.fastestLapEntryId} />
                   <NumberField name="fastestLapTimeSec" label="Time (sec)" decimal defaultValue={str(race.fastestLapTimeSec)} />

@@ -70,13 +70,15 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
       qualifyingSpeedMph: e.qualifyingSpeedMph?.toString() ?? "",
       lapsCompleted: e.lapsCompleted?.toString() ?? "",
       lapsLed: e.lapsLed?.toString() ?? "",
+      ledLap: e.ledLap === true ? "yes" : e.ledLap === false ? "no" : "",
       entryOutcome: e.entryOutcome as ResultStatus,
       finishStatusText: e.finishStatusText ?? "",
       prizeMoney: e.prizeMoney?.toString() ?? "",
       pointsEligible: e.pointsEligible,
       sponsor: e.sponsor ?? "",
       notes: e.notes ?? "",
-      points: p?.applicable ? (p.driver === null ? "?" : pts(p.driver)) : "",
+      // Confirmed points; undocumented bonuses that could add more are shown as "≤ max".
+      points: p?.applicable ? (p.driver === null ? "?" : p.driverMax !== null && p.driverMax > p.driver ? `${pts(p.driver)} (≤${pts(p.driverMax)})` : pts(p.driver)) : "",
     };
   });
   const version = `${race.updatedAt.getTime()}-${race.entries.map((e) => e.updatedAt.getTime()).join(".")}`;

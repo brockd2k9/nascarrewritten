@@ -1,6 +1,6 @@
 # 1949 — Final Approval Package
 
-**Status: for approval. D1 and C-2 approved (Dec 19, 2026); scoring decisions S1–S10 pending. Nothing has been entered in the archive.** This
+**Status: for approval. D1, C-2 and scoring decisions S1–S10 approved (Dec 19, 2026); 1949 historical research and season approval pending. Nothing has been entered in the archive.** This
 package replaces the earlier proposal (`../1949.md`, now a pointer here).
 
 **Labels used throughout.**
@@ -218,69 +218,94 @@ official order, with the Charlotte DQ standing (D2).
 
 ## 8. Points under the NASCAR Rewritten system
 → **[`points.md`](points.md)** has the full calculation, race by race, for
-all 113 drivers.
+all 113 drivers and every documented owner + car.
+
+**How it was calculated.** By the archive's own statistics engine, with the
+approved rules (S1–S10, `../scoring-decisions.md`), run **in memory** over
+the researched results. Nothing was entered in the archive.
 
 **What it is based on.**
 - Finishing points use the complete finishing orders.
-- The pole bonus uses the documented pole in all eight races.
-- The most-laps-led bonus uses the documented leader in seven races; at
-  Langhorne it is [C].
-- The led-a-lap bonus uses documented leaders only. Where a race's leaders
-  aren't complete, `points.md` lists who **might** be owed +1 ("Max with
-  unknowns").
+- **Pole (S4):** the documented pole in all eight races, each won in
+  qualifying. Nothing is inferred from qualifying order.
+- **Led a lap (S10):** +1 for every documented leader, with or without a lap
+  count. Daytona, Martinsville and North Wilkesboro have every leader
+  documented (North Wilkesboro with lap counts). The other five do not: for
+  their remaining starters the +1 is shown as *possible* only.
+- **Most laps led (S10):** documented for seven races. **Langhorne: not
+  established** (sources conflict, §12), so **nobody** receives it there and
+  the race's lap-leader information is marked incomplete.
+- **Charlotte DQ (S3):** Glenn Dunaway scores nothing, bonuses included.
+  Dunaway is also documented as a Charlotte leader; he was not the
+  documented most-laps leader there (Bill Blair), so no bonus is affected.
+- **Distance (S5):** no 1949 race is documented as stopped short, so every
+  race pays full points.
 
-**Assumptions not yet approved:**
-- Dunaway's DQ forfeits everything (S3).
-- Tiebreakers are wins, then best finishes (S1).
-- Qualified 1st = pole where no pole is recorded. This doesn't arise in
-  1949: all poles are documented.
+## 9. Championship standings under the approved rules
 
-## 9. Proposed championship standings (drivers)
+### Drivers
 
 | Pos | Driver | Pts | Possible max | Wins | Real 1949 position |
 |---|---|---|---|---|---|
-| 1 | **Red Byron** | 368 | 371 | 2 | 1 |
-| 2 | Lee Petty | 342 | 345 | 1 | 2 |
-| 3 | Bob Flock | 305 | 305 | 2 | 3 |
-| 4 | Bill Blair | 244 | 246 | 0 | 4 |
-| 5 | Fonty Flock | 241 | 244 | 0 | 5 |
+| 1 | **Red Byron** | 368 | 372 | 2 | 1 |
+| 2 | Lee Petty | 342 | 346 | 1 | 2 |
+| 3 | Bob Flock | 305 | 306 | 2 | 3 |
+| 4 | Bill Blair | 244 | 247 | 0 | 4 |
+| 5 | Fonty Flock | 241 | 245 | 0 | 5 |
 | 6 | Ray Erickson | 210 | 212 | 0 | 7 ↑ |
-| 7 | Tim Flock | 190 | 193 | 0 | 8 ↑ |
+| 7 | Tim Flock | 190 | 194 | 0 | 8 ↑ |
 | 8 | Curtis Turner | 167 | 170 | 1 | 6 ↓ |
-| 9= | Frank Mundy | 150 | 152 | 0 | 10 |
-| 9= | Bill Snowden | 150 | 152 | 0 | 11 |
+| 9 | Frank Mundy | 150 | 153 | 0 | 10 |
+| 10 | Bill Snowden | 150 | 152 | 0 | 11 |
 | 11 | Glenn Dunaway | 147 | 149 | 0 | 9 ↓ |
-| 12= | Bill Rexford, Clyde Minter, Sam Rice | 140 | up to 143 | 0 | 12, 14, 17 |
-| 15 | Gober Sosebee | 127 | 131 | 0 | 15 |
-| 16 | Sara Christian | 110 | 114 | 0 | 13 ↓ |
+| 12 | Bill Rexford | 140 | 144 | 0 | 12 |
+| 13T | Clyde Minter | 140 | 140 | 0 | 14 |
+| 13T | Sam Rice | 140 | 142 | 0 | 17 |
+| 15 | Gober Sosebee | 127 | 130 | 0 | 15 |
+| 16 | Sara Christian | 110 | 115 | 0 | 13 ↓ |
 | 17 | Jim Roper | 101 | 102 | 1 | 16 |
 | 18 | Jack White | 101 | 101 | 1 | 18 |
 
-**What the numbers establish.**
-- **The champion is certain.** Byron leads by 26. Even if Petty is owed
-  every unknown bonus and Byron none, Byron wins.
-- **Positions 6–8 and the ties at 9, 12 and 17 depend on S1 and S10.** Under
-  wins-then-best-finish, Mundy (best: 3rd) ranks ahead of Snowden (best:
-  5th). Rexford (a 3rd) ranks ahead of Minter and Rice. Minter and Rice
-  each have exactly two 4th places and nothing else, so they stay **level**
-  after the countback and would **share 13th**. Roper ranks ahead of White:
-  both won once, and Roper also has a 15th place.
-  `points.md` keeps the = marks until S1 is decided.
+**The driver champion is certain.** Byron leads by 26; Petty's possible
+maximum (346) is below Byron's confirmed 368.
 
-**Owners' championship.** It depends on S6 and S7, and on owners that are
-unknown.
-- **Per car number** (today's engine): **Parks #22 368**, Petty
-  Enterprises #42 342 (Petty scored nothing in Goode's #38 at Charlotte),
-  Christian #7 299. **Parks is champion** [P].
-- **Owner's cars combined:** Parks 418 (#22 368 + Roy Hall's 50 in #14).
-  Christian has 319 documented (#7 299 + Turner's 20 in #41). He could have
-  up to 479, depending on who owned three cars that are [U]:
-  - Frank Christian's own Daytona car (#37, 50 points);
-  - Sara Christian's Langhorne car (#71, 50 points);
-  - her Heidelberg car (#1, 60 points).
+**Tiebreak outcomes (S1).**
+- 9th/10th — Mundy over Snowden (150 each): no wins; countback, Mundy's 3rd
+  beats Snowden's best, a 5th.
+- 12th–14th — Rexford, Minter, Rice (140 each): no wins; Rexford's 3rd puts
+  him 12th. Minter and Rice have exactly two 4th places each and no poles:
+  **they share 13th.**
+- 17th/18th — Roper over White (101 each): one win each; countback reaches
+  Roper's 15th place.
+- 21st — Joe Littlejohn and Mike Eagan (70, one 4th each) **share 21st**;
+  Jack Russell (70) is 23rd on countback.
+- No tie was decided by poles, and there is no tie for the title.
 
-  **The title could change hands.** This must be settled (S7)
-  before the owners' title is canon.
+### Owners (per owner + car number, S6–S8)
+
+| Pos | Owner | Car | Pts | Possible max | Wins |
+|---|---|---|---|---|---|
+| 1 | **Raymond Parks** | #22 | 368 | 372 | 2 |
+| 2 | Petty Enterprises | #42 | 342 | 345 | 1 |
+| 3 | Frank Christian | #7 | 299 | 300 | 2 |
+| 4 | Buddy Elliott | #90 | 190 | 194 | 0 |
+| 5 | Leon Chester | #50 | 127 | 130 | 0 |
+| 6T | Hubert Westmoreland | #41 | 101 | 102 | 1 |
+| 6T | R. B. McIntosh | #34 | 101 | 101 | 1 |
+
+- Separate entries are kept apart as approved: Parks #22 and #14; Frank
+  Christian #7, #41 and #71; #47 for Grady Cole / Bruce Griffin (Charlotte)
+  and for Ed Lawrence (North Wilkesboro); #7 for the Davis Brothers
+  (Charlotte) and for Frank Christian.
+- 2,250 driver points were scored in cars whose owner is undocumented; they
+  are in no owner's total.
+
+**The owners' title is not yet certain.** Joe Littlejohn finished 4th at
+Daytona (70 points) in a **#7** whose owner is [U]. If that car was Frank
+Christian's #7, Christian's total becomes **369, one point ahead of Parks
+#22 (368)**. No other undocumented car shares a number with a leading
+entry. The owner of Littlejohn's Daytona car must be researched before the
+owners' champion is canon (§11).
 
 ## 10. Storylines and rivalries
 
@@ -399,11 +424,16 @@ proposed. Close racing alone is not a rivalry.
 1. Full fields for races 2–7: numbers, makes, owners, laps, status, grid
    (§7).
 2. Lap leaders in races 1, 3, 4, 5 and 7, and the Langhorne most-laps
-   leader.
+   leader. Under S10 they can only add points, up to each
+   driver's possible maximum in §9. That could reorder close places (e.g.
+   Mundy/Snowden, the 140-point group); it cannot change the driver title.
 3. Owner of Jack White's winning #25 Lincoln (Hamburg), and the owners of
    most entries in races 2–7.
-4. Owner of Frank Christian's own Daytona car, and of Sara Christian's
-   Langhorne car. These decide the owners' title if cars are combined.
+4. **Owner of Joe Littlejohn's #7 at Daytona (4th, 70 points). This
+   decides the owners' title:** if it was Frank Christian's #7, Christian
+   (369) beats Parks #22 (368). Owners of Frank Christian's own Daytona car
+   (#37) and Sara Christian's Langhorne car (#71) are also unknown; under S7
+   they are separate entries and cannot affect the title.
 5. Which crew chief worked on which car, beyond Red Vogt.
 6. Identity of drivers without articles (66). Identity of "Walter Minx".
 7. Prize money beyond the winners (except North Wilkesboro).
@@ -488,9 +518,10 @@ this universe; it is decided when that season is planned and approved.
   approved.
 
 ### D5 — Owners' title method
-**[P] Wait for S6/S7** in `scoring-decisions.md`. The 1949 owners'
-champion is recorded only after that decision and the missing owners (§11
-#4) are resolved.
+**Settled by S6–S8** (approved Dec 19, 2026): same system as drivers, each
+owner + car number scored separately. The 1949 owners' champion is recorded
+only after the owner of Joe Littlejohn's Daytona #7 is established (§9,
+§11), because it decides the title.
 
 ## 14. Possible consequences for 1950 and beyond
 

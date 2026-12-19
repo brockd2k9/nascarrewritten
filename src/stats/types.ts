@@ -69,6 +69,12 @@ export interface RaceInput {
   leadSegments: { entryId: string; fromLap: number; toLap: number }[];
   poleEntryId: string | null;
   poleNotAwarded: boolean;
+  /** How the recorded pole was decided; only QUALIFYING earns a pole bonus. */
+  poleMethod: "QUALIFYING" | "POINTS" | "DRAW" | "OTHER";
+  /** Documented most-laps leader when lap counts are unknown. */
+  mostLapsLedEntryId: string | null;
+  /** Every lap leader is recorded; unrecorded cars did not lead. */
+  lapLeadersComplete: boolean;
   fastestLap: { entryId: string | null; timeSec: number | null; speedMph: number | null; lap: number | null } | null;
   dataStatus: Partial<Record<DataCategory, DataStatus>>;
 }
@@ -87,6 +93,8 @@ export interface EntryInput {
   finishPosition: number | null;
   lapsCompleted: number | null;
   lapsLed: number | null;
+  /** Documented led ≥ 1 lap (true) / none (false) when the count is unknown; null = not documented. */
+  ledLap?: boolean | null;
   prizeMoney: number | null;
   pointsEligible: boolean;
 }
@@ -119,6 +127,9 @@ export interface EntryStatOut {
   countsForStats: boolean;
   driverPoints: number | null;
   ownerPoints: number | null;
+  /** Confirmed points plus undocumented bonuses that are possible (S10). */
+  driverMaxPoints: number | null;
+  ownerMaxPoints: number | null;
   pointsDetail: { driver: unknown; owner: unknown } | null;
 }
 
@@ -133,6 +144,8 @@ export interface StandingsRowOut {
   teamId: string | null;
   carNumber: string | null;
   points: number;
+  /** Highest total the undocumented bonuses could give (≥ points). */
+  maxPoints: number;
   unknownPointsRaces: number;
   starts: number;
   wins: number;

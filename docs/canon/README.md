@@ -9,8 +9,8 @@ public site.
 |---|---|
 | [Universe rules](#universe-rules) | Established by the administrator, 19 Dec 2026 |
 | [1948 — the founding year](1948.md) | Recommendation awaiting approval |
-| [1949 — pilot season approval package](1949/README.md) | Awaiting approval: registries, results with sources, standings under the Rewritten points |
-| [Points: settled rules and open decisions](scoring-decisions.md) | S1–S10 awaiting decision |
+| [1949 — pilot season approval package](1949/README.md) | Awaiting historical research and approval: registries, results with sources, standings under the approved Rewritten points |
+| [Points: settled rules and scoring decisions](scoring-decisions.md) | S1–S10 approved Dec 19, 2026, and implemented |
 
 ## Universe rules
 

@@ -199,6 +199,8 @@ export const entrySchema = z.object({
   qualifyingNote: s(200),
   laps: int(0, 5000),
   lapsLed: int(0, 5000),
+  /** Documented as leading at least one lap (when the count is unknown). Blank = not documented. */
+  ledLap: bool(),
   status: en(OUTCOMES, OUTCOME_ALIASES),
   reason: s(200),
   prizeMoney: dec(0, 100_000_000),
@@ -213,7 +215,8 @@ export const entrySchema = z.object({
 export const cautionSchema = z.object({ number: int(1, 500), startLap: int(0, 5000), greenLap: int(0, 5000), laps: int(0, 5000), reason: s(300), involved: z.preprocess((v) => (typeof v === "string" ? v.split(/[;|]/).map((x) => x.trim()).filter(Boolean) : v ?? []), z.array(z.string()).default([])), notes: s(500) });
 export const redFlagSchema = z.object({ number: int(1, 100), lap: int(0, 5000), durationMinutes: int(0, 10000), reason: s(300), notes: s(500) });
 export const delaySchema = z.object({ sequence: int(1, 100), lap: int(0, 5000), durationMinutes: int(0, 10000), reason: s(300), notes: s(500) });
-export const leaderSchema = z.object({ driver: s(160), carNumber: s(10), lapsLed: int(0, 5000), fromLap: int(1, 5000), toLap: int(1, 5000) });
+/** A row with no laps and no segment records only that the driver led at least one lap. */
+export const leaderSchema = z.object({ driver: s(160), carNumber: s(10), lapsLed: int(0, 5000), fromLap: int(1, 5000), toLap: int(1, 5000), mostLaps: bool() });
 
 export const raceSchema = z.object({
   season: int(1900, 2100),
@@ -255,8 +258,11 @@ export const raceSchema = z.object({
   weatherDelayCount: int(0, 100),
   weatherDelayMinutes: int(0, 10000),
   weatherNotes: s(),
-  /** Official pole winner when it was not simply the fastest qualifier; "none" = no pole awarded. */
+  /** Official pole winner as recorded (never inferred from qualifying); "none" = no pole awarded. */
   pole: s(160),
+  poleMethod: en(["QUALIFYING", "POINTS", "DRAW", "OTHER"], { qualifying: "QUALIFYING", qualified: "QUALIFYING", points: "POINTS", "by points": "POINTS", draw: "DRAW" }),
+  /** Every lap leader of this race is listed: cars not listed did not lead. */
+  lapLeadersComplete: bool(),
   fastestLapDriver: s(160),
   fastestLapTimeSec: dec(0, 100000),
   fastestLapSpeedMph: dec(0, 400),

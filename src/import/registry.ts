@@ -128,6 +128,7 @@ const ENTRY_FIELDS = [
   f("qualifyingTimeSec", "Qualifying time (sec)", ["qual time"]),
   f("laps", "Laps completed", ["laps", "laps run", "laps completed"]),
   f("lapsLed", "Laps led", ["led"]),
+  f("ledLap", "Led a lap", ["led a lap", "led lap"], { help: "Yes when a source says the driver led but not for how many laps. Blank = not documented (never read as no)." }),
   f("status", "Status", ["finish status", "outcome", "result"], { help: "Running, DNF, DNQ, Withdrawn, DNS, DQ, Started, Unknown." }),
   f("reason", "Reason out / note", ["reason", "out reason", "why out", "condition"]),
   f("prizeMoney", "Prize money", ["money", "winnings", "purse"]),
@@ -200,7 +201,9 @@ export const IMPORT_TYPES: ImportTypeDef[] = [
       f("cautionLaps", "Caution laps", ["laps under caution"]),
       f("leadChanges", "Lead changes", []),
       f("leaders", "Number of leaders", ["leaders"]),
-      f("pole", "Pole (if not the fastest qualifier)", ["pole winner", "pole sitter"], { help: "Write 'none' if no pole was awarded." }),
+      f("pole", "Official pole winner", ["pole winner", "pole sitter"], { help: "Only an officially recorded pole earns a bonus; it is never taken from qualifying order. Write 'none' if no pole was awarded." }),
+      f("poleMethod", "Pole decided by", ["pole method"], { help: "Qualifying (earns the bonus), Points, Draw or Other." }),
+      f("lapLeadersComplete", "All lap leaders listed", ["leaders complete"], { help: "Yes only when every driver who led a lap is listed in Lap leaders." }),
       f("fastestLapDriver", "Fastest lap driver", ["fastest lap"]),
       f("fastestLapSpeedMph", "Fastest lap speed", []),
       f("fastestLapTimeSec", "Fastest lap time (sec)", []),
@@ -448,8 +451,8 @@ export const IMPORT_TYPES: ImportTypeDef[] = [
     id: "lap_leaders",
     label: "Lap leaders",
     group: "Race details",
-    description: "Laps led per driver, or lead segments (from lap / to lap). Fills laps led on the matching entries.",
-    fields: [...RACE_REF, f("driver", "Driver", ["leader", "name"], { required: true }), f("carNumber", "Car number", ["car", "#"]), f("lapsLed", "Laps led", ["led", "laps"]), f("fromLap", "From lap", ["from"]), f("toLap", "To lap", ["to"])],
+    description: "Laps led per driver, or lead segments (from lap / to lap). Fills laps led on the matching entries. A row with no laps records only that the driver led at least one lap; Most laps = yes names the documented most-laps leader.",
+    fields: [...RACE_REF, f("driver", "Driver", ["leader", "name"], { required: true }), f("carNumber", "Car number", ["car", "#"]), f("lapsLed", "Laps led", ["led", "laps"]), f("fromLap", "From lap", ["from"]), f("toLap", "To lap", ["to"]), f("mostLaps", "Led the most laps", ["most laps", "most led"])],
     example: [
       { season: 1952, race: 1, driver: "Lee Petty", fromLap: 1, toLap: 80 },
       { season: 1952, race: 1, driver: "Herb Thomas", fromLap: 81, toLap: 200 },
@@ -608,8 +611,8 @@ def("lap_leaders").toBundle = rowBuilder(def("lap_leaders").fields, (row, origin
   const { season, race, ...rest } = row;
   const x = parseRow(leaderSchema, rest, origin, labels, issues);
   if (!x) return;
-  if (x.lapsLed === null && (x.fromLap === null || x.toLap === null)) {
-    issues.push({ level: "error", code: "REQUIRED", message: "Give laps led, or both from lap and to lap.", origin });
+  if (x.lapsLed === null && (x.fromLap === null) !== (x.toLap === null)) {
+    issues.push({ level: "error", code: "REQUIRED", message: "Give both from lap and to lap, or neither.", origin });
     return;
   }
   stub(b, Number(season), String(race), origin).lapLeaders.push(x);

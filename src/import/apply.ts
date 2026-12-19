@@ -710,7 +710,7 @@ export async function applyPlan(ctx: ApplyContext): Promise<ApplyResult & { clai
       put("datePrecision", d.precision);
     }
     if (r.originalDate) put("originalDate", pdate(r.originalDate).date);
-    const simple = ["name", "round", "sequence", "type", "status", "countsForPoints", "countsForWins", "countsForStats", "scheduledLaps", "actualLaps", "durationSeconds", "attendance", "marginOfVictory", "marginLaps", "cautions", "cautionLaps", "leaders", "leadChanges", "shortenedReason", "weatherOutcome", "weather", "rain", "trackConditions", "temperatureF", "weatherDelayCount", "weatherDelayMinutes", "weatherNotes", "fastestLapNumber", "notes", "canonStatus"] as const;
+    const simple = ["name", "round", "sequence", "type", "status", "poleMethod", "lapLeadersComplete", "countsForPoints", "countsForWins", "countsForStats", "scheduledLaps", "actualLaps", "durationSeconds", "attendance", "marginOfVictory", "marginLaps", "cautions", "cautionLaps", "leaders", "leadChanges", "shortenedReason", "weatherOutcome", "weather", "rain", "trackConditions", "temperatureF", "weatherDelayCount", "weatherDelayMinutes", "weatherNotes", "fastestLapNumber", "notes", "canonStatus"] as const;
     for (const f of simple) if ((r as Record<string, unknown>)[f] !== null) put(f, (r as Record<string, unknown>)[f]);
     for (const [from, to] of [["scheduledDistanceMiles", "scheduledDistanceMiles"], ["actualDistanceMiles", "actualDistanceMiles"], ["averageSpeedMph", "averageSpeedMph"], ["purse", "totalPurse"], ["marginSeconds", "marginSeconds"], ["fastestLapTimeSec", "fastestLapTimeSec"], ["fastestLapSpeedMph", "fastestLapSpeedMph"]] as const)
       if (r[from] !== null) put(to, dec(r[from]));
@@ -803,6 +803,7 @@ export async function applyPlan(ctx: ApplyContext): Promise<ApplyResult & { clai
         finishPosition: e.finish,
         lapsCompleted: e.laps,
         lapsLed: e.lapsLed,
+        ledLap: e.ledLap,
         finishStatusText: e.reason ?? (e.status === "FINISHED" || (!e.status && e.finish !== null) ? "Running" : null),
         finishStatusCategory: outcome === "FINISHED" ? "RUNNING" : null,
         prizeMoney: dec(e.prizeMoney),
@@ -900,6 +901,29 @@ export async function applyPlan(ctx: ApplyContext): Promise<ApplyResult & { clai
         const e = findEntry(entries, d, l.carNumber);
         if (!e) {
           err("LEADER_NOT_ENTERED", `${pr.label}: lap leader ${l.driver} is not an entry in this race.`, at(l), pr.key);
+          continue;
+        }
+        if (l.mostLaps === true) {
+          const cur = await tx.race.findUniqueOrThrow({ where: { id: raceId } });
+          if (cur.mostLapsLedEntryId && cur.mostLapsLedEntryId !== e.id) {
+            err("MOST_LED_CONFLICT", `${pr.label}: the archive names a different most-laps leader than ${l.driver}.`, at(l), pr.key);
+            continue;
+          }
+          if (cur.mostLapsLedEntryId !== e.id) {
+            const after = await tx.race.update({ where: { id: raceId }, data: { mostLapsLedEntryId: e.id } });
+            await rec.updated("Race", cur, after, pr.label);
+          }
+        }
+        if (l.lapsLed === null && l.fromLap === null && l.toLap === null) {
+          // Documented leader without a lap count: led at least one lap.
+          if (e.lapsLed === 0 || e.ledLap === false) {
+            err("LED_LAP_CONFLICT", `${pr.label}: the archive says ${entryLabel(e)} led no laps; the import lists them as a leader.`, at(l), pr.key);
+            continue;
+          }
+          if (e.ledLap !== true && e.lapsLed === null) {
+            const after = await tx.raceEntry.update({ where: { id: e.id }, data: { ledLap: true } });
+            await rec.updated("RaceEntry", e, after, entryLabel(after));
+          }
           continue;
         }
         if (l.fromLap !== null && l.toLap !== null) segs.push({ entryId: e.id, fromLap: l.fromLap, toLap: l.toLap });

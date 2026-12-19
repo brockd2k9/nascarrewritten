@@ -143,6 +143,14 @@ enum PointsRuleKind {
 }
 
 /// Whether a race's official results are entered and public.
+/// How an official pole was decided (scoring decision S4).
+enum PoleMethod {
+  QUALIFYING
+  POINTS
+  DRAW
+  OTHER
+}
+
 enum ResultsState {
   NOT_ENTERED
   DRAFT
@@ -477,11 +485,20 @@ model Race {
   weatherDelayMinutes    Int?
   weatherNotes           String?
   // ── Pole and fastest lap ──
-  /// Explicit official pole winner; when null the entry with qualifying position 1 is the pole.
+  /// Official pole winner as recorded. Null = not recorded (the pole is never
+  /// inferred from qualifying position; scoring decision S4).
   poleEntryId            String?            @unique
   poleEntry              RaceEntry?         @relation("RacePole", fields: [poleEntryId], references: [id], onDelete: SetNull)
   /// No official pole was awarded (e.g. qualifying rained out, field set by points).
   poleNotAwarded         Boolean            @default(false)
+  /// How the recorded pole was decided. Only QUALIFYING earns a pole bonus (S4).
+  poleMethod             PoleMethod         @default(QUALIFYING)
+  /// Documented most-laps leader, for races whose lap counts are unknown (S10).
+  mostLapsLedEntryId     String?            @unique
+  mostLapsLedEntry       RaceEntry?         @relation("RaceMostLapsLed", fields: [mostLapsLedEntryId], references: [id], onDelete: SetNull)
+  /// Every driver who led a lap is recorded (laps-led counts or "led a lap");
+  /// anyone not recorded as leading did not lead (S10).
+  lapLeadersComplete     Boolean            @default(false)
   fastestLapEntryId      String?            @unique
   fastestLapEntry        RaceEntry?         @relation("RaceFastestLap", fields: [fastestLapEntryId], references: [id], onDelete: SetNull)
   fastestLapTimeSec      Decimal?           @db.Decimal(8, 3)
@@ -637,6 +654,9 @@ model RaceEntry {
   finishPosition       Int?
   lapsCompleted        Int?
   lapsLed              Int?
+  /// Documented as having led at least one lap (true) or none (false) when the
+  /// lap count is unknown. Null = not documented — never read as zero (S10).
+  ledLap               Boolean?
   finishStatusText     String?
   finishStatusCategory FinishStatusCategory?
   prizeMoney           Decimal?              @db.Decimal(12, 2)
@@ -651,6 +671,7 @@ model RaceEntry {
   updatedAt            DateTime              @updatedAt
   reliefDrivers        ReliefDriver[]
   poleFor              Race?                 @relation("RacePole")
+  mostLapsLedFor       Race?                 @relation("RaceMostLapsLed")
   fastestLapFor        Race?                 @relation("RaceFastestLap")
   leadSegments         LeadSegment[]
 
@@ -1042,6 +1063,9 @@ model EntryStat {
   countsForStats Boolean
   driverPoints   Decimal? @db.Decimal(9, 2)
   ownerPoints    Decimal? @db.Decimal(9, 2)
+  /// Confirmed points plus bonuses that are possible but not documented (S10).
+  driverMaxPoints Decimal? @db.Decimal(9, 2)
+  ownerMaxPoints  Decimal? @db.Decimal(9, 2)
   /// Itemised points: [{ rule, label, points }].
   pointsDetail   Json?
 
@@ -1151,6 +1175,8 @@ model StandingsRow {
   teamId             String?
   carNumber          String?
   points             Decimal      @db.Decimal(10, 2)
+  /// Highest total the undocumented bonuses could give; equals points when nothing is open.
+  maxPoints          Decimal      @default(0) @db.Decimal(10, 2)
   unknownPointsRaces Int
   starts             Int
   wins               Int

@@ -146,6 +146,26 @@ describe("continuity checker", () => {
     );
   });
 
+  it("flags a championship tied after every tiebreaker as an error (no shared titles)", () => {
+    expect(codes(world())).not.toContain("TITLE_TIED");
+    const d = checkContinuity(world({ finals: [{ year: 1949, position: 1, driverId: "p1" }, { year: 1949, position: 1, driverId: "p2" }] })).findings.filter((f) => f.code === "TITLE_TIED");
+    expect(d).toHaveLength(1);
+    expect(d[0]!.level).toBe("error");
+    expect(d[0]!.refs.map((r) => r.id).sort()).toEqual(["p1", "p2"]);
+    const o = checkContinuity(
+      world({
+        finals: [
+          { year: 1949, position: 1, driverId: "p1" },
+          { year: 1949, position: 1, driverId: null, championship: "OWNER", teamId: "tm1", carNumber: "22" },
+          { year: 1949, position: 1, driverId: null, championship: "OWNER", teamId: "tm1", carNumber: "7" },
+        ],
+      }),
+    ).findings.filter((f) => f.code === "TITLE_TIED");
+    expect(o).toHaveLength(1);
+    expect(o[0]!.message).toContain("owner championship");
+    expect(o[0]!.message).toContain("Ace Racing #22");
+  });
+
   it("refuses a planned driver who could not race that season, and a champion with no starts", () => {
     const w = world({ plans: [{ id: "pl", year: 1949, status: "APPROVED", plannedRaceCount: null, pointsSystemId: null, standings: [{ position: 1, personId: "p3" }] }] });
     w.people.push({ id: "p3", name: "Young Gun", birthDate: d("1955-01-01"), birthYearOnly: false, deathDate: null, deathYearOnly: false, debutYear: null, retirementYears: [], comebackYears: [] });

@@ -10,11 +10,16 @@ import type { AdjustmentInput, StandingsRowOut } from "./types";
  *
  * Ordering: points (desc), then the season's configured tiebreakers in
  * order. Subjects still equal after every tiebreaker share the position
- * (competition ranking: 1, 2, 2, 4) and are flagged `tied`.
+ * (competition ranking: 1, 2, 2, 4) and are flagged `tied`. A tie for
+ * first is never a shared title: it is flagged (TITLE_TIE), no championship
+ * is awarded, and the canon continuity check blocks approval until the
+ * administrator rules.
  *
  * Adjustments linked to a race apply from that race's round onward;
  * adjustments without a race apply to the final standings only.
  */
+
+export const TITLE_TIE = "Championship tied after all tiebreakers — administrator ruling required";
 
 export interface StandingsEntry {
   subjectKey: string;
@@ -23,6 +28,8 @@ export interface StandingsEntry {
   carNumber: string | null;
   /** null = unknown points for this start. */
   points: number | null;
+  /** Confirmed plus possible points (S10); null when points is null. */
+  maxPoints?: number | null;
   isWin: boolean;
   isPole: boolean;
   isTop5: boolean;
@@ -44,6 +51,7 @@ interface Acc {
   teamId: string | null;
   carNumber: string | null;
   points: number;
+  maxPoints: number;
   unknownPointsRaces: number;
   starts: number;
   wins: number;
@@ -110,7 +118,7 @@ export function computeStandings(args: {
   const get = (k: { subjectKey: string; driverId: string | null; teamId: string | null; carNumber: string | null }) => {
     let a = accs.get(k.subjectKey);
     if (!a) {
-      a = { ...k, points: 0, unknownPointsRaces: 0, starts: 0, wins: 0, poles: 0, top5: 0, top10: 0, dnf: 0, lapsLed: 0, finishes: [] };
+      a = { ...k, points: 0, maxPoints: 0, unknownPointsRaces: 0, starts: 0, wins: 0, poles: 0, top5: 0, top10: 0, dnf: 0, lapsLed: 0, finishes: [] };
       accs.set(k.subjectKey, a);
     }
     return a;
@@ -127,11 +135,13 @@ export function computeStandings(args: {
     if (!s) return;
     const a = get(s);
     a.points = cents(a.points + adj.delta);
+    a.maxPoints = cents(a.maxPoints + adj.delta);
     if (floor === "RUNNING" && a.points < 0) a.points = 0;
+    if (floor === "RUNNING" && a.maxPoints < 0) a.maxPoints = 0;
   };
   // FINAL: rank and display max(0, total) while the true total keeps counting.
   const shown = (a: Acc) => (floor === "FINAL" ? Math.max(0, a.points) : a.points);
-  const view = (a: Acc): Acc => (floor === "FINAL" ? { ...a, points: shown(a) } : a);
+  const view = (a: Acc): Acc => (floor === "FINAL" ? { ...a, points: shown(a), maxPoints: Math.max(0, a.maxPoints) } : a);
 
   const out: StandingsRowOut[] = [];
   let prevPositions = new Map<string, number>();
@@ -141,7 +151,10 @@ export function computeStandings(args: {
       const a = get(e);
       a.starts++;
       if (e.points === null) a.unknownPointsRaces++;
-      else a.points = cents(a.points + e.points);
+      else {
+        a.points = cents(a.points + e.points);
+        a.maxPoints = cents(a.maxPoints + (e.maxPoints ?? e.points));
+      }
       if (e.isWin) a.wins++;
       if (e.isPole) a.poles++;
       if (e.isTop5) a.top5++;
@@ -179,6 +192,7 @@ export function computeStandings(args: {
         teamId: a.teamId,
         carNumber: a.carNumber,
         points: a.points,
+        maxPoints: Math.max(a.points, a.maxPoints),
         unknownPointsRaces: a.unknownPointsRaces,
         starts: a.starts,
         wins: a.wins,
@@ -191,7 +205,9 @@ export function computeStandings(args: {
         change: prev === undefined ? null : prev - position,
         tied,
         isFinal,
-        tiebreak: tied ? "Tied after all tiebreakers" : t ? `Tie on points broken by: ${TIEBREAKER_LABELS[t]}` : null,
+        // The title cannot be shared (S1): a tie for first that survives
+        // every tiebreaker is flagged for an administrator ruling.
+        tiebreak: tied && position === 1 ? TITLE_TIE : tied ? "Tied after all tiebreakers" : t ? `Tie on points broken by: ${TIEBREAKER_LABELS[t]}` : null,
       });
     });
     prevPositions = positions;

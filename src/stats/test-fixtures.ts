@@ -16,6 +16,7 @@ export const LATFORD_LIKE: PointsRules = {
   disqualifiedEarnPoints: false,
   rounding: "NONE",
   zeroFloor: "NONE",
+  minimumDistanceForPoints: 0,
   tiebreakers: ["MOST_WINS", "BEST_FINISH_COUNTBACK"],
 };
 
@@ -24,6 +25,7 @@ export const SIMPLE_TABLE: PointsRules = {
   disqualifiedEarnPoints: false,
   rounding: "NONE",
   zeroFloor: "NONE",
+  minimumDistanceForPoints: 0,
   tiebreakers: ["MOST_WINS", "BEST_FINISH_COUNTBACK"],
 };
 
@@ -66,6 +68,9 @@ export function race(id: string, seasonId: string, round: number | null, extra: 
     leadSegments: [],
     poleEntryId: null,
     poleNotAwarded: false,
+    poleMethod: "QUALIFYING",
+    mostLapsLedEntryId: null,
+    lapLeadersComplete: false,
     fastestLap: null,
     dataStatus: {},
     ...extra,

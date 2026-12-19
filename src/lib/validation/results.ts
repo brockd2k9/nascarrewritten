@@ -52,6 +52,11 @@ export const resultRowSchema = z
     qualifyingSpeedMph: optDecimal(3),
     lapsCompleted: optInt(0, 100000),
     lapsLed: optInt(0, 100000),
+    /** Led ≥ 1 lap when the count is unknown: "yes" / "no" / "" (not documented). */
+    ledLap: z
+      .enum(["", "yes", "no"])
+      .optional()
+      .transform((v) => (v === "yes" ? true : v === "no" ? false : null)),
     entryOutcome: z.enum(RESULT_STATUSES, { error: "Choose a status" }),
     finishStatusText: optText(80),
     prizeMoney: optDecimal(2),
@@ -65,6 +70,10 @@ export const resultRowSchema = z
       for (const f of ["startPosition", "finishPosition", "lapsCompleted", "lapsLed"] as const)
         if (r[f] !== null) ctx.addIssue({ code: "custom", path: [f], message: `${STATUS_SHORT[r.entryOutcome]} cars have no ${f.replace(/([A-Z])/g, " $1").toLowerCase()}` });
     }
+    if (r.lapsLed !== null && r.ledLap !== null && r.ledLap !== r.lapsLed > 0)
+      ctx.addIssue({ code: "custom", path: ["ledLap"], message: "Disagrees with the laps-led count — clear one" });
+    if (NON_STARTER_STATUSES.has(r.entryOutcome) && r.ledLap === true)
+      ctx.addIssue({ code: "custom", path: ["ledLap"], message: "A non-starter cannot lead a lap" });
     if (r.lapsLed !== null && r.lapsCompleted !== null && r.lapsLed > r.lapsCompleted)
       ctx.addIssue({ code: "custom", path: ["lapsLed"], message: "Cannot lead more laps than completed" });
     if (r.substituteForId && r.substituteForId === r.driverId)
@@ -92,6 +101,14 @@ export const quickPersonSchema = z.object({
 export const quickTeamSchema = z.object({ name: reqText(120) });
 
 // ── Race-day details ──
+
+export const POLE_METHODS = ["QUALIFYING", "POINTS", "DRAW", "OTHER"] as const;
+export const POLE_METHOD_LABELS: Record<(typeof POLE_METHODS)[number], string> = {
+  QUALIFYING: "Won in qualifying (earns the pole bonus)",
+  POINTS: "Set by points — no bonus",
+  DRAW: "Set by draw — no bonus",
+  OTHER: "Other — no bonus",
+};
 
 export const WEATHER_OUTCOMES = ["AS_SCHEDULED", "DELAYED", "SHORTENED", "DELAYED_AND_SHORTENED", "POSTPONED", "CANCELLED", "OTHER"] as const;
 export const WEATHER_LABELS: Record<(typeof WEATHER_OUTCOMES)[number], string> = {
@@ -130,6 +147,9 @@ export const raceDaySchema = z.object({
   // pole and fastest lap
   poleEntryId: optId(),
   poleNotAwarded: checkbox(),
+  poleMethod: z.enum(POLE_METHODS).default("QUALIFYING"),
+  mostLapsLedEntryId: optId(),
+  lapLeadersComplete: checkbox(),
   fastestLapEntryId: optId(),
   fastestLapTimeSec: optDecimal(3),
   fastestLapSpeedMph: optDecimal(3),

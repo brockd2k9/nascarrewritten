@@ -4,6 +4,20 @@ import { buildLines, lineKey, longestRun, type FactRow } from "./lines";
 import { computeRecords } from "./records";
 import { scoreEntry, type PointsRules } from "./rules";
 import { computeStandings, type StandingsEntry } from "./standings";
+
+/**
+ * Whether a completed race ran far enough to pay points (S5). true = pays
+ * in full; false = stopped short, pays nothing; null = shortened but its
+ * distance is not recorded, so points are unknown.
+ */
+export function reachedMinimumDistance(r: RaceInput, fraction: number): boolean | null {
+  if (fraction <= 0) return true;
+  if (r.scheduledLaps !== null && r.actualLaps !== null && r.scheduledLaps > 0) return r.actualLaps >= fraction * r.scheduledLaps;
+  if (r.scheduledDistanceMiles !== null && r.actualDistanceMiles !== null && r.scheduledDistanceMiles > 0)
+    return r.actualDistanceMiles >= fraction * r.scheduledDistanceMiles;
+  const shortened = r.weatherOutcome === "SHORTENED" || r.weatherOutcome === "DELAYED_AND_SHORTENED";
+  return shortened ? null : true;
+}
 import type { EngineInput, EngineOutput, EntryInput, EntryStatOut, RaceInput, SeasonInput, StandingsRowOut, StatLineOut } from "./types";
 
 /**
@@ -17,7 +31,7 @@ import type { EngineInput, EngineOutput, EntryInput, EntryStatOut, RaceInput, Se
  * Bump ENGINE_VERSION whenever a definition changes; `stats:verify` reports
  * stored output from another version as stale.
  */
-export const ENGINE_VERSION = "2.1.0";
+export const ENGINE_VERSION = "2.2.0";
 
 export function ownerKey(teamId: string | null, carNumber: string | null) {
   return teamId && carNumber ? `${teamId}#${carNumber}` : null;
@@ -49,6 +63,8 @@ export function computeAll(input: EngineInput): EngineOutput {
   const facts: FactRow[] = [];
   const driverPts = new Map<string, number | null>();
   const ownerPts = new Map<string, number | null>();
+  const driverMax = new Map<string, number | null>();
+  const ownerMax = new Map<string, number | null>();
   for (const r of races) {
     if (!ran(r)) continue;
     const season = seasons.get(r.seasonId)!;
@@ -65,21 +81,32 @@ export function computeAll(input: EngineInput): EngineOutput {
         qualifyingPosition: e.qualifyingPosition,
         lapsCompleted: e.lapsCompleted,
         lapsLed: f.lapsLed,
+        ledLap: f.ledLap,
         isWin: f.isOfficialWinner,
         isPole: f.isPole,
+        poleByQualifying: f.poleByQualifying,
+        poleCandidate: f.poleCandidate,
         ledMostLaps: f.ledMostLaps,
+        mostLedCandidate: f.mostLedCandidate,
         scheduledDistanceMiles: r.scheduledDistanceMiles,
         actualDistanceMiles: r.actualDistanceMiles,
       };
       const score = (rules: PointsRules | null) => {
-        if (!pointsRace || !f.isStart || !e.pointsEligible) return { applicable: false as const, total: null, lines: [] };
-        if (!rules) return { applicable: true as const, total: null, lines: [], note: "No points system assigned" };
+        if (!pointsRace || !f.isStart || !e.pointsEligible) return { applicable: false as const, total: null, max: null, lines: [] };
+        if (!rules) return { applicable: true as const, total: null, max: null, lines: [], note: "No points system assigned" };
+        const reached = reachedMinimumDistance(r, rules.minimumDistanceForPoints ?? 0);
+        if (reached === false)
+          return { applicable: true as const, total: 0, max: 0, lines: [], note: "Stopped before the minimum distance — no points" };
+        if (reached === null)
+          return { applicable: true as const, total: null, max: null, lines: [], note: "Shortened race with no recorded distance — points unknown" };
         return { applicable: true as const, ...scoreEntry(rules, ctx, { disqualified: f.isDq }) };
       };
       const dp = score(driverRules);
       const op = score(ownerRules);
       driverPts.set(e.id, dp.total);
       ownerPts.set(e.id, op.total);
+      driverMax.set(e.id, dp.max);
+      ownerMax.set(e.id, op.max);
       entryStats.push({
         entryId: e.id,
         raceId: r.id,
@@ -100,6 +127,8 @@ export function computeAll(input: EngineInput): EngineOutput {
         countsForStats: r.countsForStats,
         driverPoints: dp.total,
         ownerPoints: op.total,
+        driverMaxPoints: dp.max,
+        ownerMaxPoints: op.max,
         pointsDetail: pointsRace ? { driver: dp, owner: op } : null,
       });
       if (r.countsForStats) {
@@ -143,7 +172,7 @@ export function computeAll(input: EngineInput): EngineOutput {
   const standings: StandingsRowOut[] = [];
   for (const season of input.seasons) {
     const pointsRaces = races.filter((r) => r.seasonId === season.id && ran(r) && r.countsForPoints && r.round !== null);
-    const tiebreakers = season.driverRules?.tiebreakers ?? ["MOST_WINS", "BEST_FINISH_COUNTBACK"];
+    const tiebreakers = season.driverRules?.tiebreakers ?? (["MOST_WINS", "BEST_FINISH_COUNTBACK"] as PointsRules["tiebreakers"]);
     const ownerTiebreakers = (season.ownerRules ?? season.driverRules)?.tiebreakers ?? tiebreakers;
     const driverFloor = season.driverRules?.zeroFloor ?? "NONE";
     const ownerFloor = (season.ownerRules ?? season.driverRules)?.zeroFloor ?? driverFloor;
@@ -162,6 +191,7 @@ export function computeAll(input: EngineInput): EngineOutput {
             teamId: championship === "OWNER" ? e.teamId : null,
             carNumber: championship === "OWNER" ? e.carNumber : null,
             points: (championship === "DRIVER" ? driverPts : ownerPts).get(e.id) ?? null,
+            maxPoints: (championship === "DRIVER" ? driverMax : ownerMax).get(e.id) ?? null,
             isWin: f.isWin,
             isPole: f.isPole === true,
             isTop5: f.isTop5,
@@ -255,9 +285,14 @@ function applyChampionships(
   seasons: Map<string, SeasonInput>,
 ) {
   const finals = standings.filter((s) => s.isFinal);
+  // A title tie surviving every tiebreaker awards no championship until the
+  // administrator rules (S1).
+  const leaders = new Map<string, number>();
+  for (const s of finals) if (s.position === 1) leaders.set(`${s.seasonId}|${s.championship}`, (leaders.get(`${s.seasonId}|${s.championship}`) ?? 0) + 1);
+  const titleUndecided = (s: StandingsRowOut) => (leaders.get(`${s.seasonId}|${s.championship}`) ?? 0) > 1;
   const titles = new Map<string, number>(); // line key → championships
   for (const s of finals) {
-    const complete = seasons.get(s.seasonId)?.complete ?? false;
+    const complete = (seasons.get(s.seasonId)?.complete ?? false) && !titleUndecided(s);
     const champion = s.position === 1 && complete;
     if (s.championship === "DRIVER" && s.driverId) {
       const l = lines.get(lineKey("SEASON", "DRIVER", s.driverId, s.seasonId, null));

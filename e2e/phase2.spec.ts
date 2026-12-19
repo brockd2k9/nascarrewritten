@@ -130,6 +130,11 @@ test("validation blocks duplicate finishing positions", async () => {
 });
 
 test("publish the opener and the finale", async () => {
+  // The pole is never taken from qualifying order: it is recorded explicitly.
+  await page.goto(`/admin/races/${raceIds.opener}/race-day`);
+  const pole = page.locator('main [name="poleEntryId"]');
+  await pole.selectOption({ label: (await pole.locator("option", { hasText: D("Bravo") }).first().textContent())! });
+  await submit(page, "Save race-day details");
   await page.goto(`/admin/races/${raceIds.opener}/results`);
   page.once("dialog", (d) => d.accept());
   await submit(page, "Validate & publish");

@@ -121,10 +121,11 @@ export default async function SeasonPage({ params }: Props) {
       )}
       {champions.length > 0 && (
         <p className="-mt-1 mb-6 font-serif text-lg border-l-4 border-gold pl-3">
-          Champion: {champions.map((c, i) => (
+          {champions.length > 1 ? "Championship undecided: " : "Champion: "}
+          {champions.map((c, i) => (
             <span key={c.id}>{i > 0 && " and "}<strong><Ref r={ref("DRIVER", c.driverId)} /></strong></span>
           ))}
-          {champions.length > 1 && " (tied after all tiebreakers)"}
+          {champions.length > 1 && " are tied after all tiebreakers; the title awaits a ruling."}
           {champions[0]?.tiebreak && champions.length === 1 && standings.rows[1]?.points.equals(champions[0].points) && (
             <span className="text-ink-2 text-base"> — {champions[0].tiebreak}</span>
           )}

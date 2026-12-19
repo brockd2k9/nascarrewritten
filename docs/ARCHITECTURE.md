@@ -289,8 +289,12 @@ Unknown is never zero: a total built from incomplete inputs is shown with a "+"
 ### 6.3 Points
 
 A points system is a list of reusable rule components, each handled by one
-function in `src/stats/rules.ts`. An entry's total is the sum of its components;
-if any component needs a fact that is unknown the total is unknown.
+function in `src/stats/rules.ts`. Each component returns **confirmed** points
+and, where a fact is undocumented, **possible** points. An entry's total is
+the sum of the confirmed points; its **maximum** adds the possible points
+(shown in the admin, never counted). A total is unknown only when a fact the
+total cannot do without is unknown (e.g. finishing position, or the distance
+of a shortened race).
 
 | Component | Points |
 |---|---|
@@ -299,17 +303,22 @@ if any component needs a fact that is unknown the total is unknown.
 | LAPS_COMPLETED | `perLap` × laps completed |
 | START_BONUS | for starting |
 | WIN_BONUS | for winning |
-| LED_LAP_BONUS | for leading at least one lap |
-| MOST_LAPS_LED_BONUS | for leading the most laps (every driver tied for the most receives it) |
-| POLE_BONUS | for the pole |
+| LED_LAP_BONUS | for leading at least one lap: from the lap count, else the entry's documented "led a lap" (`RaceEntry.ledLap`); undocumented = possible only |
+| MOST_LAPS_LED_BONUS | for leading the most laps (every driver tied for the most receives it), only when established: from complete lap counts, or the race's documented `mostLapsLedEntryId`; otherwise nobody, and the cars that could have led the most show it as possible |
+| POLE_BONUS | for the officially recorded pole (`Race.poleEntryId`), only when `poleMethod` is QUALIFYING; never inferred from qualifying order (an unrecorded pole is possible only for the car that qualified 1st) |
 | QUALIFYING_TABLE | by qualifying position |
 
 Plus `disqualifiedEarnPoints`, `rounding` (none / round / floor), `zeroFloor`
 (none; RUNNING — a penalty stops the championship total at zero; FINAL — the
-total is never shown below zero but penalties still count) and an ordered
-list of tiebreakers. The administrator's NASCAR Rewritten system is the preset
-`NASCAR_REWRITTEN_POINTS` in `src/stats/presets.ts`; its open questions are in
-`docs/canon/scoring-decisions.md`. Owner points use the owner system, else the driver system;
+total is never shown below zero but penalties still count),
+`minimumDistanceForPoints` (a race stopped before this fraction of its
+scheduled laps, or miles, pays nothing; past it, full points; shortened with
+no recorded distance, unknown) and an ordered list of tiebreakers. The race
+fields `lapLeadersComplete` (unmarked cars did not lead) and the warnings
+`POLE_NOT_RECORDED` and `MOST_LED_UNKNOWN` support these rules. The
+administrator's NASCAR Rewritten system is the preset
+`NASCAR_REWRITTEN_POINTS` in `src/stats/presets.ts`; its approved scoring
+decisions (S1–S10) are in `docs/canon/scoring-decisions.md`. Owner points use the owner system, else the driver system;
 a race-level override applies to both. Entries with `pointsEligible = false`
 score nothing but keep every other statistic.
 
@@ -319,7 +328,10 @@ Replayed race by race for each season and championship (drivers; owners keyed by
 team + car number). Order: points, then the season's tiebreakers in the order configured (choices:
 most wins, best-finish countback, most top 5s, top 10s, poles, laps led; default
 most wins then countback). Subjects still
-equal share a position and are marked tied. PointsAdjustments carry a mandatory
+equal share a position and are marked tied — except first place: a title tie
+is flagged for an administrator ruling, no champion is credited, and the
+continuity rule `TITLE_TIED` blocks the season's approval. Each row also
+carries `maxPoints` (confirmed plus possible). PointsAdjustments carry a mandatory
 reason; one linked to a race applies from that round on, otherwise to the final
 standings. Champions are awarded only when the season status is COMPLETE.
 

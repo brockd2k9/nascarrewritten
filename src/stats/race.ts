@@ -38,7 +38,16 @@ export interface EntryFacts {
   isDq: boolean;
   /** Laps led, with nulls resolved to 0 when the race's laps-led data is complete. */
   lapsLed: number | null;
+  /** Led at least one lap: true / false, or null when not documented (never read as false). */
+  ledLap: boolean | null;
+  /** Established most-laps leader; null = cannot be established from the records. */
   ledMostLaps: boolean | null;
+  /** While ledMostLaps is null: could this car have led the most laps? (possible-points only) */
+  mostLedCandidate: boolean;
+  /** Pole recorded and decided by qualifying (only such a pole earns a bonus; S4). */
+  poleByQualifying: boolean;
+  /** While the pole is not recorded: is this the car that qualified 1st? (possible-points only) */
+  poleCandidate: boolean;
 }
 
 export interface RaceAnalysis {
@@ -59,14 +68,26 @@ export function analyzeRace(race: RaceInput, entries: EntryInput[], seasonId: st
 
   // ── Laps led: resolve unknowns to 0 when the known total accounts for every lap.
   const knownLed = starters.reduce((s, e) => s + (e.lapsLed ?? 0), 0);
-  const unknownLedEntries = starters.filter((e) => e.lapsLed === null);
   const ledComplete = race.actualLaps !== null && knownLed === race.actualLaps;
-  const effLed = (e: EntryInput): number | null => (e.lapsLed !== null ? e.lapsLed : ledComplete ? 0 : null);
+  // Documented non-leaders: lap counts add up, or the race records every leader
+  // and this car is not one of them. Missing data is never read as zero.
+  const documentedNonLeader = (e: EntryInput) => e.ledLap === false || (race.lapLeadersComplete && e.ledLap !== true);
+  const effLed = (e: EntryInput): number | null =>
+    e.lapsLed !== null ? e.lapsLed : ledComplete || documentedNonLeader(e) ? 0 : null;
+  const unknownLedEntries = starters.filter((e) => effLed(e) === null);
   const maxKnownLed = Math.max(0, ...starters.map((e) => e.lapsLed ?? 0));
-  // Could someone with unknown laps led have led more than the known leader?
+  // Could someone with unknown laps led have led as many as the known leader?
   const unknownCeiling =
     unknownLedEntries.length === 0 || ledComplete ? 0 : race.actualLaps !== null ? race.actualLaps - knownLed : Infinity;
-  const mostLedKnown = maxKnownLed > 0 && maxKnownLed > unknownCeiling;
+  const documentedMost = race.mostLapsLedEntryId ? starters.find((e) => e.id === race.mostLapsLedEntryId) ?? null : null;
+  if (race.mostLapsLedEntryId && !documentedMost)
+    issues.push({ level: "error", code: "MOST_LED_NOT_IN_RACE", message: "The recorded most-laps leader is not a starter in this race." });
+  if (documentedMost && documentedMost.lapsLed !== null && documentedMost.lapsLed < maxKnownLed)
+    issues.push({ level: "error", code: "MOST_LED_CONFLICT", message: "The recorded most-laps leader has fewer laps led than another car." });
+  const mostLedKnown = !!documentedMost || (maxKnownLed > 0 && maxKnownLed > unknownCeiling);
+  const isMostLed = (e: EntryInput) => (documentedMost ? documentedMost.id === e.id : (e.lapsLed ?? 0) === maxKnownLed);
+  if (!mostLedKnown && starters.length > 0 && !(ledComplete && maxKnownLed === 0))
+    issues.push({ level: "warning", code: "MOST_LED_UNKNOWN", message: "The most-laps leader cannot be established; nobody receives that bonus (possible points shown)." });
 
   // ── Pole
   let poleId: string | null = null;
@@ -80,13 +101,12 @@ export function analyzeRace(race: RaceInput, entries: EntryInput[], seasonId: st
     } else {
       issues.push({ level: "error", code: "POLE_NOT_IN_RACE", message: "The selected pole winner is not an entry in this race." });
     }
-  } else {
-    const q1 = entries.filter((e) => e.qualifyingPosition === 1);
-    if (q1.length === 1) {
-      poleId = q1[0]!.id;
-      poleKnown = true;
-    }
+  } else if (starters.length > 0) {
+    // The pole is never inferred from qualifying (S4): it stays unrecorded.
+    issues.push({ level: "warning", code: "POLE_NOT_RECORDED", message: "The official pole winner is not recorded; nobody receives the pole bonus." });
   }
+  const q1 = entries.filter((e) => e.qualifyingPosition === 1);
+  const poleCandidateId = !poleKnown && q1.length === 1 ? q1[0]!.id : null;
 
   // ── Winner
   const winners = starters.filter((e) => e.finishPosition === 1 && e.outcome !== "DISQUALIFIED");
@@ -108,7 +128,12 @@ export function analyzeRace(race: RaceInput, entries: EntryInput[], seasonId: st
       isDnf: start && e.outcome === "DNF",
       isDq: e.outcome === "DISQUALIFIED",
       lapsLed: led,
-      ledMostLaps: !start ? false : mostLedKnown ? (e.lapsLed ?? 0) === maxKnownLed : ledComplete && maxKnownLed === 0 ? false : null,
+      ledLap: !start ? false : led !== null ? led > 0 : e.ledLap === true ? true : null,
+      ledMostLaps: !start ? false : mostLedKnown ? isMostLed(e) : ledComplete && maxKnownLed === 0 ? false : null,
+      mostLedCandidate:
+        start && !mostLedKnown && !(ledComplete && maxKnownLed === 0) && led !== 0 && (led === null ? e.ledLap !== false : led >= maxKnownLed),
+      poleByQualifying: poleKnown && poleId === e.id && race.poleMethod === "QUALIFYING",
+      poleCandidate: start && poleCandidateId === e.id,
     });
   }
 
@@ -248,7 +273,8 @@ export function analyzeRace(race: RaceInput, entries: EntryInput[], seasonId: st
   const hasData: Record<DataCategory, boolean> = {
     RESULTS: entries.length > 0,
     QUALIFYING: entries.some((e) => e.qualifyingPosition !== null || e.startPosition !== null) || poleKnown,
-    LAPS_LED: starters.some((e) => e.lapsLed !== null) || race.leaders !== null || race.leadChanges !== null,
+    LAPS_LED:
+      starters.some((e) => e.lapsLed !== null || e.ledLap != null) || race.leaders !== null || race.leadChanges !== null || !!race.mostLapsLedEntryId,
     CAUTIONS: race.cautions !== null || cd.length > 0,
     RED_FLAGS: rf.length > 0,
     WEATHER: wo !== null || race.delays.length > 0,
@@ -268,6 +294,9 @@ export function analyzeRace(race: RaceInput, entries: EntryInput[], seasonId: st
   if (race.actualLaps === null) gaps.LAPS_LED.push("Race laps unknown");
   else if (!ledComplete) gaps.LAPS_LED.push(`Laps led account for ${knownLed} of ${race.actualLaps} laps`);
   if (leadChanges === null) gaps.LAPS_LED.push("Lead changes unknown");
+  if (starters.length > 0 && !mostLedKnown && !(ledComplete && maxKnownLed === 0)) gaps.LAPS_LED.push("Most-laps leader cannot be established");
+  const undocumented = starters.filter((e) => facts.get(e.id)!.ledLap === null).length;
+  if (undocumented > 0) gaps.LAPS_LED.push(`${undocumented} starters not documented as leading or not leading a lap`);
   if (cautions === null) gaps.CAUTIONS.push("Number of cautions unknown");
   if (cautionLaps === null) gaps.CAUTIONS.push("Caution laps unknown");
   if (cautions !== null && cd.length > 0 && cd.length < cautions) gaps.CAUTIONS.push(`${cd.length} of ${cautions} cautions itemised`);

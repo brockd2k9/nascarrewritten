@@ -1,9 +1,9 @@
-# NASCAR Rewritten Points — Settled Rules and Open Decisions
+# NASCAR Rewritten Points — Settled Rules and Scoring Decisions
 
-**Status:** the rules in §1 are the administrator's. Every item in §2 is an
-**open question for the administrator**. Where the engine already does
-something by default, that behaviour is described so it can be confirmed or
-changed. It is **not** a rule until approved. No rule here has been invented.
+**Status:** every rule here is the administrator's. §1 is the points system
+itself; §2 records scoring decisions S1–S10, **approved by the administrator
+on December 19, 2026** (S7 and S10 with clarifications, quoted below), and
+how each is implemented. No rule here has been invented.
 
 ## 1. Settled by the administrator (December 2026)
 
@@ -14,7 +14,7 @@ changed. It is **not** a rule until approved. No rule here has been invented.
 | Official pole winner | +5 | `POLE_BONUS` |
 | Led at least one lap | +1 | `LED_LAP_BONUS` |
 | Led the most laps | +1 more (both lap bonuses can be earned) | `MOST_LAPS_LED_BONUS` |
-| Points never below zero | yes | new `zeroFloor` setting (see S9 for its meaning) |
+| Points never below zero | yes, as penalties happen (S9) | `zeroFloor: RUNNING` |
 
 The system is saved as the reusable preset `NASCAR_REWRITTEN_POINTS`
 (`src/stats/presets.ts`) and is tested in `src/stats/engine.test.ts`
@@ -28,106 +28,102 @@ different systems without touching 1949. The system's rules are stored with
 it. Changing a system that published results use requires a reason, and
 standings are recalculated.
 
-## 2. Open decisions
+## 2. Scoring decisions S1–S10 (approved December 19, 2026)
 
-Each lists what the engine does today, and the choices.
+All ten are implemented in the reusable engine (`src/stats/`) and in the
+preset `NASCAR_REWRITTEN_POINTS`. Each decision has its own test in
+`src/stats/engine.test.ts` ("approved scoring decisions S1–S10"); the
+title-tie continuity rule is tested in `src/canon/canon.test.ts`.
 
-### S1 — Championship ties
-*Today:* the settings default to **most wins, then best-finish countback**
-(most 2nds, then most 3rds…). Drivers still level after every tiebreaker
-**share the position** (1, 2, 2, 4) and are flagged "tied". Other
-tiebreakers available: most top 5s, most top 10s, most poles, most laps led.
+### S1 — Championship ties — APPROVED
+- Tiebreakers, in order: **most wins**, then **best-finish countback** (most
+  2nds, then 3rds, …), then **most poles**. Laps led is not a tiebreaker.
+- A tie below 1st that survives all three is **shared** (positions 13, 13, 15).
+- **The title is never shared.** A tie for 1st that survives all three is
+  flagged "Championship tied after all tiebreakers — administrator ruling
+  required"; no championship is credited to anyone, the public season page
+  says the title awaits a ruling, and the continuity rule `TITLE_TIED`
+  (error) blocks the season's approval until the administrator rules.
+- *Implementation:* preset `tiebreakers`; `TITLE_TIE` in `standings.ts`;
+  `applyChampionships` in `engine.ts`; `TITLE_TIED` in `canon/continuity.ts`
+  (checks both the driver and the owner championship).
 
-*Choose:* the ordered tiebreaker list, and whether a tie that survives every
-tiebreaker is shared or settled another way (e.g. the most recent race).
-*Why it matters now:* under the new system, 1949 has exact ties at 150
-(Mundy, Snowden), 140 (Rexford, Minter, Rice), 101 (Roper, White) and more
-(see `1949/points.md`).
+### S2 — A tie for most laps led — APPROVED
+Every driver tied for the most laps led receives the +1.
 
-### S2 — A tie for most laps led
-*Today:* **every tied leader receives the bonus.**
-*Choose:* (a) all tied leaders receive it; (b) nobody receives it; (c) a
-tiebreak, such as the best finisher among them.
+### S3 — Disqualification — APPROVED
+- A disqualified car forfeits everything, including bonuses
+  (`disqualifiedEarnPoints: false`).
+- Its laps stay in the record and count when deciding who led the most: if
+  the disqualified car led the most, nobody receives that bonus.
 
-### S3 — Disqualification and bonus points
-*Today:* a disqualified car scores **0 including all bonuses**, unless the
-system says DQ'd cars keep their classified points, in which case they keep
-**everything**. There is no middle setting.
-*Choose:* (a) DQ forfeits everything; (b) DQ keeps the pole bonus (earned
-before the race) but loses finishing and lap points; (c) DQ keeps lap-leading
-bonuses for laps actually led; (d) other. Options (b) and (c) need a small
-engine change.
-*Also choose:* does the DQ'd car's lap-leading count when deciding who "led
-the most laps"? *Today:* laps led stay in the record and count for that
-bonus.
-*1949 case:* Glenn Dunaway at Charlotte — the pole was Bob Flock's, and the
-most laps led were Bill Blair's, so (a)–(c) only change whether Dunaway gets
-+1 for leading.
+### S4 — The pole bonus — APPROVED
+- The +5 goes only to an **officially recorded** pole **won in qualifying**.
+- The pole is **never inferred** from qualifying position 1. An unrecorded
+  pole pays nobody; the race is flagged `POLE_NOT_RECORDED`, and the car that
+  qualified 1st (if known) shows the +5 as *possible* only.
+- A pole set by points, by draw or otherwise is recorded (race field "How the
+  pole was decided") but earns nothing.
+- A pole winner who does not start receives nothing, and the bonus is **not
+  passed on**.
 
-### S4 — Pole points when the pole winner does not start
-*Today:* points are only paid to **starters**, so a pole winner who doesn't
-start gets nothing.
-*Choose:* (a) no start, no pole points; (b) the pole points are paid anyway;
-(c) the pole bonus passes to the car that starts first.
-*Related:* when a race's official pole is not recorded, the engine treats
-the car that qualified 1st as the pole winner. This also needs confirming:
-(a) qualified 1st = pole; (b) pole points only when the pole is officially
-recorded.
+### S5 — Shortened races — APPROVED
+- A race is official once **half its scheduled distance** is complete
+  (laps, or miles when laps are not known); it then pays **full** points.
+- The winner is the leader at the last completed lap (the recorded 1st place).
+- Stopped before halfway: **no points**; the race result is still recorded.
+- Shortened with no recorded distance: points are **unknown**, not guessed.
+- *Implementation:* rules setting `minimumDistanceForPoints` (preset 0.5);
+  `reachedMinimumDistance` in `engine.ts`.
 
-### S5 — Shortened races
-*Today:* a race stopped early **counts as complete**, with full points to
-the official finishing order. Lap bonuses count the laps run.
-*Choose:* (a) full points whenever the race is made official; (b) a minimum
-distance (e.g. half) before it counts, with no points below it; (c) points
-scaled by the distance run. Options (b) and (c) need a small engine change
-(the engine already supports a different points table by distance band, so
-(c) can be done partly through configuration).
-*Also:* what makes a shortened race official, and the winner the leader at
-the stop, or at the last completed lap?
+### S6 — Owners' championship — APPROVED
+Owners use the same points system as drivers.
 
-### S6 — Owners' championship scoring
-*Today:* owner points use the **owner points system** if the season has
-one, otherwise the drivers' system — i.e. the same 100…10 + bonuses.
-*Choose:* (a) the same system as the drivers; (b) a separate owner system;
-(c) no owners' championship in some eras (1949 historically had an owners'
-title: Raymond Parks).
+### S7 — Owners with more than one car — APPROVED (clarified)
+> "Score each individual car entry separately, identified by the combination
+> of owner and car number. Do not combine multiple cars under one owner. Do
+> not accidentally combine different owners who use the same car number."
 
-### S7 — Owners with more than one car
-*Today:* the owners' championship is scored **per car number** ("Parks #22"
-and "Parks #14" are separate entries).
-*Choose:* (a) per car number (as today); (b) the owner's cars combined;
-(c) the owner's best-placed car in each race only. Options (b) and (c) need an
-engine change.
-*1949 case:* Parks ran #22 (Byron) and #14 (Bob Flock once, Roy Hall once),
-and Frank Christian ran #7, #71 and #41.
+The owners' championship is keyed by `team + car number`
+(`ownerKey(teamId, carNumber)`). Tests cover one owner with two numbers and
+two owners with the same number.
 
-### S8 — Are owner points independent of driver points?
-*Today:* yes. Owner points follow the **car**, driver points follow the
-**driver**. When a driver changes owners, each owner keeps the points
-earned in their car. A relief driver's points go to whoever the result
-credits.
-*Choose:* confirm (a) independent, or (b) another rule. Related: who gets
-the points when a relief driver finishes the race?
+### S8 — Driver and owner points — APPROVED
+Driver points go to the starting driver credited with the result (relief
+drivers take no points). Owner points stay with the car entry.
 
-### S9 — What "points cannot go below zero" means
-Points from races are never negative, so this only matters for **penalties**
-(points adjustments). Two readings, both built as settings:
-- **RUNNING** — a penalty stops at zero. A driver on 10 points who loses 50
-  has 0, and later points count from 0. *The preset uses this reading until
-  you choose.*
-- **FINAL** — the penalty counts in full (the true total is −40) but the
-  total is never *shown* below zero. Later points first pay off the deficit:
-  after a 100-point win the driver shows 60.
+### S9 — "Never below zero" — APPROVED: RUNNING
+Penalties reduce the running total but cannot take it below zero; later
+points accumulate from zero (`zeroFloor: RUNNING`).
 
-Also: are penalties issued in whole points only? *Today:* adjustments are
-whole points, which suits this system.
+### S10 — Unknown lap-leading data — APPROVED (clarified)
+> "Award the +1 lap-led bonus whenever a driver is documented as having led
+> at least one lap, even if the exact number of laps is unknown. Award the
+> additional +1 most-laps-led bonus only when the most-laps-led driver can be
+> established from the available records. If the most-laps-led driver cannot
+> be established, award nobody that bonus. Mark the race's lap-leader
+> information incomplete. Show the possible maximum points in the admin
+> without treating unknown points as confirmed. Never interpret missing
+> lap-leader information as zero."
 
-### S10 — Unknown lap-leading data
-Most 1949 races don't document every driver who led a lap.
-*Today:* the engine will not guess. A car whose bonus depends on unknown
-laps led has its points marked **unknown**, and the standings report it.
-*Choose:* (a) keep points unknown until documented; (b) award the +1 only
-for documented leaders and record the rest as "laps led not documented"
-(the archive would state that, so nothing is invented). Option (b) needs a
-per-race "lap leaders complete / incomplete" flag the engine already
-partly has.
+How the archive records it:
+- **Entry: "Led a lap?"** — Yes / No / blank (not documented), for when the
+  lap count is unknown. A lap count, when known, decides it.
+- **Race: "Led the most laps (documented)"** — names the most-laps leader
+  when a source establishes it but the lap counts are incomplete. It is
+  checked against any lap counts (`MOST_LED_CONFLICT`).
+- **Race: "Every lap leader is recorded"** — only then does an unmarked car
+  count as not having led.
+
+How it is scored:
+- Documented leader → +1, confirmed. Documented non-leader → 0.
+  Not documented → 0 confirmed, **+1 possible**.
+- Most laps led established (documented, or the known counts prove it) →
+  +1 to that driver. Not established → **nobody** receives it; every car that
+  could have led the most shows +1 possible; the race shows the warning
+  `MOST_LED_UNKNOWN` and the lap-leader gap "Most-laps leader cannot be
+  established".
+- Every entry, standings row and race preview carries **confirmed points**
+  and a **possible maximum**. Only confirmed points count, rank and decide
+  titles. The admin results grid shows `confirmed (≤max)`; the admin season
+  page shows the possible maximum beside each total.

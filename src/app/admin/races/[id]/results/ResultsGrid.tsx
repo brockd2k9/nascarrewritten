@@ -35,6 +35,8 @@ export interface GridRow {
   qualifyingSpeedMph: string;
   lapsCompleted: string;
   lapsLed: string;
+  /** "yes" / "no" / "" = not documented (used when the count is unknown). */
+  ledLap: "" | "yes" | "no";
   entryOutcome: ResultStatus;
   finishStatusText: string;
   prizeMoney: string;
@@ -45,7 +47,7 @@ export interface GridRow {
   points: string;
 }
 
-type TextCol = Exclude<keyof GridRow, "key" | "id" | "driverId" | "substituteForId" | "teamId" | "crewChiefId" | "pointsEligible" | "entryOutcome" | "points">;
+type TextCol = Exclude<keyof GridRow, "key" | "id" | "driverId" | "substituteForId" | "teamId" | "crewChiefId" | "pointsEligible" | "entryOutcome" | "points" | "ledLap">;
 
 const COLS = [
   "finishPosition",
@@ -61,6 +63,7 @@ const COLS = [
   "qualifyingSpeedMph",
   "lapsCompleted",
   "lapsLed",
+  "ledLap",
   "entryOutcome",
   "finishStatusText",
   "prizeMoney",
@@ -102,6 +105,7 @@ export function emptyRow(): GridRow {
     qualifyingSpeedMph: "",
     lapsCompleted: "",
     lapsLed: "",
+    ledLap: "",
     entryOutcome: "FINISHED",
     finishStatusText: "",
     prizeMoney: "",
@@ -178,7 +182,7 @@ export function ResultsGrid({
     }
     if (col === "entryOutcome" && NON_STARTER_STATUSES.has(String(value))) {
       // Non-starters have no start, finish, laps or laps led.
-      Object.assign(patch, { startPosition: "", finishPosition: "", lapsCompleted: "", lapsLed: "" });
+      Object.assign(patch, { startPosition: "", finishPosition: "", lapsCompleted: "", lapsLed: "", ledLap: "" });
     }
     update(r.key, patch);
   };
@@ -327,6 +331,7 @@ export function ResultsGrid({
       qualifyingSpeedMph: r.qualifyingSpeedMph,
       lapsCompleted: r.lapsCompleted,
       lapsLed: r.lapsLed,
+      ledLap: r.ledLap,
       entryOutcome: r.entryOutcome,
       finishStatusText: r.finishStatusText,
       prizeMoney: r.prizeMoney,
@@ -430,7 +435,7 @@ export function ResultsGrid({
                 />
               </th>
               <th>Row</th><th>Fin</th><th>St</th><th>Driver (credited starter)</th><th>Sub. for</th><th>Car</th><th>Team</th><th>Make</th><th>Model</th>
-              <th>Crew chief</th><th>Q pos</th><th>Q speed</th><th>Laps</th><th>Led</th><th>Status</th><th>Reason</th><th>Prize $</th><th>Pts elig.</th><th>Points</th>
+              <th>Crew chief</th><th>Q pos</th><th>Q speed</th><th>Laps</th><th>Led</th><th title="Documented as leading at least one lap, when the count is unknown">Led a lap?</th><th>Status</th><th>Reason</th><th>Prize $</th><th>Pts elig.</th><th>Points</th>
               <th>Sponsor</th><th>Notes</th><th />
             </tr>
           </thead>
@@ -495,6 +500,13 @@ export function ResultsGrid({
                   <td>{text(r, i, "qualifyingSpeedMph", "w-20", { align: "r" })}</td>
                   <td>{text(r, i, "lapsCompleted", "w-14", { align: "r" })}</td>
                   <td>{text(r, i, "lapsLed", "w-12", { align: "r" })}</td>
+                  <td>
+                    <select data-row={i} data-col="ledLap" value={r.ledLap} disabled={!isStarterStatus(r.entryOutcome)} onChange={(e) => setCell(r, "ledLap", e.target.value)} className="grid-cell w-20" aria-label={`Led a lap row ${i + 1}`} aria-invalid={err(i, "ledLap") ? true : undefined} title={err(i, "ledLap") ?? "Blank = not documented (never read as no)"}>
+                      <option value="">—</option>
+                      <option value="yes">Yes</option>
+                      <option value="no">No</option>
+                    </select>
+                  </td>
                   <td>
                     <select data-row={i} data-col="entryOutcome" value={r.entryOutcome} onChange={(e) => setCell(r, "entryOutcome", e.target.value)} className="grid-cell w-36" aria-label={`Status row ${i + 1}`} aria-invalid={statusErr ? true : undefined} title={statusErr}>
                       {RESULT_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}

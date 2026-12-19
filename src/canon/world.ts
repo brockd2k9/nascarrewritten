@@ -78,7 +78,7 @@ export async function loadWorld(client: Client): Promise<World> {
         },
       },
     }),
-    client.standingsRow.findMany({ where: { isFinal: true, championship: "DRIVER", driverId: { not: null } }, select: { seasonId: true, position: true, driverId: true } }),
+    client.standingsRow.findMany({ where: { isFinal: true }, select: { seasonId: true, position: true, driverId: true, championship: true, teamId: true, carNumber: true } }),
     client.seasonPlan.findMany({ select: { id: true, year: true, status: true, plannedRaceCount: true, pointsSystemId: true, standings: { select: { position: true, personId: true } }, items: { where: { storylineId: { not: null } }, select: { storylineId: true } } } }),
     client.divergenceNote.findMany({ select: { id: true, title: true, year: true, affectedYears: true, decision: true } }),
     client.contentDocument.findMany({
@@ -138,7 +138,11 @@ export async function loadWorld(client: Client): Promise<World> {
         isStart: isStart({ outcome: e.entryOutcome, startPosition: e.startPosition, finishPosition: e.finishPosition } as EntryInput),
       })),
     ),
-    finals: finals.flatMap((f) => (seasonYear.has(f.seasonId) ? [{ year: seasonYear.get(f.seasonId)!, position: f.position, driverId: f.driverId! }] : [])),
+    finals: finals.flatMap((f) =>
+      seasonYear.has(f.seasonId) && (f.championship === "OWNER" || f.driverId)
+        ? [{ year: seasonYear.get(f.seasonId)!, position: f.position, driverId: f.driverId, championship: f.championship, teamId: f.teamId, carNumber: f.carNumber }]
+        : [],
+    ),
     plans: plans.map(({ items, ...p }) => ({ ...p, storylineIds: items.map((i) => i.storylineId!) })),
     divergences,
     content: content.map((c) => ({ id: c.id, title: c.title, year: c.season?.year ?? c.race?.season.year ?? null, needsReview: true })),
