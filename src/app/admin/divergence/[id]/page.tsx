@@ -156,6 +156,11 @@ export default async function EditDivergencePage({ params, searchParams }: { par
                 Timeline: {impact.timeline.map((e, n) => <span key={e.id}>{n > 0 && ", "}<Link className="link" href={`/admin/timeline/${e.id}`}>{e.title}</Link>{e.isPublic ? "" : " (hidden)"}</span>)}
               </p>
             )}
+            {impact.storylines.length > 0 && (
+              <p className="text-xs mt-2">
+                Storylines: {impact.storylines.map((st, n) => <span key={st.id}>{n > 0 && ", "}<Link className="link" href={`/admin/storylines/${st.id}`}>{st.title}</Link> ({st.startYear}–{st.endYear ?? "open"})</span>)}
+              </p>
+            )}
             {note.exceptions.length > 0 && <p className="text-xs mt-2">Supports {note.exceptions.length} continuity exception{note.exceptions.length === 1 ? "" : "s"}.</p>}
           </Card>
           <Card

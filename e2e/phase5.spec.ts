@@ -22,6 +22,14 @@ async function submit(p: Page, label: string | RegExp) {
   await p.waitForLoadState("networkidle");
 }
 
+/** Submit and wait for the action's redirect (each save redirects to a fresh URL). */
+async function submitAndWait(p: Page, label: string) {
+  const before = p.url();
+  await p.getByRole("button", { name: label, exact: true }).click();
+  await p.waitForURL((u) => u.href !== before);
+  await p.waitForLoadState("networkidle");
+}
+
 const step = (name: string) => page.getByRole("table", { name: "Population checklist" }).getByRole("row").filter({ hasText: name });
 
 test.beforeAll(async ({ browser }) => {
@@ -152,12 +160,50 @@ test("research: attach a source to the season without making it canon", async ()
   await expect(page.getByText("No season plan yet.")).toHaveCount(0);
 });
 
+test("storylines: a rivalry carried from one season into the next", async () => {
+  await page.getByRole("navigation", { name: "Administration" }).getByRole("link", { name: "Storylines & Rivalries" }).click();
+  await expect(page.getByRole("heading", { name: "Storylines & Rivalries" })).toBeVisible();
+  await page.getByRole("link", { name: "New storyline" }).click();
+  await page.locator('main [name="kind"]').selectOption("RIVALRY");
+  await page.locator('main [name="title"]').fill(`Pinecrest feud ${RUN}`);
+  await page.locator('main [name="startYear"]').fill("1987");
+  await page.locator('main [name="notes"]').fill(`Possible feud ${RUN}`);
+  await submit(page, "Propose storyline");
+  await expect(page).toHaveURL(/\/admin\/storylines\/[^/?]+\?saved=1/);
+  const url = page.url().split("?")[0]!;
+
+  await page.getByPlaceholder(/^driver:slug, team:slug/).fill("driver:alton-brisco");
+  await page.locator('main [name="role"]').fill("rival");
+  await submitAndWait(page, "Link");
+  await page.goto(url);
+  await expect(page.locator("main").getByText("rival", { exact: true })).toBeVisible();
+
+  await page.getByText("Add a beat…").click();
+  await page.locator('main [name="year"]').fill("1986");
+  await page.locator('main form').filter({ has: page.locator('[name="year"]') }).locator('[name="title"]').fill("Too early");
+  await submit(page, "Add beat");
+  await expect(page.getByRole("alert").filter({ hasText: /outside/ })).toBeVisible();
+  await page.locator('main [name="year"]').fill("1987");
+  await page.locator('main form').filter({ has: page.locator('[name="year"]') }).locator('[name="title"]').fill("Words after the Pinecrest finish");
+  await submitAndWait(page, "Add beat");
+  await page.goto(url);
+  await expect(page.getByRole("table", { name: "Storyline beats" }).getByText("Words after the Pinecrest finish")).toBeVisible();
+
+  await page.locator('main [name="decision"]').selectOption("APPROVED");
+  await submitAndWait(page, "Record decision");
+  await page.goto(url);
+  await expect(page.locator("main").getByText("approved", { exact: true }).first()).toBeVisible();
+
+  await page.goto("/admin/canon/1987");
+  await expect(page.getByRole("table", { name: "Carried forward" }).getByRole("link", { name: `Pinecrest feud ${RUN}` })).toBeVisible();
+});
+
 test("public pages show none of the canon machinery and do not present the season as complete", async () => {
   const pub = await page.context().newPage();
   await pub.goto("/seasons/1987");
   await expect(pub.getByTestId("season-compiling")).toBeVisible();
   const html = await pub.content();
-  for (const hidden of [`Pinecrest program ${RUN}`, "The invented 1987 test season", "Test data for the import system", "Champion and runner-up were entered", `Intended for the test season ${RUN}`]) {
+  for (const hidden of [`Pinecrest program ${RUN}`, "The invented 1987 test season", "Test data for the import system", "Champion and runner-up were entered", `Intended for the test season ${RUN}`, `Pinecrest feud ${RUN}`, `Possible feud ${RUN}`]) {
     expect(html).not.toContain(hidden);
   }
   await pub.goto(`/drivers/alton-brisco`);

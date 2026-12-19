@@ -1,0 +1,216 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ActionButton } from "@/components/admin/ActionButton";
+import { AdminForm } from "@/components/admin/AdminForm";
+import { DecisionPill, STORYLINE_KIND_LABEL } from "@/components/admin/canon";
+import { FieldRow, NumberField, Select, TextArea, TextField } from "@/components/admin/fields";
+import { Card, Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
+import { db } from "@/lib/db";
+import { displayName } from "@/lib/format";
+import { getUniverse } from "@/lib/universe";
+import {
+  addStorylineBeatAction,
+  addStorylineLinkAction,
+  decideStorylineAction,
+  deleteStorylineAction,
+  deleteStorylineBeatAction,
+  linkStorylineDecisionAction,
+  removeStorylineLinkAction,
+  updateStorylineAction,
+} from "../actions";
+import { StorylineForm } from "../StorylineForm";
+
+export default async function StorylinePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  const { id } = await params;
+  const { saved } = await searchParams;
+  const st = await db.storyline.findUnique({
+    where: { id },
+    include: {
+      decidedBy: { select: { name: true } },
+      links: {
+        include: {
+          person: { select: { id: true, firstName: true, lastName: true, suffix: true } },
+          team: { select: { id: true, name: true } },
+          manufacturer: { select: { id: true, name: true } },
+          track: { select: { id: true, name: true } },
+          race: { select: { id: true, name: true, season: { select: { year: true } } } },
+          season: { select: { year: true } },
+          document: { select: { id: true, title: true } },
+          divergenceNote: { select: { id: true, title: true, decision: true } },
+        },
+      },
+      beats: {
+        orderBy: [{ year: "asc" }, { sortOrder: "asc" }],
+        include: {
+          race: { select: { id: true, name: true } },
+          document: { select: { id: true, title: true } },
+          divergenceNote: { select: { id: true, title: true } },
+          timelineEvent: { select: { id: true, title: true } },
+        },
+      },
+      planItems: { select: { plan: { select: { year: true, status: true } } } },
+    },
+  });
+  if (!st) notFound();
+  const u = await getUniverse();
+  const decisions = await db.divergenceNote.findMany({ where: { decision: { not: "REJECTED" } }, select: { id: true, title: true, year: true }, orderBy: [{ year: "asc" }, { title: "asc" }] });
+  const through = Math.min(st.endYear ?? u.lastCompletedYear, u.lastCompletedYear);
+  const plans = await db.seasonPlan.findMany({ where: { year: { gte: st.startYear, lte: through } }, select: { year: true, status: true } });
+  const runs = Array.from({ length: Math.max(0, through - st.startYear + 1) }, (_, i) => st.startYear + i);
+  const planned = new Set(st.planItems.map((p) => p.plan.year));
+
+  const linkLabel = (l: (typeof st.links)[number]): [string, string] =>
+    l.person
+      ? [`/admin/people/${l.person.id}`, displayName(l.person)]
+      : l.team
+        ? [`/admin/teams/${l.team.id}`, l.team.name]
+        : l.manufacturer
+          ? [`/admin/manufacturers/${l.manufacturer.id}`, l.manufacturer.name]
+          : l.track
+            ? [`/admin/tracks/${l.track.id}`, l.track.name]
+            : l.race
+              ? [`/admin/races/${l.race.id}`, `${l.race.season.year} ${l.race.name}`]
+              : l.season
+                ? [`/admin/canon/${l.season.year}`, `${l.season.year} season`]
+                : l.document
+                  ? [`/admin/content/${l.document.id}`, l.document.title]
+                  : l.divergenceNote
+                    ? [`/admin/divergence/${l.divergenceNote.id}`, `Decision: ${l.divergenceNote.title}`]
+                    : ["#", "—"];
+
+  return (
+    <>
+      <PageHeader
+        title={st.title}
+        kicker={`${STORYLINE_KIND_LABEL[st.kind]} · ${st.startYear}–${st.endYear ?? "open"} · admin only`}
+        back={{ href: "/admin/storylines", label: "Storylines" }}
+        actions={<ActionButton action={deleteStorylineAction.bind(null, id)} label="Delete" confirm="Delete this storyline, its links and beats?" />}
+      />
+      <SavedNotice saved={saved} />
+
+      <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
+        <div className="max-w-3xl space-y-6">
+          <StorylineForm action={updateStorylineAction.bind(null, id)} storyline={st} />
+
+          <section id="beats" className="scroll-mt-4">
+            <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Beats</h2>
+            <p className="text-sm text-ink-2 mb-2">Each development, in the season it happened, with the race, text, timeline event or decision that documents it.</p>
+            <table className="agate" aria-label="Storyline beats">
+              <thead><tr><th>Year</th><th>Development</th><th>Documented by</th><th></th></tr></thead>
+              <tbody>
+                {st.beats.length === 0 && <tr><td colSpan={4} className="text-ink-3 italic">No beats yet.</td></tr>}
+                {st.beats.map((b) => (
+                  <tr key={b.id}>
+                    <td className="num"><Link className="link" href={`/admin/canon/${b.year}`}>{b.year}</Link></td>
+                    <td><strong>{b.title}</strong>{b.description && <div className="text-xs text-ink-2 whitespace-pre-line">{b.description}</div>}</td>
+                    <td className="text-xs">
+                      {[
+                        b.race && <Link key="r" className="link" href={`/admin/races/${b.race.id}`}>{b.race.name}</Link>,
+                        b.document && <Link key="d" className="link" href={`/admin/content/${b.document.id}`}>{b.document.title}</Link>,
+                        b.timelineEvent && <Link key="t" className="link" href={`/admin/timeline/${b.timelineEvent.id}`}>{b.timelineEvent.title}</Link>,
+                        b.divergenceNote && <Link key="n" className="link" href={`/admin/divergence/${b.divergenceNote.id}`}>{b.divergenceNote.title}</Link>,
+                      ].filter(Boolean).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, " · ", el] : [el]), [])}
+                    </td>
+                    <td><ActionButton action={deleteStorylineBeatAction.bind(null, id, b.id)} label="Remove" confirm="Remove this beat?" /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <details className="mt-3">
+              <summary className="text-sm link cursor-pointer">Add a beat…</summary>
+              <div className="mt-2">
+                <AdminForm action={addStorylineBeatAction.bind(null, id)} submitLabel="Add beat" compact>
+                  <FieldRow cols={3}>
+                    <NumberField name="year" label="Season" required />
+                    <TextField name="title" label="What happened" required className="md:col-span-2" />
+                  </FieldRow>
+                  <TextArea name="description" label="Detail" rows={2} />
+                  <FieldRow>
+                    <TextField name="ref" label="Documented by (race or text)" placeholder="race:1949/slug or document:slug" />
+                    <Select name="divergenceNoteId" label="Decision" options={decisions.map((d) => ({ value: d.id, label: `${d.year ?? "—"} ${d.title}` }))} placeholder="—" />
+                  </FieldRow>
+                </AdminForm>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <div className="space-y-6">
+          <Card title="Decision">
+            <p className="text-sm mb-2">
+              <DecisionPill decision={st.decision} />
+              {st.decidedAt && <span className="text-xs text-ink-3"> {st.decidedAt.toISOString().slice(0, 10)}{st.decidedBy ? ` · ${st.decidedBy.name}` : ""}</span>}
+            </p>
+            {st.decisionNote && <p className="text-sm whitespace-pre-line mb-2">{st.decisionNote}</p>}
+            {st.decision === "PROPOSED" && <Notice tone="warn">A proposal is not canon. Seasons that use it show it as an open question until it is approved or rejected.</Notice>}
+            <div className="mt-3">
+              <AdminForm action={decideStorylineAction.bind(null, id)} submitLabel="Record decision" compact>
+                <Select
+                  name="decision"
+                  label="Decision"
+                  options={[
+                    { value: "APPROVED", label: "Approve as canon" },
+                    { value: "REJECTED", label: "Reject" },
+                    { value: "PROPOSED", label: "Return to proposed" },
+                  ].filter((o) => o.value !== st.decision)}
+                />
+                <TextArea name="decisionNote" label="Note (required to reject or reopen)" rows={2} />
+              </AdminForm>
+            </div>
+          </Card>
+
+          <Card title="Involves">
+            <div id="links" className="scroll-mt-4" />
+            {st.links.length === 0 ? (
+              <p className="text-sm text-ink-3">Nothing linked. Link the drivers, owners, crew chiefs, teams, makes, tracks, races, texts and decisions it involves.</p>
+            ) : (
+              <ul className="text-sm space-y-1">
+                {st.links.map((l) => {
+                  const [href, label] = linkLabel(l);
+                  return (
+                    <li key={l.id} className="flex items-center gap-2">
+                      <Link className="link" href={href}>{label}</Link>
+                      {l.role && <span className="text-xs text-ink-3">{l.role}</span>}
+                      <ActionButton action={removeStorylineLinkAction.bind(null, id, l.id)} label="Unlink" />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <div className="mt-3 space-y-3">
+              <AdminForm action={addStorylineLinkAction.bind(null, id)} submitLabel="Link" compact>
+                <FieldRow>
+                  <TextField name="ref" label="Record" required placeholder="driver:slug, team:slug, track:slug, manufacturer:slug, season:1949, race:1949/slug, document:slug" />
+                  <TextField name="role" label="Part (optional)" placeholder="rival, owner, crew chief…" />
+                </FieldRow>
+              </AdminForm>
+              <AdminForm action={linkStorylineDecisionAction.bind(null, id)} submitLabel="Link decision" compact>
+                <Select name="divergenceNoteId" label="Alternate-history decision" options={decisions.map((d) => ({ value: d.id, label: `${d.year ?? "—"} ${d.title}` }))} placeholder="—" />
+              </AdminForm>
+            </div>
+          </Card>
+
+          <Card title="Seasons It Runs Through">
+            <table className="agate">
+              <thead><tr><th>Year</th><th>Beat</th><th>Season plan</th></tr></thead>
+              <tbody>
+                {runs.length === 0 && <tr><td colSpan={3} className="text-ink-3 italic">Starts after the archive&apos;s last completed season.</td></tr>}
+                {runs.map((y) => {
+                  const p = plans.find((x) => x.year === y);
+                  return (
+                    <tr key={y}>
+                      <td className="num"><Link className="link" href={`/admin/canon/${y}`}>{y}</Link></td>
+                      <td className="text-xs">{st.beats.some((b) => b.year === y) ? "■" : "—"}</td>
+                      <td className="text-xs">{!p ? "no plan" : planned.has(y) ? <Pill tone="ok">addressed</Pill> : <span>{p.status.toLowerCase()}, not addressed</span>}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="text-xs text-ink-3 mt-2">A season&apos;s plan addresses a storyline by adding it as a plan item. What happens next is decided there, never generated.</p>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}

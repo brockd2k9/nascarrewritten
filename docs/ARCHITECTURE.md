@@ -207,6 +207,12 @@ Three groups of tables.
   decision.
 - `Person.debutYear` and `Manufacturer.firstYear`/`lastYear`: canon facts the
   continuity checker tests participation against. Blank = not established.
+- **Storyline** (+ **StorylineLink**, **StorylineBeat**) (Phase 5.1): a
+  rivalry, storyline or news development that runs across seasons, with the
+  records it involves (and their part in it) and a beat for each development,
+  tied to the race, text, timeline event or decision that documents it.
+  Proposed / approved / rejected like decisions. Season plan items can address
+  a storyline (`SeasonPlanItem.storylineId`).
 - **AdminUser**, **AdminSession**.
 - **ImportBatch** / **ImportFile** (Phase 3): one import — files (raw content,
   type, column mapping), match decisions, publishing options, the stored dry-run
@@ -637,7 +643,10 @@ the same day (warning), undated race (info), missing points system (warning),
 season system differing from the plan (warning), points-system change (info),
 completed race without results / unpublished results / no qualifying (info),
 published text needing review (warning), proposed decision affecting a season
-(warning), unreviewed canon classification (info).
+(warning), unreviewed canon classification (info), invented record with no
+approved decision explaining it (error), altered record with none (warning),
+proposed storyline used in a season (warning), and an approved open storyline
+that the next season's plan does not address (warning).
 
 The checker never changes data. A finding is resolved by correcting the record
 through its own (audited) page, or by an **approved exception** with a reason
@@ -691,6 +700,36 @@ complete is an error until its completion is reopened.
 
 Reopening approved canon or a completed season needs a reason; unlocking the
 season stays a separate, reasoned decision on the season record.
+
+### 11.7 Universe rules and carrying canon forward (Phase 5.1)
+
+The administrator's universe rules (`docs/canon/README.md`) are enforced where
+software can enforce them:
+
+- **Real first; invented only with a reason.** A person, team or track marked
+  *invented* (no real counterpart) or *altered* must be linked to an approved
+  alternate-history decision, or the checker reports it.
+- **Canon carries forward.** Each season workspace has a *Carried In & Carried
+  Forward* section. It shows:
+  - the approved decisions and open storylines the season inherits, and
+    whether its plan addresses them;
+  - those it hands on;
+  - the later seasons in which its planned people, teams, makes and tracks
+    appear.
+
+  These are the places a change to this season may need to be reflected.
+- **Rivalries and news are storylines** (Admin → Storylines & Rivalries). A
+  storyline has a span of years and linked records with roles (rival, owner,
+  crew chief…). Its beats are each tied to the race, text, timeline event or
+  decision that documents them.
+- **Identify, never invent.** When an approved storyline is still open after
+  its latest beat, the checker reports the next planned season that does not
+  address it. Nothing is written for the administrator: the next development
+  is a beat or plan item they enter. Decision impact pages list the storylines
+  a decision touches.
+
+Canon working papers (research summaries, proposals, and recommendations
+awaiting approval) live in `docs/canon/`.
 
 ## 12. Roadmap
 

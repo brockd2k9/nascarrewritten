@@ -22,6 +22,7 @@ import {
   setPlanStandings,
 } from "@/domain/canon";
 import { createDocument, publishRevision, saveDraft } from "@/domain/content";
+import { addStorylineBeat, addStorylineLink, carryForward, createStoryline, decideStoryline, linkStorylineDecision, updateStoryline } from "@/domain/storylines";
 import { deleteRace } from "@/domain/races";
 import { verifyStats } from "@/stats/db";
 import { loadArchiveProgress } from "./progress";
@@ -80,7 +81,7 @@ describe("season planning and canon approval", () => {
 
   it("approves canon, records it in the change history, and makes the plan read-only", async () => {
     await setPlanStandings(actor, 1987, [{ position: 1, personId: ids.dewey! }, { position: 2, personId: ids.alton! }]);
-    await addPlanItem(actor, 1987, { kind: "RIVALRY", title: "Brisco vs Hargrove", description: null, personId: ids.alton!, person2Id: ids.dewey!, teamId: null, manufacturerId: null, trackId: null, raceId: null, divergenceNoteId: null });
+    await addPlanItem(actor, 1987, { kind: "RIVALRY", title: "Brisco vs Hargrove", description: null, personId: ids.alton!, person2Id: ids.dewey!, teamId: null, manufacturerId: null, trackId: null, raceId: null, divergenceNoteId: null, storylineId: null });
     expect((await stage(1987)).stage).toBe("CANON_PLANNING");
     await approveSeasonPlan(actor, 1987, "Agreed at the planning meeting");
     const cs = await db.changeSet.findFirstOrThrow({ where: { summary: "Approved 1987 canon" } });
@@ -265,5 +266,67 @@ describe("final season approval and locked-season protection", () => {
     expect(all.years).toHaveLength(44);
     const stages = [...all.progress.values()].map((p) => p.stage);
     expect(stages.filter((s) => s === "NOT_STARTED")).toHaveLength(41); // 1949 (plan), 1950 (research) and 1987 have started
+  });
+});
+
+describe("storylines carry canon across seasons", () => {
+  let stId: string;
+  it("records a cross-season rivalry with its people, beats and decision, refusing beats outside its years", async () => {
+    const st = await createStoryline(actor, { kind: "RIVALRY", title: "Brisco vs Hargrove", summary: null, notes: null, startYear: 1985, endYear: null });
+    stId = st.id;
+    const dewey = await db.person.findUniqueOrThrow({ where: { id: ids.dewey } });
+    await addStorylineLink(actor, stId, `driver:${ids.altonSlug}`, "rival");
+    await addStorylineLink(actor, stId, `driver:${dewey.slug}`, "rival");
+    await expect(addStorylineLink(actor, stId, `driver:${ids.altonSlug}`, null)).rejects.toThrow(/already linked/);
+    await expect(addStorylineBeat(actor, stId, { year: 1984, title: "Too early", description: null, ref: null, divergenceNoteId: null, timelineEventId: null })).rejects.toThrow(/outside/);
+    await expect(addStorylineBeat(actor, stId, { year: 1992, title: "Too late", description: null, ref: null, divergenceNoteId: null, timelineEventId: null })).rejects.toThrow(/outside|archive/);
+    await addStorylineBeat(actor, stId, { year: 1985, title: "First clash", description: null, ref: null, divergenceNoteId: null, timelineEventId: null });
+    expect(await codesFor(1985)).toContain("PROPOSED_STORYLINE");
+    await expect(decideStoryline(actor, stId, { decision: "REJECTED", decisionNote: null })).rejects.toThrow(/reason/);
+    await decideStoryline(actor, stId, { decision: "APPROVED", decisionNote: null });
+    expect(await codesFor(1985)).not.toContain("PROPOSED_STORYLINE");
+    const cs = await db.changeSet.findFirstOrThrow({ where: { summary: "Approved storyline" } });
+    expect(cs).toBeTruthy();
+  });
+
+  it("asks the next season's plan to address an open storyline, and never writes it", async () => {
+    await saveSeasonPlan(actor, 1986, plan());
+    const before = await db.storylineBeat.count();
+    expect(await codesFor(1986)).toContain("STORYLINE_NOT_CARRIED");
+    expect(await db.storylineBeat.count()).toBe(before);
+    await addPlanItem(actor, 1986, { kind: "RIVALRY", title: null, description: "Continues", personId: null, person2Id: null, teamId: null, manufacturerId: null, trackId: null, raceId: null, divergenceNoteId: null, storylineId: stId });
+    expect(await codesFor(1986)).not.toContain("STORYLINE_NOT_CARRIED");
+  });
+
+  it("shows what a season inherits and hands on, including later appearances of its planned records", async () => {
+    await saveSeasonPlan(actor, 1985, plan());
+    await setPlanStandings(actor, 1985, [{ position: 1, personId: ids.alton! }]);
+    const c85 = await carryForward(1985);
+    expect(c85.outStorylines.map((s) => s.id)).toContain(stId);
+    expect(c85.laterRecords.find((r) => r.id === ids.alton)?.years).toEqual(expect.arrayContaining([1987]));
+    const c86 = await carryForward(1986);
+    const carried = c86.inStorylines.find((s) => s.id === stId)!;
+    expect(carried.inPlan).toBe(true);
+    expect(carried.lastBeat?.title).toBe("First clash");
+  });
+
+  it("protects an approved storyline: changes need a reason and cannot strand a beat", async () => {
+    const base = { kind: "RIVALRY" as const, title: "Brisco vs Hargrove", summary: "A rivalry", notes: null, startYear: 1985, endYear: null };
+    await expect(updateStoryline(actor, stId, base, null)).rejects.toThrow(/reason/);
+    await expect(updateStoryline(actor, stId, { ...base, startYear: 1986 }, "narrow it")).rejects.toThrow(/outside/);
+    await updateStoryline(actor, stId, base, "Add a summary");
+    expect((await db.storyline.findUniqueOrThrow({ where: { id: stId } })).summary).toBe("A rivalry");
+  });
+
+  it("requires a documented reason for every invented record, and links storylines into a decision's impact", async () => {
+    const made = await db.person.create({ data: { slug: "made-up-driver", firstName: "Made", lastName: "Up", canonStatus: "INVENTED" } });
+    const keys = async () => (await previewContinuity(null, null)).findings.filter((f) => !f.excepted).map((f) => f.key);
+    expect(await keys()).toContain(`INVENTED_UNEXPLAINED:-:${made.id}`);
+    const note = await db.divergenceNote.findUniqueOrThrow({ where: { id: ids.note! } });
+    if (note.decision !== "APPROVED") await decideDivergence(actor, ids.note!, { decision: "APPROVED", decisionNote: null });
+    await addDivergenceLink(actor, ids.note!, "driver:made-up-driver");
+    expect(await keys()).not.toContain(`INVENTED_UNEXPLAINED:-:${made.id}`);
+    await linkStorylineDecision(actor, stId, ids.note!);
+    expect((await divergenceImpact(ids.note!)).storylines.map((s) => s.id)).toContain(stId);
   });
 });

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminForm } from "@/components/admin/AdminForm";
-import { ConfidencePill, DecisionPill, StagePill, StepLegend, StepMark } from "@/components/admin/canon";
+import { ConfidencePill, DecisionPill, StagePill, StepLegend, StepMark, STORYLINE_KIND_LABEL } from "@/components/admin/canon";
 import { Checkbox, FieldRow, Hidden, NumberField, Select, TextArea, TextField } from "@/components/admin/fields";
 import { FindingsTable } from "@/components/admin/FindingsTable";
 import { Card, Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
@@ -10,6 +10,7 @@ import { ordinal, RULES } from "@/canon/continuity";
 import { loadArchiveProgress } from "@/canon/progress";
 import type { StepKey } from "@/canon/stages";
 import { previewContinuity } from "@/domain/canon";
+import { carryForward } from "@/domain/storylines";
 import { enumOptions, } from "@/lib/admin-actions";
 import { personOptions, teamOptions, manufacturerOptions } from "@/lib/admin-options";
 import { db } from "@/lib/db";
@@ -40,7 +41,7 @@ export default async function SeasonWorkspace({ params, searchParams }: { params
   const u = await getUniverse();
   if (!Number.isInteger(year) || year < ARCHIVE_FIRST_YEAR || year > u.lastCompletedYear) notFound();
 
-  const [{ progress, facts }, plan, season, systems, decisions, research, exceptions, check, people, teams, makes, tracks] = await Promise.all([
+  const [{ progress, facts }, plan, season, systems, decisions, research, exceptions, check, people, teams, makes, tracks, carry, storylineOpts] = await Promise.all([
     loadArchiveProgress(db, { years: [year] }),
     db.seasonPlan.findUnique({
       where: { year },
@@ -56,6 +57,7 @@ export default async function SeasonWorkspace({ params, searchParams }: { params
             manufacturer: { select: { id: true, name: true } },
             track: { select: { id: true, name: true } },
             divergenceNote: { select: { id: true, title: true } },
+            storyline: { select: { id: true, title: true } },
           },
         },
         approvedBy: { select: { name: true } },
@@ -72,6 +74,12 @@ export default async function SeasonWorkspace({ params, searchParams }: { params
     teamOptions(),
     manufacturerOptions(),
     db.track.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    carryForward(year),
+    db.storyline.findMany({
+      where: { decision: { not: "REJECTED" }, startYear: { lte: year }, OR: [{ endYear: null }, { endYear: { gte: year } }] },
+      select: { id: true, title: true, startYear: true },
+      orderBy: [{ startYear: "asc" }, { title: "asc" }],
+    }),
   ]);
   const p = progress.get(year)!;
   const f = facts.get(year)!;
@@ -268,6 +276,7 @@ export default async function SeasonWorkspace({ params, searchParams }: { params
                         it.manufacturer && <Link key="m" className="link" href={`/admin/manufacturers/${it.manufacturer.id}`}>{it.manufacturer.name}</Link>,
                         it.track && <Link key="k" className="link" href={`/admin/tracks/${it.track.id}`}>{it.track.name}</Link>,
                         it.divergenceNote && <Link key="d" className="link" href={`/admin/divergence/${it.divergenceNote.id}`}>{it.divergenceNote.title}</Link>,
+                        it.storyline && <Link key="s" className="link" href={`/admin/storylines/${it.storyline.id}`}>{it.storyline.title}</Link>,
                       ].filter(Boolean).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, " · ", el] : [el]), [])}
                     </td>
                     <td>{!approved && <ActionButton action={deletePlanItemAction.bind(null, year, it.id)} label="Remove" confirm="Remove this plan item?" />}</td>
@@ -295,6 +304,7 @@ export default async function SeasonWorkspace({ params, searchParams }: { params
                       <Select name="trackId" label="Track" options={tracks.map((t) => ({ value: t.id, label: t.name }))} placeholder="—" />
                       <Select name="divergenceNoteId" label="Decision" options={decisions.map((d) => ({ value: d.id, label: d.title }))} placeholder="—" />
                     </FieldRow>
+                    <Select name="storylineId" label="Storyline it continues or starts" options={storylineOpts.map((o) => ({ value: o.id, label: `${o.title} (from ${o.startYear})` }))} placeholder="—" />
                   </AdminForm>
                 </div>
               </details>
@@ -312,6 +322,70 @@ export default async function SeasonWorkspace({ params, searchParams }: { params
             </Card>
           </div>
         )}
+      </section>
+
+
+      <section id="carry" className="mt-8 scroll-mt-4">
+        <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Carried In &amp; Carried Forward</h2>
+        <p className="text-sm text-ink-2 mb-3 max-w-3xl">
+          Seasons are not rewritten in isolation. These are the approved decisions and open storylines {year} inherits, and what it hands on. Nothing here is
+          generated: each item is something to keep consistent, or to decide in a plan.{" "}
+          <Link className="link" href={`/admin/storylines/new?year=${year}`}>Start a storyline in {year}</Link>.
+        </p>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card title={`From Earlier Seasons`}>
+            <table className="agate" aria-label="Carried in">
+              <thead><tr><th>Thread</th><th>Since</th><th>Latest</th><th>{year} plan</th></tr></thead>
+              <tbody>
+                {carry.inDecisions.length + carry.inStorylines.length === 0 && <tr><td colSpan={4} className="text-ink-3 italic">Nothing carries into {year} yet.</td></tr>}
+                {carry.inDecisions.map((d) => (
+                  <tr key={d.id}>
+                    <td><Link className="link" href={`/admin/divergence/${d.id}`}>{d.title}</Link> <span className="text-xs text-ink-3">decision</span></td>
+                    <td className="num">{d.year}</td>
+                    <td className="text-xs">affects {year}</td>
+                    <td className="text-xs">—</td>
+                  </tr>
+                ))}
+                {carry.inStorylines.map((st) => (
+                  <tr key={st.id}>
+                    <td><Link className="link" href={`/admin/storylines/${st.id}`}>{st.title}</Link> <span className="text-xs text-ink-3">{STORYLINE_KIND_LABEL[st.kind]?.toLowerCase()}</span> {st.decision !== "APPROVED" && <DecisionPill decision={st.decision} />}</td>
+                    <td className="num">{st.startYear}</td>
+                    <td className="text-xs">{st.lastBeat ? `${st.lastBeat.year}: ${st.lastBeat.title}` : "—"}</td>
+                    <td className="text-xs">{st.inPlan || st.beatThisYear ? <Pill tone="ok">addressed</Pill> : <Pill tone="warn">not addressed</Pill>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+          <Card title="Into Later Seasons">
+            <table className="agate" aria-label="Carried forward">
+              <thead><tr><th>Thread</th><th>Runs to</th></tr></thead>
+              <tbody>
+                {carry.outDecisions.length + carry.outStorylines.length === 0 && <tr><td colSpan={2} className="text-ink-3 italic">No decision or storyline continues past {year}.</td></tr>}
+                {carry.outDecisions.map((d) => (
+                  <tr key={d.id}><td><Link className="link" href={`/admin/divergence/${d.id}`}>{d.title}</Link> <span className="text-xs text-ink-3">decision</span></td><td className="text-xs">{formatYearList(d.laterYears)}</td></tr>
+                ))}
+                {carry.outStorylines.map((st) => (
+                  <tr key={st.id}><td><Link className="link" href={`/admin/storylines/${st.id}`}>{st.title}</Link> <span className="text-xs text-ink-3">{STORYLINE_KIND_LABEL[st.kind]?.toLowerCase()}</span></td><td className="text-xs">{st.endYear ?? "open"}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <h3 className="display text-sm font-bold mt-4 mb-1">Planned records that appear later</h3>
+            <p className="text-xs text-ink-3 mb-2">If {year} changes, these later seasons are where the change may need to be reflected.</p>
+            <table className="agate" aria-label="Later appearances">
+              <thead><tr><th>Record</th><th>Later seasons</th></tr></thead>
+              <tbody>
+                {carry.laterRecords.length === 0 && <tr><td colSpan={2} className="text-ink-3 italic">The {year} plan names no records yet.</td></tr>}
+                {carry.laterRecords.map((r) => (
+                  <tr key={`${r.kind}${r.id}`}>
+                    <td><Link className="link" href={`/admin/${r.kind === "person" ? "people" : r.kind === "manufacturer" ? "manufacturers" : `${r.kind}s`}/${r.id}`}>{r.label}</Link></td>
+                    <td className="text-xs">{r.years.length ? formatYearList(r.years) : "none recorded yet"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </div>
       </section>
 
       <section id="continuity" className="mt-8 scroll-mt-4">

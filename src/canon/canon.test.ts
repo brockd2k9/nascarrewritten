@@ -254,6 +254,44 @@ const fullSeason: Partial<YearFacts> = {
   lastDataChange: d("1991-01-01"),
 };
 
+describe("alternate-history records and storylines", () => {
+  it("requires an approved decision for every invented or altered record", () => {
+    const w = world({
+      people: [
+        ...world().people,
+        { id: "p3", name: "Made Up", canonStatus: "INVENTED", explained: false, birthDate: null, birthYearOnly: true, deathDate: null, deathYearOnly: false, debutYear: null, retirementYears: [], comebackYears: [] },
+        { id: "p4", name: "Explained", canonStatus: "INVENTED", explained: true, birthDate: null, birthYearOnly: true, deathDate: null, deathYearOnly: false, debutYear: null, retirementYears: [], comebackYears: [] },
+      ],
+      teams: [{ id: "tm1", name: "Ace Racing", canonStatus: "ALTERED", explained: false, foundedYear: 1949, closedYear: null, ownerships: [] }],
+    });
+    const f = checkContinuity(w).findings;
+    expect(f.filter((x) => x.code === "INVENTED_UNEXPLAINED").map((x) => x.refs[0]!.id)).toEqual(["p3"]);
+    expect(f.find((x) => x.code === "ALTERED_UNEXPLAINED")?.refs[0]!.id).toBe("tm1");
+    expect(f.find((x) => x.code === "INVENTED_UNEXPLAINED")?.level).toBe("error");
+    // Historical and unreviewed records need no explanation.
+    expect(codes(world())).not.toContain("INVENTED_UNEXPLAINED");
+  });
+
+  it("points out an open storyline the next season's plan does not address, without writing it", () => {
+    const plan = (id: string, year: number, storylineIds: string[] = []) => ({ id, year, status: "DRAFT" as const, plannedRaceCount: null, pointsSystemId: null, standings: [], storylineIds });
+    const st = { id: "st1", title: "Byron vs the Flocks", decision: "APPROVED" as const, startYear: 1949, endYear: null, beatYears: [1949] };
+    // No 1950 plan yet: nothing to say.
+    expect(codes(world({ storylines: [st] }))).not.toContain("STORYLINE_NOT_CARRIED");
+    // A 1950 plan that ignores it.
+    const w = world({ storylines: [st], plans: [plan("pl50", 1950)] });
+    const f = checkContinuity(w).findings.find((x) => x.code === "STORYLINE_NOT_CARRIED")!;
+    expect(f.year).toBe(1950);
+    expect(f.key).toBe("STORYLINE_NOT_CARRIED:1950:st1");
+    // Addressed by the plan, by a 1950 beat, or closed: no finding.
+    expect(codes(world({ storylines: [st], plans: [plan("pl50", 1950, ["st1"])] }))).not.toContain("STORYLINE_NOT_CARRIED");
+    expect(codes(world({ storylines: [{ ...st, beatYears: [1949, 1950] }], plans: [plan("pl50", 1950)] }))).not.toContain("STORYLINE_NOT_CARRIED");
+    expect(codes(world({ storylines: [{ ...st, endYear: 1949 }], plans: [plan("pl50", 1950)] }))).not.toContain("STORYLINE_NOT_CARRIED");
+    // Proposed storylines used in a season are flagged; rejected ones are ignored.
+    expect(codes(world({ storylines: [{ ...st, decision: "PROPOSED" }] }))).toContain("PROPOSED_STORYLINE");
+    expect(codes(world({ storylines: [{ ...st, decision: "REJECTED" }], plans: [plan("pl50", 1950)] }))).toEqual(codes(world({ plans: [plan("pl50", 1950)] })));
+  });
+});
+
 describe("season stages (computed from records)", () => {
   it("moves through the stages as the records fill in", () => {
     expect(seasonProgress(facts()).stage).toBe("NOT_STARTED");

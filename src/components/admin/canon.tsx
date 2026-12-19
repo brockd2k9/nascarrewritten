@@ -66,6 +66,7 @@ const REF_HREF: Partial<Record<Ref["kind"], (id: string) => string>> = {
   season: (id) => `/admin/seasons/${id}`,
   divergence: (id) => `/admin/divergence/${id}`,
   content: (id) => `/admin/content/${id}`,
+  storyline: (id) => `/admin/storylines/${id}`,
 };
 
 export function RefLinks({ refs }: { refs: Ref[] }) {
@@ -83,3 +84,5 @@ export function RefLinks({ refs }: { refs: Ref[] }) {
     </span>
   );
 }
+
+export const STORYLINE_KIND_LABEL: Record<string, string> = { RIVALRY: "Rivalry", STORYLINE: "Storyline", DEVELOPMENT: "Development" };

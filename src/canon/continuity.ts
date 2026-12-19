@@ -19,7 +19,7 @@
  */
 
 export type Level = "error" | "warning" | "info";
-export type RefKind = "person" | "team" | "track" | "manufacturer" | "carModel" | "race" | "season" | "plan" | "divergence" | "content";
+export type RefKind = "person" | "team" | "track" | "manufacturer" | "carModel" | "race" | "season" | "plan" | "divergence" | "content" | "storyline";
 
 export interface Ref {
   kind: RefKind;
@@ -79,12 +79,20 @@ export const RULES = {
   CONTENT_NEEDS_REVIEW: { level: "warning", label: "Published text needs review after a data change" },
   PROPOSED_DIVERGENCE: { level: "warning", label: "Unapproved alternate-history decision affects the season" },
   UNREVIEWED_CANON: { level: "info", label: "Season's canon classification not reviewed" },
+  INVENTED_UNEXPLAINED: { level: "error", label: "Invented record with no approved decision explaining it" },
+  ALTERED_UNEXPLAINED: { level: "warning", label: "Altered record with no approved decision explaining it" },
+  PROPOSED_STORYLINE: { level: "warning", label: "Unapproved storyline runs through the season" },
+  STORYLINE_NOT_CARRIED: { level: "warning", label: "Open storyline not addressed by the next season's plan" },
 } as const satisfies Record<string, { level: Level; label: string }>;
 
 // ───────────── the world snapshot ─────────────
 
 export interface WPerson {
   id: string;
+  /** HISTORICAL, ALTERED, INVENTED or UNREVIEWED (absent = not loaded). */
+  canonStatus?: string;
+  /** True when an approved alternate-history decision is linked to it. */
+  explained?: boolean;
   name: string;
   birthDate: Date | null;
   /** True when only the year (or less) of birth is known. */
@@ -97,6 +105,10 @@ export interface WPerson {
 }
 export interface WTeam {
   id: string;
+  /** HISTORICAL, ALTERED, INVENTED or UNREVIEWED (absent = not loaded). */
+  canonStatus?: string;
+  /** True when an approved alternate-history decision is linked to it. */
+  explained?: boolean;
   name: string;
   foundedYear: number | null;
   closedYear: number | null;
@@ -104,6 +116,10 @@ export interface WTeam {
 }
 export interface WTrack {
   id: string;
+  /** HISTORICAL, ALTERED, INVENTED or UNREVIEWED (absent = not loaded). */
+  canonStatus?: string;
+  /** True when an approved alternate-history decision is linked to it. */
+  explained?: boolean;
   name: string;
   openedYear: number | null;
   closedYear: number | null;
@@ -117,6 +133,10 @@ export interface WLayout {
 }
 export interface WMake {
   id: string;
+  /** HISTORICAL, ALTERED, INVENTED or UNREVIEWED (absent = not loaded). */
+  canonStatus?: string;
+  /** True when an approved alternate-history decision is linked to it. */
+  explained?: boolean;
   name: string;
   firstYear: number | null;
   lastYear: number | null;
@@ -170,6 +190,16 @@ export interface WPlan {
   plannedRaceCount: number | null;
   pointsSystemId: string | null;
   standings: { position: number; personId: string }[];
+  /** Storylines the plan addresses (plan items linked to a storyline). */
+  storylineIds?: string[];
+}
+export interface WStoryline {
+  id: string;
+  title: string;
+  decision: "PROPOSED" | "APPROVED" | "REJECTED";
+  startYear: number;
+  endYear: number | null;
+  beatYears: number[];
 }
 export interface WDivergence {
   id: string;
@@ -201,6 +231,7 @@ export interface World {
   plans: WPlan[];
   divergences: WDivergence[];
   content: WContent[];
+  storylines?: WStoryline[];
   pointsSystemNames: Map<string, string>;
 }
 
@@ -485,6 +516,49 @@ export function checkContinuity(world: World, opts: CheckOptions = {}): CheckRes
   // ── published texts awaiting review ──
   for (const c of world.content) {
     if (c.needsReview) add("CONTENT_NEEDS_REVIEW", c.year, `"${c.title}" was published against facts that have since changed.`, [{ kind: "content", id: c.id, label: c.title }], c.id);
+  }
+
+  // ── alternate-history records need a documented reason to exist ──
+  const canonRecords: [WPerson | WTeam | WTrack | WMake, RefKind, string][] = [
+    ...world.people.map((x) => [x, "person", x.name] as [WPerson, RefKind, string]),
+    ...world.teams.map((x) => [x, "team", x.name] as [WTeam, RefKind, string]),
+    ...world.makes.map((x) => [x, "manufacturer", x.name] as [WMake, RefKind, string]),
+    ...world.tracks.map((x) => [x, "track", x.name] as [WTrack, RefKind, string]),
+  ];
+  for (const [r, kind, name] of canonRecords) {
+    if (r.explained) continue;
+    if (r.canonStatus === "INVENTED") {
+      add("INVENTED_UNEXPLAINED", null, `${name} is marked as having no real-world counterpart, but no approved decision explains why it exists. Link one, or correct the classification.`, [{ kind, id: r.id, label: name }], r.id);
+    } else if (r.canonStatus === "ALTERED") {
+      add("ALTERED_UNEXPLAINED", null, `${name} is marked as differing from real history, but no approved decision records how or why.`, [{ kind, id: r.id, label: name }], r.id);
+    }
+  }
+
+  // ── storylines carry canon from one season to the next ──
+  /** The last completed season (the universe's current year is still to come). */
+  const lastYear = world.cutoff.getUTCFullYear() - 1;
+  const planByYear = new Map(world.plans.map((p) => [p.year, p]));
+  for (const st of world.storylines ?? []) {
+    if (st.decision === "REJECTED") continue;
+    const sRef: Ref = { kind: "storyline", id: st.id, label: st.title };
+    const through = Math.min(st.endYear ?? lastYear, lastYear);
+    if (st.decision === "PROPOSED") {
+      for (let y = st.startYear; y <= through; y++) {
+        if (st.beatYears.includes(y) || planByYear.get(y)?.storylineIds?.includes(st.id)) {
+          add("PROPOSED_STORYLINE", y, `"${st.title}" is still a proposal but is used in ${y}. Approve or reject it.`, [sRef], st.id);
+        }
+      }
+      continue;
+    }
+    // Approved and still running after its latest beat: the next season with a plan should say what happens to it.
+    const last = Math.max(st.startYear, ...st.beatYears);
+    const next = last + 1;
+    if ((st.endYear == null || st.endYear > last) && next <= lastYear) {
+      const nextPlan = planByYear.get(next);
+      if (nextPlan && !nextPlan.storylineIds?.includes(st.id)) {
+        add("STORYLINE_NOT_CARRIED", next, `"${st.title}" is still open after ${last}, but the ${next} plan does not address it. Continue it, record a beat, or close it.`, [sRef, { kind: "plan", id: nextPlan.id, label: `${next} season plan` }], st.id);
+      }
+    }
   }
 
   // ── scope and exceptions ──

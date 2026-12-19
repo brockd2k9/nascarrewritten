@@ -299,6 +299,7 @@ export interface Impact {
   seasons: { year: number; plan: string | null; hasStandings: boolean; complete: boolean }[];
   documents: { id: string; title: string; kind: string; published: boolean; needsReview: boolean; why: string }[];
   timeline: { id: string; title: string; isPublic: boolean }[];
+  storylines: { id: string; title: string; decision: string; startYear: number; endYear: number | null }[];
   records: number;
 }
 
@@ -323,6 +324,11 @@ export async function divergenceImpact(id: string): Promise<Impact> {
   const tracks = pick("trackId");
   const makes = pick("manufacturerId");
   const races = pick("raceId");
+  const storylines = await db.storyline.findMany({
+    where: { OR: [{ links: { some: { divergenceNoteId: id } } }, { beats: { some: { divergenceNoteId: id } } }] },
+    select: { id: true, title: true, decision: true, startYear: true, endYear: true },
+    orderBy: { startYear: "asc" },
+  });
   const ys = [...years].sort((a, b) => a - b);
   const seasonRows = await db.season.findMany({ where: { year: { in: ys }, series: { isPremier: true } }, select: { id: true, year: true } });
   const seasonIds = [...new Set([...seasonRows.map((s) => s.id), ...pick("seasonId")])];
@@ -370,6 +376,7 @@ export async function divergenceImpact(id: string): Promise<Impact> {
     }),
     documents: docs.map((d) => ({ id: d.id, title: d.title, kind: d.kind, published: !!d.publishedRevisionId, needsReview: d.needsReview, why: why(d) })),
     timeline: note.timelineEvents,
+    storylines,
     records,
   };
 }

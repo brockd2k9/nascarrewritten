@@ -53,7 +53,10 @@ export type EntityType =
   | "DivergenceLink"
   | "ContinuityException"
   | "ContinuityRun"
-  | "ResearchReference";
+  | "ResearchReference"
+  | "Storyline"
+  | "StorylineLink"
+  | "StorylineBeat";
 
 export interface Actor {
   id: string;

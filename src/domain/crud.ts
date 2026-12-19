@@ -43,7 +43,10 @@ export type ModelKey =
   | "seasonPlanItem"
   | "divergenceLink"
   | "continuityException"
-  | "researchReference";
+  | "researchReference"
+  | "storyline"
+  | "storylineLink"
+  | "storylineBeat";
 
 export function delegate(tx: Tx, model: ModelKey): Delegate {
   return (tx as unknown as Record<ModelKey, Delegate>)[model];

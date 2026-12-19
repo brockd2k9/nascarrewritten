@@ -309,6 +309,7 @@ model Season {
   timelineEvents   TimelineEvent[]   @relation("TimelineSeason")
   featureSlots     FeatureSlot[]
   divergenceLinks  DivergenceLink[]
+  storylineLinks   StorylineLink[]
 
   @@unique([seriesId, year])
   @@index([year])
@@ -381,6 +382,7 @@ model Track {
   planItems        SeasonPlanItem[]
   divergenceLinks  DivergenceLink[]
   research         ResearchReference[]
+  storylineLinks   StorylineLink[]
 }
 
 model TrackName {
@@ -503,6 +505,8 @@ model Race {
   planItems        SeasonPlanItem[]
   divergenceLinks  DivergenceLink[]
   research         ResearchReference[]
+  storylineLinks   StorylineLink[]
+  storylineBeats   StorylineBeat[]
 
   @@unique([seasonId, slug])
   @@unique([seasonId, round])
@@ -721,6 +725,7 @@ model Person {
   divergenceLinks  DivergenceLink[]
   research         ResearchReference[]
   featureSlots     FeatureSlot[]
+  storylineLinks   StorylineLink[]
 
   @@index([lastName, firstName])
 }
@@ -777,6 +782,7 @@ model Team {
   planItems         SeasonPlanItem[]
   divergenceLinks   DivergenceLink[]
   research          ResearchReference[]
+  storylineLinks    StorylineLink[]
 }
 
 model TeamName {
@@ -829,6 +835,7 @@ model Manufacturer {
   planItems        SeasonPlanItem[]
   divergenceLinks  DivergenceLink[]
   research         ResearchReference[]
+  storylineLinks   StorylineLink[]
 }
 
 model CarModel {
@@ -890,6 +897,8 @@ model ContentDocument {
   reviewFlags    ContentReviewFlag[]
   timelineEvents TimelineEvent[]     @relation("TimelineDocument")
   featureSlots   FeatureSlot[]
+  storylineLinks StorylineLink[]
+  storylineBeats StorylineBeat[]
 
   @@unique([kind, raceId])
   @@unique([kind, seasonId])
@@ -1001,6 +1010,8 @@ model DivergenceNote {
   planItems      SeasonPlanItem[]
   exceptions     ContinuityException[]
   research       ResearchReference[]
+  storylineLinks StorylineLink[]
+  storylineBeats StorylineBeat[]
 
   @@index([year])
 }
@@ -1249,6 +1260,7 @@ model AdminUser {
   continuityExceptions ContinuityException[]
   continuityRuns       ContinuityRun[]
   researchReferences   ResearchReference[]
+  storylinesDecided    Storyline[]           @relation("StorylineDecidedBy")
 }
 
 model AdminSession {
@@ -1540,6 +1552,7 @@ model TimelineEvent {
   canonStatus      CanonStatus      @default(UNREVIEWED)
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
+  storylineBeats   StorylineBeat[]
 
   @@index([year, date])
   @@index([category])
@@ -1685,6 +1698,8 @@ model SeasonPlanItem {
   race             Race?           @relation(fields: [raceId], references: [id], onDelete: SetNull)
   divergenceNoteId String?
   divergenceNote   DivergenceNote? @relation(fields: [divergenceNoteId], references: [id], onDelete: SetNull)
+  storylineId      String?
+  storyline        Storyline?      @relation(fields: [storylineId], references: [id], onDelete: SetNull)
   sortOrder        Int             @default(0)
   createdAt        DateTime        @default(now())
 
@@ -1782,4 +1797,91 @@ model ResearchReference {
   @@index([seasonYear])
   @@index([personId])
   @@index([raceId])
+}
+
+// ───────────────────────────── Storylines (Phase 5.1) ─────────────────────────────
+
+enum StorylineKind {
+  RIVALRY // between drivers, teams, owners or makes
+  STORYLINE // a career, team or championship thread
+  DEVELOPMENT // a news development: ownership, sponsorship, rules, entries and exits
+}
+
+/// A thread that runs across seasons. Admin-only: it is how canon carries
+/// forward. A proposal is not canon. Consequences are never generated: each
+/// beat is entered by an administrator, and the continuity checker only
+/// points out seasons that do not yet address an open thread.
+model Storyline {
+  id           String              @id @default(cuid())
+  kind         StorylineKind
+  title        String
+  summary      String?
+  /// Why it exists and where it leads. Admin-only.
+  notes        String?
+  startYear    Int
+  /// Null while the thread is still open.
+  endYear      Int?
+  decision     CanonDecisionStatus @default(PROPOSED)
+  decisionNote String?
+  decidedAt    DateTime?
+  decidedById  String?
+  decidedBy    AdminUser?          @relation("StorylineDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  links        StorylineLink[]
+  beats        StorylineBeat[]
+  planItems    SeasonPlanItem[]
+
+  @@index([startYear])
+}
+
+/// A record a storyline involves, with its part in it ("rival", "owner", "crew chief"…).
+model StorylineLink {
+  id               String           @id @default(cuid())
+  storylineId      String
+  storyline        Storyline        @relation(fields: [storylineId], references: [id], onDelete: Cascade)
+  role             String?
+  personId         String?
+  person           Person?          @relation(fields: [personId], references: [id], onDelete: Cascade)
+  teamId           String?
+  team             Team?            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  manufacturerId   String?
+  manufacturer     Manufacturer?    @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  trackId          String?
+  track            Track?           @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  raceId           String?
+  race             Race?            @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  seasonId         String?
+  season           Season?          @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  documentId       String?
+  document         ContentDocument? @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  divergenceNoteId String?
+  divergenceNote   DivergenceNote?  @relation(fields: [divergenceNoteId], references: [id], onDelete: Cascade)
+
+  @@index([storylineId])
+  @@index([personId])
+  @@index([teamId])
+}
+
+/// One development in a storyline, in a given year, optionally tied to the
+/// race, text, timeline event or decision that documents it.
+model StorylineBeat {
+  id               String           @id @default(cuid())
+  storylineId      String
+  storyline        Storyline        @relation(fields: [storylineId], references: [id], onDelete: Cascade)
+  year             Int
+  title            String
+  description      String?
+  raceId           String?
+  race             Race?            @relation(fields: [raceId], references: [id], onDelete: SetNull)
+  documentId       String?
+  document         ContentDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  timelineEventId  String?
+  timelineEvent    TimelineEvent?   @relation(fields: [timelineEventId], references: [id], onDelete: SetNull)
+  divergenceNoteId String?
+  divergenceNote   DivergenceNote?  @relation(fields: [divergenceNoteId], references: [id], onDelete: SetNull)
+  sortOrder        Int              @default(0)
+  createdAt        DateTime         @default(now())
+
+  @@index([storylineId, year])
 }

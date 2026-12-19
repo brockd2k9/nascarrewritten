@@ -26,7 +26,7 @@ export async function loadWorld(client: Client): Promise<World> {
   const u = await universeOf(client);
   const series = await client.series.findFirst({ where: { isPremier: true }, orderBy: { sortOrder: "asc" }, select: { id: true } });
   const seasonWhere = { seriesId: series?.id ?? "-" };
-  const [people, teams, tracks, layouts, makes, models, seasons, races, finals, plans, divergences, content, systems] = await inSequence([
+  const [people, teams, tracks, layouts, makes, models, seasons, races, finals, plans, divergences, content, systems, storylines, explainedLinks] = await inSequence([
     client.person.findMany({
       select: {
         id: true,
@@ -38,11 +38,12 @@ export async function loadWorld(client: Client): Promise<World> {
         deathDate: true,
         deathDatePrecision: true,
         debutYear: true,
+        canonStatus: true,
         timeline: { where: { type: { in: ["RETIREMENT", "COMEBACK"] } }, select: { type: true, date: true } },
       },
     }),
-    client.team.findMany({ select: { id: true, name: true, foundedYear: true, closedYear: true, ownerships: { select: { personId: true, startDate: true, endDate: true } } } }),
-    client.track.findMany({ select: { id: true, name: true, openedYear: true, closedYear: true } }),
+    client.team.findMany({ select: { id: true, name: true, canonStatus: true, foundedYear: true, closedYear: true, ownerships: { select: { personId: true, startDate: true, endDate: true } } } }),
+    client.track.findMany({ select: { id: true, name: true, canonStatus: true, openedYear: true, closedYear: true } }),
     client.trackLayout.findMany({ select: { id: true, trackId: true, name: true, validFrom: true, validTo: true } }),
     client.manufacturer.findMany({ select: { id: true, name: true, firstYear: true, lastYear: true } }),
     client.carModel.findMany({ select: { id: true, manufacturerId: true, name: true, firstYear: true, lastYear: true } }),
@@ -78,14 +79,17 @@ export async function loadWorld(client: Client): Promise<World> {
       },
     }),
     client.standingsRow.findMany({ where: { isFinal: true, championship: "DRIVER", driverId: { not: null } }, select: { seasonId: true, position: true, driverId: true } }),
-    client.seasonPlan.findMany({ select: { id: true, year: true, status: true, plannedRaceCount: true, pointsSystemId: true, standings: { select: { position: true, personId: true } } } }),
+    client.seasonPlan.findMany({ select: { id: true, year: true, status: true, plannedRaceCount: true, pointsSystemId: true, standings: { select: { position: true, personId: true } }, items: { where: { storylineId: { not: null } }, select: { storylineId: true } } } }),
     client.divergenceNote.findMany({ select: { id: true, title: true, year: true, affectedYears: true, decision: true } }),
     client.contentDocument.findMany({
       where: { publishedRevisionId: { not: null }, needsReview: true },
       select: { id: true, title: true, season: { select: { year: true } }, race: { select: { season: { select: { year: true } } } } },
     }),
     client.pointsSystem.findMany({ select: { id: true, name: true } }),
+    client.storyline.findMany({ select: { id: true, title: true, decision: true, startYear: true, endYear: true, beats: { select: { year: true } } } }),
+    client.divergenceLink.findMany({ where: { note: { decision: "APPROVED" } }, select: { personId: true, teamId: true, trackId: true, manufacturerId: true } }),
   ] as const);
+  const explained = new Set(explainedLinks.flatMap((l) => [l.personId, l.teamId, l.trackId, l.manufacturerId].filter((v): v is string => !!v)));
   const seasonYear = new Map(seasons.map((s) => [s.id, s.year]));
   const yr = (d: Date | null) => (d ? d.getUTCFullYear() : null);
 
@@ -99,13 +103,15 @@ export async function loadWorld(client: Client): Promise<World> {
       deathDate: p.deathDate,
       deathYearOnly: p.deathDatePrecision !== "DAY",
       debutYear: p.debutYear,
+      canonStatus: p.canonStatus,
+      explained: explained.has(p.id),
       retirementYears: p.timeline.filter((t) => t.type === "RETIREMENT" && t.date).map((t) => t.date!.getUTCFullYear()),
       comebackYears: p.timeline.filter((t) => t.type === "COMEBACK" && t.date).map((t) => t.date!.getUTCFullYear()),
     })),
-    teams: teams.map((t) => ({ ...t, ownerships: t.ownerships.map((o) => ({ personId: o.personId, startYear: yr(o.startDate), endYear: yr(o.endDate) })) })),
-    tracks,
+    teams: teams.map((t) => ({ ...t, explained: explained.has(t.id), ownerships: t.ownerships.map((o) => ({ personId: o.personId, startYear: yr(o.startDate), endYear: yr(o.endDate) })) })),
+    tracks: tracks.map((t) => ({ ...t, explained: explained.has(t.id) })),
     layouts,
-    makes,
+    makes: makes.map((m) => ({ ...m, explained: explained.has(m.id) })),
     models,
     seasons,
     races: races.map((r) => ({
@@ -133,9 +139,10 @@ export async function loadWorld(client: Client): Promise<World> {
       })),
     ),
     finals: finals.flatMap((f) => (seasonYear.has(f.seasonId) ? [{ year: seasonYear.get(f.seasonId)!, position: f.position, driverId: f.driverId! }] : [])),
-    plans,
+    plans: plans.map(({ items, ...p }) => ({ ...p, storylineIds: items.map((i) => i.storylineId!) })),
     divergences,
     content: content.map((c) => ({ id: c.id, title: c.title, year: c.season?.year ?? c.race?.season.year ?? null, needsReview: true })),
+    storylines: storylines.map(({ beats, ...st }) => ({ ...st, beatYears: [...new Set(beats.map((b) => b.year))] })),
     pointsSystemNames: new Map(systems.map((s) => [s.id, s.name])),
   };
 }

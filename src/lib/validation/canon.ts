@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CanonDecisionStatus, PlanItemKind, ResearchConfidence, ResearchKind } from "@/generated/prisma/enums";
+import { CanonDecisionStatus, PlanItemKind, ResearchConfidence, ResearchKind, StorylineKind } from "@/generated/prisma/enums";
 import { checkbox, enumField, optId, optInt, optText, optYear, reqText } from "./form";
 import { partialDateField } from "./partial-date";
 
@@ -10,6 +10,7 @@ export const CANON_ENUMS = {
   researchKind: vals(ResearchKind),
   confidence: vals(ResearchConfidence),
   decision: vals(CanonDecisionStatus),
+  storylineKind: vals(StorylineKind),
 };
 
 export const PLAN_POSITIONS = 10;
@@ -52,8 +53,9 @@ export const planItemSchema = z
     trackId: optId(),
     raceId: optId(),
     divergenceNoteId: optId(),
+    storylineId: optId(),
   })
-  .refine((v) => v.title || v.personId || v.teamId || v.manufacturerId || v.trackId || v.raceId, {
+  .refine((v) => v.title || v.storylineId || v.personId || v.teamId || v.manufacturerId || v.trackId || v.raceId, {
     message: "Give a title or link a record",
     path: ["title"],
   });
@@ -101,3 +103,28 @@ export const completeSeasonSchema = z.object({
 export const reasonSchema = z.object({ reason: reqText(2000) });
 
 export const linkSchema = z.object({ ref: reqText(200) });
+
+export const storylineSchema = z
+  .object({
+    kind: enumField(CANON_ENUMS.storylineKind),
+    title: reqText(200),
+    summary: optText(4000),
+    notes: optText(8000),
+    startYear: optYear(),
+    endYear: optYear(),
+  })
+  .refine((v) => v.startYear != null, { message: "Required", path: ["startYear"] })
+  .refine((v) => v.endYear == null || v.startYear == null || v.endYear >= v.startYear, { message: "Cannot end before it starts", path: ["endYear"] })
+  .transform((v) => ({ ...v, startYear: v.startYear! }));
+
+export const storylineLinkSchema = z.object({ ref: reqText(200), role: optText(80) });
+
+export const storylineBeatSchema = z.object({
+  year: optYear().refine((v) => v != null, "Required").transform((v) => v!),
+  title: reqText(200),
+  description: optText(4000),
+  /** race:YEAR/slug or document:slug — the race or text that documents it. */
+  ref: optText(200),
+  divergenceNoteId: optId(),
+  timelineEventId: optId(),
+});

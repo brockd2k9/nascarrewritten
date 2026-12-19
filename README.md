@@ -259,6 +259,15 @@ carries the note "The complete record of this season is still being compiled."
   seasons and texts that need review if it changes.
 - **Research** — sources and notes with a confidence level. A reference is not
   canon and never says more than the source does.
+- **Storylines & Rivalries** — threads that run across seasons (rivalries,
+  careers and team fortunes, news developments), with the people, owners,
+  crew chiefs, teams, makes and tracks involved and a dated beat for each
+  development. Each season workspace shows what it inherits from earlier
+  seasons and what it hands on; the continuity checker flags an open storyline
+  the next season's plan does not address, and any invented or altered record
+  with no approved decision explaining it.
+
+Canon proposals and the universe rules are in `docs/canon/`.
 
 The workflow, in order:
 
