@@ -1,6 +1,6 @@
 # 1949 — Final Approval Package
 
-**Status: for approval. Nothing has been entered in the archive.** This
+**Status: for approval. D1 and C-2 approved (Dec 19, 2026); scoring decisions S1–S10 pending. Nothing has been entered in the archive.** This
 package replaces the earlier proposal (`../1949.md`, now a pointer here).
 
 **Labels used throughout.**
@@ -448,7 +448,7 @@ whose sources agree within the race tables above are entered as given.
 ## 13. Proposed alternate-history decisions
 
 ### D1 — 1949 is scored under the NASCAR Rewritten system
-**[P] Yes.**
+**APPROVED by the administrator, December 19, 2026.**
 - This is the universe's first and largest deliberate divergence.
 - Real 1949 results, scored under the new system, give a **different
   order** below 5th.
@@ -474,7 +474,9 @@ conflicting (§12 #21).
 car numbers that "probably" repeat and the crew chief Julian Petty.
 
 ### C-2 — Facts after 1949 are reference, not canon
-**[P] Yes.**
+**APPROVED by the administrator, December 19, 2026.** A driver's real-world
+death, retirement or later career does not decide what happens to them in
+this universe; it is decided when that season is planned and approved.
 - Death dates, later careers, Hall of Fame inductions, later champions
   (e.g. Rexford's 1950 title) and later team histories are **real-history
   reference**. They become canon only when the season concerned is planned.
@@ -483,7 +485,7 @@ car numbers that "probably" repeat and the crew chief Julian Petty.
 - **Birth dates and pre-1949 facts are canon** once approved.
 - *Software:* the archive already holds people's dates. They would be
   entered as birth date only, with death dates entered as each season is
-  approved. **Please confirm this, because it affects every biography.**
+  approved.
 
 ### D5 — Owners' title method
 **[P] Wait for S6/S7** in `scoring-decisions.md`. The 1949 owners'
