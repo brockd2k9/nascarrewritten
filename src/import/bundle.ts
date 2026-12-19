@@ -164,6 +164,7 @@ export const pointsSystemSchema = z.object({
   qualifyingPositions: z.preprocess((v) => (Array.isArray(v) ? v.join(", ") : v), s()),
   disqualifiedEarnPoints: bool(),
   rounding: en(["NONE", "ROUND", "FLOOR"]),
+  zeroFloor: en(["NONE", "RUNNING", "FINAL"]),
   tiebreakers: z.preprocess((v) => (typeof v === "string" ? v.split(/[;,|]/).map((x) => x.trim().toUpperCase().replace(/\s+/g, "_")).filter(Boolean) : v ?? []), z.array(z.string()).default([])),
 });
 

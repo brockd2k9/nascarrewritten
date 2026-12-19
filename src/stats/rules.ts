@@ -56,6 +56,13 @@ export const compositeRulesSchema = z.object({
   disqualifiedEarnPoints: z.boolean().default(false),
   /** Applied to each entry's total. */
   rounding: z.enum(["NONE", "ROUND", "FLOOR"]).default("NONE"),
+  /**
+   * Championship totals may not go below zero. RUNNING: the total is raised
+   * back to zero whenever a penalty would take it below (later points build
+   * from zero). FINAL: penalties accumulate freely; only the total shown is
+   * never below zero. NONE: no floor.
+   */
+  zeroFloor: z.enum(["NONE", "RUNNING", "FINAL"]).default("NONE"),
   tiebreakers: z.array(z.enum(TIEBREAKERS)).default(["MOST_WINS", "BEST_FINISH_COUNTBACK"]),
 });
 
@@ -84,7 +91,7 @@ export function normalizeRules(kind: string, rules: unknown): PointsRules {
     const components: RuleComponent[] = [{ type: "POSITION_TABLE", positions: r.positions, beyondTable: r.beyondTable }];
     if (r.ledLapBonus > 0) components.push({ type: "LED_LAP_BONUS", points: r.ledLapBonus });
     if (r.mostLapsLedBonus > 0) components.push({ type: "MOST_LAPS_LED_BONUS", points: r.mostLapsLedBonus });
-    return { components, disqualifiedEarnPoints: r.disqualifiedEarnPoints, rounding: "NONE", tiebreakers: r.tiebreakers };
+    return { components, disqualifiedEarnPoints: r.disqualifiedEarnPoints, rounding: "NONE", zeroFloor: "NONE", tiebreakers: r.tiebreakers };
   }
   return compositeRulesSchema.parse(rules);
 }
@@ -219,5 +226,7 @@ export function describeRules(r: PointsRules): string[] {
   });
   if (r.disqualifiedEarnPoints) out.push("Disqualified cars keep points for their classified position.");
   if (r.rounding !== "NONE") out.push(r.rounding === "ROUND" ? "Totals rounded to the nearest point." : "Totals rounded down.");
+  if (r.zeroFloor === "RUNNING") out.push("Championship points never go below zero: a penalty larger than a driver's total leaves them at zero.");
+  if (r.zeroFloor === "FINAL") out.push("Championship points are never shown below zero; penalties still count in full against later points.");
   return out;
 }

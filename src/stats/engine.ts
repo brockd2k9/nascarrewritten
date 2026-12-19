@@ -17,7 +17,7 @@ import type { EngineInput, EngineOutput, EntryInput, EntryStatOut, RaceInput, Se
  * Bump ENGINE_VERSION whenever a definition changes; `stats:verify` reports
  * stored output from another version as stale.
  */
-export const ENGINE_VERSION = "2.0.0";
+export const ENGINE_VERSION = "2.1.0";
 
 export function ownerKey(teamId: string | null, carNumber: string | null) {
   return teamId && carNumber ? `${teamId}#${carNumber}` : null;
@@ -145,6 +145,8 @@ export function computeAll(input: EngineInput): EngineOutput {
     const pointsRaces = races.filter((r) => r.seasonId === season.id && ran(r) && r.countsForPoints && r.round !== null);
     const tiebreakers = season.driverRules?.tiebreakers ?? ["MOST_WINS", "BEST_FINISH_COUNTBACK"];
     const ownerTiebreakers = (season.ownerRules ?? season.driverRules)?.tiebreakers ?? tiebreakers;
+    const driverFloor = season.driverRules?.zeroFloor ?? "NONE";
+    const ownerFloor = (season.ownerRules ?? season.driverRules)?.zeroFloor ?? driverFloor;
     for (const championship of ["DRIVER", "OWNER"] as const) {
       const rounds = pointsRaces.map((r) => {
         const a = analyses.get(r.id)!;
@@ -179,6 +181,7 @@ export function computeAll(input: EngineInput): EngineOutput {
           rounds,
           adjustments: season.adjustments.filter((a) => a.championship === championship),
           tiebreakers: championship === "DRIVER" ? tiebreakers : ownerTiebreakers,
+          zeroFloor: championship === "DRIVER" ? driverFloor : ownerFloor,
           subjectOf: (adj) =>
             championship === "DRIVER"
               ? adj.personId

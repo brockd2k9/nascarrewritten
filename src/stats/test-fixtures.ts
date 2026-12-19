@@ -15,6 +15,7 @@ export const LATFORD_LIKE: PointsRules = {
   ],
   disqualifiedEarnPoints: false,
   rounding: "NONE",
+  zeroFloor: "NONE",
   tiebreakers: ["MOST_WINS", "BEST_FINISH_COUNTBACK"],
 };
 
@@ -22,6 +23,7 @@ export const SIMPLE_TABLE: PointsRules = {
   components: [{ type: "POSITION_TABLE", positions: [10, 8, 6, 4, 2], beyondTable: 1 }],
   disqualifiedEarnPoints: false,
   rounding: "NONE",
+  zeroFloor: "NONE",
   tiebreakers: ["MOST_WINS", "BEST_FINISH_COUNTBACK"],
 };
 

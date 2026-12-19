@@ -4,6 +4,7 @@ import { lineKey } from "./lines";
 import { analyzeRace } from "./race";
 import { SIMPLE_TABLE, LATFORD_LIKE, adjustment, entries, input, nonStarter, race, season } from "./test-fixtures";
 import type { EngineOutput, Scope, Subject } from "./types";
+import { NASCAR_REWRITTEN_POINTS } from "./presets";
 
 /**
  * Hand-verified fixtures. Every expected number below was worked out by hand
@@ -119,6 +120,7 @@ describe("4. different points systems", () => {
     ],
     disqualifiedEarnPoints: false,
     rounding: "NONE" as const,
+    zeroFloor: "NONE" as const,
     tiebreakers: ["MOST_WINS" as const],
   };
   const perLap = {
@@ -128,6 +130,7 @@ describe("4. different points systems", () => {
     ],
     disqualifiedEarnPoints: false,
     rounding: "FLOOR" as const,
+    zeroFloor: "NONE" as const,
     tiebreakers: ["MOST_WINS" as const],
   };
   const o = computeAll(
@@ -294,6 +297,7 @@ describe("13. weather-shortened", () => {
     ],
     disqualifiedEarnPoints: false,
     rounding: "NONE" as const,
+    zeroFloor: "NONE" as const,
     tiebreakers: ["MOST_WINS" as const],
   };
   const o = computeAll(
@@ -534,3 +538,60 @@ describe("validation and engine rules", () => {
   });
 });
 
+
+describe("NASCAR Rewritten points system", () => {
+  const R = NASCAR_REWRITTEN_POINTS;
+  const field = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];
+  const o = computeAll(
+    input(
+      [season("nr", 1949, R)],
+      [race("r1", "nr", 1, { poleEntryId: "r1:c" })],
+      entries("r1", field, Object.fromEntries(field.map((d) => [d, { lapsLed: d === "a" ? 60 : d === "b" ? 40 : 0 }]))),
+    ),
+  );
+  it("pays 100-90…10 to the top ten and nothing below", () => {
+    expect(entryStat(o, "r1:d").driverPoints).toBe(70);
+    expect(entryStat(o, "r1:j").driverPoints).toBe(10);
+    expect(entryStat(o, "r1:k").driverPoints).toBe(0);
+    expect(entryStat(o, "r1:l").driverPoints).toBe(0);
+  });
+  it("adds 5 for the pole, 1 for leading a lap and 1 more for leading the most", () => {
+    expect(entryStat(o, "r1:a").driverPoints).toBe(102); // 100 + 1 + 1
+    expect(entryStat(o, "r1:b").driverPoints).toBe(91); // 90 + 1
+    expect(entryStat(o, "r1:c").driverPoints).toBe(85); // 80 + 5
+  });
+  it("a winner who leads no laps gets no lap bonus", () => {
+    const w = computeAll(input([season("nr", 1949, R)], [race("r1", "nr", 1)], entries("r1", ["a", "b"], { a: { lapsLed: 0 }, b: { lapsLed: 100 } })));
+    expect(entryStat(w, "r1:a").driverPoints).toBe(105); // 100 + pole (qualified 1st), no lap bonus
+    expect(entryStat(w, "r1:b").driverPoints).toBe(92);
+  });
+  it("unknown laps led makes the car's points unknown, not guessed", () => {
+    const u = computeAll(input([season("nr", 1949, R)], [race("r1", "nr", 1)], entries("r1", ["a", "b"])));
+    expect(entryStat(u, "r1:a").driverPoints).toBeNull();
+  });
+  const floorCase = (zeroFloor: "NONE" | "RUNNING" | "FINAL") =>
+    computeAll(
+      input(
+        [season("nr", 1949, { ...R, zeroFloor }, { adjustments: [adjustment({ personId: "j", raceId: "r1", delta: -50 })] })],
+        [race("r1", "nr", 1), race("r2", "nr", 2)],
+        [
+          ...entries("r1", field, Object.fromEntries(field.map((d) => [d, { lapsLed: d === "a" ? 1 : 0 }]))),
+          ...entries("r2", ["j", "a"], { j: { lapsLed: 0 }, a: { lapsLed: 1 } }),
+        ],
+      ),
+    );
+  const pts = (o: EngineOutput, round: number) => o.standings.find((s) => s.subjectKey === "j" && s.round === round && s.championship === "DRIVER")!.points;
+  it("RUNNING floor: a penalty stops at zero and later points build from zero", () => {
+    const f = floorCase("RUNNING");
+    expect(pts(f, 1)).toBe(0); // 10 − 50 → 0
+    expect(pts(f, 2)).toBe(105); // 0 + win 100 + pole 5 (qualified 1st)
+  });
+  it("FINAL floor: shown as zero, but the penalty still counts against later points", () => {
+    const f = floorCase("FINAL");
+    expect(pts(f, 1)).toBe(0); // true total −40, shown 0
+    expect(pts(f, 2)).toBe(65); // −40 + 100 + pole 5
+  });
+  it("no floor: totals can go negative", () => {
+    expect(pts(floorCase("NONE"), 1)).toBe(-40);
+  });
+});

@@ -520,6 +520,7 @@ export async function applyPlan(ctx: ApplyContext): Promise<ApplyResult & { clai
         qualifyingPositions: d.qualifyingPositions,
         disqualifiedEarnPoints: d.disqualifiedEarnPoints ?? false,
         rounding: d.rounding ?? "NONE",
+        zeroFloor: d.zeroFloor ?? "NONE",
         tiebreakers: d.tiebreakers.filter((t): t is (typeof TIEBREAKERS)[number] => (TIEBREAKERS as readonly string[]).includes(t)),
       });
       for (const t of d.tiebreakers) if (!(TIEBREAKERS as readonly string[]).includes(t)) warn("UNKNOWN_TIEBREAKER", `${p.name}: unknown tiebreaker "${t}" ignored.`, at(d));

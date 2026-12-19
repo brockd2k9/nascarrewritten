@@ -100,9 +100,12 @@ export function computeStandings(args: {
   rounds: StandingsRound[];
   adjustments: AdjustmentInput[];
   tiebreakers: Tiebreaker[];
+  /** See PointsRules.zeroFloor. Default NONE. */
+  zeroFloor?: "NONE" | "RUNNING" | "FINAL";
   subjectOf: (a: AdjustmentInput) => { subjectKey: string; driverId: string | null; teamId: string | null; carNumber: string | null } | null;
 }): StandingsRowOut[] {
   const { rounds, tiebreakers } = args;
+  const floor = args.zeroFloor ?? "NONE";
   const accs = new Map<string, Acc>();
   const get = (k: { subjectKey: string; driverId: string | null; teamId: string | null; carNumber: string | null }) => {
     let a = accs.get(k.subjectKey);
@@ -124,7 +127,11 @@ export function computeStandings(args: {
     if (!s) return;
     const a = get(s);
     a.points = cents(a.points + adj.delta);
+    if (floor === "RUNNING" && a.points < 0) a.points = 0;
   };
+  // FINAL: rank and display max(0, total) while the true total keeps counting.
+  const shown = (a: Acc) => (floor === "FINAL" ? Math.max(0, a.points) : a.points);
+  const view = (a: Acc): Acc => (floor === "FINAL" ? { ...a, points: shown(a) } : a);
 
   const out: StandingsRowOut[] = [];
   let prevPositions = new Map<string, number>();
@@ -147,7 +154,7 @@ export function computeStandings(args: {
     const isFinal = idx === ordered.length - 1;
     if (isFinal) for (const adj of finalOnly) applyAdj(adj);
 
-    const list = [...accs.values()].sort((a, b) => compareStandings(tiebreakers, a, b) || a.subjectKey.localeCompare(b.subjectKey));
+    const list = [...accs.values()].map(view).sort((a, b) => compareStandings(tiebreakers, a, b) || a.subjectKey.localeCompare(b.subjectKey));
     const leader = list[0]?.points ?? 0;
     const positions = new Map<string, number>();
     list.forEach((a, i) => {

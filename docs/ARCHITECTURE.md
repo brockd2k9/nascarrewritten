@@ -304,8 +304,12 @@ if any component needs a fact that is unknown the total is unknown.
 | POLE_BONUS | for the pole |
 | QUALIFYING_TABLE | by qualifying position |
 
-Plus `disqualifiedEarnPoints`, `rounding` (none / round / floor) and an ordered
-list of tiebreakers. Owner points use the owner system, else the driver system;
+Plus `disqualifiedEarnPoints`, `rounding` (none / round / floor), `zeroFloor`
+(none; RUNNING — a penalty stops the championship total at zero; FINAL — the
+total is never shown below zero but penalties still count) and an ordered
+list of tiebreakers. The administrator's NASCAR Rewritten system is the preset
+`NASCAR_REWRITTEN_POINTS` in `src/stats/presets.ts`; its open questions are in
+`docs/canon/scoring-decisions.md`. Owner points use the owner system, else the driver system;
 a race-level override applies to both. Entries with `pointsEligible = false`
 score nothing but keep every other statistic.
 

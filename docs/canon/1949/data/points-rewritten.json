@@ -1,0 +1,1575 @@
+[
+ {
+  "driver": "Red Byron",
+  "points": 368,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?",
+   "LAN:led?"
+  ],
+  "detail": {
+   "CLT": "3=80",
+   "DAB": "1=100+1",
+   "OCC": "22=0",
+   "LAN": "3=80+5",
+   "MAR": "1=100+2",
+   "NWS": "16=0"
+  },
+  "histPos": 1,
+  "histPts": "842.5",
+  "wins": 2
+ },
+ {
+  "driver": "Lee Petty",
+  "points": 342,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?",
+   "LAN:led?"
+  ],
+  "detail": {
+   "CLT": "17=0",
+   "OCC": "9=20",
+   "LAN": "7=40",
+   "MAR": "2=90",
+   "HEI": "1=100+2",
+   "NWS": "2=90"
+  },
+  "histPos": 2,
+  "histPts": "725",
+  "wins": 1
+ },
+ {
+  "driver": "Bob Flock",
+  "points": 305,
+  "unknowns": [],
+  "detail": {
+   "CLT": "32=0+6",
+   "DAB": "22=0",
+   "OCC": "1=100+7",
+   "LAN": "2=90+1",
+   "MAR": "14=0",
+   "NWS": "1=100+1"
+  },
+  "histPos": 3,
+  "histPts": "704",
+  "wins": 2
+ },
+ {
+  "driver": "Bill Blair",
+  "points": 244,
+  "unknowns": [
+   "OCC:led?",
+   "LAN:led?"
+  ],
+  "detail": {
+   "CLT": "12=0+2",
+   "DAB": "5=60",
+   "OCC": "6=50",
+   "LAN": "5=60",
+   "MAR": "5=60",
+   "NWS": "10=10+2"
+  },
+  "histPos": 4,
+  "histPts": "567.5",
+  "wins": 0
+ },
+ {
+  "driver": "Fonty Flock",
+  "points": 241,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?",
+   "LAN:led?"
+  ],
+  "detail": {
+   "CLT": "2=90",
+   "DAB": "19=0",
+   "OCC": "4=70",
+   "LAN": "45=0",
+   "MAR": "12=0+1",
+   "NWS": "3=80"
+  },
+  "histPos": 5,
+  "histPts": "554.5",
+  "wins": 0
+ },
+ {
+  "driver": "Ray Erickson",
+  "points": 210,
+  "unknowns": [
+   "HAM:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "HAM": "2=90",
+   "MAR": "3=80",
+   "HEI": "15=0",
+   "NWS": "7=40"
+  },
+  "histPos": 7,
+  "histPts": "422",
+  "wins": 0
+ },
+ {
+  "driver": "Tim Flock",
+  "points": 190,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?",
+   "LAN:led?"
+  ],
+  "detail": {
+   "CLT": "5=60",
+   "DAB": "2=90",
+   "OCC": "7=40",
+   "LAN": "31=0",
+   "NWS": "19=0"
+  },
+  "histPos": 8,
+  "histPts": "421",
+  "wins": 0
+ },
+ {
+  "driver": "Curtis Turner",
+  "points": 167,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?",
+   "LAN:most?"
+  ],
+  "detail": {
+   "CLT": "9=20",
+   "DAB": "25=0",
+   "OCC": "20=0",
+   "LAN": "1=100+1",
+   "MAR": "9=20+6",
+   "NWS": "9=20"
+  },
+  "histPos": 6,
+  "histPts": "430",
+  "wins": 1
+ },
+ {
+  "driver": "Frank Mundy",
+  "points": 150,
+  "unknowns": [
+   "CLT:led?",
+   "LAN:led?"
+  ],
+  "detail": {
+   "CLT": "30=0",
+   "DAB": "3=80",
+   "LAN": "4=70",
+   "NWS": "22=0"
+  },
+  "histPos": 10,
+  "histPts": "370",
+  "wins": 0
+ },
+ {
+  "driver": "Bill Snowden",
+  "points": 150,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?"
+  ],
+  "detail": {
+   "CLT": "22=0",
+   "DAB": "7=40",
+   "OCC": "5=60",
+   "MAR": "6=50"
+  },
+  "histPos": 11,
+  "histPts": "315",
+  "wins": 0
+ },
+ {
+  "driver": "Glenn Dunaway",
+  "points": 147,
+  "unknowns": [
+   "OCC:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "CLT": "DQ 0",
+   "DAB": "28=0",
+   "OCC": "3=80",
+   "HAM": "9=20+7",
+   "MAR": "7=40",
+   "HEI": "18=0"
+  },
+  "histPos": 9,
+  "histPts": "384",
+  "wins": 0
+ },
+ {
+  "driver": "Bill Rexford",
+  "points": 140,
+  "unknowns": [
+   "LAN:led?",
+   "HAM:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "LAN": "14=0",
+   "HAM": "5=60",
+   "HEI": "3=80"
+  },
+  "histPos": 12,
+  "histPts": "286",
+  "wins": 0
+ },
+ {
+  "driver": "Clyde Minter",
+  "points": 140,
+  "unknowns": [],
+  "detail": {
+   "MAR": "4=70",
+   "NWS": "4=70"
+  },
+  "histPos": 14,
+  "histPts": "280",
+  "wins": 0
+ },
+ {
+  "driver": "Sam Rice",
+  "points": 140,
+  "unknowns": [
+   "CLT:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "CLT": "4=70",
+   "HEI": "4=70"
+  },
+  "histPos": 17,
+  "histPts": "231",
+  "wins": 0
+ },
+ {
+  "driver": "Gober Sosebee",
+  "points": 127,
+  "unknowns": [
+   "OCC:led?",
+   "LAN:led?",
+   "LAN:most?"
+  ],
+  "detail": {
+   "DAB": "8=30+7",
+   "OCC": "2=90",
+   "LAN": "19=0"
+  },
+  "histPos": 15,
+  "histPts": "265",
+  "wins": 0
+ },
+ {
+  "driver": "Sara Christian",
+  "points": 110,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?",
+   "LAN:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "CLT": "14=0",
+   "DAB": "18=0",
+   "OCC": "23=0",
+   "LAN": "6=50",
+   "HEI": "5=60",
+   "NWS": "12=0"
+  },
+  "histPos": 13,
+  "histPts": "282",
+  "wins": 0
+ },
+ {
+  "driver": "Jim Roper",
+  "points": 101,
+  "unknowns": [
+   "OCC:led?"
+  ],
+  "detail": {
+   "CLT": "1=100+1",
+   "OCC": "15=0"
+  },
+  "histPos": 16,
+  "histPts": "253",
+  "wins": 1
+ },
+ {
+  "driver": "Jack White",
+  "points": 101,
+  "unknowns": [],
+  "detail": {
+   "HAM": "1=100+1"
+  },
+  "histPos": 18,
+  "histPts": "200",
+  "wins": 1
+ },
+ {
+  "driver": "Dick Linder",
+  "points": 90,
+  "unknowns": [
+   "LAN:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "LAN": "26=0",
+   "HEI": "2=90",
+   "NWS": "20=0"
+  },
+  "histPos": 19,
+  "histPts": "180.5",
+  "wins": 0
+ },
+ {
+  "driver": "Billy Rafter",
+  "points": 80,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "3=80"
+  },
+  "histPos": 20,
+  "histPts": "160",
+  "wins": 0
+ },
+ {
+  "driver": "Jack Russell",
+  "points": 70,
+  "unknowns": [
+   "LAN:led?",
+   "HAM:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "LAN": "42=0",
+   "HAM": "7=40",
+   "HEI": "8=30"
+  },
+  "histPos": 22,
+  "histPts": "140",
+  "wins": 0
+ },
+ {
+  "driver": "Mike Eagan",
+  "points": 70,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "4=70"
+  },
+  "histPos": 23,
+  "histPts": "140",
+  "wins": 0
+ },
+ {
+  "driver": "Joe Littlejohn",
+  "points": 70,
+  "unknowns": [],
+  "detail": {
+   "DAB": "4=70"
+  },
+  "histPos": 24,
+  "histPts": "140",
+  "wins": 0
+ },
+ {
+  "driver": "Archie Smith",
+  "points": 60,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "6=50",
+   "MAR": "10=10"
+  },
+  "histPos": 21,
+  "histPts": "145",
+  "wins": 0
+ },
+ {
+  "driver": "Herb Thomas",
+  "points": 60,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?"
+  ],
+  "detail": {
+   "CLT": "29=0",
+   "DAB": "12=0",
+   "OCC": "26=0",
+   "NWS": "5=60"
+  },
+  "histPos": 25,
+  "histPts": "132",
+  "wins": 0
+ },
+ {
+  "driver": "Frank Christian",
+  "points": 50,
+  "unknowns": [],
+  "detail": {
+   "DAB": "6=50"
+  },
+  "histPos": 27,
+  "histPts": "100",
+  "wins": 0
+ },
+ {
+  "driver": "Roy Hall",
+  "points": 50,
+  "unknowns": [],
+  "detail": {
+   "NWS": "6=50"
+  },
+  "histPos": 28,
+  "histPts": "100",
+  "wins": 0
+ },
+ {
+  "driver": "Lloyd Moore",
+  "points": 50,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "6=50"
+  },
+  "histPos": 29,
+  "histPts": "100",
+  "wins": 0
+ },
+ {
+  "driver": "Frankie Schneider",
+  "points": 50,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "6=50"
+  },
+  "histPos": 30,
+  "histPts": "100",
+  "wins": 0
+ },
+ {
+  "driver": "Sterling Long",
+  "points": 40,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?"
+  ],
+  "detail": {
+   "CLT": "7=40",
+   "OCC": "28=0"
+  },
+  "histPos": 26,
+  "histPts": "100",
+  "wins": 0
+ },
+ {
+  "driver": "John Wright",
+  "points": 40,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "7=40"
+  },
+  "histPos": 34,
+  "histPts": "80",
+  "wins": 0
+ },
+ {
+  "driver": "Slick Smith",
+  "points": 30,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "8=30",
+   "DAB": "13=0",
+   "MAR": "13=0",
+   "NWS": "13=0"
+  },
+  "histPos": 31,
+  "histPts": "99",
+  "wins": 0
+ },
+ {
+  "driver": "Al Keller",
+  "points": 30,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "8=30"
+  },
+  "histPos": 32,
+  "histPts": "90",
+  "wins": 0
+ },
+ {
+  "driver": "Otis Martin",
+  "points": 30,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?"
+  ],
+  "detail": {
+   "CLT": "20=0",
+   "OCC": "8=30",
+   "MAR": "15=0",
+   "NWS": "21=0"
+  },
+  "histPos": 35,
+  "histPts": "69.5",
+  "wins": 0
+ },
+ {
+  "driver": "Jimmy Thompson",
+  "points": 30,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "10=10",
+   "DAB": "9=20"
+  },
+  "histPos": 36,
+  "histPts": "65",
+  "wins": 0
+ },
+ {
+  "driver": "Raymond Lewis",
+  "points": 30,
+  "unknowns": [],
+  "detail": {
+   "NWS": "8=30"
+  },
+  "histPos": 37,
+  "histPts": "60",
+  "wins": 0
+ },
+ {
+  "driver": "Charles Muscatell",
+  "points": 30,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "8=30"
+  },
+  "histPos": 38,
+  "histPts": "60",
+  "wins": 0
+ },
+ {
+  "driver": "Al Wagoner",
+  "points": 30,
+  "unknowns": [],
+  "detail": {
+   "MAR": "8=30"
+  },
+  "histPos": 39,
+  "histPts": "60",
+  "wins": 0
+ },
+ {
+  "driver": "Al Bonnell",
+  "points": 25,
+  "unknowns": [
+   "LAN:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "LAN": "9=20",
+   "HEI": "23=0+5"
+  },
+  "histPos": 33,
+  "histPts": "80",
+  "wins": 0
+ },
+ {
+  "driver": "Skip Lewis",
+  "points": 20,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "9=20"
+  },
+  "histPos": 40,
+  "histPts": "40",
+  "wins": 0
+ },
+ {
+  "driver": "Lou Volk",
+  "points": 10,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "10=10"
+  },
+  "histPos": 41,
+  "histPts": "30",
+  "wins": 0
+ },
+ {
+  "driver": "Buddy Helms",
+  "points": 10,
+  "unknowns": [
+   "OCC:led?"
+  ],
+  "detail": {
+   "OCC": "10=10"
+  },
+  "histPos": 42,
+  "histPts": "27.5",
+  "wins": 0
+ },
+ {
+  "driver": "Jack Etheridge",
+  "points": 10,
+  "unknowns": [],
+  "detail": {
+   "DAB": "10=10"
+  },
+  "histPos": 47,
+  "histPts": "20",
+  "wins": 0
+ },
+ {
+  "driver": "Ellis Pearce",
+  "points": 10,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "10=10"
+  },
+  "histPos": 48,
+  "histPts": "20",
+  "wins": 0
+ },
+ {
+  "driver": "Don Rogala",
+  "points": 10,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "10=10"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Kenneth Wagner",
+  "points": 5,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "MAR": "11=0",
+   "HEI": "16=0",
+   "NWS": "15=0+5"
+  },
+  "histPos": 50,
+  "histPts": "19",
+  "wins": 0
+ },
+ {
+  "driver": "Bob Apperson",
+  "points": 0,
+  "unknowns": [
+   "OCC:led?"
+  ],
+  "detail": {
+   "OCC": "13=0",
+   "NWS": "11=0"
+  },
+  "histPos": 43,
+  "histPts": "25",
+  "wins": 0
+ },
+ {
+  "driver": "Ted Chamberlain",
+  "points": 0,
+  "unknowns": [
+   "HAM:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "HAM": "11=0",
+   "HEI": "13=0"
+  },
+  "histPos": 44,
+  "histPts": "24",
+  "wins": 0
+ },
+ {
+  "driver": "Bill Bennett",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "11=0"
+  },
+  "histPos": 45,
+  "histPts": "24",
+  "wins": 0
+ },
+ {
+  "driver": "Buck Baker",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "11=0",
+   "DAB": "23=0"
+  },
+  "histPos": 46,
+  "histPts": "20",
+  "wins": 0
+ },
+ {
+  "driver": "Bobby Greene",
+  "points": 0,
+  "unknowns": [
+   "OCC:led?"
+  ],
+  "detail": {
+   "OCC": "11=0",
+   "NWS": "17=0"
+  },
+  "histPos": 49,
+  "histPts": "19.5",
+  "wins": 0
+ },
+ {
+  "driver": "Budd Olsen",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "12=0"
+  },
+  "histPos": 51,
+  "histPts": "18",
+  "wins": 0
+ },
+ {
+  "driver": "Ethel Mobley",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "DAB": "11=0",
+   "LAN": "44=0"
+  },
+  "histPos": 52,
+  "histPts": "16",
+  "wins": 0
+ },
+ {
+  "driver": "Clarence Burris",
+  "points": 0,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "11=0"
+  },
+  "histPos": 53,
+  "histPts": "16",
+  "wins": 0
+ },
+ {
+  "driver": "J. D. Edwards",
+  "points": 0,
+  "unknowns": [
+   "OCC:led?"
+  ],
+  "detail": {
+   "OCC": "12=0"
+  },
+  "histPos": 54,
+  "histPts": "13.5",
+  "wins": 0
+ },
+ {
+  "driver": "Dick Zimmerman",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "13=0"
+  },
+  "histPos": 55,
+  "histPts": "12",
+  "wins": 0
+ },
+ {
+  "driver": "Sam Rider",
+  "points": 0,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "12=0"
+  },
+  "histPos": 56,
+  "histPts": "12",
+  "wins": 0
+ },
+ {
+  "driver": "Joe Merola",
+  "points": 0,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "12=0"
+  },
+  "histPos": 57,
+  "histPts": "12",
+  "wins": 0
+ },
+ {
+  "driver": "Jack Smith",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "13=0"
+  },
+  "histPos": 58,
+  "histPts": "12",
+  "wins": 0
+ },
+ {
+  "driver": "Frank Matthews",
+  "points": 0,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "13=0"
+  },
+  "histPos": 59,
+  "histPts": "8",
+  "wins": 0
+ },
+ {
+  "driver": "Erwin Blatt",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "15=0"
+  },
+  "histPos": 60,
+  "histPts": "4",
+  "wins": 0
+ },
+ {
+  "driver": "Frank Smith",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?"
+  ],
+  "detail": {
+   "CLT": "21=0",
+   "OCC": "14=0"
+  },
+  "histPos": 61,
+  "histPts": "4",
+  "wins": 0
+ },
+ {
+  "driver": "Marshall Teague",
+  "points": 0,
+  "unknowns": [],
+  "detail": {
+   "DAB": "14=0"
+  },
+  "histPos": 62,
+  "histPts": "4",
+  "wins": 0
+ },
+ {
+  "driver": "Louise Smith",
+  "points": 0,
+  "unknowns": [
+   "OCC:led?",
+   "LAN:led?"
+  ],
+  "detail": {
+   "DAB": "20=0",
+   "OCC": "27=0",
+   "LAN": "16=0"
+  },
+  "histPos": 63,
+  "histPts": "4",
+  "wins": 0
+ },
+ {
+  "driver": "Bob Cameron",
+  "points": 0,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "14=0"
+  },
+  "histPos": 64,
+  "histPts": "4",
+  "wins": 0
+ },
+ {
+  "driver": "Nick Garin",
+  "points": 0,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "14=0"
+  },
+  "histPos": 65,
+  "histPts": "4",
+  "wins": 0
+ },
+ {
+  "driver": "H. F. Stikeleather",
+  "points": 0,
+  "unknowns": [],
+  "detail": {
+   "NWS": "14=0"
+  },
+  "histPos": 66,
+  "histPts": "4",
+  "wins": 0
+ },
+ {
+  "driver": "John Barker",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "15=0"
+  },
+  "histPos": 67,
+  "histPts": "4",
+  "wins": 0
+ },
+ {
+  "driver": "Don Cecchini",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "17=0"
+  },
+  "histPos": 68,
+  "histPts": "3.5",
+  "wins": 0
+ },
+ {
+  "driver": "Lee Schmidt",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "18=0"
+  },
+  "histPos": 69,
+  "histPts": "3",
+  "wins": 0
+ },
+ {
+  "driver": "Bob Appleton",
+  "points": 0,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "15=0"
+  },
+  "histPos": 70,
+  "histPts": "3",
+  "wins": 0
+ },
+ {
+  "driver": "Chuck Mahoney",
+  "points": 0,
+  "unknowns": [
+   "HAM:led?"
+  ],
+  "detail": {
+   "HAM": "16=0"
+  },
+  "histPos": 71,
+  "histPts": "2.5",
+  "wins": 0
+ },
+ {
+  "driver": "Billy Carden",
+  "points": 0,
+  "unknowns": [],
+  "detail": {
+   "DAB": "15=0"
+  },
+  "histPos": 72,
+  "histPts": "2",
+  "wins": 0
+ },
+ {
+  "driver": "Ken Marriott",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "20=0"
+  },
+  "histPos": 73,
+  "histPts": "2",
+  "wins": 0
+ },
+ {
+  "driver": "Ed Tyson",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "21=0"
+  },
+  "histPos": 74,
+  "histPts": "1.5",
+  "wins": 0
+ },
+ {
+  "driver": "Bill Greever",
+  "points": 0,
+  "unknowns": [],
+  "detail": {
+   "NWS": "18=0"
+  },
+  "histPos": 75,
+  "histPts": "1",
+  "wins": 0
+ },
+ {
+  "driver": "Ken Schroeder",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "22=0"
+  },
+  "histPos": 76,
+  "histPts": "1",
+  "wins": 0
+ },
+ {
+  "driver": "Tommy Coates",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "23=0"
+  },
+  "histPos": 77,
+  "histPts": "0.5",
+  "wins": 0
+ },
+ {
+  "driver": "Jimmie Lewallen",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?",
+   "LAN:led?"
+  ],
+  "detail": {
+   "CLT": "16=0",
+   "OCC": "25=0",
+   "LAN": "30=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Howard Elder",
+  "points": 0,
+  "unknowns": [],
+  "detail": {
+   "DAB": "16=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Bill Harrison",
+  "points": 0,
+  "unknowns": [
+   "OCC:led?"
+  ],
+  "detail": {
+   "OCC": "16=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "B. E. Renfro",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?"
+  ],
+  "detail": {
+   "CLT": "24=0",
+   "OCC": "17=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Jack O'Brien",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "LAN": "38=0",
+   "HEI": "17=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Woodie Wilson",
+  "points": 0,
+  "unknowns": [],
+  "detail": {
+   "DAB": "17=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Skimp Hersey",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "18=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Garland Smith",
+  "points": 0,
+  "unknowns": [
+   "OCC:led?"
+  ],
+  "detail": {
+   "OCC": "18=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Jim Carrusso",
+  "points": 0,
+  "unknowns": [
+   "OCC:led?",
+   "HEI:led?"
+  ],
+  "detail": {
+   "OCC": "19=0",
+   "HEI": "20=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Bob Smith",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?"
+  ],
+  "detail": {
+   "CLT": "19=0",
+   "OCC": "21=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Curt Foss",
+  "points": 0,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "19=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Buckshot Morris",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "DAB": "21=0",
+   "LAN": "35=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Ralph Zrimsek",
+  "points": 0,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "21=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "John Riggi",
+  "points": 0,
+  "unknowns": [
+   "HEI:led?"
+  ],
+  "detail": {
+   "HEI": "22=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Jim Paschal",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "23=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Felix Wilkes",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?",
+   "OCC:led?",
+   "LAN:led?"
+  ],
+  "detail": {
+   "CLT": "27=0",
+   "OCC": "24=0",
+   "LAN": "41=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Sam Marshall",
+  "points": 0,
+  "unknowns": [],
+  "detail": {
+   "DAB": "24=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Wally Campbell",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "24=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Fred Johnson",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "25=0",
+   "DAB": "26=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Harvey Hillgas",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "25=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "George Mantooth",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "26=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Benny Georgeson",
+  "points": 0,
+  "unknowns": [],
+  "detail": {
+   "DAB": "27=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Ben Cannizzaro",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "27=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Pee Wee Martin",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "28=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Len Brown",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "28=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Pat Kirkwood",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "29=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Clarence Benton",
+  "points": 0,
+  "unknowns": [
+   "CLT:led?"
+  ],
+  "detail": {
+   "CLT": "31=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Jim Rathmann",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "32=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Pepper Cunningham",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "33=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "John Belgard",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "34=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Johnny Rogers",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "36=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Chick DiNatale",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "37=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Tony Genove",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "39=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Jim Delaney",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "40=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ },
+ {
+  "driver": "Walter Minx",
+  "points": 0,
+  "unknowns": [
+   "LAN:led?"
+  ],
+  "detail": {
+   "LAN": "43=0"
+  },
+  "histPos": null,
+  "histPts": "0",
+  "wins": 0
+ }
+]

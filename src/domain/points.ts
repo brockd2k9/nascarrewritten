@@ -39,6 +39,7 @@ export function rulesFromForm(input: FormInput): PointsRules {
     components,
     disqualifiedEarnPoints: input.disqualifiedEarnPoints,
     rounding: input.rounding,
+    zeroFloor: input.zeroFloor,
     tiebreakers: input.tiebreakers,
   });
   if (!parsed.success) {

@@ -76,6 +76,16 @@ export function PointsSystemForm({ action, system }: { action: (p: ActionState, 
           ]}
           defaultValue={rules?.rounding ?? "NONE"}
         />
+        <Select
+          name="zeroFloor"
+          label="Championship points below zero"
+          options={[
+            { value: "NONE", label: "Allowed (no floor)" },
+            { value: "RUNNING", label: "Never below zero — a penalty stops at zero" },
+            { value: "FINAL", label: "Shown as zero — penalties still count against later points" },
+          ]}
+          defaultValue={rules?.zeroFloor ?? "NONE"}
+        />
         <CheckboxGroup
           name="tiebreakers"
           label="Championship tiebreakers (applied in the listed order)"

@@ -104,6 +104,7 @@ export const pointsSystemFormSchema = z.object({
   qualifyingPositions: optText(4000),
   disqualifiedEarnPoints: checkbox(),
   rounding: z.enum(["NONE", "ROUND", "FLOOR"]).default("NONE"),
+  zeroFloor: z.enum(["NONE", "RUNNING", "FINAL"]).default("NONE"),
   tiebreakers: z.array(z.enum(TIEBREAKERS)).default([]),
 });
 
