@@ -1,0 +1,34 @@
+{
+ "name": "B: lap-leader research (CLT, OCC, HAM, HEI complete)",
+ "lead": {
+  "CLT": [
+   [
+    "Bob Flock",
+    "Bill Blair",
+    "Jim Roper",
+    "Glenn Dunaway"
+   ],
+   true
+  ],
+  "OCC": [
+   [
+    "Bob Flock"
+   ],
+   true
+  ],
+  "HAM": [
+   [
+    "Glenn Dunaway",
+    "Jack White"
+   ],
+   true
+  ],
+  "HEI": [
+   [
+    "Lee Petty",
+    "Al Bonnell"
+   ],
+   true
+  ]
+ }
+}

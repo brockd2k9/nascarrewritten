@@ -1,0 +1,139 @@
+{
+ "name": "A+B+C+D+E",
+ "owners": {
+  "DAB|Frank Mundy": "Sam Rice",
+  "DAB|Joe Littlejohn": "Frank Christian",
+  "DAB|Bill Blair": "R. B. McIntosh",
+  "DAB|Frank Christian": "Frank Christian",
+  "DAB|Bill Snowden": "Bill Snowden",
+  "DAB|Jimmy Thompson": "Bruce Thompson",
+  "DAB|Jack Etheridge": "Jack Etheridge",
+  "DAB|Ethel Flock Mobley": "Charles Mobley",
+  "DAB|Herb Thomas": "Herb Thomas",
+  "DAB|Slick Smith": "Buddy Helms",
+  "DAB|Marshall Teague": "Bill Appleton",
+  "DAB|Billy Carden": "David Chester",
+  "DAB|Woodie Wilson": "Woodie Wilson",
+  "DAB|Sara Christian": "Ruby Flock",
+  "DAB|Fonty Flock": "Gene Horne",
+  "DAB|Buckshot Morris": "Frank Christian",
+  "DAB|Buck Baker": "Buzzy Boehmen",
+  "DAB|Curtis Turner": "Curtis Turner",
+  "DAB|Fred Johnson": "Fred Johnson",
+  "DAB|Glenn Dunaway": "Glenn Dunaway",
+  "DAB|Sam Marshall": "Sam Marshall",
+  "DAB|Benny Georgeson": "Benny Georgeson",
+  "HAM|Jack White": "Dailey Moyer",
+  "HAM|Ray Erickson": "Ed Hastings",
+  "HAM|Bill Rexford": "Julian Buesink",
+  "HAM|Jack Russell": "Ken Whitney",
+  "HAM|Glenn Dunaway": "Glenn Dunaway",
+  "MAR|Ray Erickson": "Ed Hastings",
+  "MAR|Bill Blair": "Sam Rice",
+  "MAR|Bill Snowden": "Bill Snowden",
+  "MAR|Glenn Dunaway": "Glenn Dunaway",
+  "MAR|Al Wagoner": "Al Wagoner",
+  "MAR|Curtis Turner": "Frank Christian",
+  "MAR|Archie Smith": "Frank Smith",
+  "MAR|Kenneth Wagner": "Dailey Moyer",
+  "MAR|Fonty Flock": "Ed Lawrence",
+  "MAR|Slick Smith": "Buddy Helms",
+  "MAR|Otis Martin": "Raymond Lewis",
+  "HEI|Bill Rexford": "Julian Buesink",
+  "HEI|Sam Rice": "Sam Rice",
+  "HEI|Sara Christian": "Frank Christian",
+  "HEI|Lloyd Moore": "Julian Buesink",
+  "HEI|Jack Russell": "Ken Whitney",
+  "HEI|Don Rogala": "Don Rogalla",
+  "HEI|Ted Chamberlain": "Ted Chamberlain",
+  "HEI|Ray Erickson": "Ed Hastings",
+  "HEI|Kenneth Wagner": "Dailey Moyer",
+  "HEI|Jack O'Brien": "Rocco Janette",
+  "HEI|Glenn Dunaway": "Glenn Dunaway",
+  "HEI|Al Bonnell": "Don Rogalla"
+ },
+ "nums": {
+  "DAB|Ethel Flock Mobley": "91",
+  "DAB|Herb Thomas": "9",
+  "DAB|Slick Smith": "29",
+  "DAB|Marshall Teague": "6",
+  "DAB|Billy Carden": "8",
+  "DAB|Woodie Wilson": "12",
+  "DAB|Sara Christian": "17",
+  "DAB|Fonty Flock": "47",
+  "DAB|Buckshot Morris": "71",
+  "DAB|Buck Baker": "87",
+  "DAB|Curtis Turner": "41",
+  "DAB|Fred Johnson": "10",
+  "DAB|Glenn Dunaway": "35",
+  "DAB|Sam Marshall": "34",
+  "DAB|Benny Georgeson": "64",
+  "DAB|Louise Smith": "94",
+  "MAR|Kenneth Wagner": "15",
+  "MAR|Fonty Flock": "47",
+  "MAR|Slick Smith": "28",
+  "MAR|Otis Martin": "4",
+  "HEI|Ted Chamberlain": "14",
+  "HEI|Ray Erickson": "5",
+  "HEI|Kenneth Wagner": "15",
+  "HEI|Jack O'Brien": "16",
+  "HEI|Glenn Dunaway": "55",
+  "HEI|Al Bonnell": "19",
+  "HEI|Clarence Burris": "111",
+  "HEI|Joe Merola": "69",
+  "HEI|Nick Garin": "7",
+  "HEI|Curt Foss": "11",
+  "HEI|Jim Carrusso": "17",
+  "HEI|Ralph Zrimsek": "12",
+  "HEI|John Riggi": "10",
+  "HAM|Ted Chamberlain": "93",
+  "HAM|Chuck Mahoney": "77"
+ },
+ "lead": {
+  "CLT": [
+   [
+    "Bob Flock",
+    "Bill Blair",
+    "Jim Roper",
+    "Glenn Dunaway"
+   ],
+   true
+  ],
+  "OCC": [
+   [
+    "Bob Flock"
+   ],
+   true
+  ],
+  "HAM": [
+   [
+    "Glenn Dunaway",
+    "Jack White"
+   ],
+   true
+  ],
+  "HEI": [
+   [
+    "Lee Petty",
+    "Al Bonnell"
+   ],
+   true
+  ],
+  "LAN": [
+   [
+    "Red Byron",
+    "Gober Sosebee",
+    "Bob Flock",
+    "Curtis Turner"
+   ],
+   true
+  ]
+ },
+ "most": {
+  "LAN": "Gober Sosebee"
+ },
+ "pole": {
+  "OCC": null,
+  "HAM": null
+ }
+}

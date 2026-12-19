@@ -6,6 +6,12 @@
  *   npx tsx scripts/canon-1949-points.ts docs/canon/1949/data/results-researched.json > docs/canon/1949/data/points-rewritten.json
  * The pole, lap-leader, most-laps and DQ facts below are the documented
  * ones in docs/canon/1949/README.md (§7–§8, §12).
+ *
+ * Research scenarios (docs/canon/1949/research-final.md): an optional second
+ * argument names a JSON file whose keys override the documented inputs —
+ * `pole`, `most`, `lead` (per race code), `owners` ("RACE|Driver" → owner,
+ * or null to clear) and `nums` ("RACE|Driver" → car number). A scenario is a
+ * what-if for review; it never changes the proposed canon.
  */
 import { readFileSync } from "node:fs";
 import { computeAll } from "@/stats/engine";
@@ -21,7 +27,7 @@ interface Row {
 }
 const data = JSON.parse(readFileSync(process.argv[2]!, "utf8")) as Record<string, Row[]>;
 const ORDER = ["CLT", "DAB", "OCC", "LAN", "HAM", "MAR", "HEI", "NWS"];
-const POLE: Record<string, string> = { CLT: "Bob Flock", DAB: "Gober Sosebee", OCC: "Bob Flock", LAN: "Red Byron", HAM: "Glenn Dunaway", MAR: "Curtis Turner", HEI: "Al Bonnell", NWS: "Kenneth Wagner" };
+const POLE: Record<string, string | null> = { CLT: "Bob Flock", DAB: "Gober Sosebee", OCC: "Bob Flock", LAN: "Red Byron", HAM: "Glenn Dunaway", MAR: "Curtis Turner", HEI: "Al Bonnell", NWS: "Kenneth Wagner" };
 // Documented most-laps leader (null = cannot be established). NWS: from lap counts.
 const MOST: Record<string, string | null> = { CLT: "Bill Blair", DAB: "Gober Sosebee", OCC: "Bob Flock", LAN: null, HAM: "Glenn Dunaway", MAR: "Red Byron", HEI: "Lee Petty", NWS: null };
 const LEAD: Record<string, [string[], boolean]> = {
@@ -35,6 +41,18 @@ const LEAD: Record<string, [string[], boolean]> = {
   NWS: [["Bob Flock", "Bill Blair"], true],
 };
 const DQ = new Set(["CLT|Glenn Dunaway"]);
+interface Scenario {
+  name?: string;
+  pole?: Record<string, string | null>;
+  most?: Record<string, string | null>;
+  lead?: Record<string, [string[], boolean]>;
+  owners?: Record<string, string | null>;
+  nums?: Record<string, string | null>;
+}
+const scenario: Scenario = process.argv[3] ? (JSON.parse(readFileSync(process.argv[3], "utf8")) as Scenario) : {};
+Object.assign(POLE, scenario.pole ?? {});
+Object.assign(MOST, scenario.most ?? {});
+Object.assign(LEAD, scenario.lead ?? {});
 const ownerName = (o: string | null) => {
   if (!o) return null;
   const m = o.match(/\(([^)]+)\)\s*$/);
@@ -52,16 +70,18 @@ ORDER.forEach((code, i) => {
     scheduledLaps: ledCounts ? 200 : null, actualLaps: ledCounts ? 200 : null, scheduledDistanceMiles: null, actualDistanceMiles: null,
     cautions: null, cautionLaps: null, leadChanges: null, leaders: null, marginLaps: null, marginSeconds: null, averageSpeedMph: null,
     weatherOutcome: null, weatherDelayCount: null, weatherDelayMinutes: null, delays: [], cautionDetails: [], redFlagDetails: [], leadSegments: [],
-    poleEntryId: id(POLE[code]!), poleNotAwarded: false, poleMethod: "QUALIFYING",
+    poleEntryId: POLE[code] ? id(POLE[code]!) : null, poleNotAwarded: false, poleMethod: "QUALIFYING",
     mostLapsLedEntryId: MOST[code] ? id(MOST[code]!) : null, lapLeadersComplete: LEAD[code]![1],
     fastestLap: null, dataStatus: {},
   });
   for (const r of rows) {
     const d = String(r.driver).replace("Dunnaway", "Dunaway");
     const dq = DQ.has(`${code}|${d}`);
-    const owner = ownerName(r.owner);
+    const key = `${code}|${d}`;
+    const owner = scenario.owners && key in scenario.owners ? scenario.owners[key]! : ownerName(r.owner);
+    const num = scenario.nums && key in scenario.nums ? scenario.nums[key]! : (r.num ?? null);
     entries.push({
-      id: id(d), raceId: code, driverId: d, teamId: owner, carNumber: r.num ?? null, manufacturerId: null,
+      id: id(d), raceId: code, driverId: d, teamId: owner, carNumber: num, manufacturerId: null,
       outcome: (dq ? "DISQUALIFIED" : "UNKNOWN") as Outcome,
       qualifyingPosition: null, qualifyingSpeedMph: null, startPosition: null, finishPosition: r.pos,
       lapsCompleted: null, lapsLed: ledCounts ? Number(r.led ?? 0) : null,
@@ -75,6 +95,7 @@ const fin = (c: "DRIVER" | "OWNER") => o.standings.filter((s) => s.championship 
 const unownedPts = o.entryStats.filter((e) => !e.teamId || !e.carNumber).reduce((s, e) => s + (e.driverPoints ?? 0), 0);
 const unowned = o.entryStats.filter((e) => (!e.teamId || !e.carNumber) && (e.driverPoints ?? 0) > 0).map((e) => ({ entry: e.entryId, num: e.carNumber, pts: e.driverPoints }));
 console.log(JSON.stringify({
+  scenario: scenario.name ?? "documented inputs (proposed canon)",
   note: "Calculated by scripts/canon-1949-points.ts with NASCAR_REWRITTEN_POINTS (S1–S10). Not archive data.",
   inputs: { pole: POLE, mostLapsLed: MOST, lapLeaders: LEAD, disqualified: [...DQ] },
   drivers: fin("DRIVER").map((s) => ({ pos: s.position, who: s.subjectKey, pts: s.points, max: s.maxPoints, wins: s.wins, poles: s.poles, starts: s.starts, tied: s.tied, tb: s.tiebreak })),

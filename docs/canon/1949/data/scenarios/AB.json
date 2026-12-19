@@ -1,0 +1,37 @@
+{
+ "name": "A+B",
+ "owners": {
+  "DAB|Joe Littlejohn": "Frank Christian"
+ },
+ "lead": {
+  "CLT": [
+   [
+    "Bob Flock",
+    "Bill Blair",
+    "Jim Roper",
+    "Glenn Dunaway"
+   ],
+   true
+  ],
+  "OCC": [
+   [
+    "Bob Flock"
+   ],
+   true
+  ],
+  "HAM": [
+   [
+    "Glenn Dunaway",
+    "Jack White"
+   ],
+   true
+  ],
+  "HEI": [
+   [
+    "Lee Petty",
+    "Al Bonnell"
+   ],
+   true
+  ]
+ }
+}

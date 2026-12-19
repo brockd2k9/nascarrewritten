@@ -1,0 +1,17 @@
+{
+ "name": "C: Langhorne lap-by-lap breakdown (Sosebee most laps)",
+ "lead": {
+  "LAN": [
+   [
+    "Red Byron",
+    "Gober Sosebee",
+    "Bob Flock",
+    "Curtis Turner"
+   ],
+   true
+  ]
+ },
+ "most": {
+  "LAN": "Gober Sosebee"
+ }
+}

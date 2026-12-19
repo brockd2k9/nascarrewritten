@@ -18,7 +18,8 @@ package replaces the earlier proposal (`../1949.md`, now a pointer here).
 
 | File | Contents |
 |---|---|
-| this README | items 1–14 of your list |
+| [`research-final.md`](research-final.md) | **final research (Dec 19, 2026): findings on the owners' title, lap leaders, poles and all conflicts, with decisions Q1–Q7 for approval** |
+| this README | items 1–14 of your list (the proposed canon; unchanged by the final research until you decide Q1–Q7) |
 | [`drivers.md`](drivers.md) | **all 113 drivers** who started a 1949 race, generated from the research files |
 | [`results.md`](results.md) | **every finishing position in all eight races**, with the source of each cell |
 | [`points.md`](points.md) | the full standings under the NASCAR Rewritten system, race by race |
