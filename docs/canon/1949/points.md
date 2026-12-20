@@ -2,6 +2,8 @@
 
 Calculated by the archive's statistics engine (the same code that will score the season once it is entered), run in memory over the researched results (`results.md`, `data/results-researched.json`). Nothing was written to the archive.
 
+**Approved with the 1949 canon, December 20, 2026; not yet entered in the archive.** A race-by-race audit of the title contenders, with finishing points and bonuses in separate columns, is in `scoring-audit.md`.
+
 **Inputs as decided December 20, 2026 (Q1–Q7, `research-final.md` §16):** Littlejohn's Daytona #7 is Frank Christian's (Q1). Langhorne's most-laps leader is not established and its lap leaders are incomplete (Q2). Lap leaders are complete for Charlotte, Daytona, Occoneechee, Hamburg, Martinsville and North Wilkesboro; Heidelberg stays incomplete and Al Bonnell receives no lap-leader bonus (Q3). **No pole bonus at Occoneechee or Hamburg**: no qualifying pole is recorded there (Q5). Owners and numbers from the race tables are included (Q6).
 
 **Rules (scoring decisions S1–S10, approved December 19, 2026; see `../scoring-decisions.md`):** 100-90-80-70-60-50-40-30-20-10 for 1st–10th, 0 below. +5 for an officially recorded pole won by qualifying. +1 to every driver documented as leading a lap, even without a lap count. +1 more for the most laps led, only where that can be established. A disqualified car scores nothing. Never below zero. Ties: wins, then best-finish countback, then poles; a tie that survives all three below 1st is shared (**T**).

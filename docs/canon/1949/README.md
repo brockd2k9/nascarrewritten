@@ -1,6 +1,6 @@
 # 1949 — Final Approval Package
 
-**Status: for final review. D1, C-2 and scoring decisions S1–S10 approved (Dec 19, 2026). Research decisions Q1–Q7 approved (Dec 20, 2026) and applied here. The season is not yet approved or locked, and nothing has been entered in the archive.** This
+**Status: 1949 canon and championship outcomes APPROVED by the administrator, December 20, 2026** (D1, C-2 and S1–S10 on Dec 19; Q1–Q7 and the final canon on Dec 20). **Not entered in the production archive and not locked:** entering, publishing and locking each need separate authorization. Remaining unknowns and conflicts stay labelled as below; approval does not resolve them. This
 package replaces the earlier proposal (`../1949.md`, now a pointer here).
 
 **Labels used throughout.**
@@ -12,8 +12,9 @@ package replaces the earlier proposal (`../1949.md`, now a pointer here).
   - **No fact here has been checked against a primary source** (an original
     NASCAR record or a 1949 newspaper). So nothing is marked *verified* in
     the admin's research register yet.
-- **[P] Proposed canon.** My recommendation, or a value you approved
-  through Q1–Q7, awaiting final season approval.
+- **[P] Approved canon value.** Proposed by research and approved with
+  the season on Dec 20, 2026. It is still a secondary-source value: [P]
+  does not mean verified against a primary source.
 - **[U] Unknown.** Not found. It stays unknown unless a source is supplied.
 - **[C] Conflict.** Sources disagree; listed in §12.
 
@@ -22,10 +23,11 @@ package replaces the earlier proposal (`../1949.md`, now a pointer here).
 | File | Contents |
 |---|---|
 | [`research-final.md`](research-final.md) | the final research: sources, findings and confidence for each question, and the record of your decisions Q1–Q7 (§16) |
-| this README | **the final proposed 1949 canon**, items 1–14 of your list, with Q1–Q7 applied |
+| this README | **the approved 1949 canon**, items 1–14 of your list, with Q1–Q7 applied |
 | [`drivers.md`](drivers.md) | **all 113 drivers** who started a 1949 race, generated from the research files |
 | [`results.md`](results.md) | **every finishing position in all eight races**, with the source of each cell |
 | [`points.md`](points.md) | the full standings under the NASCAR Rewritten system, race by race |
+| [`scoring-audit.md`](scoring-audit.md) | **race-by-race scoring audit** for the title contenders (finishing points separated from pole and lap-leading bonuses), and which races have complete lap-leader records |
 | [`../scoring-decisions.md`](../scoring-decisions.md) | your points rules and the 10 scoring decisions still open |
 
 ---
@@ -41,7 +43,7 @@ package replaces the earlier proposal (`../1949.md`, now a pointer here).
 | Make, owner | complete or nearly for Charlotte, Daytona, Martinsville, North Wilkesboro; most of Heidelberg; part of Hamburg | most entries at Occoneechee and Langhorne [U] |
 | Laps completed, status | North Wilkesboro, Martinsville and Heidelberg complete; Daytona top 5; Charlotte partly | Occoneechee, Langhorne, most of Hamburg [U] |
 | Starting grid | Martinsville complete; Charlotte 12 cars; Daytona 6; North Wilkesboro 2; one car elsewhere | almost all of races 3–5 and 7 [U] |
-| Lap leaders | **complete for six races**; Langhorne and Heidelberg incomplete (Q2, Q3) | Langhorne most laps led [U] |
+| Lap leaders | **complete for six races**: Charlotte, Daytona, Occoneechee, Hamburg, Martinsville, North Wilkesboro. **Incomplete: Langhorne and Heidelberg** (Q2, Q3; `scoring-audit.md` §1) | Langhorne other leaders and most laps led; Heidelberg's other 4 laps [U] |
 | Prize money | Daytona 1st–20th; North Wilkesboro per car; winners elsewhere | the rest [U] |
 | Crew chiefs | Red Vogt (Parks) | almost all [U] |
 
@@ -262,7 +264,8 @@ the researched results. Nothing was entered in the archive.
   bonus at Occoneechee or Hamburg**: no qualifying pole is recorded there,
   and starting first does not establish one.
 - **Led a lap (S10, Q3):** +1 for every documented leader. Six races have
-  complete leader lists. **Langhorne** (Bob Flock, Turner documented) and
+  complete leader lists: Charlotte, Daytona, Occoneechee, Hamburg,
+  Martinsville and North Wilkesboro (`scoring-audit.md` §1). **Langhorne** (Bob Flock, Turner documented) and
   **Heidelberg** (Petty documented; Al Bonnell's 4 laps disputed, so no
   +1) are incomplete: their other starters show a *possible* +1 only.
 - **Most laps led (S10, Q2):** seven races. **Langhorne: nobody**, because
@@ -302,7 +305,9 @@ the researched results. Nothing was entered in the archive.
 | 21T | Mike Eagan | 70 | 70 | 0 | 0 | 23 |
 | 23 | Jack Russell | 70 | 73 | 0 | 0 | 22 |
 
-All 113 drivers, race by race: [`points.md`](points.md).
+All 113 drivers, race by race: [`points.md`](points.md). Race-by-race audit
+of the top three, with finishing points and each bonus in separate
+columns: [`scoring-audit.md`](scoring-audit.md).
 
 **Champion: Red Byron, 368. Certain:** Petty's possible maximum (344) is
 below Byron's confirmed total.
@@ -630,6 +635,11 @@ owner + car number scored separately. With Q1 and Q5 decided
 ## 14. Possible consequences for 1950 and beyond
 
 These are **questions to decide when 1950 is planned. None is an event.**
+
+Approving 1949 does **not** change 1950 or any later season. The approved
+1949 facts and the open questions in §11–§12 are carried into 1950
+planning as **inputs**. Any change they suggest for 1950 will be proposed
+for your review there, not applied automatically.
 - **Scoring:** a points system that rewards wins and leading more than
   1949's purse-based one. Does this change how owners pick drivers, or how
   drivers race? *(Affects every later season.)*

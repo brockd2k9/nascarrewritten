@@ -1,8 +1,8 @@
 # 1949 — Final Research and Approval Package
 
-**Status: decisions Q1–Q7 made (Dec 20, 2026) and applied; see §16.
-Nothing has been entered in the archive. The season is not approved or
-locked.** Scoring rules S1–S10, D1 and C-2 are approved and unchanged.
+**Status: decisions Q1–Q7 made and the 1949 canon and championship
+outcomes approved (Dec 20, 2026); see §16. Nothing has been entered in the
+archive, and the season is not locked.** Scoring rules S1–S10, D1 and C-2 are approved and unchanged.
 
 This document is the research record as presented for decision. Sections
 0–15 are kept as written, so they still describe Q1–Q7 as open and show
@@ -716,4 +716,19 @@ by race in [`points.md`](points.md).
 - No title tie, so no tiebreak decides a title.
 - These match the outcome you expected (Byron 368; Parks #22 368;
   Christian #7 364).
+
+### 16.4 Season approval (December 20, 2026)
+
+- **Approved:** the 1949 proposed canon and championship outcomes — Red
+  Byron drivers' champion (368), Raymond Parks #22 owners' champion (368),
+  Frank Christian #7 owners' runner-up (364). Q1–Q7 stay as implemented.
+- **Added on approval:** [`scoring-audit.md`](scoring-audit.md) — the
+  race-by-race scoring for the title contenders and the list of races
+  with complete and incomplete lap-leader records.
+- **Not changed by approval:** open conflicts and unknowns keep their
+  labels (README §11–§12). Nothing in later seasons is changed; 1949 facts
+  and open questions go into 1950 planning as inputs, and changes are
+  proposed there for review.
+- **Not yet authorized:** entering or publishing the records in the
+  production archive, and locking the season.
 

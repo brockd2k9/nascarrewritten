@@ -9,7 +9,7 @@ public site.
 |---|---|
 | [Universe rules](#universe-rules) | Established by the administrator, 19 Dec 2026 |
 | [1948 — the founding year](1948.md) | Recommendation awaiting approval |
-| [1949 — pilot season approval package](1949/README.md) | Awaiting historical research and approval: registries, results with sources, standings under the approved Rewritten points |
+| [1949 — pilot season approval package](1949/README.md) | **Canon and championships approved Dec 20, 2026** (Byron 368; Parks #22 368). Not yet entered in the archive or locked. Scoring audit: [`1949/scoring-audit.md`](1949/scoring-audit.md) |
 | [Points: settled rules and scoring decisions](scoring-decisions.md) | S1–S10 approved Dec 19, 2026, and implemented |
 
 ## Universe rules
