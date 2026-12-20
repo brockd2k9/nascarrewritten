@@ -1,12 +1,13 @@
 {
+ "scenario": "documented inputs (proposed canon)",
  "note": "Calculated by scripts/canon-1949-points.ts with NASCAR_REWRITTEN_POINTS (S1–S10). Not archive data.",
  "inputs": {
   "pole": {
    "CLT": "Bob Flock",
    "DAB": "Gober Sosebee",
-   "OCC": "Bob Flock",
+   "OCC": null,
    "LAN": "Red Byron",
-   "HAM": "Glenn Dunaway",
+   "HAM": null,
    "MAR": "Curtis Turner",
    "HEI": "Al Bonnell",
    "NWS": "Kenneth Wagner"
@@ -29,7 +30,7 @@
      "Jim Roper",
      "Glenn Dunaway"
     ],
-    false
+    true
    ],
    "DAB": [
     [
@@ -42,7 +43,7 @@
     [
      "Bob Flock"
     ],
-    false
+    true
    ],
    "LAN": [
     [
@@ -56,7 +57,7 @@
      "Glenn Dunaway",
      "Jack White"
     ],
-    false
+    true
    ],
    "MAR": [
     [
@@ -89,7 +90,7 @@
    "pos": 1,
    "who": "Red Byron",
    "pts": 368,
-   "max": 372,
+   "max": 370,
    "wins": 2,
    "poles": 1,
    "starts": 6,
@@ -100,7 +101,7 @@
    "pos": 2,
    "who": "Lee Petty",
    "pts": 342,
-   "max": 346,
+   "max": 344,
    "wins": 1,
    "poles": 0,
    "starts": 6,
@@ -110,10 +111,10 @@
   {
    "pos": 3,
    "who": "Bob Flock",
-   "pts": 305,
-   "max": 306,
+   "pts": 300,
+   "max": 301,
    "wins": 2,
-   "poles": 2,
+   "poles": 1,
    "starts": 6,
    "tied": false,
    "tb": null
@@ -122,7 +123,7 @@
    "pos": 4,
    "who": "Bill Blair",
    "pts": 244,
-   "max": 247,
+   "max": 246,
    "wins": 0,
    "poles": 0,
    "starts": 6,
@@ -133,7 +134,7 @@
    "pos": 5,
    "who": "Fonty Flock",
    "pts": 241,
-   "max": 245,
+   "max": 243,
    "wins": 0,
    "poles": 0,
    "starts": 6,
@@ -144,7 +145,7 @@
    "pos": 6,
    "who": "Ray Erickson",
    "pts": 210,
-   "max": 212,
+   "max": 211,
    "wins": 0,
    "poles": 0,
    "starts": 4,
@@ -155,7 +156,7 @@
    "pos": 7,
    "who": "Tim Flock",
    "pts": 190,
-   "max": 194,
+   "max": 192,
    "wins": 0,
    "poles": 0,
    "starts": 5,
@@ -166,7 +167,7 @@
    "pos": 8,
    "who": "Curtis Turner",
    "pts": 167,
-   "max": 170,
+   "max": 168,
    "wins": 1,
    "poles": 1,
    "starts": 6,
@@ -177,7 +178,7 @@
    "pos": 9,
    "who": "Frank Mundy",
    "pts": 150,
-   "max": 153,
+   "max": 152,
    "wins": 0,
    "poles": 0,
    "starts": 4,
@@ -188,7 +189,7 @@
    "pos": 10,
    "who": "Bill Snowden",
    "pts": 150,
-   "max": 152,
+   "max": 150,
    "wins": 0,
    "poles": 0,
    "starts": 4,
@@ -198,10 +199,10 @@
   {
    "pos": 11,
    "who": "Glenn Dunaway",
-   "pts": 147,
-   "max": 149,
+   "pts": 142,
+   "max": 143,
    "wins": 0,
-   "poles": 1,
+   "poles": 0,
    "starts": 6,
    "tied": false,
    "tb": null
@@ -210,7 +211,7 @@
    "pos": 12,
    "who": "Bill Rexford",
    "pts": 140,
-   "max": 144,
+   "max": 143,
    "wins": 0,
    "poles": 0,
    "starts": 3,
@@ -232,7 +233,7 @@
    "pos": 13,
    "who": "Sam Rice",
    "pts": 140,
-   "max": 142,
+   "max": 141,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -243,7 +244,7 @@
    "pos": 15,
    "who": "Gober Sosebee",
    "pts": 127,
-   "max": 130,
+   "max": 129,
    "wins": 0,
    "poles": 1,
    "starts": 3,
@@ -254,7 +255,7 @@
    "pos": 16,
    "who": "Sara Christian",
    "pts": 110,
-   "max": 115,
+   "max": 113,
    "wins": 0,
    "poles": 0,
    "starts": 6,
@@ -265,7 +266,7 @@
    "pos": 17,
    "who": "Jim Roper",
    "pts": 101,
-   "max": 102,
+   "max": 101,
    "wins": 1,
    "poles": 0,
    "starts": 2,
@@ -298,7 +299,7 @@
    "pos": 20,
    "who": "Billy Rafter",
    "pts": 80,
-   "max": 81,
+   "max": 80,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -320,7 +321,7 @@
    "pos": 21,
    "who": "Mike Eagan",
    "pts": 70,
-   "max": 71,
+   "max": 70,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -331,7 +332,7 @@
    "pos": 23,
    "who": "Jack Russell",
    "pts": 70,
-   "max": 74,
+   "max": 73,
    "wins": 0,
    "poles": 0,
    "starts": 3,
@@ -342,7 +343,7 @@
    "pos": 24,
    "who": "Herb Thomas",
    "pts": 60,
-   "max": 62,
+   "max": 60,
    "wins": 0,
    "poles": 0,
    "starts": 4,
@@ -353,7 +354,7 @@
    "pos": 25,
    "who": "Archie Smith",
    "pts": 60,
-   "max": 61,
+   "max": 60,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -375,7 +376,7 @@
    "pos": 26,
    "who": "Frankie Schneider",
    "pts": 50,
-   "max": 51,
+   "max": 50,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -408,7 +409,7 @@
    "pos": 30,
    "who": "Sterling Long",
    "pts": 40,
-   "max": 42,
+   "max": 40,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -430,7 +431,7 @@
    "pos": 32,
    "who": "Slick Smith",
    "pts": 30,
-   "max": 31,
+   "max": 30,
    "wins": 0,
    "poles": 0,
    "starts": 4,
@@ -441,7 +442,7 @@
    "pos": 33,
    "who": "Otis Martin",
    "pts": 30,
-   "max": 32,
+   "max": 30,
    "wins": 0,
    "poles": 0,
    "starts": 4,
@@ -474,7 +475,7 @@
    "pos": 34,
    "who": "Charles Muscatell",
    "pts": 30,
-   "max": 31,
+   "max": 30,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -496,7 +497,7 @@
    "pos": 38,
    "who": "Jimmy Thompson",
    "pts": 30,
-   "max": 31,
+   "max": 30,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -529,7 +530,7 @@
    "pos": 41,
    "who": "Buddy Helms",
    "pts": 10,
-   "max": 11,
+   "max": 10,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -551,7 +552,7 @@
    "pos": 41,
    "who": "Ellis Pearce",
    "pts": 10,
-   "max": 11,
+   "max": 10,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -595,7 +596,7 @@
    "pos": 47,
    "who": "Bob Apperson",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -606,7 +607,7 @@
    "pos": 47,
    "who": "Ted Chamberlain",
    "pts": 0,
-   "max": 2,
+   "max": 1,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -617,7 +618,7 @@
    "pos": 49,
    "who": "Bobby Greene",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -628,7 +629,7 @@
    "pos": 50,
    "who": "Buck Baker",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -683,7 +684,7 @@
    "pos": 54,
    "who": "J. D. Edwards",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -705,7 +706,7 @@
    "pos": 54,
    "who": "Sam Rider",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -727,7 +728,7 @@
    "pos": 58,
    "who": "Frank Matthews",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -738,7 +739,7 @@
    "pos": 58,
    "who": "Jack Smith",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -749,7 +750,7 @@
    "pos": 61,
    "who": "Frank Smith",
    "pts": 0,
-   "max": 2,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -760,7 +761,7 @@
    "pos": 62,
    "who": "Bob Cameron",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -815,7 +816,7 @@
    "pos": 66,
    "who": "Bob Appleton",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -837,7 +838,7 @@
    "pos": 66,
    "who": "John Barker",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -848,7 +849,7 @@
    "pos": 70,
    "who": "Louise Smith",
    "pts": 0,
-   "max": 3,
+   "max": 2,
    "wins": 0,
    "poles": 0,
    "starts": 3,
@@ -859,7 +860,7 @@
    "pos": 71,
    "who": "Jimmie Lewallen",
    "pts": 0,
-   "max": 4,
+   "max": 2,
    "wins": 0,
    "poles": 0,
    "starts": 3,
@@ -870,7 +871,7 @@
    "pos": 72,
    "who": "Bill Harrison",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -881,7 +882,7 @@
    "pos": 72,
    "who": "Chuck Mahoney",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -903,7 +904,7 @@
    "pos": 75,
    "who": "B. E. Renfro",
    "pts": 0,
-   "max": 2,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -958,7 +959,7 @@
    "pos": 79,
    "who": "Garland Smith",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -980,7 +981,7 @@
    "pos": 79,
    "who": "Skimp Hersey",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -991,7 +992,7 @@
    "pos": 83,
    "who": "Jim Carrusso",
    "pts": 0,
-   "max": 2,
+   "max": 1,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -1002,7 +1003,7 @@
    "pos": 84,
    "who": "Bob Smith",
    "pts": 0,
-   "max": 2,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -1090,7 +1091,7 @@
    "pos": 92,
    "who": "Jim Paschal",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -1112,7 +1113,7 @@
    "pos": 94,
    "who": "Felix Wilkes",
    "pts": 0,
-   "max": 4,
+   "max": 2,
    "wins": 0,
    "poles": 0,
    "starts": 3,
@@ -1145,7 +1146,7 @@
    "pos": 97,
    "who": "Fred Johnson",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 2,
@@ -1167,7 +1168,7 @@
    "pos": 99,
    "who": "George Mantooth",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -1211,7 +1212,7 @@
    "pos": 102,
    "who": "Pee Wee Martin",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -1233,7 +1234,7 @@
    "pos": 105,
    "who": "Clarence Benton",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "poles": 0,
    "starts": 1,
@@ -1334,7 +1335,7 @@
    "pos": 1,
    "who": "Raymond Parks#22",
    "pts": 368,
-   "max": 372,
+   "max": 370,
    "wins": 2,
    "starts": 6,
    "tied": false,
@@ -1342,39 +1343,39 @@
   },
   {
    "pos": 2,
-   "who": "Petty Enterprises#42",
-   "pts": 342,
-   "max": 345,
-   "wins": 1,
+   "who": "Frank Christian#7",
+   "pts": 364,
+   "max": 365,
+   "wins": 2,
    "starts": 5,
    "tied": false,
    "tb": null
   },
   {
    "pos": 3,
-   "who": "Frank Christian#7",
-   "pts": 299,
-   "max": 300,
-   "wins": 2,
-   "starts": 4,
-   "tied": false,
-   "tb": null
-  },
-  {
-   "pos": 4,
-   "who": "Buddy Elliott#90",
-   "pts": 190,
-   "max": 194,
-   "wins": 0,
+   "who": "Petty Enterprises#42",
+   "pts": 342,
+   "max": 344,
+   "wins": 1,
    "starts": 5,
    "tied": false,
    "tb": null
   },
   {
+   "pos": 4,
+   "who": "Ed Hastings#5",
+   "pts": 210,
+   "max": 211,
+   "wins": 0,
+   "starts": 4,
+   "tied": false,
+   "tb": null
+  },
+  {
    "pos": 5,
-   "who": "Leon Chester#50",
-   "pts": 127,
-   "max": 130,
+   "who": "Sam Rice#2",
+   "pts": 200,
+   "max": 201,
    "wins": 0,
    "starts": 3,
    "tied": false,
@@ -1382,17 +1383,27 @@
   },
   {
    "pos": 6,
-   "who": "Hubert Westmoreland#41",
-   "pts": 101,
-   "max": 102,
-   "wins": 1,
-   "starts": 1,
-   "tied": true,
-   "tb": "Tied after all tiebreakers"
+   "who": "Buddy Elliott#90",
+   "pts": 190,
+   "max": 192,
+   "wins": 0,
+   "starts": 5,
+   "tied": false,
+   "tb": null
   },
   {
-   "pos": 6,
-   "who": "R. B. McIntosh#34",
+   "pos": 7,
+   "who": "Leon Chester#50",
+   "pts": 127,
+   "max": 129,
+   "wins": 0,
+   "starts": 3,
+   "tied": false,
+   "tb": null
+  },
+  {
+   "pos": 8,
+   "who": "Dailey Moyer#25",
    "pts": 101,
    "max": 101,
    "wins": 1,
@@ -1402,66 +1413,156 @@
   },
   {
    "pos": 8,
+   "who": "Hubert Westmoreland#41",
+   "pts": 101,
+   "max": 102,
+   "wins": 1,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 8,
+   "who": "R. B. McIntosh#34",
+   "pts": 101,
+   "max": 101,
+   "wins": 1,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 11,
    "who": "Grady Cole / Bruce Griffin#47",
    "pts": 90,
-   "max": 91,
+   "max": 90,
    "wins": 0,
    "starts": 1,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 12,
+   "who": "Bill Snowden#16",
+   "pts": 90,
+   "max": 90,
+   "wins": 0,
+   "starts": 3,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 13,
+   "who": "Ed Lawrence#47",
+   "pts": 81,
+   "max": 81,
+   "wins": 0,
+   "starts": 2,
    "tied": false,
    "tb": null
   },
   {
-   "pos": 9,
-   "who": "Ed Lawrence#47",
+   "pos": 14,
+   "who": "Julian Buesink#4",
+   "pts": 80,
+   "max": 81,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 14,
+   "who": "Sam Rice#5",
    "pts": 80,
    "max": 80,
    "wins": 0,
    "starts": 1,
-   "tied": false,
-   "tb": null
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 10,
+   "pos": 16,
    "who": "Clyde Minter#19",
    "pts": 70,
    "max": 70,
    "wins": 0,
    "starts": 1,
-   "tied": true,
-   "tb": "Tied after all tiebreakers"
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 10,
-   "who": "Sam Rice#2",
+   "pos": 17,
+   "who": "Ken Whitney#43",
    "pts": 70,
    "max": 71,
-   "wins": 0,
-   "starts": 1,
-   "tied": true,
-   "tb": "Tied after all tiebreakers"
-  },
-  {
-   "pos": 12,
-   "who": "Herb Thomas#92",
-   "pts": 60,
-   "max": 60,
-   "wins": 0,
-   "starts": 1,
-   "tied": false,
-   "tb": null
-  },
-  {
-   "pos": 13,
-   "who": "Frank Smith#37",
-   "pts": 50,
-   "max": 52,
    "wins": 0,
    "starts": 2,
    "tied": false,
    "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 14,
+   "pos": 18,
+   "who": "R. B. McIntosh#44",
+   "pts": 62,
+   "max": 62,
+   "wins": 0,
+   "starts": 2,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 19,
+   "who": "Glenn Dunaway#55",
+   "pts": 62,
+   "max": 63,
+   "wins": 0,
+   "starts": 3,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 20,
+   "who": "Frank Christian#1",
+   "pts": 60,
+   "max": 61,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 20,
+   "who": "Herb Thomas#92",
+   "pts": 60,
+   "max": 60,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 20,
+   "who": "Julian Buesink#59",
+   "pts": 60,
+   "max": 60,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 23,
+   "who": "Frank Smith#37",
+   "pts": 50,
+   "max": 50,
+   "wins": 0,
+   "starts": 2,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 24,
    "who": "Raymond Parks#14",
    "pts": 50,
    "max": 50,
@@ -1471,27 +1572,57 @@
    "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 15,
-   "who": "Ed Hastings#5",
+   "pos": 25,
+   "who": "Frank Christian#37",
+   "pts": 50,
+   "max": 50,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 25,
+   "who": "Julian Buesink#21",
+   "pts": 50,
+   "max": 51,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 27,
+   "who": "Frank Christian#41",
+   "pts": 46,
+   "max": 46,
+   "wins": 0,
+   "starts": 2,
+   "tied": false,
+   "tb": null
+  },
+  {
+   "pos": 28,
+   "who": "Sterling Long#31",
    "pts": 40,
    "max": 40,
    "wins": 0,
    "starts": 1,
-   "tied": true,
-   "tb": "Tied after all tiebreakers"
+   "tied": false,
+   "tb": null
   },
   {
-   "pos": 15,
-   "who": "Sterling Long#31",
-   "pts": 40,
-   "max": 41,
+   "pos": 29,
+   "who": "Al Wagoner#3",
+   "pts": 30,
+   "max": 30,
    "wins": 0,
    "starts": 1,
    "tied": true,
    "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 17,
+   "pos": 29,
    "who": "Robert Dixon#9",
    "pts": 30,
    "max": 30,
@@ -1501,37 +1632,37 @@
    "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 17,
+   "pos": 29,
    "who": "Slick Smith#28",
    "pts": 30,
-   "max": 31,
+   "max": 30,
    "wins": 0,
    "starts": 1,
    "tied": true,
    "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 19,
+   "pos": 32,
+   "who": "Bruce Thompson#36",
+   "pts": 30,
+   "max": 30,
+   "wins": 0,
+   "starts": 2,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 33,
    "who": "Curtis Turner#41",
-   "pts": 20,
-   "max": 21,
-   "wins": 0,
-   "starts": 1,
-   "tied": true,
-   "tb": "Tied after all tiebreakers"
-  },
-  {
-   "pos": 19,
-   "who": "Frank Christian#41",
    "pts": 20,
    "max": 20,
    "wins": 0,
-   "starts": 1,
-   "tied": true,
-   "tb": "Tied after all tiebreakers"
+   "starts": 2,
+   "tied": false,
+   "tb": null
   },
   {
-   "pos": 21,
+   "pos": 34,
    "who": "Sam Rice#44",
    "pts": 12,
    "max": 12,
@@ -1541,17 +1672,37 @@
    "tb": null
   },
   {
-   "pos": 22,
-   "who": "Bruce Thompson#36",
+   "pos": 35,
+   "who": "Don Rogalla#20",
    "pts": 10,
    "max": 11,
    "wins": 0,
    "starts": 1,
-   "tied": false,
-   "tb": null
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 23,
+   "pos": 35,
+   "who": "Frank Smith#36",
+   "pts": 10,
+   "max": 10,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 35,
+   "who": "Jack Etheridge#15",
+   "pts": 10,
+   "max": 10,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 38,
    "who": "Davis Brothers#7",
    "pts": 6,
    "max": 6,
@@ -1561,27 +1712,27 @@
    "tb": null
   },
   {
-   "pos": 24,
+   "pos": 39,
    "who": "Dailey Moyer#15",
    "pts": 5,
-   "max": 5,
+   "max": 6,
+   "wins": 0,
+   "starts": 3,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 40,
+   "who": "Don Rogalla#19",
+   "pts": 5,
+   "max": 6,
    "wins": 0,
    "starts": 1,
    "tied": false,
-   "tb": null
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 25,
-   "who": "R. B. McIntosh#44",
-   "pts": 2,
-   "max": 2,
-   "wins": 0,
-   "starts": 1,
-   "tied": false,
-   "tb": null
-  },
-  {
-   "pos": 26,
+   "pos": 41,
    "who": "Bob Apperson#11",
    "pts": 0,
    "max": 0,
@@ -1591,38 +1742,8 @@
    "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 26,
-   "who": "Penny Mullis#87",
-   "pts": 0,
-   "max": 1,
-   "wins": 0,
-   "starts": 1,
-   "tied": true,
-   "tb": "Tied after all tiebreakers"
-  },
-  {
-   "pos": 28,
-   "who": "Frank Christian#71",
-   "pts": 0,
-   "max": 1,
-   "wins": 0,
-   "starts": 2,
-   "tied": false,
-   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
-  },
-  {
-   "pos": 29,
-   "who": "Bishop Brothers#52",
-   "pts": 0,
-   "max": 1,
-   "wins": 0,
-   "starts": 1,
-   "tied": true,
-   "tb": "Tied after all tiebreakers"
-  },
-  {
-   "pos": 29,
-   "who": "Buddy Helms#28",
+   "pos": 41,
+   "who": "Charles Mobley#91",
    "pts": 0,
    "max": 0,
    "wins": 0,
@@ -1631,17 +1752,127 @@
    "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 31,
-   "who": "Jimmie Lewallen#0",
+   "pos": 41,
+   "who": "Penny Mullis#87",
    "pts": 0,
-   "max": 1,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 41,
+   "who": "Ted Chamberlain#93",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 45,
+   "who": "Frank Christian#71",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 3,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 46,
+   "who": "Herb Thomas#9",
+   "pts": 0,
+   "max": 0,
    "wins": 0,
    "starts": 1,
    "tied": false,
    "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 32,
+   "pos": 47,
+   "who": "Buddy Helms#28",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 2,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 48,
+   "who": "Bishop Brothers#52",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 48,
+   "who": "Buddy Helms#29",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 48,
+   "who": "Ted Chamberlain#14",
+   "pts": 0,
+   "max": 1,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 51,
+   "who": "Bill Appleton#6",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 52,
+   "who": "Raymond Lewis#4",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 2,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 53,
+   "who": "David Chester#8",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 54,
+   "who": "Jimmie Lewallen#0",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 55,
    "who": "Bobby Greene#21",
    "pts": 0,
    "max": 0,
@@ -1651,8 +1882,18 @@
    "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 32,
+   "pos": 55,
    "who": "Glimer Goode#38",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 55,
+   "who": "Rocco Janette#16",
    "pts": 0,
    "max": 1,
    "wins": 0,
@@ -1661,17 +1902,47 @@
    "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 34,
+   "pos": 55,
+   "who": "Woodie Wilson#12",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 59,
+   "who": "Ruby Flock#17",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 59,
    "who": "Skimp Hersey#11",
    "pts": 0,
-   "max": 1,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 61,
+   "who": "Gene Horne#47",
+   "pts": 0,
+   "max": 0,
    "wins": 0,
    "starts": 1,
    "tied": false,
    "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 35,
+   "pos": 62,
    "who": "LaBelle Motors#8",
    "pts": 0,
    "max": 0,
@@ -1681,18 +1952,78 @@
    "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 35,
-   "who": "Pee Wee Martin#19",
+   "pos": 62,
+   "who": "Louise Smith#94",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "starts": 1,
    "tied": true,
    "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 37,
-   "who": "Raymond Lewis#4",
+   "pos": 62,
+   "who": "Pee Wee Martin#19",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 65,
+   "who": "Buzzy Boehmen#87",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 65,
+   "who": "Jim Paschal#60",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 67,
+   "who": "B. E. Renfro#1",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 67,
+   "who": "Sam Marshall#34",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 69,
+   "who": "Fred Johnson#10",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 2,
+   "tied": false,
+   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+  },
+  {
+   "pos": 70,
+   "who": "George Mantooth#88",
    "pts": 0,
    "max": 0,
    "wins": 0,
@@ -1701,107 +2032,77 @@
    "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 38,
-   "who": "Bill Snowden#16",
+   "pos": 71,
+   "who": "Benny Georgeson#64",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "starts": 1,
-   "tied": false,
-   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 39,
-   "who": "Jim Paschal#60",
-   "pts": 0,
-   "max": 1,
-   "wins": 0,
-   "starts": 1,
-   "tied": false,
-   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
-  },
-  {
-   "pos": 40,
-   "who": "B. E. Renfro#1",
-   "pts": 0,
-   "max": 1,
-   "wins": 0,
-   "starts": 1,
-   "tied": false,
-   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
-  },
-  {
-   "pos": 41,
-   "who": "Fred Johnson#10",
-   "pts": 0,
-   "max": 1,
-   "wins": 0,
-   "starts": 1,
-   "tied": false,
-   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
-  },
-  {
-   "pos": 42,
-   "who": "George Mantooth#88",
-   "pts": 0,
-   "max": 1,
-   "wins": 0,
-   "starts": 1,
-   "tied": false,
-   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
-  },
-  {
-   "pos": 43,
+   "pos": 71,
    "who": "Felix Wilkes#5",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "starts": 1,
-   "tied": false,
-   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 44,
+   "pos": 73,
+   "who": "Glenn Dunaway#35",
+   "pts": 0,
+   "max": 0,
+   "wins": 0,
+   "starts": 1,
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
+  },
+  {
+   "pos": 73,
    "who": "Pee Wee Martin#9",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "starts": 1,
-   "tied": false,
-   "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
+   "tied": true,
+   "tb": "Tied after all tiebreakers"
   },
   {
-   "pos": 45,
+   "pos": 75,
    "who": "Herb Thomas#93",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "starts": 1,
    "tied": false,
    "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 46,
+   "pos": 76,
    "who": "Sam Rice#4",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "starts": 1,
    "tied": false,
    "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 47,
+   "pos": 77,
    "who": "Clarence Benton#29",
    "pts": 0,
-   "max": 1,
+   "max": 0,
    "wins": 0,
    "starts": 1,
    "tied": false,
    "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   },
   {
-   "pos": 48,
+   "pos": 78,
    "who": "Hubert Westmoreland#25",
    "pts": 0,
    "max": 0,
@@ -1811,43 +2112,8 @@
    "tb": "Tie on points broken by: Best finishes countback (most 2nds, 3rds…)"
   }
  ],
- "unownedPts": 2250,
+ "unownedPts": 1000,
  "unowned": [
-  {
-   "entry": "DAB:Frank Mundy",
-   "num": "5",
-   "pts": 80
-  },
-  {
-   "entry": "DAB:Joe Littlejohn",
-   "num": "7",
-   "pts": 70
-  },
-  {
-   "entry": "DAB:Bill Blair",
-   "num": "44",
-   "pts": 60
-  },
-  {
-   "entry": "DAB:Frank Christian",
-   "num": "37",
-   "pts": 50
-  },
-  {
-   "entry": "DAB:Bill Snowden",
-   "num": "16",
-   "pts": 40
-  },
-  {
-   "entry": "DAB:Jimmy Thompson",
-   "num": "36",
-   "pts": 20
-  },
-  {
-   "entry": "DAB:Jack Etheridge",
-   "num": "15",
-   "pts": 10
-  },
   {
    "entry": "OCC:Glenn Dunaway",
    "num": "55",
@@ -1909,16 +2175,6 @@
    "pts": 10
   },
   {
-   "entry": "HAM:Jack White",
-   "num": "25",
-   "pts": 101
-  },
-  {
-   "entry": "HAM:Ray Erickson",
-   "num": "5",
-   "pts": 90
-  },
-  {
    "entry": "HAM:Billy Rafter",
    "num": null,
    "pts": 80
@@ -1929,19 +2185,9 @@
    "pts": 70
   },
   {
-   "entry": "HAM:Bill Rexford",
-   "num": "59",
-   "pts": 60
-  },
-  {
    "entry": "HAM:Frankie Schneider",
    "num": null,
    "pts": 50
-  },
-  {
-   "entry": "HAM:Jack Russell",
-   "num": "43",
-   "pts": 40
   },
   {
    "entry": "HAM:Charles Muscatell",
@@ -1949,19 +2195,9 @@
    "pts": 30
   },
   {
-   "entry": "HAM:Glenn Dunaway",
-   "num": "55",
-   "pts": 27
-  },
-  {
    "entry": "HAM:Ellis Pearce",
    "num": null,
    "pts": 10
-  },
-  {
-   "entry": "MAR:Ray Erickson",
-   "num": "5",
-   "pts": 80
   },
   {
    "entry": "MAR:Clyde Minter",
@@ -1969,64 +2205,9 @@
    "pts": 70
   },
   {
-   "entry": "MAR:Bill Blair",
-   "num": "2",
-   "pts": 60
-  },
-  {
-   "entry": "MAR:Bill Snowden",
-   "num": "16",
-   "pts": 50
-  },
-  {
-   "entry": "MAR:Glenn Dunaway",
-   "num": "55",
-   "pts": 40
-  },
-  {
-   "entry": "MAR:Al Wagoner",
-   "num": "3",
-   "pts": 30
-  },
-  {
-   "entry": "MAR:Curtis Turner",
-   "num": "41",
-   "pts": 26
-  },
-  {
-   "entry": "MAR:Archie Smith",
-   "num": "36",
-   "pts": 10
-  },
-  {
-   "entry": "MAR:Fonty Flock",
-   "num": null,
-   "pts": 1
-  },
-  {
    "entry": "HEI:Dick Linder",
    "num": "8",
    "pts": 90
-  },
-  {
-   "entry": "HEI:Bill Rexford",
-   "num": "4",
-   "pts": 80
-  },
-  {
-   "entry": "HEI:Sam Rice",
-   "num": "2",
-   "pts": 70
-  },
-  {
-   "entry": "HEI:Sara Christian",
-   "num": "1",
-   "pts": 60
-  },
-  {
-   "entry": "HEI:Lloyd Moore",
-   "num": "21",
-   "pts": 50
   },
   {
    "entry": "HEI:John Wright",
@@ -2034,24 +2215,9 @@
    "pts": 40
   },
   {
-   "entry": "HEI:Jack Russell",
-   "num": "43",
-   "pts": 30
-  },
-  {
    "entry": "HEI:Skip Lewis",
    "num": "23",
    "pts": 20
-  },
-  {
-   "entry": "HEI:Don Rogala",
-   "num": "20",
-   "pts": 10
-  },
-  {
-   "entry": "HEI:Al Bonnell",
-   "num": null,
-   "pts": 5
   }
  ],
  "entries": [
@@ -2063,52 +2229,52 @@
   {
    "id": "CLT:Fonty Flock",
    "pts": 90,
-   "max": 91
+   "max": 90
   },
   {
    "id": "CLT:Red Byron",
    "pts": 80,
-   "max": 81
+   "max": 80
   },
   {
    "id": "CLT:Sam Rice",
    "pts": 70,
-   "max": 71
+   "max": 70
   },
   {
    "id": "CLT:Tim Flock",
    "pts": 60,
-   "max": 61
+   "max": 60
   },
   {
    "id": "CLT:Archie Smith",
    "pts": 50,
-   "max": 51
+   "max": 50
   },
   {
    "id": "CLT:Sterling Long",
    "pts": 40,
-   "max": 41
+   "max": 40
   },
   {
    "id": "CLT:Slick Smith",
    "pts": 30,
-   "max": 31
+   "max": 30
   },
   {
    "id": "CLT:Curtis Turner",
    "pts": 20,
-   "max": 21
+   "max": 20
   },
   {
    "id": "CLT:Jimmy Thompson",
    "pts": 10,
-   "max": 11
+   "max": 10
   },
   {
    "id": "CLT:Buck Baker",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Bill Blair",
@@ -2118,97 +2284,97 @@
   {
    "id": "CLT:Jack Smith",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Sara Christian",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:John Barker",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Jimmie Lewallen",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Lee Petty",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Skimp Hersey",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Bob Smith",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Otis Martin",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Frank Smith",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Bill Snowden",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Jim Paschal",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:B. E. Renfro",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Fred Johnson",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:George Mantooth",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Felix Wilkes",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Pee Wee Martin",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Herb Thomas",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Frank Mundy",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Clarence Benton",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "CLT:Bob Flock",
@@ -2362,143 +2528,143 @@
   },
   {
    "id": "OCC:Bob Flock",
-   "pts": 107,
-   "max": 107
+   "pts": 102,
+   "max": 102
   },
   {
    "id": "OCC:Gober Sosebee",
    "pts": 90,
-   "max": 91
+   "max": 90
   },
   {
    "id": "OCC:Glenn Dunaway",
    "pts": 80,
-   "max": 81
+   "max": 80
   },
   {
    "id": "OCC:Fonty Flock",
    "pts": 70,
-   "max": 71
+   "max": 70
   },
   {
    "id": "OCC:Bill Snowden",
    "pts": 60,
-   "max": 61
+   "max": 60
   },
   {
    "id": "OCC:Bill Blair",
    "pts": 50,
-   "max": 51
+   "max": 50
   },
   {
    "id": "OCC:Tim Flock",
    "pts": 40,
-   "max": 41
+   "max": 40
   },
   {
    "id": "OCC:Otis Martin",
    "pts": 30,
-   "max": 31
+   "max": 30
   },
   {
    "id": "OCC:Lee Petty",
    "pts": 20,
-   "max": 21
+   "max": 20
   },
   {
    "id": "OCC:Buddy Helms",
    "pts": 10,
-   "max": 11
+   "max": 10
   },
   {
    "id": "OCC:Bobby Greene",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:J. D. Edwards",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Bob Apperson",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Frank Smith",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Jim Roper",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Bill Harrison",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:B. E. Renfro",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Garland Smith",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Jim Carrusso",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Curtis Turner",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Bob Smith",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Red Byron",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Sara Christian",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Felix Wilkes",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Jimmie Lewallen",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Herb Thomas",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Louise Smith",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "OCC:Sterling Long",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "LAN:Curtis Turner",
@@ -2733,77 +2899,77 @@
   {
    "id": "HAM:Ray Erickson",
    "pts": 90,
-   "max": 91
+   "max": 90
   },
   {
    "id": "HAM:Billy Rafter",
    "pts": 80,
-   "max": 81
+   "max": 80
   },
   {
    "id": "HAM:Mike Eagan",
    "pts": 70,
-   "max": 71
+   "max": 70
   },
   {
    "id": "HAM:Bill Rexford",
    "pts": 60,
-   "max": 61
+   "max": 60
   },
   {
    "id": "HAM:Frankie Schneider",
    "pts": 50,
-   "max": 51
+   "max": 50
   },
   {
    "id": "HAM:Jack Russell",
    "pts": 40,
-   "max": 41
+   "max": 40
   },
   {
    "id": "HAM:Charles Muscatell",
    "pts": 30,
-   "max": 31
+   "max": 30
   },
   {
    "id": "HAM:Glenn Dunaway",
-   "pts": 27,
-   "max": 27
+   "pts": 22,
+   "max": 22
   },
   {
    "id": "HAM:Ellis Pearce",
    "pts": 10,
-   "max": 11
+   "max": 10
   },
   {
    "id": "HAM:Ted Chamberlain",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "HAM:Sam Rider",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "HAM:Frank Matthews",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "HAM:Bob Cameron",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "HAM:Bob Appleton",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "HAM:Chuck Mahoney",
    "pts": 0,
-   "max": 1
+   "max": 0
   },
   {
    "id": "MAR:Red Byron",
@@ -3115,8 +3281,7 @@
    ],
    "lapsLedGaps": [
     "Race laps unknown",
-    "Lead changes unknown",
-    "29 starters not documented as leading or not leading a lap"
+    "Lead changes unknown"
    ]
   },
   {
@@ -3129,11 +3294,12 @@
   },
   {
    "race": "OCC",
-   "issues": [],
+   "issues": [
+    "warning:POLE_NOT_RECORDED"
+   ],
    "lapsLedGaps": [
     "Race laps unknown",
-    "Lead changes unknown",
-    "27 starters not documented as leading or not leading a lap"
+    "Lead changes unknown"
    ]
   },
   {
@@ -3150,11 +3316,12 @@
   },
   {
    "race": "HAM",
-   "issues": [],
+   "issues": [
+    "warning:POLE_NOT_RECORDED"
+   ],
    "lapsLedGaps": [
     "Race laps unknown",
-    "Lead changes unknown",
-    "14 starters not documented as leading or not leading a lap"
+    "Lead changes unknown"
    ]
   },
   {

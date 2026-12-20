@@ -1,10 +1,14 @@
 # 1949 — Final Research and Approval Package
 
-**Status: for your review. Nothing has been entered in the archive. The
-season is not approved or locked.** Scoring rules S1–S10, D1 and C-2 are
-approved and unchanged. The proposed canon in [`README.md`](README.md) is
-also unchanged. Each research finding that would change it is listed here
-as a **decision for you**, with what it would change.
+**Status: decisions Q1–Q7 made (Dec 20, 2026) and applied; see §16.
+Nothing has been entered in the archive. The season is not approved or
+locked.** Scoring rules S1–S10, D1 and C-2 are approved and unchanged.
+
+This document is the research record as presented for decision. Sections
+0–15 are kept as written, so they still describe Q1–Q7 as open and show
+standings under every option. **§16 records what was decided and the
+resulting standings.** The proposed canon in [`README.md`](README.md) now
+reflects those decisions.
 
 **Labels**
 
@@ -427,6 +431,9 @@ All figures were calculated by the archive's engine with S1–S10, in memory
 scenario inputs and outputs in [`data/scenarios/`](data/scenarios/)).
 "Max" is the possible maximum while bonuses stay undocumented (S10).
 
+> These scenario standings predate the decisions. The decided standings
+> are in §16.3 and README §9.
+
 ### 9.1 Drivers
 
 Columns:
@@ -665,3 +672,48 @@ After your decisions, I will:
 3. present the season for approval.
 
 **I will not enter anything in the archive until you approve.**
+
+---
+
+## 16. Decision record (December 20, 2026)
+
+### 16.1 Decisions
+
+| # | Decision | Applied as |
+|---|---|---|
+| **Q1** | **(a) approved.** Joe Littlejohn's Daytona #7 '49 Oldsmobile is Frank Christian's car. | Owner Frank Christian, sources ENC, D, BLOG. Its 70 points go to Christian #7 |
+| **Q2** | **(a) approved.** The Langhorne most-laps leader stays unknown. | No most-laps bonus at Langhorne. The documented leaders (Bob Flock, Turner) keep their +1; the rest show a possible +1 only |
+| **Q3** | **Partly approved.** Charlotte, Occoneechee and Hamburg lap leaders are complete. Heidelberg stays incomplete because Al Bonnell's 4 laps conflict (§5 #26). | Complete: Charlotte (Bob Flock, Blair, Roper, Dunaway DQ'd), Occoneechee (Bob Flock), Hamburg (Dunaway, White). Heidelberg: only Petty is documented; **Bonnell gets no +1** until resolved |
+| **Q4** | **Approved for the conflicts marked resolved:** #2, #4, #9, #14, #16, #17, #19, #20, #23. | Narrowed, open and conflicting findings stay labelled as such and are not promoted to fact |
+| **Q5** | **(b) approved.** Neither the Occoneechee nor the Hamburg pole is recorded as a qualifying pole. S4 needs a documented pole won in qualifying, and starting first does not establish one. | No pole bonus for Bob Flock (Occoneechee) or Glenn Dunaway (Hamburg). Their start in 1st is a grid position only |
+| **Q6** | **Approved with conditions.** Add the researched owners, numbers, makes and other race-table data. | 240 empty fields filled, each tagged with its source; database values labelled **D** (secondary). Where the database disagrees with an earlier source, the earlier value is kept and the conflict listed. Unknown owners stay unknown. No crew chief or other relationship is added |
+| **Q7** | **Approved.** The refined storylines (10.3, 10.6, 10.9) and "Christian's team". | Parks vs. Christian stays an **organizational** rivalry. No personal conflict or motive is written |
+
+### 16.2 Engine inputs that changed
+
+| Input | Before | After |
+|---|---|---|
+| Littlejohn's Daytona #7 owner | unknown | Frank Christian (Q1) |
+| Occoneechee pole | Bob Flock | none recorded (Q5) |
+| Hamburg pole | Glenn Dunaway | none recorded (Q5) |
+| Charlotte, Occoneechee, Hamburg lap leaders | incomplete | complete (Q3) |
+| Heidelberg lap leaders | incomplete | incomplete (Q3): Petty only |
+| Langhorne | incomplete; most laps unknown | unchanged (Q2) |
+| Owners and numbers | Wikipedia only | plus database values, labelled (Q6) |
+
+### 16.3 Resulting championships
+
+Calculated by `scripts/canon-1949-points.ts` with the archive's engine;
+output in [`data/points-rewritten.json`](data/points-rewritten.json), race
+by race in [`points.md`](points.md).
+
+| | Champion | Points | Runner-up | Certain? |
+|---|---|---|---|---|
+| Drivers | **Red Byron** | **368** (max 370) | Lee Petty 342 (max 344) | yes |
+| Owners | **Raymond Parks #22** | **368** (max 370) | Frank Christian #7 364 (max 365) | yes |
+
+- Neither title can change while the open bonuses stay open.
+- No title tie, so no tiebreak decides a title.
+- These match the outcome you expected (Byron 368; Parks #22 368;
+  Christian #7 364).
+

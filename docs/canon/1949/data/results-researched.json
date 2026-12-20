@@ -16,9 +16,11 @@
     "make": "W-race-article",
     "laps": "W-race-article",
     "status": "W-race-article",
-    "grid": "W-race-article"
+    "grid": "W-race-article",
+    "ledLaps": "RR-breakdown"
    },
-   "grid": "12"
+   "grid": "12",
+   "ledLaps": 47
   },
   {
    "pos": 2,
@@ -212,9 +214,11 @@
     "make": "W-race-article",
     "laps": "W-race-article",
     "status": "W-race-article",
-    "grid": "W-race-article"
+    "grid": "W-race-article",
+    "ledLaps": "RR-breakdown"
    },
-   "grid": "8"
+   "grid": "8",
+   "ledLaps": 145
   },
   {
    "pos": 13,
@@ -552,9 +556,11 @@
     "make": "W-race-article",
     "laps": "W-race-article",
     "status": "W-race-article",
-    "grid": "W-race-article"
+    "grid": "W-race-article",
+    "ledLaps": "RR-breakdown"
    },
-   "grid": "1"
+   "grid": "1",
+   "ledLaps": 5
   },
   {
    "pos": 33,
@@ -584,16 +590,26 @@
    "num": "22",
    "owner": "Raymond Parks",
    "make": "Oldsmobile",
-   "laps": null,
-   "status": null,
+   "laps": "40",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
     "team": "W-teams-table",
     "num": "W-top10",
     "make": "W-narrative",
-    "owner": "W-narrative"
-   }
+    "owner": "W-narrative",
+    "grid": "DA",
+    "laps": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "ENC,BLOG",
+    "ledLaps": "DA"
+   },
+   "grid": "2",
+   "model": "'49 Oldsmobile",
+   "prize": 2000,
+   "ledLaps": 6
   },
   {
    "pos": 2,
@@ -601,84 +617,132 @@
    "num": "90",
    "owner": "Buddy Elliott",
    "make": "Oldsmobile",
-   "laps": null,
-   "status": null,
+   "laps": "40",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
     "team": "W-teams-table",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "laps": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "ENC,BLOG"
+   },
+   "model": "'49 Oldsmobile",
+   "prize": 1000
   },
   {
    "pos": 3,
    "driver": "Frank Mundy",
    "num": "5",
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "owner": "Rice Racing (Sam Rice)",
+   "make": "Oldsmobile",
+   "laps": "40",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "ENC,BLOG"
+   },
+   "model": "'49 Oldsmobile",
+   "prize": 500
   },
   {
    "pos": 4,
    "driver": "Joe Littlejohn",
    "num": "7",
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "owner": "Frank Christian",
+   "make": "Oldsmobile",
+   "laps": "40",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "ENC,DA,BLOG",
+    "grid": "DA",
+    "laps": "ENC,DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "ENC,BLOG"
+   },
+   "grid": "4",
+   "model": "'49 Oldsmobile",
+   "prize": 300
   },
   {
    "pos": 5,
    "driver": "Bill Blair",
    "num": "44",
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "owner": "R. B. McIntosh",
+   "make": "Lincoln",
+   "laps": "40",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "grid": "5",
+   "model": "'49 Lincoln",
+   "prize": 200
   },
   {
    "pos": 6,
    "driver": "Frank Christian",
    "num": "37",
-   "owner": null,
-   "make": null,
+   "owner": "Frank Christian",
+   "make": "Oldsmobile",
    "laps": null,
-   "status": null,
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'49 Oldsmobile",
+   "prize": 175
   },
   {
    "pos": 7,
    "driver": "Bill Snowden",
    "num": "16",
-   "owner": null,
-   "make": null,
+   "owner": "Snowden Racing (Bill Snowden)",
+   "make": "Mercury",
    "laps": null,
-   "status": null,
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'49 Mercury",
+   "prize": 150
   },
   {
    "pos": 8,
@@ -687,107 +751,169 @@
    "owner": "Leon Chester",
    "make": "Oldsmobile",
    "laps": null,
-   "status": null,
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
     "team": "W-teams-table",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "grid": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "BLOG",
+    "ledLaps": "DA"
+   },
+   "grid": "1",
+   "model": "'49 Oldsmobile",
+   "prize": 125,
+   "ledLaps": 34
   },
   {
    "pos": 9,
    "driver": "Jimmy Thompson",
    "num": "36",
-   "owner": null,
-   "make": null,
+   "owner": "Bruce Thompson",
+   "make": "Chrysler",
    "laps": null,
-   "status": null,
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'47 Chrysler",
+   "prize": 100
   },
   {
    "pos": 10,
    "driver": "Jack Etheridge",
    "num": "15",
-   "owner": null,
-   "make": null,
+   "owner": "Jack Etheridge",
+   "make": "Mercury",
    "laps": null,
-   "status": null,
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'49 Mercury",
+   "prize": 75
   },
   {
    "pos": 11,
    "driver": "Ethel Flock Mobley",
-   "num": null,
-   "owner": null,
+   "num": "91",
+   "owner": "Charles Mobley",
    "make": "Cadillac",
+   "laps": null,
+   "status": "Running",
+   "led": null,
+   "src": {
+    "pos": "W-standings",
+    "make": "W-narrative",
+    "num": "DA",
+    "owner": "DA",
+    "status": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'48 Cadillac",
+   "prize": 50
+  },
+  {
+   "pos": 12,
+   "driver": "Herb Thomas",
+   "num": "9",
+   "owner": "Herb Thomas",
+   "make": "Ford",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "make": "W-narrative"
-   }
-  },
-  {
-   "pos": 12,
-   "driver": "Herb Thomas",
-   "num": null,
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
-   "led": null,
-   "src": {
-    "pos": "W-standings"
-   }
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'49 Ford",
+   "prize": 50
   },
   {
    "pos": 13,
    "driver": "Slick Smith",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "29",
+   "owner": "Buddy Helms",
+   "make": "Buick",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'48 Buick",
+   "prize": 50
   },
   {
    "pos": 14,
    "driver": "Marshall Teague",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "6",
+   "owner": "Bill Appleton",
+   "make": "Hudson",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "grid": "6",
+   "model": "'49 Hudson",
+   "prize": 50
   },
   {
    "pos": 15,
    "driver": "Billy Carden",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "8",
+   "owner": "David Chester",
+   "make": "Ford",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "grid": "3",
+   "model": "'47 Ford",
+   "prize": 50
   },
   {
    "pos": 16,
@@ -799,74 +925,107 @@
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "prize": "BLOG"
+   },
+   "prize": 25
   },
   {
    "pos": 17,
    "driver": "Woodie Wilson",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "12",
+   "owner": "Woodie Wilson",
+   "make": "Mercury",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'49 Mercury",
+   "prize": 25
   },
   {
    "pos": 18,
    "driver": "Sara Christian",
-   "num": null,
-   "owner": null,
+   "num": "17",
+   "owner": "Ruby Flock",
    "make": "Ford",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "make": "W-narrative"
-   }
+    "make": "W-narrative",
+    "num": "DA",
+    "owner": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'49 Ford",
+   "prize": 25
   },
   {
    "pos": 19,
    "driver": "Fonty Flock",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "47",
+   "owner": "Gene Horne",
+   "make": "Hudson",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG",
+    "prize": "BLOG"
+   },
+   "model": "'49 Hudson",
+   "prize": 25
   },
   {
    "pos": 20,
    "driver": "Louise Smith",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "94",
+   "owner": "Louise Smith",
+   "make": "Ford",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG"
+   },
+   "model": "'47 Ford"
   },
   {
    "pos": 21,
    "driver": "Buckshot Morris",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "71",
+   "owner": "Frank Christian",
+   "make": "Ford",
    "laps": null,
-   "status": null,
+   "status": "Accident",
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "status": "DA",
+    "model": "BLOG"
+   },
+   "model": "'47 Ford"
   },
   {
    "pos": 22,
@@ -875,90 +1034,123 @@
    "owner": "Raymond Parks",
    "make": "Ford",
    "laps": null,
-   "status": null,
+   "status": "Shocks",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "team": "W-teams-table"
-   }
+    "team": "W-teams-table",
+    "status": "DA",
+    "model": "BLOG"
+   },
+   "model": "'48 Ford"
   },
   {
    "pos": 23,
    "driver": "Buck Baker",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "87",
+   "owner": "Buzzy Boehmen",
+   "make": "Kaiser",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG"
+   },
+   "model": "'47 Kaiser"
   },
   {
    "pos": 24,
    "driver": "Sam Marshall",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "34",
+   "owner": "Sam Marshall",
+   "make": "Hudson",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG"
+   },
+   "model": "'49 Hudson"
   },
   {
    "pos": 25,
    "driver": "Curtis Turner",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "41",
+   "owner": "Curtis Turner",
+   "make": "Buick",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG"
+   },
+   "model": "'48 Buick"
   },
   {
    "pos": 26,
    "driver": "Fred Johnson",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "10",
+   "owner": "Fred Johnson",
+   "make": "Ford",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG"
+   },
+   "model": "'47 Ford"
   },
   {
    "pos": 27,
    "driver": "Benny Georgeson",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "64",
+   "owner": "Benny Georgeson",
+   "make": "Buick",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG"
+   },
+   "model": "'49 Buick"
   },
   {
    "pos": 28,
    "driver": "Glenn Dunaway",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "35",
+   "owner": "Glenn Dunaway",
+   "make": "Lincoln",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "model": "BLOG"
+   },
+   "model": "'49 Lincoln"
   }
  ],
  "OCC": [
@@ -976,8 +1168,10 @@
     "team": "W-teams-table",
     "num": "W-top10",
     "make": "W-narrative",
-    "owner": "W-narrative"
-   }
+    "owner": "W-narrative",
+    "ledLaps": "RR-breakdown"
+   },
+   "ledLaps": 200
   },
   {
    "pos": 2,
@@ -1960,29 +2154,38 @@
    "pos": 1,
    "driver": "Jack White",
    "num": "25",
-   "owner": null,
+   "owner": "Dailey Moyer",
    "make": "Lincoln",
-   "laps": null,
-   "status": null,
+   "laps": "200",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
     "num": "W-top10",
-    "make": "W-narrative"
-   }
+    "make": "W-narrative",
+    "owner": "DA",
+    "laps": "DA",
+    "status": "DA",
+    "ledLaps": "RR-breakdown"
+   },
+   "ledLaps": 66
   },
   {
    "pos": 2,
    "driver": "Ray Erickson",
    "num": "5",
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "owner": "Ed Hastings",
+   "make": "Mercury",
+   "laps": "200",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA",
+    "status": "DA"
    }
   },
   {
@@ -1990,12 +2193,14 @@
    "driver": "Billy Rafter",
    "num": null,
    "owner": null,
-   "make": null,
+   "make": "Ford",
    "laps": null,
-   "status": null,
+   "status": "Running",
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "make": "DA",
+    "status": "DA"
    }
   },
   {
@@ -2003,53 +2208,62 @@
    "driver": "Mike Eagan",
    "num": null,
    "owner": null,
-   "make": null,
+   "make": "Mercury",
    "laps": null,
-   "status": null,
+   "status": "Running",
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "make": "DA",
+    "status": "DA"
    }
   },
   {
    "pos": 5,
    "driver": "Bill Rexford",
    "num": "59",
-   "owner": null,
-   "make": null,
+   "owner": "Julian Buesink",
+   "make": "Ford",
    "laps": null,
-   "status": null,
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "status": "DA"
    }
   },
   {
    "pos": 6,
    "driver": "Frankie Schneider",
    "num": null,
-   "owner": null,
-   "make": null,
+   "owner": "Frankie Schneider",
+   "make": "Ford",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "make": "DA",
+    "owner": "DA"
    }
   },
   {
    "pos": 7,
    "driver": "Jack Russell",
    "num": "43",
-   "owner": null,
-   "make": null,
+   "owner": "Ken Whitney",
+   "make": "Ford",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA"
    }
   },
   {
@@ -2057,19 +2271,20 @@
    "driver": "Charles Muscatell",
    "num": null,
    "owner": null,
-   "make": null,
+   "make": "Ford",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "make": "DA"
    }
   },
   {
    "pos": 9,
    "driver": "Glenn Dunaway",
    "num": "55",
-   "owner": null,
+   "owner": "Glenn Dunaway",
    "make": "Oldsmobile",
    "laps": "134",
    "status": "Lost a wheel",
@@ -2079,8 +2294,11 @@
     "num": "W-top10",
     "make": "W-narrative",
     "laps": "W-narrative",
-    "status": "W-narrative"
-   }
+    "status": "W-narrative",
+    "owner": "DA",
+    "ledLaps": "RR-breakdown"
+   },
+   "ledLaps": 134
   },
   {
    "pos": 10,
@@ -2098,14 +2316,17 @@
   {
    "pos": 11,
    "driver": "Ted Chamberlain",
-   "num": null,
-   "owner": null,
-   "make": null,
+   "num": "93",
+   "owner": "Ted Chamberlain",
+   "make": "Plymouth",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA"
    }
   },
   {
@@ -2163,14 +2384,16 @@
   {
    "pos": 16,
    "driver": "Chuck Mahoney",
-   "num": null,
+   "num": "77",
    "owner": null,
-   "make": null,
+   "make": "Mercury",
    "laps": null,
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA"
    }
   }
  ],
@@ -2181,15 +2404,21 @@
    "num": "22",
    "owner": "Raymond Parks",
    "make": "Oldsmobile",
-   "laps": null,
-   "status": null,
+   "laps": "200",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
     "team": "W-teams-table",
     "num": "W-top10",
-    "make": "W-narrative"
-   }
+    "make": "W-narrative",
+    "grid": "DA",
+    "laps": "DA",
+    "status": "DA",
+    "ledLaps": "DA"
+   },
+   "grid": "3",
+   "ledLaps": 97
   },
   {
    "pos": 2,
@@ -2197,170 +2426,236 @@
    "num": "42",
    "owner": "Petty Enterprises",
    "make": "Plymouth",
-   "laps": null,
-   "status": null,
+   "laps": "197",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
     "team": "W-teams-table",
     "num": "W-top10",
-    "make": "W-narrative"
-   }
+    "make": "W-narrative",
+    "grid": "DA",
+    "laps": "DA",
+    "status": "DA"
+   },
+   "grid": "8"
   },
   {
    "pos": 3,
    "driver": "Ray Erickson",
    "num": "5",
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "owner": "Ed Hastings",
+   "make": "Mercury",
+   "laps": "197",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA",
+    "status": "DA"
+   },
+   "grid": "5"
   },
   {
    "pos": 4,
    "driver": "Clyde Minter",
    "num": "19",
    "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "make": "Ford",
+   "laps": "187",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "grid": "DA",
+    "laps": "DA",
+    "status": "DA"
+   },
+   "grid": "7"
   },
   {
    "pos": 5,
    "driver": "Bill Blair",
    "num": "2",
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "owner": "Rice Racing (Sam Rice)",
+   "make": "Chevrolet",
+   "laps": "186",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA",
+    "status": "DA"
+   },
+   "grid": "11"
   },
   {
    "pos": 6,
    "driver": "Bill Snowden",
    "num": "16",
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "owner": "Snowden Racing (Bill Snowden)",
+   "make": "Ford",
+   "laps": "182",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA"
+   },
+   "grid": "12"
   },
   {
    "pos": 7,
    "driver": "Glenn Dunaway",
    "num": "55",
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "owner": "Glenn Dunaway",
+   "make": "Oldsmobile",
+   "laps": "178",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA"
+   },
+   "grid": "6"
   },
   {
    "pos": 8,
    "driver": "Al Wagoner",
    "num": "3",
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "owner": "Al Wagoner",
+   "make": "Chevrolet",
+   "laps": "178",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA"
+   },
+   "grid": "13"
   },
   {
    "pos": 9,
    "driver": "Curtis Turner",
    "num": "41",
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "owner": "Frank Christian",
+   "make": "Oldsmobile",
+   "laps": "171",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA",
+    "ledLaps": "DA"
+   },
+   "grid": "1",
+   "ledLaps": 18
   },
   {
    "pos": 10,
    "driver": "Archie Smith",
    "num": "36",
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "owner": "Frank Smith",
+   "make": "Chrysler",
+   "laps": "161",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
-   }
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA"
+   },
+   "grid": "15"
   },
   {
    "pos": 11,
    "driver": "Kenneth Wagner",
-   "num": null,
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "num": "15",
+   "owner": "Dailey Moyer",
+   "make": "Lincoln",
+   "laps": "129",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA"
+   },
+   "grid": "10"
   },
   {
    "pos": 12,
    "driver": "Fonty Flock",
-   "num": null,
-   "owner": null,
+   "num": "47",
+   "owner": "Ed Lawrence",
    "make": "Buick",
-   "laps": null,
+   "laps": "103",
    "status": "Lost right-front wheel, crash",
    "led": null,
    "src": {
     "pos": "W-standings",
     "make": "W-narrative",
-    "status": "W-narrative"
-   }
+    "status": "W-narrative",
+    "num": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA",
+    "ledLaps": "DA"
+   },
+   "grid": "4",
+   "ledLaps": 85
   },
   {
    "pos": 13,
    "driver": "Slick Smith",
-   "num": null,
-   "owner": null,
+   "num": "28",
+   "owner": "Buddy Helms",
    "make": "Hudson",
-   "laps": null,
+   "laps": "103",
    "status": "Crash (hit by Fonty Flock)",
    "led": null,
    "src": {
     "pos": "W-standings",
     "make": "W-narrative",
-    "status": "W-narrative"
-   }
+    "status": "W-narrative",
+    "num": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA"
+   },
+   "grid": "14"
   },
   {
    "pos": 14,
@@ -2368,26 +2663,35 @@
    "num": "7",
    "owner": "Frank Christian",
    "make": "Oldsmobile",
-   "laps": null,
+   "laps": "90",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "team": "W-teams-table"
-   }
+    "team": "W-teams-table",
+    "grid": "DA",
+    "laps": "DA"
+   },
+   "grid": "2"
   },
   {
    "pos": 15,
    "driver": "Otis Martin",
-   "num": null,
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "num": "4",
+   "owner": "Raymond Lewis",
+   "make": "Buick",
+   "laps": "16",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
-   }
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA"
+   },
+   "grid": "9"
   }
  ],
  "HEI": [
@@ -2397,16 +2701,20 @@
    "num": "42",
    "owner": "Petty Enterprises",
    "make": "Plymouth",
-   "laps": null,
-   "status": null,
+   "laps": "200",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
     "team": "W-teams-table",
     "num": "W-top10",
     "make": "W-narrative",
-    "owner": "W-narrative"
-   }
+    "owner": "W-narrative",
+    "laps": "DA",
+    "status": "DA",
+    "ledLaps": "DA"
+   },
+   "ledLaps": 196
   },
   {
    "pos": 2,
@@ -2414,69 +2722,86 @@
    "num": "8",
    "owner": null,
    "make": "Kaiser",
-   "laps": null,
-   "status": null,
+   "laps": "195",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
     "num": "W-top10",
-    "make": "W-narrative"
+    "make": "W-narrative",
+    "laps": "DA",
+    "status": "DA"
    }
   },
   {
    "pos": 3,
    "driver": "Bill Rexford",
    "num": "4",
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "owner": "Julian Buesink",
+   "make": "Ford",
+   "laps": "193",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA",
+    "status": "DA"
    }
   },
   {
    "pos": 4,
    "driver": "Sam Rice",
    "num": "2",
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "owner": "Rice Racing (Sam Rice)",
+   "make": "Chevrolet",
+   "laps": "192",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA",
+    "status": "DA"
    }
   },
   {
    "pos": 5,
    "driver": "Sara Christian",
    "num": "1",
-   "owner": null,
-   "make": null,
-   "laps": null,
-   "status": null,
+   "owner": "Frank Christian",
+   "make": "Ford",
+   "laps": "190",
+   "status": "Running",
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA",
+    "status": "DA"
    }
   },
   {
    "pos": 6,
    "driver": "Lloyd Moore",
    "num": "21",
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "owner": "Julian Buesink",
+   "make": "Ford",
+   "laps": "186",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA"
    }
   },
   {
@@ -2484,27 +2809,32 @@
    "driver": "John Wright",
    "num": "18",
    "owner": null,
-   "make": null,
-   "laps": null,
+   "make": "Ford",
+   "laps": "179",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
+    "num": "W-top10",
+    "make": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 8,
    "driver": "Jack Russell",
    "num": "43",
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "owner": "Ken Whitney",
+   "make": "Ford",
+   "laps": "178",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
-    "num": "W-top10"
+    "num": "W-top10",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA"
    }
   },
   {
@@ -2525,187 +2855,235 @@
    "pos": 10,
    "driver": "Don Rogala",
    "num": "20",
-   "owner": null,
+   "owner": "Don Rogalla",
    "make": "Ford",
-   "laps": null,
+   "laps": "167",
    "status": null,
    "led": null,
    "src": {
     "pos": "W-standings",
     "num": "W-top10",
-    "make": "W-narrative"
+    "make": "W-narrative",
+    "owner": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 11,
    "driver": "Clarence Burris",
-   "num": null,
+   "num": "111",
    "owner": null,
-   "make": null,
-   "laps": null,
+   "make": "Ford",
+   "laps": "165",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 12,
    "driver": "Joe Merola",
-   "num": null,
+   "num": "69",
    "owner": null,
-   "make": null,
-   "laps": null,
+   "make": "Ford",
+   "laps": "161",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 13,
    "driver": "Ted Chamberlain",
-   "num": null,
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "num": "14",
+   "owner": "Ted Chamberlain",
+   "make": "Ford",
+   "laps": "148",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 14,
    "driver": "Nick Garin",
-   "num": null,
+   "num": "7",
    "owner": null,
-   "make": null,
-   "laps": null,
+   "make": "Ford",
+   "laps": "142",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 15,
    "driver": "Ray Erickson",
-   "num": null,
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "num": "5",
+   "owner": "Ed Hastings",
+   "make": "Mercury",
+   "laps": "122",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 16,
    "driver": "Kenneth Wagner",
-   "num": null,
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "num": "15",
+   "owner": "Dailey Moyer",
+   "make": "Lincoln",
+   "laps": "118",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 17,
    "driver": "Jack O'Brien",
-   "num": null,
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "num": "16",
+   "owner": "Rocco Janette",
+   "make": "Buick",
+   "laps": "115",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 18,
    "driver": "Glenn Dunaway",
-   "num": null,
-   "owner": null,
-   "make": null,
-   "laps": null,
+   "num": "55",
+   "owner": "Glenn Dunaway",
+   "make": "Cadillac",
+   "laps": "82",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "owner": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 19,
    "driver": "Curt Foss",
-   "num": null,
+   "num": "11",
    "owner": null,
-   "make": null,
-   "laps": null,
+   "make": "Oldsmobile",
+   "laps": "68",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 20,
    "driver": "Jim Carrusso",
-   "num": null,
+   "num": "17",
    "owner": null,
-   "make": null,
-   "laps": null,
+   "make": "Nash",
+   "laps": "67",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 21,
    "driver": "Ralph Zrimsek",
-   "num": null,
+   "num": "12",
    "owner": null,
-   "make": null,
-   "laps": null,
+   "make": "Studebaker",
+   "laps": "59",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 22,
    "driver": "John Riggi",
-   "num": null,
+   "num": "10",
    "owner": null,
-   "make": null,
-   "laps": null,
+   "make": "Oldsmobile",
+   "laps": "33",
    "status": null,
    "led": null,
    "src": {
-    "pos": "W-standings"
+    "pos": "W-standings",
+    "num": "DA",
+    "make": "DA",
+    "laps": "DA"
    }
   },
   {
    "pos": 23,
    "driver": "Al Bonnell",
-   "num": null,
-   "owner": null,
+   "num": "19",
+   "owner": "Don Rogalla",
    "make": "Oldsmobile",
-   "laps": null,
+   "laps": "28",
    "status": "First car out",
    "led": null,
    "src": {
     "pos": "W-standings",
     "make": "W-narrative",
-    "status": "W-narrative"
-   }
+    "status": "W-narrative",
+    "num": "DA",
+    "owner": "DA",
+    "grid": "DA",
+    "laps": "DA"
+   },
+   "grid": "1"
   }
  ],
  "NWS": [
@@ -2713,7 +3091,7 @@
    "pos": 1,
    "driver": "Bob Flock",
    "num": "7",
-   "owner": "Bob Flock Garage \u00a0 (Frank Christian)",
+   "owner": "Bob Flock Garage   (Frank Christian)",
    "make": "'49 Oldsmobile",
    "laps": "200",
    "status": "running",
@@ -2757,7 +3135,7 @@
    "pos": 3,
    "driver": "Fonty Flock",
    "num": "47",
-   "owner": "Green Leaf Cafe \u00a0 (Ed Lawrence)",
+   "owner": "Green Leaf Cafe   (Ed Lawrence)",
    "make": "'47 Buick",
    "laps": "199",
    "status": "running",
@@ -2820,7 +3198,7 @@
    "pos": 6,
    "driver": "Roy Hall",
    "num": "14",
-   "owner": "Parks Novelty \u00a0 (Raymond Parks)",
+   "owner": "Parks Novelty   (Raymond Parks)",
    "make": "'49 Oldsmobile",
    "laps": "196",
    "status": null,
@@ -3002,7 +3380,7 @@
    "pos": 15,
    "driver": "Kenneth Wagner",
    "num": "15",
-   "owner": "Moyer Co. \u00a0 (Dailey Moyer)",
+   "owner": "Moyer Co.   (Dailey Moyer)",
    "make": "'49 Lincoln",
    "laps": "165",
    "status": null,
@@ -3024,7 +3402,7 @@
    "pos": 16,
    "driver": "Red Byron",
    "num": "22",
-   "owner": "Parks Novelty \u00a0 (Raymond Parks)",
+   "owner": "Parks Novelty   (Raymond Parks)",
    "make": "Oldsmobile",
    "laps": "155",
    "status": null,

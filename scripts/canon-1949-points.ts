@@ -7,6 +7,8 @@
  * The pole, lap-leader, most-laps and DQ facts below are the documented
  * ones in docs/canon/1949/README.md (§7–§8, §12).
  *
+ * Inputs reflect decisions Q1–Q7 (Dec 20, 2026; research-final.md §16).
+ *
  * Research scenarios (docs/canon/1949/research-final.md): an optional second
  * argument names a JSON file whose keys override the documented inputs —
  * `pole`, `most`, `lead` (per race code), `owners` ("RACE|Driver" → owner,
@@ -27,15 +29,21 @@ interface Row {
 }
 const data = JSON.parse(readFileSync(process.argv[2]!, "utf8")) as Record<string, Row[]>;
 const ORDER = ["CLT", "DAB", "OCC", "LAN", "HAM", "MAR", "HEI", "NWS"];
-const POLE: Record<string, string | null> = { CLT: "Bob Flock", DAB: "Gober Sosebee", OCC: "Bob Flock", LAN: "Red Byron", HAM: "Glenn Dunaway", MAR: "Curtis Turner", HEI: "Al Bonnell", NWS: "Kenneth Wagner" };
+// Poles won in qualifying (S4). OCC and HAM: no qualifying pole is recorded
+// (decision Q5, Dec 20, 2026) — a database start position of 1 is not a
+// documented qualifying pole, so no pole bonus is awarded there.
+const POLE: Record<string, string | null> = { CLT: "Bob Flock", DAB: "Gober Sosebee", OCC: null, LAN: "Red Byron", HAM: null, MAR: "Curtis Turner", HEI: "Al Bonnell", NWS: "Kenneth Wagner" };
 // Documented most-laps leader (null = cannot be established). NWS: from lap counts.
 const MOST: Record<string, string | null> = { CLT: "Bill Blair", DAB: "Gober Sosebee", OCC: "Bob Flock", LAN: null, HAM: "Glenn Dunaway", MAR: "Red Byron", HEI: "Lee Petty", NWS: null };
+// Documented lap leaders and whether the list is complete (S10; decisions
+// Q2 and Q3, Dec 20, 2026). LAN and HEI stay incomplete: Langhorne's
+// leaders conflict, and Al Bonnell's 4 laps at Heidelberg are disputed.
 const LEAD: Record<string, [string[], boolean]> = {
-  CLT: [["Bob Flock", "Bill Blair", "Jim Roper", "Glenn Dunaway"], false],
+  CLT: [["Bob Flock", "Bill Blair", "Jim Roper", "Glenn Dunaway"], true],
   DAB: [["Gober Sosebee", "Red Byron"], true],
-  OCC: [["Bob Flock"], false],
+  OCC: [["Bob Flock"], true],
   LAN: [["Bob Flock", "Curtis Turner"], false],
-  HAM: [["Glenn Dunaway", "Jack White"], false],
+  HAM: [["Glenn Dunaway", "Jack White"], true],
   MAR: [["Curtis Turner", "Fonty Flock", "Red Byron"], true],
   HEI: [["Lee Petty"], false],
   NWS: [["Bob Flock", "Bill Blair"], true],
@@ -63,6 +71,9 @@ const entries: EntryInput[] = [];
 ORDER.forEach((code, i) => {
   const rows = data[code]!;
   const id = (d: string) => `${code}:${d}`;
+  // Full per-car lap counts exist only for North Wilkesboro; elsewhere the
+  // documented counts (ledLaps) are partial, so the engine is not given
+  // counts that would read every other car as 0.
   const ledCounts = rows.some((r) => r.led !== null && r.led !== undefined);
   races.push({
     id: code, seasonId: "1949", round: i + 1, sequence: i + 1, trackId: code, layoutId: null, status: "COMPLETED", published: true,
