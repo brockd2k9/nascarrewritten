@@ -48,7 +48,7 @@ reveals that the universe is alternate-history.
 | 2 | Standings are always calculated from results + the applicable points system. Historical corrections are `PointsAdjustment` rows with a mandatory documented reason. No manual standings overrides. |
 | 3 | Both drivers' and owners' championships. Owner points accrue per car (team + car number) per season, matching historical practice. |
 | 4 | Alternate-history divergence markers (`canonStatus`, `DivergenceNote`) are **admin-only**. |
-| 5 | Visual direction: a professional modern sports statistics site — white pages, black/charcoal header and navigation, racing red accents, condensed sans-serif headlines (Barlow Condensed), Inter body text, dense striped statistics tables. (Changed December 21, 2026 at the administrator's request from the original 1992 press-guide look: no cream paper, gold rules, serif text or italic masthead.) No real series or sponsor logos. |
+| 5 | Visual direction: a professional modern sports statistics site — white pages, black header, racing red navigation bar, racing red accents, condensed sans-serif headlines (Barlow Condensed), Inter body text, dense striped statistics tables. (Changed December 21, 2026 at the administrator's request from the original 1992 press-guide look: no cream paper, gold rules, serif text or italic masthead.) No real series or sponsor logos. |
 | 6 | One administrator initially; `AdminUser.role` supports ADMIN / EDITOR / VIEWER for later. |
 | 7 | Local development first (PostgreSQL locally or via Docker Compose). Hosting decided later: Vercel (Hobby, free) with Neon PostgreSQL, set up December 21, 2026; Cloudflare Workers also supported but needs Workers Paid (§4.3). |
 | 8 | The starting driver receives official credit. Relief drivers are stored separately (`ReliefDriver`). Substitute drivers (who replaced the entered driver before the start) are credited and the replaced driver is recorded (`substituteForId`). |
@@ -442,7 +442,7 @@ INCOMPLETE, otherwise PROVISIONAL.
 ## 8. Website structure
 
 Visual direction: a modern professional sports statistics site (decision 5) —
-white pages, black header and charcoal navigation with a red active marker,
+white pages, black header and a red navigation bar with a white active marker,
 condensed bold headlines, striped statistics tables with tabular numerals,
 racing red accents. Tokens are in `src/app/globals.css`.
 
