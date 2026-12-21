@@ -1,6 +1,7 @@
 import "server-only";
 import type { Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
+import { cautionRows } from "@/simulation/cautions";
 import type { RunConfig } from "@/simulation/config";
 import type { SimulationReport, SimulationSnapshot } from "@/simulation/run";
 import type { CarResult, RaceSimResult } from "@/simulation/types";
@@ -104,23 +105,10 @@ async function applyRace(tx: Tx, log: ChangeLog, raceId: string, sim: RaceSimRes
     const seg = await tx.leadSegment.create({ data: { raceId, entryId: entryIdOf(l.key)!, fromLap: l.fromLap, toLap: l.toLap } });
     await log.created("LeadSegment", seg);
   }
-  let n = 0;
-  for (const e of sim.events.filter((x) => x.type === "CAUTION")) {
-    n++;
-    const laps = typeof e.effects.laps === "number" ? e.effects.laps : null;
-    const people = [...new Set(e.personIds)];
-    const known = people.length ? (await tx.person.findMany({ where: { id: { in: people } }, select: { id: true } })).map((p) => p.id) : [];
-    const c = await tx.caution.create({
-      data: {
-        raceId,
-        number: n,
-        startLap: e.lap,
-        laps,
-        greenLap: laps != null ? Math.min(e.lap + laps, sim.actualLaps) : null,
-        reason: typeof e.context.reason === "string" ? e.context.reason.slice(0, 200) : null,
-        involved: { create: known.map((personId) => ({ personId })) },
-      },
-    });
+  for (const row of cautionRows(sim.events, sim.actualLaps)) {
+    const { personIds, ...data } = row;
+    const known = personIds.length ? (await tx.person.findMany({ where: { id: { in: personIds } }, select: { id: true } })).map((p) => p.id) : [];
+    const c = await tx.caution.create({ data: { raceId, ...data, involved: { create: known.map((personId) => ({ personId })) } } });
     await log.created("Caution", c);
   }
 
