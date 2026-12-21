@@ -20,10 +20,11 @@
     "stats:rebuild": "tsx scripts/stats-rebuild.ts",
     "stats:verify": "tsx scripts/stats-verify.ts",
     "test:db": "vitest run --config vitest.db.config.ts",
-    "sim:worker": "tsx --conditions=react-server scripts/sim-worker.ts",
-    "cf:build": "node scripts/cf-build.mjs",
-    "cf:preview": "wrangler dev",
-    "cf:deploy": "wrangler deploy"
+    "deploy": "node scripts/cloudflare-deploy.mjs",
+    "cf:build": "node scripts/cloudflare-deploy.mjs --build-only",
+    "cf:preview": "node scripts/cloudflare-deploy.mjs --build-only && wrangler dev",
+    "archive:bootstrap": "tsx --conditions=react-server scripts/archive-bootstrap.ts",
+    "sim:worker": "tsx --conditions=react-server scripts/sim-worker.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

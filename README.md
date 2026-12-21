@@ -58,6 +58,59 @@ To create another administrator or reset a password:
 npm run admin:create -- --email you@example.com --name "Your Name"
 ```
 
+## Hosting on Cloudflare
+
+The site runs on Cloudflare Workers (built with `@opennextjs/cloudflare`)
+with a hosted PostgreSQL database such as Neon. Cloudflare Workers Builds
+deploys every push to the production branch with `npm run deploy`
+(`scripts/cloudflare-deploy.mjs`), which:
+
+1. prepares the database when `DATABASE_URL` is set for the build:
+   `prisma migrate deploy`, the structural seed (universe clock, premier
+   series, first administrator from `ADMIN_EMAIL` / `ADMIN_PASSWORD`), and
+   `scripts/archive-bootstrap.ts`. The bootstrap loads the approved archive
+   (the 1949 season, its storylines and the unpublished drafts) from the
+   committed files, through the same audited scripts as the first time. It
+   loads each part only if it is absent, so it never changes existing data,
+   and it approves, publishes and locks nothing;
+2. builds the Worker. A temporary Prisma client for the Workers runtime is
+   generated (`scripts/prisma-generate-workers.mjs`) and the Node client is
+   put back afterwards;
+3. deploys it.
+
+One-time setup in the dashboards:
+
+1. **Database.** Create a PostgreSQL database (for example a Neon project) and
+   copy its connection string (Neon: the *pooled* one; it ends in
+   `sslmode=require`).
+2. **Image bucket.** Cloudflare → R2 → Create bucket → `nascarrewritten-media`
+   (the name in `wrangler.jsonc`).
+3. **Plan.** The Worker is about 4.4 MB compressed, above the 3 MB limit of
+   the Workers Free plan, so it needs Workers Paid.
+4. **Worker → Settings → Build.** Build command: leave empty. Deploy command:
+   `npm run deploy`. Build variables and secrets: `DATABASE_URL` (secret),
+   `ADMIN_EMAIL`, `ADMIN_PASSWORD` (secret, 12+ characters), `ADMIN_NAME`.
+5. **Worker → Settings → Variables and Secrets** (what the running site
+   reads): `DATABASE_URL` as a secret, the same value. Optional:
+   `EDITORIAL_AI_PROVIDER`, `ANTHROPIC_API_KEY` (secret), `EDITORIAL_AI_MODEL`.
+6. Retry the deployment. After the first successful deploy the administrator
+   exists, and `ADMIN_PASSWORD` can be removed from the build secrets.
+
+To check a Cloudflare build locally, against a local database in `.dev.vars`
+(`DATABASE_URL="postgresql://…@127.0.0.1:5432/…"`):
+
+```bash
+npm run cf:preview
+```
+
+Simulations run in the Worker after the response; the separate
+`npm run sim:worker` process cannot run on Cloudflare, but can be run from any
+machine with `DATABASE_URL` set to the hosted database.
+
+On Workers, each request gets its own database client (`src/lib/db.ts`),
+because a socket opened by one request cannot be used by another. Images go
+to R2 (`src/media/storage.ts`). See `docs/ARCHITECTURE.md` §4.3.
+
 ## Scripts
 
 | Script | Purpose |
@@ -73,8 +126,10 @@ npm run admin:create -- --email you@example.com --name "Your Name"
 | `npm run db:seed` | Bootstrap records (safe to re-run; never creates historical data) |
 | `npm run db:studio` | Browse the database |
 | `npm run stats:rebuild` | Recalculate every statistic from published results |
+| `npm run deploy` | Prepare the hosted database, build and deploy to Cloudflare (see Hosting on Cloudflare) |
+| `npm run cf:build` / `npm run cf:preview` | Cloudflare build only / build and run it locally with wrangler |
+| `npm run archive:bootstrap` | Load the approved archive into an empty database (each part only if absent) |
 | `npm run stats:verify` | Recalculate in memory and compare with the stored statistics (exit 1 on any difference; `--all` lists every one) |
-| `npm run cf:build` / `cf:preview` / `cf:deploy` | Build the Cloudflare worker / run it locally in Cloudflare's runtime / deploy it (see "Deploying to Cloudflare") |
 | `npm run sim:worker` | Process queued simulations in a separate process (`-- --once` to drain the queue and exit). Optional: the web server also processes them after each request that queues one |
 
 ## End-to-end tests
@@ -104,36 +159,6 @@ each run).
 
    The files run in order: `simulation.spec.ts` uses the fictional 1987 season
    that `phase3.spec.ts` imports.
-
-## Deploying to Cloudflare
-
-The site can run on Cloudflare Workers (OpenNext adapter). Details:
-`docs/ARCHITECTURE.md` §4.3.
-
-- **Build and deploy.** `npx wrangler deploy` builds the worker first (the
-  build step is set in `wrangler.jsonc`), so Cloudflare Workers Builds needs no
-  build command. By hand: `npm run cf:deploy`; locally in Cloudflare's runtime:
-  `npm run cf:preview` (reads `DATABASE_URL` from `.dev.vars`).
-- **Plan.** The worker is about 3.6 MB compressed and does real work per
-  request (database queries, statistics, simulations): it needs the **Workers
-  Paid** plan (the free plan allows 3 MB and 10 ms of CPU per request).
-- **Database.** Set `DATABASE_URL` as a secret on the worker (dashboard →
-  Settings → Variables and Secrets, or `npx wrangler secret put DATABASE_URL`).
-  It must be a PostgreSQL server reachable from the internet with TLS, not
-  `localhost`; apply migrations to it with `npm run db:deploy` and create the
-  administrator with `npm run db:seed` from your own machine.
-- **Images.** To use the media library, create an R2 bucket (R2 must be
-  enabled on the account) and add to `wrangler.jsonc`:
-
-  ```jsonc
-  "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "nascarrewritten-media" }]
-  ```
-
-  Without it, everything else works and photo uploads fail with a message
-  saying so.
-- **Long simulations** may outlast what Workers allow for background work;
-  run `npm run sim:worker` on a machine with access to the database if they
-  stall (stalled runs can be retried).
 
 ## Entering a historical race
 
@@ -247,7 +272,8 @@ published text yet (each with a "write" link).
 **Photographs.** Admin → Media Library: upload, then record title, type,
 caption, year, and the photographer/source/rights *only if known*. Place an
 image on a page from the document editor ("Place photo") or inline with a photo
-token. Files are stored under `storage/media` (set `MEDIA_DIR` to change it).
+token. Files are stored under `storage/media` (set `MEDIA_DIR` to change it);
+on Cloudflare they go to the R2 bucket bound as `MEDIA_BUCKET`.
 
 **Timeline.** Championships, wins, debuts, team and track milestones and rule
 changes appear automatically. Admin → Timeline adds curated events; a

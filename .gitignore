@@ -15,9 +15,8 @@ test-results/
 playwright-report/
 /storage/
 
-# Cloudflare (OpenNext / wrangler)
+# Cloudflare (OpenNext) build output and local secrets
 .open-next/
 .wrangler/
 .dev.vars
-.dev.vars.*
-/prisma/schema.cloudflare.prisma
+prisma/.schema.workers.prisma

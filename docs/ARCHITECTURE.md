@@ -50,7 +50,7 @@ reveals that the universe is alternate-history.
 | 4 | Alternate-history divergence markers (`canonStatus`, `DivergenceNote`) are **admin-only**. |
 | 5 | Visual direction: a 1992 print press guide / yearbook adapted to a modern website. Not a literal early-web/BBS look. No real series or sponsor logos. |
 | 6 | One administrator initially; `AdminUser.role` supports ADMIN / EDITOR / VIEWER for later. |
-| 7 | Local development first (PostgreSQL locally or via Docker Compose). Hosting decided later. |
+| 7 | Local development first (PostgreSQL locally or via Docker Compose). Hosting decided later: Cloudflare Workers with hosted PostgreSQL, set up December 21, 2026 (§4.3). |
 | 8 | The starting driver receives official credit. Relief drivers are stored separately (`ReliefDriver`). Substitute drivers (who replaced the entered driver before the start) are credited and the replaced driver is recorded (`substituteForId`). |
 | 9 | Qualifying speeds/times, DNQs, prize money, crew chiefs and other historical fields exist from the beginning; unknown values stay `null`. |
 | 10 | Recaps and biographies support manual writing and AI-assisted drafts. AI-assisted revisions can never be published without an explicit administrator approval, which is recorded. |
@@ -85,7 +85,6 @@ reveals that the universe is alternate-history.
 | Validation | Zod | Shared by admin forms, imports and points-system rules. |
 | Auth | Custom credentials auth with database sessions | See §4.1. |
 | Tests | Vitest (unit, engine golden fixtures); Playwright (e2e, later) | |
-| Hosting | Node (`next start`) or Cloudflare Workers via the OpenNext adapter | See §4.3. |
 
 ### 4.1 Authentication (deviation from the original proposal)
 
@@ -117,33 +116,37 @@ src/stats/             statistics engine (Phase 2) — pure, framework-free
 src/import/            CSV/JSON import pipeline (Phase 3)
 src/editorial/         editorial system (Phase 4): sections, live tokens, fact checker,
                        staleness, timeline, AI drafting (src/editorial/ai)
-src/media/             image identification and file storage (Phase 4)
+src/media/             image identification and file storage (Phase 4; R2 on Cloudflare)
 src/simulation/        Simulation Center engine (§13) — pure, deterministic, framework-free
 docs/                  this document and later references
 ```
 
-### 4.3 Cloudflare Workers
+### 4.3 Hosting (Cloudflare Workers)
 
-The same code runs on Cloudflare Workers through `@opennextjs/cloudflare`
-(`wrangler.jsonc`, `open-next.config.ts`, `scripts/cf-build.mjs`). Three
-runtime differences are handled in code:
+The site is built with `@opennextjs/cloudflare` and runs as one Worker
+(`wrangler.jsonc`, `nodejs_compat`). The database is a hosted PostgreSQL,
+reached over TCP by `pg` through `@prisma/adapter-pg`. Setup steps are in the
+README (Hosting on Cloudflare).
 
-- **Prisma engine.** Workers refuse to compile WebAssembly at run time, so the
-  Cloudflare build generates the Prisma client for the `workerd` runtime from a
-  copy of the schema (engine imported as a module), then restores the Node
-  client. That client makes Next trace the whole `node_modules`, so the
-  Cloudflare build excludes build and test tools from tracing
-  (`next.config.ts`), keeping the worker at about 3.6 MB compressed.
-- **Connections.** A Workers connection cannot be reused by another request,
-  so `src/lib/db.ts` creates the Prisma client once per request there (keyed by
-  the request context OpenNext publishes) and once per process in Node.
-- **Files.** The disk is read-only: media images go to an R2 bucket bound as
-  `MEDIA_BUCKET` (`src/media/storage.ts`); without one, uploads fail with a
-  clear message.
+| Concern | How it is handled |
+|---|---|
+| Prisma's query compiler | Workers cannot compile WebAssembly at run time. For the Worker build, `scripts/prisma-generate-workers.mjs` generates the client with `runtime = "workerd"` (pre-compiled module); the committed schema keeps the Node runtime for dev, scripts and tests. |
+| Database connections | A socket belongs to the request that opened it. On Workers `src/lib/db.ts` keeps one client per request (keyed on the request's execution context); on Node, one per process. |
+| Request context | `src/lib/cloudflare.ts` reads the adapter's per-request global. Importing the adapter into app code makes file tracing take in all of `node_modules`. |
+| Bundle size | The Workers Prisma client is loaded through Turbopack's wasm loader, whose dynamic file pattern traces the whole project. For the Cloudflare build (`NEXT_BUILD_TARGET=cloudflare`) `next.config.ts` excludes build, test and tooling packages and Prisma's unused compilers. Result: about 4.4 MB compressed (Workers Paid; limit 10 MB). |
+| Images | R2 bucket bound as `MEDIA_BUCKET` (`src/media/storage.ts`); local disk elsewhere. |
+| Password hashing | `node:crypto` scrypt (`nodejs_compat`), unchanged. |
+| Simulation jobs | `after()` runs them in the Worker after the response (`waitUntil`). A 1949 race and the full 1949 season each completed in about 4 s in the rehearsal. Work past the Workers time limits (much longer seasons) would leave a job without heartbeat, which "Recover stalled jobs" marks failed. `npm run sim:worker` cannot run on Workers; it can run from any machine with `DATABASE_URL` pointing at the hosted database. |
+| Secrets | `DATABASE_URL` (and the optional AI key) are Worker secrets set in the dashboard, never in `wrangler.jsonc`. |
+| Database preparation | `npm run deploy` runs migrations, the seed and `scripts/archive-bootstrap.ts` when `DATABASE_URL` is set for the build. The bootstrap fills an empty database from the committed, approved files through the same audited scripts; each part runs only if absent, and nothing is approved, published or locked. |
 
-Background work (statistics rebuilds, simulations queued from a page) runs in
-`after()`, which Workers limit in time; long simulations should use the
-separate worker process (`npm run sim:worker`) on a Node host.
+Rehearsed on a fresh database before the first deploy: the bootstrapped
+archive matched the local one row for row (210 entries, 1,082 standings rows,
+11 storylines with 65 links and 28 beats, 17 unpublished drafts, 1949
+complete and unlocked). Statistics verified. A second run changed nothing.
+The built Worker, run locally in workerd, served the archive pages, signed in,
+stored and served an image through R2, and completed a race and a season
+simulation.
 
 ## 5. Data model
 
@@ -564,7 +567,8 @@ the clock reaches it.
 
 **Media.** Images are uploaded to the library (JPEG, PNG, GIF, WebP,
 identified by their bytes; SVG refused; 15 MB), stored content-addressed
-(`storage/media/ab/<sha256>.<ext>`, or `MEDIA_DIR`) with metadata: title,
+(`storage/media/ab/<sha256>.<ext>`, or `MEDIA_DIR`; on Cloudflare the R2
+bucket `MEDIA_BUCKET`, same keys) with metadata: title,
 type (portrait, race, victory lane, track, team, advertisement, editorial,
 document), description, caption, year/date, photographer, source, rights,
 public flag, admin notes. Credits are stored exactly as entered; blank is shown
