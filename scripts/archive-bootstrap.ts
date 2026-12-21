@@ -8,6 +8,9 @@
  *   2. the approved 1949 storylines (scripts/canon-1949-storylines.ts --commit)
  *   3. the unpublished 1949 drafts  (scripts/canon-1949-editorial.ts --commit)
  *
+ * If an administrator has deleted the 1949 season, it stays deleted: none of
+ * the steps run.
+ *
  * It approves, publishes and locks nothing: 1949 stays unlocked and the drafts
  * stay drafts, exactly as in the archive they reproduce. Needs an
  * administrator (prisma db seed with ADMIN_EMAIL / ADMIN_PASSWORD) to act as.
@@ -29,7 +32,13 @@ async function main() {
     return;
   }
 
-  if ((await db.season.count({ where: { year: 1949 } })) === 0) {
+  const present = (await db.season.count({ where: { year: 1949 } })) > 0;
+  if (!present && (await db.changeRecord.count({ where: { entityType: "Season", operation: "DELETE", before: { path: ["year"], equals: 1949 } } })) > 0) {
+    console.log("✓ 1949 season was deleted by an administrator; not loading it again");
+    return;
+  }
+
+  if (!present) {
     console.log("→ Entering the approved 1949 season");
     run("scripts/canon-1949-enter.ts", "--commit");
   } else console.log("✓ 1949 season present");

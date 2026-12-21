@@ -1,10 +1,11 @@
 import "server-only";
 import type { z } from "zod";
-import type { Tx } from "@/lib/db";
+import { db, type Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
 import type { raceSchema } from "@/lib/validation/entities";
 import { audited, type Actor } from "./audit";
 import { rememberOldSlug, resolveSlug } from "./crud";
+import { removeRace } from "./removal";
 import { assertSeasonWritable } from "./seasons";
 
 type RaceInput = z.infer<typeof raceSchema>;
@@ -69,16 +70,20 @@ export async function updateRace(actor: Actor, id: string, input: RaceInput, rea
   );
 }
 
+/** Deletes the race and its results. Recaps and timeline events are kept, unattached (see removal.ts). */
 export async function deleteRace(actor: Actor, id: string) {
+  const race = await db.race.findUnique({ where: { id }, select: { name: true, season: { select: { year: true } } } });
+  if (!race) throw new DomainError("The race no longer exists. It may have been deleted.");
   let affectsStats = false;
-  return audited(actor, "Deleted race", async (tx, log) => {
-    const before = await tx.race.findUniqueOrThrow({ where: { id }, include: { _count: { select: { entries: true } } } });
-    await assertSeasonWritable(tx, before.seasonId);
-    if (before._count.entries > 0) throw new DomainError("This race has entries. Remove its results before deleting it.");
-    const { _count, ...row } = before;
-    void _count;
-    affectsStats = statsRelevant(row);
-    await tx.race.delete({ where: { id } });
-    await log.deleted("Race", row);
-  }, { rebuildStats: async () => affectsStats });
+  return audited(
+    actor,
+    `Deleted race ${race.season.year} ${race.name} and its results`,
+    async (tx, log) => {
+      const before = await tx.race.findUniqueOrThrow({ where: { id }, include: { _count: { select: { pointsAdjustments: true } } } });
+      await assertSeasonWritable(tx, before.seasonId);
+      affectsStats = statsRelevant(before) || before._count.pointsAdjustments > 0;
+      await removeRace(tx, log, id);
+    },
+    { rebuildStats: async () => affectsStats },
+  );
 }

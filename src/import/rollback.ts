@@ -16,6 +16,12 @@ import { audited, type Actor, type EntityType } from "@/domain/audit";
 
 const STRIP = new Set(["createdAt", "updatedAt"]);
 
+/** Optional JSON columns: an empty one is restored as SQL NULL, not as the JSON value null. */
+const NULLABLE_JSON: Partial<Record<EntityType, string[]>> = {
+  ContentDocument: ["factSnapshot"],
+  ContentRevision: ["sections", "checks", "aiContext"],
+};
+
 function model(tx: Tx, type: EntityType) {
   const key = type.charAt(0).toLowerCase() + type.slice(1);
   const d = (tx as unknown as Record<string, unknown>)[key] as
@@ -48,6 +54,7 @@ function dataOf(type: EntityType, snap: Record<string, unknown>) {
   }
   // JSON columns must not receive a bare null.
   if (type === "PointsSystem" && out.rules === null) out.rules = Prisma.JsonNull;
+  for (const k of NULLABLE_JSON[type] ?? []) if (out[k] === null) out[k] = Prisma.DbNull;
   return out;
 }
 
