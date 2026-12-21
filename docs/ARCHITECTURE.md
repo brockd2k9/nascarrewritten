@@ -747,6 +747,33 @@ software can enforce them:
 Canon working papers (research summaries, proposals, and recommendations
 awaiting approval) live in `docs/canon/`.
 
+### 11.8 Scripted population of an approved season (the 1949 pilot)
+
+An approved season can be entered from files in `docs/canon/<year>/` by
+scripts that call the same domain services as the admin screens, so every
+step is an audited change set. Each script has a check-only mode (the
+default) and `--commit`, refuses to run twice, and resolves every reference
+before writing anything.
+
+| Script | Step | Writes |
+|---|---|---|
+| `scripts/canon-1949-enter.ts` | 2–9 | points system, season bundle through the import pipeline, D1, season plan and its approval |
+| `scripts/canon-1949-storylines.ts` | storylines | approved storylines, their links (existing records only) and race-documented beats |
+| `scripts/canon-1949-editorial.ts` | 10 | news items, race recaps and the season summary as **drafts**; prints the fact check for each |
+
+Editorial drafts are Markdown files (`docs/canon/1949/editorial/`): front
+matter, `<!-- section: key -->` blocks, then a `<!-- review -->` part with
+the claim-by-claim sources and the sentences that are narrative rather than
+sourced. The review part is never loaded. Publishing stays a manual review
+step in the editorial desk; "Approve as complete" and locking stay separate
+decisions.
+
+Before a season's counts are quoted, reconcile them against the records
+(`docs/canon/1949/start-count.md`): the import stores a classified finish
+with no status as FINISHED / "Running" (`src/import/apply.ts`), which can
+overstate cars running at the finish when statuses are unknown (proposal
+P-3, awaiting approval).
+
 ## 12. Roadmap
 
 | Phase | Scope |

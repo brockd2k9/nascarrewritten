@@ -269,6 +269,24 @@ carries the note "The complete record of this season is still being compiled."
 
 Canon proposals and the universe rules are in `docs/canon/`.
 
+An approved season can also be entered by script from its canon folder: see
+`docs/ARCHITECTURE.md` §11.8. For 1949:
+
+```bash
+npx tsx --conditions=react-server scripts/canon-1949-enter.ts --commit
+```
+
+```bash
+npx tsx --conditions=react-server scripts/canon-1949-storylines.ts --commit
+```
+
+```bash
+npx tsx --conditions=react-server scripts/canon-1949-editorial.ts --commit
+```
+
+Without `--commit` each one only checks. The editorial script saves drafts
+and never publishes.
+
 The workflow, in order:
 
 1. Plan the canon for the year: points races, points system, planned final

@@ -310,7 +310,9 @@ Not in the points: two Lakewood (Atlanta) exhibitions [F; dates U].
 
 ## 7. Complete available race results
 
-The full finishing order of all eight races (233 starts) is unchanged.
+The full finishing order of all eight races (210 starts) is unchanged.
+(Corrected Dec 21, 2026: this line said 233, an error; see
+[`start-count.md`](start-count.md).)
 See [`results.md`](results.md).
 
 **New from this research [R]:** the race tables now give much more for
