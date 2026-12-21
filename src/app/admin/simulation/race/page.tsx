@@ -39,7 +39,7 @@ export default async function RaceSimulatorPage({ searchParams }: { searchParams
         <Notice>
           The race runs on the server in the background: qualifying or the era&apos;s way of setting the field, then lap by lap with pace, tire wear, pit stops,
           passing, mechanical failures, driver errors, contact and cautions, all decided by the ratings, era settings, track and conditions in force for the
-          season, and by the seed. It is scored with the archive&apos;s own points engine. Results are stored with the run, never in the archive.
+          season, and by the seed. It is scored with the archive&apos;s own points engine. Results are stored with the run; approving the run enters them in the archive as canon.
         </Notice>
 
         <section>

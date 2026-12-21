@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { createConsequence, decideConsequence, modifyConsequence } from "@/domain/consequences";
 import { addRelationshipEvent, createRelationship, decideRelationship, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
 import { addRating, createEra, deleteEra, deleteRating, updateEra, updateRating } from "@/domain/sim-config";
-import { archiveRun, cancelRun, createRun, decideRun, drainQueue, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
+import { applyApprovedRun, archiveRun, cancelRun, createRun, decideRun, drainQueue, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
 import { requireAdmin } from "@/lib/auth/guard";
 import { DomainError, errorState, formToObject, zodErrorState, type ActionState } from "@/lib/validation/form";
@@ -103,6 +103,12 @@ export async function submitRunAction(id: string, _p: ActionState, _fd: FormData
 export async function decideRunAction(id: string, _p: ActionState, fd: FormData) {
   return handleForm(fd, runDecisionSchema, async (d, actor) => {
     await decideRun(actor, id, d.decision, d.note);
+    return runPage(id);
+  });
+}
+export async function applyRunAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await applyApprovedRun(actor, id);
     return runPage(id);
   });
 }
