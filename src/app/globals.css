@@ -19,6 +19,9 @@
   --color-gold-2: #e7c35a;
   --color-ok: #2f6b2f;
   --color-warn: #9a6a00;
+  /* Simulation Center: marks simulated (never archive) material. */
+  --color-navy: #1c2a4a;
+  --color-navy-2: #2f4370;
 
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-sans: var(--font-barlow), "Helvetica Neue", Arial, sans-serif;

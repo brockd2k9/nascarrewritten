@@ -1,0 +1,227 @@
+"use server";
+
+import { after } from "next/server";
+import { createConsequence, decideConsequence, modifyConsequence } from "@/domain/consequences";
+import { addRelationshipEvent, createRelationship, decideRelationship, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
+import { addRating, createEra, deleteEra, deleteRating, updateEra, updateRating } from "@/domain/sim-config";
+import { archiveRun, cancelRun, createRun, decideRun, drainQueue, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
+import { handleCommand, handleForm } from "@/lib/admin-actions";
+import { requireAdmin } from "@/lib/auth/guard";
+import { DomainError, errorState, formToObject, zodErrorState, type ActionState } from "@/lib/validation/form";
+import {
+  consequenceDecisionSchema,
+  consequenceEditFormSchema,
+  consequenceNewFormSchema,
+  eraFormSchema,
+  noteSchema,
+  ratingFormSchema,
+  relationshipDecisionSchema,
+  relationshipEventFormSchema,
+  relationshipFormSchema,
+  relationshipStatusSchema,
+  runDecisionSchema,
+} from "@/lib/validation/simulation";
+import type { SubjectType } from "@/simulation/attributes";
+import { runConfigSchema } from "@/simulation/config";
+import { redirect } from "next/navigation";
+
+/**
+ * Simulation Center server actions. Every one authorizes the administrator
+ * (handleForm / handleCommand call requireAdmin) before doing anything.
+ * Simulations run on the server, in the background after the response.
+ */
+
+const runPage = (id: string) => `/admin/simulation/runs/${id}?saved=${Date.now().toString(36)}`;
+
+/** Process queued simulations after the response is sent (server-side, never in the browser). */
+function kickQueue() {
+  after(async () => {
+    try {
+      await drainQueue();
+    } catch (e) {
+      console.error("Simulation queue failed", e);
+    }
+  });
+}
+
+/** The race and season forms send flat fields; conditions are grouped here. */
+function runConfigFrom(fd: FormData) {
+  const o = formToObject(fd);
+  const conditions = { temperatureF: o.cond_temperatureF, precipitation: o.cond_precipitation, trackCondition: o.cond_trackCondition, visibility: o.cond_visibility, wind: o.cond_wind };
+  return runConfigSchema.safeParse({ ...o, conditions });
+}
+
+export async function startSimulationAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const user = await requireAdmin();
+  const parsed = runConfigFrom(fd);
+  if (!parsed.success) return zodErrorState(parsed.error, fd);
+  let id: string;
+  try {
+    id = (await createRun({ id: user.id }, parsed.data)).id;
+  } catch (e) {
+    if (e instanceof DomainError) return errorState(e.message, fd, e.fieldErrors);
+    console.error(e);
+    return errorState("The simulation could not be queued. Nothing was changed.", fd);
+  }
+  kickQueue();
+  redirect(runPage(id));
+}
+
+export async function processQueueAction(_p: ActionState, _fd: FormData) {
+  return handleCommand(async () => {
+    kickQueue();
+    return `/admin/simulation/runs?queued=${Date.now().toString(36)}`;
+  });
+}
+
+export async function recoverStaleAction(_p: ActionState, _fd: FormData) {
+  return handleCommand(async () => {
+    const n = await recoverStaleJobs();
+    return `/admin/simulation/settings?recovered=${n}`;
+  });
+}
+
+export async function cancelRunAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await cancelRun(actor, id);
+    return runPage(id);
+  });
+}
+export async function retryRunAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await retryRun(actor, id);
+    kickQueue();
+    return runPage(id);
+  });
+}
+export async function submitRunAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await submitForReview(actor, id);
+    return runPage(id);
+  });
+}
+export async function decideRunAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, runDecisionSchema, async (d, actor) => {
+    await decideRun(actor, id, d.decision, d.note);
+    return runPage(id);
+  });
+}
+export async function archiveRunAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, noteSchema, async (d, actor) => {
+    await archiveRun(actor, id, d.note);
+    return runPage(id);
+  });
+}
+export async function reproduceRunAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    const r = await reproduceRun(actor, id);
+    kickQueue();
+    return runPage(r.id);
+  });
+}
+export async function rerunAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    const r = await rerunWithCurrentData(actor, id);
+    kickQueue();
+    return runPage(r.id);
+  });
+}
+
+// ───────────── Ratings and eras ─────────────
+
+const SUBJECT_SEGMENT: Record<SubjectType, string> = { DRIVER: "driver", TEAM: "team", MANUFACTURER: "manufacturer", TRACK_LAYOUT: "track" };
+const ratingsPage = (type: SubjectType, id: string) => `/admin/simulation/ratings/${SUBJECT_SEGMENT[type]}/${id}?saved=${Date.now().toString(36)}`;
+
+export async function addRatingAction(type: SubjectType, subjectId: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, ratingFormSchema, async (d, actor) => {
+    await addRating(actor, type, subjectId, d);
+    return ratingsPage(type, subjectId);
+  });
+}
+export async function updateRatingAction(type: SubjectType, subjectId: string, id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, ratingFormSchema, async (d, actor, reason) => {
+    await updateRating(actor, id, d, reason);
+    return ratingsPage(type, subjectId);
+  });
+}
+export async function deleteRatingAction(type: SubjectType, subjectId: string, id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await deleteRating(actor, id);
+    return ratingsPage(type, subjectId);
+  });
+}
+
+export async function createEraAction(_p: ActionState, fd: FormData) {
+  return handleForm(fd, eraFormSchema, async (d, actor) => `/admin/simulation/eras/${(await createEra(actor, d)).id}?saved=1`);
+}
+export async function updateEraAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, eraFormSchema, async (d, actor, reason) => {
+    await updateEra(actor, id, d, reason);
+    return `/admin/simulation/eras/${id}?saved=${Date.now().toString(36)}`;
+  });
+}
+export async function deleteEraAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await deleteEra(actor, id);
+    return "/admin/simulation/eras";
+  });
+}
+
+// ───────────── Relationships ─────────────
+
+const relPage = (id: string, hash = "") => `/admin/simulation/relationships/${id}?saved=${Date.now().toString(36)}${hash}`;
+
+export async function createRelationshipAction(_p: ActionState, fd: FormData) {
+  return handleForm(fd, relationshipFormSchema, async (d, actor) => relPage((await createRelationship(actor, d)).id));
+}
+export async function updateRelationshipAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, relationshipFormSchema, async (d, actor, reason) => {
+    await updateRelationship(actor, id, d, reason);
+    return relPage(id);
+  });
+}
+export async function decideRelationshipAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, relationshipDecisionSchema, async (d, actor) => {
+    await decideRelationship(actor, id, d.decision, d.note);
+    return relPage(id);
+  });
+}
+export async function setRelationshipStatusAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, relationshipStatusSchema, async (d, actor) => {
+    await setRelationshipStatus(actor, id, d.status, d.reason);
+    return relPage(id);
+  });
+}
+export async function addRelationshipEventAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, relationshipEventFormSchema, async (d, actor) => {
+    await addRelationshipEvent(actor, id, d);
+    return relPage(id, "#events");
+  });
+}
+export async function deleteRelationshipEventAction(id: string, eventId: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await deleteRelationshipEvent(actor, eventId);
+    return relPage(id, "#events");
+  });
+}
+
+// ───────────── Consequences ─────────────
+
+const conPage = (id: string) => `/admin/simulation/consequences/${id}?saved=${Date.now().toString(36)}`;
+
+export async function createConsequenceAction(_p: ActionState, fd: FormData) {
+  return handleForm(fd, consequenceNewFormSchema, async (d, actor) => conPage((await createConsequence(actor, d)).id));
+}
+export async function modifyConsequenceAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, consequenceEditFormSchema, async (d, actor, reason) => {
+    await modifyConsequence(actor, id, d, reason);
+    return conPage(id);
+  });
+}
+export async function decideConsequenceAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, consequenceDecisionSchema, async (d, actor) => {
+    await decideConsequence(actor, id, d.action, d.note);
+    return conPage(id);
+  });
+}
+
