@@ -1474,6 +1474,14 @@ enum MediaRole {
 
 /// An image in the media library. Credits are only what the administrator
 /// enters: blank means unknown, and nothing is ever filled in automatically.
+/// Image bytes, when the media storage backend is the database (hosting with
+/// no permanent disk, e.g. Vercel). Keyed by MediaAsset.storageKey.
+model MediaFile {
+  key       String   @id
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
 model MediaAsset {
   id               String        @id @default(cuid())
   slug             String        @unique

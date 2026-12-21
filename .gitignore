@@ -20,3 +20,6 @@ playwright-report/
 .wrangler/
 .dev.vars
 prisma/.schema.workers.prisma
+
+# Vercel CLI
+.vercel/

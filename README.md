@@ -58,21 +58,61 @@ To create another administrator or reset a password:
 npm run admin:create -- --email you@example.com --name "Your Name"
 ```
 
-## Hosting on Cloudflare
+## Hosting on Vercel (free)
 
-The site runs on Cloudflare Workers (built with `@opennextjs/cloudflare`)
-with a hosted PostgreSQL database such as Neon. Cloudflare Workers Builds
-deploys every push to the production branch with `npm run deploy`
-(`scripts/cloudflare-deploy.mjs`), which:
+The simplest free hosting: Vercel's Hobby plan runs the site, and a free Neon
+PostgreSQL database (added from inside Vercel) holds the archive.
 
-1. prepares the database when `DATABASE_URL` is set for the build:
+Every production deploy runs `npm run vercel-build` (`scripts/vercel-build.mjs`):
+
+1. **Database** (`scripts/prepare-database.mjs`, production deploys only):
    `prisma migrate deploy`, the structural seed (universe clock, premier
    series, first administrator from `ADMIN_EMAIL` / `ADMIN_PASSWORD`), and
    `scripts/archive-bootstrap.ts`. The bootstrap loads the approved archive
    (the 1949 season, its storylines and the unpublished drafts) from the
    committed files, through the same audited scripts as the first time. It
    loads each part only if it is absent, so it never changes existing data,
-   and it approves, publishes and locks nothing;
+   and it approves, publishes and locks nothing. It uses Neon's direct
+   connection (`DATABASE_URL_UNPOOLED`) when there is one. Preview deploys
+   never touch the database.
+2. **Build:** `next build`.
+
+One-time setup:
+
+1. Sign up at vercel.com with your GitHub account (Hobby plan, free).
+2. **Add New → Project →** import this repository. Keep the detected Next.js
+   settings and press **Deploy**. This first build has no database yet, so the
+   site shows an error until step 5.
+3. In the project, **Storage → Create Database → Neon** (free plan), and
+   connect it to the project's **Production** environment. This adds
+   `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for you.
+4. **Settings → Environment Variables** (Production): `ADMIN_EMAIL`,
+   `ADMIN_PASSWORD` (12+ characters), `ADMIN_NAME`. Optional:
+   `EDITORIAL_AI_PROVIDER`, `ANTHROPIC_API_KEY`, `EDITORIAL_AI_MODEL`.
+5. **Deployments →** the latest one **→ Redeploy**. The build log shows the
+   database steps; the site is then at `https://<project>.vercel.app`, and the
+   administrator can sign in at `/login`. After that, `ADMIN_PASSWORD` can be
+   deleted (the account exists).
+
+On Vercel:
+
+- Photos are stored in the database (`MediaFile` table, `src/media/storage.ts`),
+  because Vercel keeps no files between requests. Neon's free plan has
+  0.5 GB of storage in all.
+- Vercel refuses request bodies over 4.5 MB, so photos and import files
+  larger than that cannot be uploaded there; split large imports.
+- Simulations run after the response, as locally. `npm run sim:worker` can
+  run from any computer with `DATABASE_URL` set to the Neon database.
+
+## Hosting on Cloudflare (needs Workers Paid)
+
+The site can also run on Cloudflare Workers (built with `@opennextjs/cloudflare`)
+with a hosted PostgreSQL database such as Neon. Cloudflare Workers Builds
+deploys every push to the production branch with `npm run deploy`
+(`scripts/cloudflare-deploy.mjs`), which:
+
+1. prepares the database when `DATABASE_URL` is set for the build, as on
+   Vercel (`scripts/prepare-database.mjs`);
 2. builds the Worker. A temporary Prisma client for the Workers runtime is
    generated (`scripts/prisma-generate-workers.mjs`) and the Node client is
    put back afterwards;
@@ -129,6 +169,8 @@ to R2 (`src/media/storage.ts`). See `docs/ARCHITECTURE.md` §4.3.
 | `npm run db:seed` | Bootstrap records (safe to re-run; never creates historical data) |
 | `npm run db:studio` | Browse the database |
 | `npm run stats:rebuild` | Recalculate every statistic from published results |
+| `npm run vercel-build` | What Vercel runs: prepare the database (production deploys), then `next build` |
+| `npm run db:prepare` | Migrations, seed and archive bootstrap on the database in `DATABASE_URL_UNPOOLED` / `DATABASE_URL` |
 | `npm run deploy` | Prepare the hosted database, build and deploy to Cloudflare (see Hosting on Cloudflare) |
 | `npm run cf:build` / `npm run cf:preview` | Cloudflare build only / build and run it locally with wrangler |
 | `npm run archive:bootstrap` | Load the approved archive into an empty database (each part only if absent) |
@@ -276,7 +318,8 @@ published text yet (each with a "write" link).
 caption, year, and the photographer/source/rights *only if known*. Place an
 image on a page from the document editor ("Place photo") or inline with a photo
 token. Files are stored under `storage/media` (set `MEDIA_DIR` to change it);
-on Cloudflare they go to the R2 bucket bound as `MEDIA_BUCKET`.
+on Cloudflare they go to the R2 bucket bound as `MEDIA_BUCKET`, and on Vercel
+(or with `MEDIA_STORAGE=database`) to the database.
 
 **Timeline.** Championships, wins, debuts, team and track milestones and rule
 changes appear automatically. Admin → Timeline adds curated events; a
