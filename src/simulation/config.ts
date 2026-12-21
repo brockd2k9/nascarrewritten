@@ -47,6 +47,8 @@ export const raceRunConfigSchema = z
     pointsSystemId: optStr(40),
     seed: seedField,
     conditions: conditionsSchema,
+    /** Reference pole speed for time trials, mph (blank = from the archive's recorded speeds, if any). */
+    referenceSpeedMph: optNum(5, 300),
     submissionKey: optStr(64),
   })
   .superRefine((v, ctx) => {

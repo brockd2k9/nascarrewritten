@@ -104,6 +104,10 @@ async function loadRace(client: Client, cfg: RaceRunConfig, seed: string, univer
     maxStarters: cfg.maxStarters,
     conditions,
     archiveRaceId: race?.id ?? null,
+    referenceSpeed:
+      cfg.referenceSpeedMph != null
+        ? { mph: cfg.referenceSpeedMph, source: "given by the administrator" }
+        : await referenceSpeed(client, { raceId: race?.id ?? null, date: race?.date ?? universe.currentDate, layoutId: layout?.id ?? null, trackId: race?.trackId ?? layout?.trackId ?? null }),
   };
   const snapshot = await assemble(client, {
     type: "RACE",
@@ -128,6 +132,8 @@ async function loadSeason(client: Client, cfg: SeasonRunConfig, seed: string, un
   const missing = races.filter((r) => !r.scheduledLaps);
   if (missing.length) throw new DomainError(`Scheduled laps are not recorded for: ${missing.map((r) => r.name).join(", ")}. Record them on the race (or simulate those races individually with an assumed distance).`);
   const fixed = cfg.participants ? await carsFromText(client, cfg.participants) : null;
+  const references = new Map<string, Awaited<ReturnType<typeof referenceSpeed>>>();
+  for (const race of races) references.set(race.id, await referenceSpeed(client, { raceId: race.id, date: race.date ?? universe.currentDate, layoutId: race.layout?.id ?? null, trackId: race.trackId }));
   const list = races.map((race, i) => {
     const cars = fixed ?? carsFromEntries(race.entries);
     if (cars.length < 2) throw new DomainError(`${race.name} has fewer than two entries. Give a participant list for the whole season instead.`);
@@ -146,11 +152,49 @@ async function loadSeason(client: Client, cfg: SeasonRunConfig, seed: string, un
       maxStarters: cfg.maxStarters,
       conditions: documentedConditions(race),
       archiveRaceId: race.id,
+      referenceSpeed: references.get(race.id) ?? null,
     };
     return { config, cars, layoutId: race.layout?.id ?? null };
   });
   const snapshot = await assemble(client, { type: "SEASON", year: season.year, seed, races: list, pointsSystemId: cfg.pointsSystemId, season, universe, notes: [] });
   return { snapshot, title: `${season.year} season (${list.length} races)`, raceId: null, seasonId: season.id };
+}
+
+/**
+ * The reference pole speed for simulated time trials: the fastest published
+ * qualifying speed of this race, else of the most recent earlier race at the
+ * same layout (or track). Only that speed level is used; who qualifies where,
+ * and every other car's speed, are simulated. null when the archive has none.
+ */
+async function referenceSpeed(
+  client: Client,
+  at: { raceId: string | null; date: Date; layoutId: string | null; trackId: string | null },
+): Promise<{ mph: number; source: string } | null> {
+  const speedsOf = async (raceId: string) =>
+    (await client.raceEntry.findMany({ where: { raceId, qualifyingSpeedMph: { not: null } }, select: { qualifyingSpeedMph: true } })).map((e) => Number(e.qualifyingSpeedMph));
+  if (at.raceId) {
+    const own = await client.race.findFirst({ where: { id: at.raceId, resultsState: "PUBLISHED" }, select: { id: true } });
+    const speeds = own ? await speedsOf(own.id) : [];
+    if (speeds.length) return { mph: Number(Math.max(...speeds).toFixed(3)), source: "the fastest qualifying speed recorded for this race" };
+  }
+  if (!at.layoutId && !at.trackId) return null;
+  const earlier = await client.race.findMany({
+    where: {
+      id: at.raceId ? { not: at.raceId } : undefined,
+      resultsState: "PUBLISHED",
+      date: { lt: at.date },
+      ...(at.layoutId ? { layoutId: at.layoutId } : { trackId: at.trackId! }),
+      entries: { some: { qualifyingSpeedMph: { not: null } } },
+    },
+    orderBy: { date: "desc" },
+    take: 1,
+    select: { id: true, name: true, date: true },
+  });
+  const prev = earlier[0];
+  if (!prev) return null;
+  const speeds = await speedsOf(prev.id);
+  if (!speeds.length) return null;
+  return { mph: Number(Math.max(...speeds).toFixed(3)), source: `the fastest qualifying speed recorded at ${prev.name}${prev.date ? `, ${prev.date.toISOString().slice(0, 10)}` : ""}` };
 }
 
 function surfaceOf(s: string | null | undefined): Surface {

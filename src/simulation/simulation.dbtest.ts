@@ -37,6 +37,7 @@ const raceConfig = (over: Partial<Extract<RunConfig, { type: "RACE" }>> = {}): R
   pointsSystemId: null,
   seed: "DB-SEED-1",
   conditions: { temperatureF: null, precipitation: null, trackCondition: null, visibility: null, wind: null },
+  referenceSpeedMph: null,
   submissionKey: null,
   ...over,
 });
@@ -122,6 +123,31 @@ describe("simulation isolation", () => {
     const report = run.report as unknown as SimulationReport;
     expect(report.races[0]!.results.map((r) => r.driverName).sort()).toEqual(["Alton Brisco", "Cass Tolliver", "Dewey Hargrove", "Emmett Sorrell", "Lyle Penwright", "Rory Vantreese"]);
     expect(report.pointsSystem).toBe("1987 Test Points");
+  });
+
+  it("stores simulated qualifying speeds from a given or recorded reference speed", async () => {
+    const given = await runToCompletion(raceConfig({ seed: "QSPEED-1", referenceSpeedMph: 70 }));
+    expect(given.results.every((r) => typeof r.qualifyingSpeedMph === "number")).toBe(true);
+    const givenReport = given.report as unknown as SimulationReport;
+    expect(givenReport.races[0]!.assumptions.some((a) => /70\.000 mph \(given by the administrator\)/.test(a))).toBe(true);
+
+    // Blank: the fastest qualifying speed recorded for the race (published results only).
+    const race = await db.race.findUniqueOrThrow({ where: { id: ids.race1! }, select: { resultsState: true, entries: { select: { id: true } } } });
+    expect(race.resultsState).toBe("PUBLISHED");
+    const speeds = [61, 62, 63, 64, 65, 66];
+    await Promise.all(race.entries.map((e, i) => db.raceEntry.update({ where: { id: e.id }, data: { qualifyingSpeedMph: speeds[i] ?? null } })));
+    try {
+      const recorded = await runToCompletion(raceConfig({ seed: "QSPEED-2" }));
+      const report = recorded.report as unknown as SimulationReport;
+      expect(report.races[0]!.assumptions.some((a) => /66\.000 mph \(the fastest qualifying speed recorded for this race\)/.test(a))).toBe(true);
+      expect(recorded.results.every((r) => typeof r.qualifyingSpeedMph === "number")).toBe(true);
+    } finally {
+      await db.raceEntry.updateMany({ where: { raceId: ids.race1! }, data: { qualifyingSpeedMph: null } });
+    }
+
+    // None recorded and none given: no speeds.
+    const none = await runToCompletion(raceConfig({ seed: "QSPEED-3" }));
+    expect(none.results.every((r) => r.qualifyingSpeedMph === null)).toBe(true);
   });
 
   it("keeps separate runs separate: two runs cannot overwrite one another", async () => {

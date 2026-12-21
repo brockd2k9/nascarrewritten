@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { getUniverse } from "@/lib/universe";
 import { startSimulationAction } from "../actions";
 import { ConditionFields, ParticipantsField, PointsAndField, SeedAndKey } from "../RunFields";
+import { RepeatedNumbersNotice, racesWithRepeatedNumbers } from "../repeated";
 
 export const metadata = { title: "Race Simulator" };
 
@@ -27,6 +28,7 @@ export default async function RaceSimulatorPage({ searchParams }: { searchParams
     db.trackLayout.findMany({ select: { id: true, name: true, track: { select: { name: true } } }, orderBy: [{ track: { name: "asc" } }, { name: "asc" }] }),
     db.pointsSystem.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
+  const repeated = year ? await racesWithRepeatedNumbers({ season: { year } }) : [];
   const key = randomUUID();
 
   return (
@@ -61,6 +63,7 @@ export default async function RaceSimulatorPage({ searchParams }: { searchParams
                 options={races.map((r) => ({ value: r.id, label: `${r.round ? `R${r.round} ` : ""}${r.name} — ${r.track.name} · ${r.scheduledLaps ?? "?"} laps · ${r._count.entries} entries` }))}
               />
               <p className="text-xs text-ink-3">Track, scheduled laps, points system and the entry list come from the race record. A race without scheduled laps cannot be simulated until they are entered.</p>
+              <RepeatedNumbersNotice races={repeated} />
               <ParticipantsField />
               <PointsAndField pointsSystems={pointsSystems} />
               <ConditionFields />

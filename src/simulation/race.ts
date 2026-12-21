@@ -13,9 +13,15 @@ import type { CarResult, EventClass, RaceSimInput, RaceSimResult, SimCar, SimEve
  * order and statuses. Points are added afterwards by the archive's own
  * points engine (points.ts); this file never scores anything.
  *
- * Time is measured in "laps": an ordinary lap takes 1.0. Times are an
- * internal device, never reported as speeds or historical lap times.
+ * Time is measured in "laps": an ordinary lap takes 1.0. Race times are an
+ * internal device, never reported as speeds or historical lap times. Time
+ * trials report a simulated speed only when the race has a reference pole
+ * speed (race.referenceSpeed): the fastest car runs it, and every other car
+ * is slower by its simulated qualifying gap.
  */
+
+/** Qualifying speed lost per unit of qualifying score behind the fastest car (score ≈ −1…+1 around an average car). */
+const QUALIFYING_SPEED_SPREAD = 0.05;
 
 /** Rating → −1…+1 around the neutral value. */
 const f = (v: number) => (v - NEUTRAL) / NEUTRAL;
@@ -47,6 +53,7 @@ interface CarState {
   lapsLed: number;
   gridIndex: number | null;
   qualifyingPosition: number | null;
+  qualifyingSpeedMph: number | null;
   damage: number;
 }
 
@@ -168,6 +175,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
       lapsLed: 0,
       gridIndex: null,
       qualifyingPosition: null,
+      qualifyingSpeedMph: null,
       damage: 0,
     };
   });
@@ -191,6 +199,14 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
     scored.sort((a, b) => b.q - a.q || a.s.car.key.localeCompare(b.s.car.key));
     order = scored.map((x) => x.s);
     order.forEach((s, i) => (s.qualifyingPosition = i + 1));
+    const ref = race.referenceSpeed ?? null;
+    if (ref) {
+      const best = scored[0]!.q;
+      for (const { s, q } of scored) s.qualifyingSpeedMph = Number((ref.mph * (1 - QUALIFYING_SPEED_SPREAD * (best - q))).toFixed(3));
+      assumptions.push(`Qualifying speeds are simulated: the fastest car runs the reference pole speed of ${ref.mph.toFixed(3)} mph (${ref.source}), and each other car is slower by its simulated time-trial gap.`);
+    } else {
+      assumptions.push("No reference speed for this track: qualifying speeds are not shown (give one on the race form).");
+    }
   } else if (era.qualifyingFormat === "DRAW") {
     poleMethod = "DRAW";
     order = [...states];
@@ -424,6 +440,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
     manufacturerId: s.car.manufacturerId,
     manufacturerName: s.car.manufacturerName,
     qualifyingPosition: s.qualifyingPosition,
+    qualifyingSpeedMph: s.qualifyingSpeedMph,
     startPosition: s.gridIndex != null ? s.gridIndex + 1 : null,
     finishPosition: finish,
     outcome: s.gridIndex == null ? "DID_NOT_QUALIFY" : s.running ? "FINISHED" : "DNF",
