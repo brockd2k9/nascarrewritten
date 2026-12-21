@@ -11,6 +11,7 @@ import { checkRace, checksum, runSimulation } from "./run";
 import { MODEL_VERSION, type RaceSimInput } from "./types";
 import { describeRepeated, repeatedCarNumbers } from "./duplicates";
 import { formatInterval } from "./interval";
+import { cautionRows } from "./cautions";
 
 const raceInput = (over: Partial<RaceSimInput> = {}): RaceSimInput => ({
   seed: "SEED-1",
@@ -519,5 +520,23 @@ describe("finishing intervals", () => {
     const r = simulateRace(raceInput());
     expect(r.results.filter((c) => c.finishPosition !== 1).every((c) => c.behindSeconds === null)).toBe(true);
     expect(r.assumptions.some((a) => /No lap time for this track/.test(a))).toBe(true);
+  });
+});
+
+describe("caution rows for the archive", () => {
+  it("clip cautions at the finish so the itemised laps add up to the race's caution laps", () => {
+    for (let i = 0; i < 200; i++) {
+      const r = simulateRace(raceInput({ seed: `CR${i}`, cars: field(30) }));
+      const rows = cautionRows(r.events, r.actualLaps);
+      expect(rows.length).toBe(r.cautions);
+      expect(rows.reduce((n, c) => n + (c.laps ?? 0), 0), `seed CR${i}`).toBe(r.cautionLaps);
+      for (const c of rows) if (c.greenLap != null) expect(c.greenLap).toBeLessThanOrEqual(r.actualLaps);
+    }
+  });
+
+  it("gives a caution on the final lap no laps and no green flag", () => {
+    const ev = (lap: number, laps: number) => ({ seq: lap, lap, type: "CAUTION", classification: "CAUTION" as const, carKeys: [], personIds: [], description: "", context: { reason: "spin" }, effects: { laps }, confidence: "SIMULATED" as const });
+    const rows = cautionRows([ev(189, 4), ev(200, 3)], 200);
+    expect(rows.map((c) => [c.laps, c.greenLap])).toEqual([[4, 193], [0, null]]);
   });
 });
