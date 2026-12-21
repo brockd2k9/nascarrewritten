@@ -26,6 +26,7 @@ import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { audited } from "@/domain/audit";
 import { NASCAR_REWRITTEN_POINTS } from "@/stats/presets";
+import { approveSeasonPlan, decideDivergence, runContinuity, saveSeasonPlan, setPlanStandings } from "@/domain/canon";
 import { analyzeBatch, approveBatch, createBatch, saveDecisions, saveOptions, type ImportReport } from "@/import/service";
 
 const BUNDLE = "docs/canon/1949/data/archive-bundle-1949.json";
@@ -101,7 +102,29 @@ async function main() {
   if (misnamed.length) process.exitCode = 1;
   const after = await compareStandings();
   console.log(after.length ? `Post-commit standings mismatches: ${after.length}` : "Post-commit standings equal the approved standings for every entry.");
-  if (after.length) process.exitCode = 1;
+  if (after.length) {
+    process.exitCode = 1;
+    return;
+  }
+
+  // 3. Record the administrator's approvals already given: D1 (Dec 19) and
+  // the 1949 canon with its top ten (Dec 20). Not "approve as complete", not a lock.
+  const d1 = await db.divergenceNote.findFirst({ where: { year: 1949, decision: "PROPOSED" } });
+  if (d1) await decideDivergence(actor, d1.id, { decision: "APPROVED", decisionNote: "Decision D1, approved by the administrator on December 19, 2026 (docs/canon/1949/README.md §13)." });
+  const points = (await db.pointsSystem.findFirst({ where: { name: POINTS_NAME } }))!;
+  await saveSeasonPlan(actor, 1949, {
+    plannedRaceCount: 8,
+    pointsSystemId: points.id,
+    summary: "Eight-race Strictly Stock season with historical results, scored under the NASCAR Rewritten points system (D1). Drivers' champion Red Byron (368); owners' champion Raymond Parks #22 (368), runner-up Frank Christian #7 (364).",
+    notes: "Approved package: docs/canon/1949 (README, research-final.md §16, scoring-audit.md). Open conflicts and unknowns stay labelled there (README §11–§12).",
+  } as never);
+  const approved = JSON.parse(readFileSync(APPROVED, "utf8"));
+  const byName = new Map((await db.person.findMany()).map((p) => [displayName(p), p.id]));
+  const top = approved.drivers.filter((d: { pos: number }) => d.pos <= 10).map((d: { pos: number; who: string }) => ({ position: d.pos, personId: byName.get(d.who)! }));
+  await setPlanStandings(actor, 1949, top);
+  await approveSeasonPlan(actor, 1949, "1949 canon and championship outcomes approved by the administrator on December 20, 2026.");
+  const run = await runContinuity(actor, 1949, 1949);
+  console.log(`Recorded D1 and the 1949 canon as approved. Continuity 1949: ${run.errors} errors, ${run.warnings} warnings, ${run.infos} info.`);
 }
 
 function summarize(report: ImportReport) {
