@@ -925,7 +925,7 @@ generator, forked per race and stage, so the same snapshot, seed and model
 version give identical results. "Reproduce exactly" re-runs the stored
 snapshot and records whether the result checksum matches; "Re-run with current
 data" keeps configuration and seed but rebuilds the snapshot. `MODEL_VERSION`
-(`sim-1.0.0`) must be bumped whenever a code change would change a result; a
+(`sim-1.1.0`) must be bumped whenever a code change would change a result; a
 run from another model version is refused for exact reproduction.
 
 ### 13.5 Ratings
@@ -993,7 +993,13 @@ documented weather; unknown ones are assumed neutral and listed.
    rate.
 2. Set the field by the era's format (time trial uses qualifying ability and
    pace with noise; draw; entry order; points order in a season). A starting
-   limit produces did-not-qualify entries.
+   limit produces did-not-qualify entries. Time trials report a simulated
+   speed when the race has a reference pole speed: given on the race form,
+   else the fastest published qualifying speed of that race, else of the
+   latest earlier race at the same layout (or track). The fastest car runs
+   the reference; each other car is slower by 5% per unit of qualifying-score
+   gap. The speeds use no random draws, so they change nothing else in the
+   race. With no reference, no speeds are shown (an assumption says so).
 3. Lap by lap: lap time from pace, tire wear (reduced by conservation), noise
    (reduced by consistency) and green-flag pit stops; adjacent cars battle,
    passing decided by pace gap, passing and defense, track passing difficulty
@@ -1010,6 +1016,15 @@ documented weather; unknown ones are assumed neutral and listed.
    laps led adding up to the laps run, no car beyond the race distance, a
    winner, no event classified as intentional, plus the statistics engine's own
    issues); points by the statistics engine.
+
+Car numbers are labels: cars are keyed by entry, so two cars with the same
+number race as two cars. The race and season simulators list archive races
+whose entry lists repeat a number before a run starts, and the run page flags
+repeated numbers in each race (`src/simulation/duplicates.ts`).
+
+The model version is part of every random stream's seed, so moving to
+`sim-1.1.0` (qualifying speeds) changed the race a given seed produces; runs
+made under 1.0.0 keep their results but cannot be reproduced exactly.
 
 Preliminary calibration on a 30-car, 200-lap field: about 15 ms per race; the
 strongest car wins roughly half the time; around 11% retirements, three

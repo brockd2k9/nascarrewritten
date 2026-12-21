@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import type { SimulationReport, SimulationSnapshot } from "@/simulation/run";
 import type { RaceSimResult } from "@/simulation/types";
 import { MODEL_VERSION } from "@/simulation/types";
+import { describeRepeated, repeatedCarNumbers } from "@/simulation/duplicates";
 import {
   archiveRunAction,
   cancelRunAction,
@@ -33,11 +34,14 @@ const CLASS_TONE: Record<string, "ok" | "warn" | "bad" | "muted" | "ink"> = {
   PIT: "muted",
 };
 
-function RaceSection({ race, people, showEvents }: { race: RaceSimResult; people: Record<string, { name: string; slug: string }>; showEvents: boolean }) {
+function RaceSection({ race, people, showEvents, runRaceId }: { race: RaceSimResult; people: Record<string, { name: string; slug: string }>; showEvents: boolean; runRaceId: string | null }) {
   const byKey = new Map(race.results.map((r) => [r.key, r]));
   const name = (key: string | null) => (key ? (byKey.get(key)?.driverName ?? key) : "—");
   const factors = new Map(race.factors.map((f) => [f.key, f]));
   const grid = [...race.results].filter((r) => r.startPosition != null).sort((a, b) => a.startPosition! - b.startPosition!);
+  const repeated = repeatedCarNumbers(race.results);
+  const repeatedSet = new Set(repeated.map((r) => r.carNumber));
+  const hasSpeeds = race.results.some((r) => r.qualifyingSpeedMph != null);
   return (
     <section id={race.key} className="scroll-mt-4 space-y-3">
       <h2 className="display text-xl font-bold border-b-2 border-ink">
@@ -53,8 +57,20 @@ function RaceSection({ race, people, showEvents }: { race: RaceSimResult; people
           <ul className="text-xs list-disc pl-5 mt-1 space-y-0.5">{race.assumptions.map((a, i) => <li key={i}>{a}</li>)}</ul>
         </details>
       )}
+      {repeated.length > 0 && (
+        <Notice tone="warn">
+          <strong>Repeated car numbers:</strong> {describeRepeated(repeated)}. Each was simulated as a separate car. If a number is a typo, correct the
+          entry list
+          {runRaceId ? (
+            <>
+              {" "}(<Link className="link" href={`/admin/races/${runRaceId}/results`}>this race&apos;s entries</Link>)
+            </>
+          ) : null}{" "}
+          or the participant list, then re-run.
+        </Notice>
+      )}
       <table className="agate" aria-label={`${race.name} results`}>
-        <thead><tr><th>Fin</th><th>St</th><th>Q</th><th>Car</th><th>Driver</th><th>Team</th><th>Make</th><th>Laps</th><th>Led</th><th>Status</th><th>Pts</th><th>Owner pts</th><th title="Pace index derived from ratings">Pace</th></tr></thead>
+        <thead><tr><th>Fin</th><th>St</th><th>Q</th>{hasSpeeds && <th title="Simulated time-trial speed">Q speed</th>}<th>Car</th><th>Driver</th><th>Team</th><th>Make</th><th>Laps</th><th>Led</th><th>Status</th><th>Pts</th><th>Owner pts</th><th title="Pace index derived from ratings">Pace</th></tr></thead>
         <tbody>
           {race.results.map((r) => {
             const f = factors.get(r.key);
@@ -63,7 +79,8 @@ function RaceSection({ race, people, showEvents }: { race: RaceSimResult; people
                 <td className="num">{r.finishPosition ?? "—"}</td>
                 <td className="num">{r.startPosition ?? "—"}</td>
                 <td className="num">{r.qualifyingPosition ?? "—"}</td>
-                <td className="num">{r.carNumber ?? "—"}</td>
+                {hasSpeeds && <td className="num">{r.qualifyingSpeedMph != null ? r.qualifyingSpeedMph.toFixed(3) : "—"}</td>}
+                <td className={`num${r.carNumber && repeatedSet.has(r.carNumber.trim()) ? " bg-gold-2/30 font-semibold" : ""}`}>{r.carNumber ?? "—"}</td>
                 <td>{r.personId && people[r.personId] ? <Link className="link" href={`/admin/simulation/ratings/driver/${r.personId}`}>{r.driverName}</Link> : r.driverName}</td>
                 <td className="text-xs">{r.teamName ?? "—"}</td>
                 <td className="text-xs">{r.manufacturerName ?? "—"}</td>
@@ -80,11 +97,14 @@ function RaceSection({ race, people, showEvents }: { race: RaceSimResult; people
           })}
         </tbody>
       </table>
-      <p className="text-xs text-ink-3">* some ratings unknown; the neutral value was used (hover for the list).</p>
+      <p className="text-xs text-ink-3">
+        * some ratings unknown; the neutral value was used (hover for the list).
+        {hasSpeeds && " Q speed: simulated time-trial speed in mph; the pole runs the reference speed named in the assumptions. Not a historical speed."}
+      </p>
       <details>
         <summary className="text-sm link cursor-pointer">Starting grid and lap leaders</summary>
         <div className="grid gap-4 md:grid-cols-2 mt-2">
-          <table className="agate"><thead><tr><th>Pos</th><th>Driver</th></tr></thead><tbody>{grid.map((r) => <tr key={r.key}><td className="num">{r.startPosition}</td><td>{r.driverName}</td></tr>)}</tbody></table>
+          <table className="agate"><thead><tr><th>Pos</th><th>Driver</th>{hasSpeeds && <th>Q speed</th>}</tr></thead><tbody>{grid.map((r) => <tr key={r.key}><td className="num">{r.startPosition}</td><td>{r.driverName}</td>{hasSpeeds && <td className="num">{r.qualifyingSpeedMph != null ? r.qualifyingSpeedMph.toFixed(3) : "—"}</td>}</tr>)}</tbody></table>
           <table className="agate"><thead><tr><th>Laps</th><th>Leader</th></tr></thead><tbody>{race.lapLeaders.map((l, i) => <tr key={i}><td className="num">{l.fromLap}–{l.toLap}</td><td>{name(l.key)}</td></tr>)}</tbody></table>
         </div>
       </details>
@@ -247,7 +267,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
                 </section>
               )}
 
-              {oneRace.map((r) => <RaceSection key={r.key} race={r} people={snap.people} showEvents={!many || !!sp.race || races.length <= 4} />)}
+              {oneRace.map((r) => <RaceSection key={r.key} race={r} people={snap.people} showEvents={!many || !!sp.race || races.length <= 4} runRaceId={snap.races.find((x) => x.config.key === r.key)?.config.archiveRaceId ?? null} />)}
             </>
           )}
         </div>

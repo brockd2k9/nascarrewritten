@@ -2233,6 +2233,8 @@ model SimulationResult {
   carNumber          String?
   manufacturerId     String?
   qualifyingPosition Int?
+  /// Simulated time-trial speed (never a historical speed).
+  qualifyingSpeedMph Float?
   startPosition      Int?
   finishPosition     Int?
   lapsCompleted      Int?

@@ -9,6 +9,7 @@ import { effectiveRelationships, relationshipFactor, type RelationshipRow } from
 import { createRng } from "./rng";
 import { checkRace, checksum, runSimulation } from "./run";
 import { MODEL_VERSION, type RaceSimInput } from "./types";
+import { describeRepeated, repeatedCarNumbers } from "./duplicates";
 
 const raceInput = (over: Partial<RaceSimInput> = {}): RaceSimInput => ({
   seed: "SEED-1",
@@ -186,7 +187,7 @@ describe("race simulation", () => {
   it("lets reliability matter: fragile cars retire more", () => {
     let fragile = 0;
     let sturdy = 0;
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 200; i++) {
       const cars = [...Array.from({ length: 10 }, (_, j) => car(j + 1, {}, { reliability: 5, preparation: 10 })), ...Array.from({ length: 10 }, (_, j) => car(j + 11, {}, { reliability: 95, preparation: 90 }))];
       const r = simulateRace(raceInput({ seed: `R${i}`, cars }));
       fragile += r.results.filter((c) => Number(c.key.slice(3)) <= 10 && c.statusCategory === "MECHANICAL").length;
@@ -418,5 +419,68 @@ describe("configuration", () => {
     expect(raceRunConfigSchema.safeParse({ ...base, raceId: "r1", seed: "bad seed!" }).success).toBe(false);
     const ok = raceRunConfigSchema.parse({ ...base, raceId: "r1", conditions: { temperatureF: "", precipitation: "" } });
     expect(ok.conditions).toEqual({ temperatureF: null, precipitation: null, trackCondition: null, visibility: null, wind: null });
+  });
+});
+
+describe("qualifying speeds", () => {
+  const withRef = (mph: number) => raceConfig({ referenceSpeed: { mph, source: "test reference" } });
+
+  it("reports simulated time-trial speeds in qualifying order when a reference speed is known", () => {
+    const r = simulateRace(raceInput({ race: withRef(60) }));
+    const q = [...r.results].filter((c) => c.qualifyingPosition != null).sort((a, b) => a.qualifyingPosition! - b.qualifyingPosition!);
+    expect(q.every((c) => typeof c.qualifyingSpeedMph === "number")).toBe(true);
+    for (let i = 1; i < q.length; i++) expect(q[i]!.qualifyingSpeedMph!).toBeLessThanOrEqual(q[i - 1]!.qualifyingSpeedMph!);
+    // The pole runs the reference; the rest are slower.
+    expect(q[0]!.qualifyingSpeedMph!).toBe(60);
+    expect(q[q.length - 1]!.qualifyingSpeedMph!).toBeLessThan(60);
+    expect(q[q.length - 1]!.qualifyingSpeedMph!).toBeGreaterThan(45);
+    expect(r.assumptions.some((a) => /Qualifying speeds are simulated/.test(a) && /test reference/.test(a))).toBe(true);
+  });
+
+  it("changes nothing else about the race", () => {
+    const strip = (r: ReturnType<typeof simulateRace>) => JSON.stringify({ ...r, assumptions: [], results: r.results.map((c) => ({ ...c, qualifyingSpeedMph: null })) });
+    expect(strip(simulateRace(raceInput({ race: withRef(60) })))).toBe(strip(simulateRace(raceInput())));
+  });
+
+  it("shows no speeds without a reference speed, and says so", () => {
+    const r = simulateRace(raceInput());
+    expect(r.results.every((c) => c.qualifyingSpeedMph === null)).toBe(true);
+    expect(r.assumptions.some((a) => /No reference speed/.test(a))).toBe(true);
+  });
+
+  it("shows no speeds when the field is not set by time trial", () => {
+    const draw = resolveEra({ id: "e", name: "Draw", startYear: 1948, endYear: 1955, settings: { qualifyingFormat: { value: "DRAW", basis: "DOCUMENTED", note: null } } });
+    const r = simulateRace(raceInput({ era: draw, race: withRef(60) }));
+    expect(r.results.every((c) => c.qualifyingSpeedMph === null)).toBe(true);
+  });
+
+  it("accepts a reference speed on the race form and leaves it blank by default", () => {
+    const base = { type: "RACE", raceId: "r1", conditions: {} };
+    expect(raceRunConfigSchema.parse({ ...base, referenceSpeedMph: "67.958" }).referenceSpeedMph).toBe(67.958);
+    expect(raceRunConfigSchema.parse({ ...base, referenceSpeedMph: "" }).referenceSpeedMph).toBeNull();
+    expect(raceRunConfigSchema.safeParse({ ...base, referenceSpeedMph: "fast" }).success).toBe(false);
+  });
+});
+
+describe("repeated car numbers", () => {
+  it("finds numbers used by more than one car, ignoring blanks and spaces", () => {
+    const list = repeatedCarNumbers([
+      { carNumber: "7", driverName: "A" },
+      { carNumber: " 7 ", driverName: "B" },
+      { carNumber: "22", driverName: "C" },
+      { carNumber: null, driverName: "D" },
+      { carNumber: "", driverName: "E" },
+      { carNumber: null, driverName: "F" },
+    ]);
+    expect(list).toEqual([{ carNumber: "7", drivers: ["A", "B"] }]);
+    expect(describeRepeated(list)).toBe("#7 (A, B)");
+  });
+
+  it("still simulates both cars that share a number", () => {
+    const cars = field(6).map((c, i) => ({ ...c, carNumber: i < 2 ? "7" : String(i + 10) }));
+    const r = simulateRace(raceInput({ cars }));
+    expect(r.results).toHaveLength(6);
+    expect(r.results.filter((c) => c.carNumber === "7")).toHaveLength(2);
+    expect(new Set(r.results.map((c) => c.finishPosition)).size).toBe(6);
   });
 });

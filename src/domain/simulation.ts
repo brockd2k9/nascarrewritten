@@ -177,6 +177,7 @@ export async function executeJob(jobId: string, options: { failAfterRace?: numbe
             carNumber: c.carNumber,
             manufacturerId: c.manufacturerId,
             qualifyingPosition: c.qualifyingPosition,
+            qualifyingSpeedMph: c.qualifyingSpeedMph ?? null,
             startPosition: c.startPosition,
             finishPosition: c.finishPosition,
             lapsCompleted: c.lapsCompleted,
