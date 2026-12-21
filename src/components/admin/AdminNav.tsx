@@ -46,6 +46,23 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
     ],
   },
   {
+    label: "Simulation Center",
+    items: [
+      { href: "/admin/simulation", label: "Overview" },
+      { href: "/admin/simulation/race", label: "Race Simulator" },
+      { href: "/admin/simulation/season", label: "Season Simulator" },
+      { href: "/admin/simulation/ratings/driver", label: "Driver Management" },
+      { href: "/admin/simulation/relationships", label: "Driver Relationships" },
+      { href: "/admin/simulation/ratings/team", label: "Team Management" },
+      { href: "/admin/simulation/ratings/manufacturer", label: "Manufacturer Management" },
+      { href: "/admin/simulation/ratings/track", label: "Tracks" },
+      { href: "/admin/simulation/eras", label: "Historical Eras" },
+      { href: "/admin/simulation/consequences", label: "Consequence Review" },
+      { href: "/admin/simulation/runs", label: "Simulation History" },
+      { href: "/admin/simulation/settings", label: "Simulation Settings" },
+    ],
+  },
+  {
     label: "System",
     items: [
       { href: "/admin/statistics", label: "Statistics Engine" },

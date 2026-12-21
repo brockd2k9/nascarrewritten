@@ -19,7 +19,8 @@
     "test:e2e": "playwright test --trace off",
     "stats:rebuild": "tsx scripts/stats-rebuild.ts",
     "stats:verify": "tsx scripts/stats-verify.ts",
-    "test:db": "vitest run --config vitest.db.config.ts"
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "sim:worker": "tsx --conditions=react-server scripts/sim-worker.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
