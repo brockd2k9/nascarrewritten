@@ -1,0 +1,53 @@
+/**
+ * Fill an EMPTY hosted database with the archive as it stands, from the
+ * committed, approved files, through the same audited scripts that entered
+ * it the first time. Each step runs only if its content is absent, so this is
+ * safe on every deploy and never touches existing data:
+ *
+ *   1. the approved 1949 season    (scripts/canon-1949-enter.ts --commit)
+ *   2. the approved 1949 storylines (scripts/canon-1949-storylines.ts --commit)
+ *   3. the unpublished 1949 drafts  (scripts/canon-1949-editorial.ts --commit)
+ *
+ * It approves, publishes and locks nothing: 1949 stays unlocked and the drafts
+ * stay drafts, exactly as in the archive they reproduce. Needs an
+ * administrator (prisma db seed with ADMIN_EMAIL / ADMIN_PASSWORD) to act as.
+ *
+ *   npx tsx --conditions=react-server scripts/archive-bootstrap.ts
+ */
+import "dotenv/config";
+import { execFileSync } from "node:child_process";
+import { db } from "@/lib/db";
+
+function run(script: string, ...args: string[]) {
+  execFileSync("npx", ["tsx", "--conditions=react-server", script, ...args], { stdio: "inherit" });
+}
+
+async function main() {
+  const admin = await db.adminUser.count({ where: { role: "ADMIN", isActive: true } });
+  if (!admin) {
+    console.warn("! No administrator yet (set ADMIN_EMAIL and ADMIN_PASSWORD for the seed). Archive content not loaded.");
+    return;
+  }
+
+  if ((await db.season.count({ where: { year: 1949 } })) === 0) {
+    console.log("→ Entering the approved 1949 season");
+    run("scripts/canon-1949-enter.ts", "--commit");
+  } else console.log("✓ 1949 season present");
+
+  if ((await db.storyline.count({ where: { startYear: 1949 } })) === 0) {
+    console.log("→ Entering the approved 1949 storylines");
+    run("scripts/canon-1949-storylines.ts", "--commit");
+  } else console.log("✓ 1949 storylines present");
+
+  if ((await db.contentDocument.count()) === 0) {
+    console.log("→ Loading the unpublished 1949 drafts");
+    run("scripts/canon-1949-editorial.ts", "--commit");
+  } else console.log("✓ Editorial documents present");
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => db.$disconnect());

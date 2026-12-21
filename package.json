@@ -19,10 +19,15 @@
     "test:e2e": "playwright test --trace off",
     "stats:rebuild": "tsx scripts/stats-rebuild.ts",
     "stats:verify": "tsx scripts/stats-verify.ts",
-    "test:db": "vitest run --config vitest.db.config.ts"
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "deploy": "node scripts/cloudflare-deploy.mjs",
+    "cf:build": "node scripts/cloudflare-deploy.mjs --build-only",
+    "cf:preview": "node scripts/cloudflare-deploy.mjs --build-only && wrangler dev",
+    "archive:bootstrap": "tsx --conditions=react-server scripts/archive-bootstrap.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.10",
@@ -45,7 +50,8 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   },
   "engines": {
     "node": ">=20.9"

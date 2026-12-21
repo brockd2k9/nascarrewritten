@@ -1,0 +1,21 @@
+// Cloudflare Workers configuration for the public site and admin
+// (built with @opennextjs/cloudflare; see README "Hosting on Cloudflare").
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "nascarrewritten",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-15",
+  // nodejs_compat: node:crypto (password hashing, sessions), pg's TCP sockets.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Keep variables set in the dashboard; secrets are always kept.
+  "keep_vars": true,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nascarrewritten" }],
+  // Uploaded images (src/media/storage.ts). Create the bucket once before the
+  // first deploy: Cloudflare dashboard → R2 → Create bucket → nascarrewritten-media.
+  "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "nascarrewritten-media" }],
+  "observability": { "enabled": true }
+  // DATABASE_URL is a secret, set in the dashboard (Settings → Variables and
+  // Secrets), never in this file.
+}

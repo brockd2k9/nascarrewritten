@@ -14,3 +14,9 @@ npm-debug.log*
 test-results/
 playwright-report/
 /storage/
+
+# Cloudflare (OpenNext) build output and local secrets
+.open-next/
+.wrangler/
+.dev.vars
+prisma/.schema.workers.prisma

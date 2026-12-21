@@ -1,12 +1,14 @@
 import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { cloudflareContext } from "@/lib/cloudflare";
 
 /**
  * Where image files live. The database holds the metadata and a
  * content-addressed key; the bytes are stored here. The default is a local
- * directory (MEDIA_DIR, else ./storage/media). A production deployment can
- * swap in object storage by implementing the same three functions.
+ * directory (MEDIA_DIR, else ./storage/media). On Cloudflare Workers, which
+ * has no disk, the bytes go to the R2 bucket bound as MEDIA_BUCKET
+ * (wrangler.jsonc).
  */
 export interface MediaStorage {
   put(key: string, bytes: Uint8Array): Promise<void>;
@@ -42,4 +44,42 @@ export const fileStorage: MediaStorage = {
   },
 };
 
-export const storage: MediaStorage = fileStorage;
+/** The subset of Cloudflare's R2 bucket binding used here. */
+interface R2Like {
+  put(key: string, value: Uint8Array): Promise<unknown>;
+  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
+  delete(key: string): Promise<void>;
+}
+
+function r2Bucket(): R2Like | null {
+  const cf = cloudflareContext();
+  if (!cf) return null;
+  const bucket = cf.env.MEDIA_BUCKET as R2Like | undefined;
+  if (!bucket) throw new Error("The MEDIA_BUCKET R2 binding is missing (see wrangler.jsonc).");
+  return bucket;
+}
+
+function checkedKey(key: string) {
+  safePath(key);
+  return key;
+}
+
+export const r2Storage: MediaStorage = {
+  async put(key, bytes) {
+    await r2Bucket()!.put(checkedKey(key), bytes);
+  },
+  async get(key) {
+    const obj = await r2Bucket()!.get(checkedKey(key));
+    return obj ? new Uint8Array(await obj.arrayBuffer()) : null;
+  },
+  async remove(key) {
+    await r2Bucket()!.delete(checkedKey(key));
+  },
+};
+
+/** R2 on Cloudflare Workers, the local directory everywhere else. */
+export const storage: MediaStorage = {
+  put: (key, bytes) => (r2Bucket() ? r2Storage : fileStorage).put(key, bytes),
+  get: (key) => (r2Bucket() ? r2Storage : fileStorage).get(key),
+  remove: (key) => (r2Bucket() ? r2Storage : fileStorage).remove(key),
+};
