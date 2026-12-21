@@ -7,7 +7,7 @@ import { verifyStats } from "@/stats/db";
 import { addRating, createEra, deleteRating, updateRating } from "@/domain/sim-config";
 import { addRelationshipEvent, createRelationship, decideRelationship, setRelationshipStatus, type RelationshipInput } from "@/domain/relationships";
 import { createConsequence, decideConsequence, modifyConsequence } from "@/domain/consequences";
-import { archiveRun, cancelRun, claimNextJob, createRun, decideRun, drainQueue, executeJob, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
+import { applyApprovedRun, archiveRun, cancelRun, claimNextJob, createRun, decideRun, drainQueue, executeJob, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
 import { createResearch } from "@/domain/canon";
 import { researchSchema } from "@/lib/validation/canon";
 import type { RunConfig } from "./config";
@@ -278,7 +278,101 @@ describe("review and approval", () => {
     await decideRun(actor, run.id, "APPROVED", "Plausible");
     await expect(decideRun(actor, run.id, "APPROVED", "again")).rejects.toThrow();
     const cs = await db.changeSet.findFirstOrThrow({ where: { summary: { startsWith: "Simulation approved" } }, include: { records: true } });
-    expect(cs.records[0]!.entityType).toBe("SimulationRun");
+    expect(cs.records.map((r) => r.entityType)).toContain("SimulationRun");
+  });
+});
+
+describe("approval enters the archive as canon", () => {
+  it("replaces the race's results with the simulated ones, publishes them and rebuilds the statistics in one ChangeSet", async () => {
+    const run = await runToCompletion(raceConfig({ seed: "CANON-1" }));
+    const report = run.report as unknown as SimulationReport;
+    const sim = report.races[0]!;
+    await submitForReview(actor, run.id);
+    await decideRun(actor, run.id, "APPROVED", "Canon");
+
+    const race = await db.race.findUniqueOrThrow({ where: { id: ids.race1! }, include: { entries: true, leadSegments: true, cautionPeriods: true } });
+    expect(race.resultsState).toBe("PUBLISHED");
+    expect(race.status).toBe("COMPLETED");
+    expect(race.canonStatus).toBe("INVENTED"); // the fictional fixture stays invented; real races become ALTERED
+    expect(race.actualLaps).toBe(sim.actualLaps);
+    expect(race.cautions).toBe(sim.cautions);
+    expect(race.leadChanges).toBe(sim.leadChanges);
+    expect(race.lapLeadersComplete).toBe(true);
+    expect(race.leadSegments).toHaveLength(sim.lapLeaders.length);
+    expect(race.cautionPeriods).toHaveLength(sim.events.filter((e) => e.type === "CAUTION").length);
+    expect(race.poleEntryId).toBe(sim.poleKey!.slice(1));
+    for (const r of sim.results) {
+      const e = race.entries.find((x) => x.id === r.key.slice(1))!;
+      expect(e.finishPosition).toBe(r.finishPosition);
+      expect(e.startPosition).toBe(r.startPosition);
+      expect(e.lapsCompleted).toBe(r.lapsCompleted);
+      expect(e.lapsLed).toBe(r.lapsLed);
+      expect(e.entryOutcome).toBe(r.outcome);
+      expect(e.prizeMoney).toBeNull();
+    }
+    // The statistics count the simulated winner.
+    const winner = sim.results.find((r) => r.finishPosition === 1)!;
+    expect((await db.entryStat.findUniqueOrThrow({ where: { entryId: winner.key.slice(1) } })).isWin).toBe(true);
+    expect((await verifyStats(db)).ok).toBe(true);
+
+    const applied = await db.simulationRun.findUniqueOrThrow({ where: { id: run.id } });
+    expect(applied.status).toBe("APPROVED");
+    expect(applied.appliedAt).not.toBeNull();
+    expect(applied.appliedById).toBe(actor.id);
+    const cs = await db.changeSet.findFirstOrThrow({ where: { summary: "Simulation approved and entered in the archive as canon" }, orderBy: { createdAt: "desc" }, include: { records: true } });
+    const types = new Set(cs.records.map((r) => r.entityType));
+    for (const t of ["SimulationRun", "Race", "RaceEntry", "LeadSegment"]) expect(types.has(t), t).toBe(true);
+    // The replaced values stay in the history.
+    expect(cs.records.some((r) => r.entityType === "RaceEntry" && r.operation === "UPDATE" && r.before !== null)).toBe(true);
+
+    // Never twice.
+    await expect(applyApprovedRun(actor, run.id)).rejects.toThrow(/already in the archive/);
+  });
+
+  it("enters a run that was approved before approval entered results, once", async () => {
+    const run = await runToCompletion(raceConfig({ seed: "CANON-2" }));
+    await db.simulationRun.update({ where: { id: run.id }, data: { status: "APPROVED" } });
+    const before = await archiveFingerprint();
+    await applyApprovedRun(actor, run.id);
+    expect(await archiveFingerprint()).not.toBe(before);
+    const sim = (run.report as unknown as SimulationReport).races[0]!;
+    const winner = sim.results.find((r) => r.finishPosition === 1)!;
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: winner.key.slice(1) } })).finishPosition).toBe(1);
+    await expect(applyApprovedRun(actor, run.id)).rejects.toThrow(/already in the archive/);
+    expect((await verifyStats(db)).ok).toBe(true);
+  });
+
+  it("refuses runs that are not approved", async () => {
+    const run = await runToCompletion(raceConfig({ seed: "CANON-3" }));
+    await expect(applyApprovedRun(actor, run.id)).rejects.toThrow(/Only an approved simulation/);
+  });
+
+  it("approves a run with its own participant list without entering anything", async () => {
+    const slugs = (await db.person.findMany({ where: { id: { in: [ids.alton!, ids.dewey!, ids.lyle!] } } })).map((p) => p.slug).join("\n");
+    // A deterministic seed whose tiny field runs to the finish (validation passes).
+    let run = await runToCompletion(raceConfig({ seed: "CANON-4-0", participants: slugs }));
+    for (let i = 1; i < 20 && (run.validation as { ok?: boolean } | null)?.ok === false; i++) run = await runToCompletion(raceConfig({ seed: `CANON-4-${i}`, participants: slugs }));
+    await submitForReview(actor, run.id);
+    const before = await archiveFingerprint();
+    await decideRun(actor, run.id, "APPROVED", "Custom field");
+    expect(await archiveFingerprint()).toBe(before);
+    const after = await db.simulationRun.findUniqueOrThrow({ where: { id: run.id } });
+    expect(after.status).toBe("APPROVED");
+    expect(after.appliedAt).toBeNull();
+    await expect(applyApprovedRun(actor, run.id)).rejects.toThrow(/own participant list/);
+  });
+
+  it("refuses to approve into a locked season and changes nothing", async () => {
+    const run = await runToCompletion(raceConfig({ seed: "CANON-5" }));
+    await submitForReview(actor, run.id);
+    await db.season.update({ where: { id: ids.season! }, data: { isLocked: true, lockReason: "Test lock" } });
+    const before = await archiveFingerprint();
+    await expect(decideRun(actor, run.id, "APPROVED", "Canon")).rejects.toThrow(/locked/);
+    expect(await archiveFingerprint()).toBe(before);
+    const after = await db.simulationRun.findUniqueOrThrow({ where: { id: run.id } });
+    expect(after.status).toBe("AWAITING_REVIEW");
+    expect(after.appliedAt).toBeNull();
+    await db.season.update({ where: { id: ids.season! }, data: { isLocked: false, lockReason: null } });
   });
 });
 

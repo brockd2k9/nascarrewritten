@@ -39,7 +39,7 @@ export function SimulatedBanner({ children }: { children?: React.ReactNode }) {
   return (
     <div className="mb-4 border-l-4 border-navy bg-navy/10 px-3 py-2 text-sm">
       <span className="display font-bold tracking-widest text-navy mr-2">SIMULATED</span>
-      {children ?? "Simulation output is research material. It is stored apart from the archive, never counted in statistics or shown publicly, and becomes canon only through review and approval."}
+      {children ?? "Simulation output is stored apart from the archive until it is reviewed. Approving a simulation of an archive race makes it canon: its results replace the race's results, are published on the site and counted in the statistics."}
     </div>
   );
 }

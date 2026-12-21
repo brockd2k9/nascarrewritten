@@ -11,7 +11,9 @@ import type { RaceSimResult } from "@/simulation/types";
 import { MODEL_VERSION } from "@/simulation/types";
 import { describeRepeated, repeatedCarNumbers } from "@/simulation/duplicates";
 import { formatInterval } from "@/simulation/interval";
+import { whyNotApplicable } from "@/domain/sim-apply";
 import {
+  applyRunAction,
   archiveRunAction,
   cancelRunAction,
   decideRunAction,
@@ -148,6 +150,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
       job: true,
       createdBy: { select: { name: true } },
       reviewedBy: { select: { name: true } },
+      appliedBy: { select: { name: true } },
       race: { select: { id: true, name: true } },
       season: { select: { year: true } },
       reproducedFrom: { select: { id: true, title: true } },
@@ -159,6 +162,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
   const snap = run.inputSnapshot as unknown as SimulationSnapshot;
   const report = run.report as unknown as SimulationReport | null;
   const validation = run.validation as unknown as (SimulationReport["validation"] & { reproduction: { originalRunId: string; matches: boolean } | null }) | null;
+  const notApplicable = report ? whyNotApplicable(run) : null;
   const active = run.job && (run.job.status === "QUEUED" || run.job.status === "RUNNING");
   const races = report?.races ?? [];
   const oneRace = sp.race ? races.filter((r) => r.key === sp.race) : races;
@@ -182,7 +186,11 @@ export default async function RunPage({ params, searchParams }: { params: Promis
       <SavedNotice saved={sp.saved} />
       <SimulatedBanner>
         {run.status === "APPROVED"
-          ? "Approved as a candidate result. It is still stored apart from the archive: approval does not enter results, change standings or publish anything. Entering a season's results remains a separate, explicitly authorized step."
+          ? run.appliedAt
+            ? "Approved and entered in the archive as canon: these results are now the race's published results, and the statistics were recalculated. Published writing about the race is flagged for review; it is never rewritten automatically."
+            : notApplicable
+              ? `Approved. Nothing was entered in the archive: ${notApplicable}`
+              : "Approved, but not yet entered in the archive (it was approved before approval entered results). Use “Add to the archive” to make it canon."
           : undefined}
       </SimulatedBanner>
 
@@ -284,21 +292,32 @@ export default async function RunPage({ params, searchParams }: { params: Promis
               {run.completedAt && <li>Completed {run.completedAt.toISOString().slice(0, 16).replace("T", " ")}</li>}
               {run.job && <li>Job attempt {run.job.attempt} · {run.job.status.toLowerCase()}</li>}
               {run.reviewedAt && <li>Reviewed {run.reviewedAt.toISOString().slice(0, 10)}{run.reviewedBy ? ` by ${run.reviewedBy.name}` : ""}</li>}
+              {run.appliedAt && <li>Entered in the archive {run.appliedAt.toISOString().slice(0, 10)}{run.appliedBy ? ` by ${run.appliedBy.name}` : ""}</li>}
               {run.archivedAt && <li>Archived {run.archivedAt.toISOString().slice(0, 10)}</li>}
             </ul>
             {run.reviewNote && <p className="text-sm mt-2 whitespace-pre-line">{run.reviewNote}</p>}
             <div className="mt-3 flex flex-col gap-2">
               {active && <ActionButton action={cancelRunAction.bind(null, id)} label="Cancel" confirm="Cancel this simulation?" />}
               {run.status === "FAILED" && run.job && <ActionButton action={retryRunAction.bind(null, id)} label="Retry" variant="primary" />}
+              {run.status === "APPROVED" && !run.appliedAt && !notApplicable && (
+                <ActionButton
+                  action={applyRunAction.bind(null, id)}
+                  label="Add to the archive"
+                  variant="primary"
+                  confirm="Enter these simulated results in the archive as canon? They replace the race's current results (the old ones stay in the change history), are published on the site, and the statistics are recalculated."
+                />
+              )}
               {run.status === "COMPLETED" && validation?.ok && <ActionButton action={submitRunAction.bind(null, id)} label="Submit for review" variant="primary" />}
             </div>
             {run.status === "AWAITING_REVIEW" && (
               <div className="mt-3">
                 <AdminForm action={decideRunAction.bind(null, id)} submitLabel="Record review" compact>
-                  <Select name="decision" label="Decision" options={[{ value: "APPROVED", label: "Approve as a candidate" }, { value: "REJECTED", label: "Reject" }]} />
+                  <Select name="decision" label="Decision" options={[{ value: "APPROVED", label: notApplicable ? "Approve" : "Approve and enter in the archive" }, { value: "REJECTED", label: "Reject" }]} />
                   <TextArea name="note" label="Note (required to reject)" rows={2} />
                 </AdminForm>
-                <p className="text-xs text-ink-3 mt-1">Approval marks the run as an acceptable candidate and lets its consequence proposals be approved. It never enters results in the archive.</p>
+                <p className="text-xs text-ink-3 mt-1">{notApplicable
+                    ? `Approval marks the run as accepted and lets its consequence proposals be decided. It enters nothing in the archive: ${notApplicable}`
+                    : "Approval makes the run canon: its results replace the race's current results (kept in the change history), are published on the site, and the statistics are recalculated, all in one step. Consequence proposals still need their own decisions."}</p>
               </div>
             )}
             {["COMPLETED", "FAILED", "AWAITING_REVIEW", "APPROVED", "REJECTED"].includes(run.status) && (

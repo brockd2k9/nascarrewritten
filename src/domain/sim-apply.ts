@@ -1,0 +1,194 @@
+import "server-only";
+import type { Tx } from "@/lib/db";
+import { DomainError } from "@/lib/validation/form";
+import type { RunConfig } from "@/simulation/config";
+import type { SimulationReport, SimulationSnapshot } from "@/simulation/run";
+import type { CarResult, RaceSimResult } from "@/simulation/types";
+import { analyzeOneRace } from "@/stats/db";
+import type { ChangeLog } from "./audit";
+import { assertSeasonWritable } from "./seasons";
+
+/**
+ * Entering an approved simulation in the archive as canon (the user's rule:
+ * approved simulations become canon history). For each simulated archive
+ * race, the simulated results replace the race's results and its result
+ * facts (pole, lap leaders, cautions, lead changes, margin); everything is
+ * recorded in the caller's ChangeSet, the race must stay valid, and the
+ * statistics are rebuilt in the same transaction (audited → rebuildStats).
+ * Published content that depends on the race is flagged for review by the
+ * audit layer; nothing is rewritten automatically.
+ *
+ * Only runs that simulated archive races from their own entry lists can be
+ * entered: every simulated car is then an existing entry. Facts the
+ * simulator does not produce (prize money, average speed, duration, fastest
+ * lap) are cleared rather than left describing the replaced result.
+ */
+
+type RunRow = { id: string; status: string; appliedAt: Date | null; config: unknown; inputSnapshot: unknown; report: unknown; validation: unknown };
+
+/** Why a run cannot be entered in the archive, or null when it can. */
+export function whyNotApplicable(run: Pick<RunRow, "config" | "inputSnapshot" | "report" | "validation">): string | null {
+  const config = run.config as RunConfig;
+  const snap = run.inputSnapshot as SimulationSnapshot;
+  if (!run.report) return "The simulation has no results.";
+  if ((run.validation as { ok?: boolean } | null)?.ok === false) return "The simulation failed validation.";
+  if (config.participants) return "It used its own participant list. Only simulations of archive races with their own entry lists can be entered in the archive.";
+  const missing = snap.races.filter((r) => !r.config.archiveRaceId);
+  if (missing.length) return "It simulated a custom race that is not in the archive, so there is no race record to enter it in.";
+  return null;
+}
+
+const entryIdOf = (key: string) => (key.startsWith("e") ? key.slice(1) : null);
+
+function margin(results: CarResult[]): { text: string | null; laps: number | null; seconds: number | null } {
+  const second = results.find((r) => r.finishPosition === 2);
+  if (!second || second.behindLaps == null) return { text: null, laps: null, seconds: null };
+  if (second.behindLaps > 0) return { text: `${second.behindLaps} lap${second.behindLaps === 1 ? "" : "s"}`, laps: second.behindLaps, seconds: null };
+  if (second.behindSeconds == null) return { text: null, laps: 0, seconds: null };
+  return { text: `${second.behindSeconds.toFixed(3)} seconds`, laps: 0, seconds: second.behindSeconds };
+}
+
+async function applyRace(tx: Tx, log: ChangeLog, raceId: string, sim: RaceSimResult) {
+  const race = await tx.race.findUnique({ where: { id: raceId }, include: { layout: { select: { lengthMiles: true } }, entries: true, cautionPeriods: { include: { involved: true } }, leadSegments: true } });
+  if (!race) throw new DomainError(`${sim.name}: the archive race no longer exists.`);
+  await assertSeasonWritable(tx, race.seasonId);
+
+  const byId = new Map(race.entries.map((e) => [e.id, e]));
+  const resultFor = new Map<string, CarResult>();
+  for (const r of sim.results) {
+    const id = entryIdOf(r.key);
+    if (!id || !byId.has(id)) throw new DomainError(`${sim.name}: ${r.driverName}'s entry is no longer on the race's entry list. Re-run the simulation with the current entry list.`);
+    resultFor.set(id, r);
+  }
+
+  // 1. Free every position first, so the new order never collides with the old.
+  await tx.raceEntry.updateMany({ where: { raceId }, data: { finishPosition: null, startPosition: null, qualifyingPosition: null } });
+  // Pole / most-led / fastest-lap links and lap leaders point at entries; reset them before the entries change.
+  await tx.race.update({ where: { id: raceId }, data: { poleEntryId: null, mostLapsLedEntryId: null, fastestLapEntryId: null } });
+  for (const seg of race.leadSegments) {
+    await tx.leadSegment.delete({ where: { id: seg.id } });
+    await log.deleted("LeadSegment", seg);
+  }
+  for (const c of race.cautionPeriods) {
+    const { involved, ...row } = c;
+    await tx.caution.delete({ where: { id: c.id } });
+    await log.deleted("Caution", { ...row, involved: involved.map((d) => d.personId) } as { id: string });
+  }
+
+  // 2. Entries: the simulated result replaces the recorded one.
+  for (const [id, r] of resultFor) {
+    const before = byId.get(id)!;
+    const started = r.outcome !== "DID_NOT_QUALIFY";
+    const after = await tx.raceEntry.update({
+      where: { id },
+      data: {
+        entryOutcome: r.outcome,
+        qualifyingPosition: r.qualifyingPosition,
+        qualifyingSpeedMph: r.qualifyingSpeedMph ?? null,
+        qualifyingTimeSec: null,
+        startPosition: started ? r.startPosition : null,
+        finishPosition: started ? r.finishPosition : null,
+        lapsCompleted: started ? r.lapsCompleted : null,
+        lapsLed: started ? r.lapsLed : null,
+        ledLap: started ? r.lapsLed > 0 : null,
+        finishStatusText: started ? r.status : null,
+        finishStatusCategory: started ? (r.statusCategory ?? "UNKNOWN") : null,
+        prizeMoney: null,
+      },
+    });
+    await log.updated("RaceEntry", before, after);
+  }
+
+  // 3. Lap leaders and cautions from the simulation.
+  for (const l of sim.lapLeaders) {
+    const seg = await tx.leadSegment.create({ data: { raceId, entryId: entryIdOf(l.key)!, fromLap: l.fromLap, toLap: l.toLap } });
+    await log.created("LeadSegment", seg);
+  }
+  let n = 0;
+  for (const e of sim.events.filter((x) => x.type === "CAUTION")) {
+    n++;
+    const laps = typeof e.effects.laps === "number" ? e.effects.laps : null;
+    const people = [...new Set(e.personIds)];
+    const known = people.length ? (await tx.person.findMany({ where: { id: { in: people } }, select: { id: true } })).map((p) => p.id) : [];
+    const c = await tx.caution.create({
+      data: {
+        raceId,
+        number: n,
+        startLap: e.lap,
+        laps,
+        greenLap: laps != null ? Math.min(e.lap + laps, sim.actualLaps) : null,
+        reason: typeof e.context.reason === "string" ? e.context.reason.slice(0, 200) : null,
+        involved: { create: known.map((personId) => ({ personId })) },
+      },
+    });
+    await log.created("Caution", c);
+  }
+
+  // 4. The race's result facts.
+  const pole = sim.poleKey ? entryIdOf(sim.poleKey) : null;
+  const maxLed = Math.max(0, ...sim.results.map((r) => r.lapsLed));
+  const topLeaders = sim.results.filter((r) => r.lapsLed === maxLed && maxLed > 0);
+  const m = margin(sim.results);
+  const length = race.layout?.lengthMiles != null ? Number(race.layout.lengthMiles) : null;
+  const after = await tx.race.update({
+    where: { id: raceId },
+    data: {
+      status: "COMPLETED",
+      actualLaps: sim.actualLaps,
+      actualDistanceMiles: length != null ? Number((length * sim.actualLaps).toFixed(2)) : null,
+      shortenedReason: sim.shortened ? sim.shortenedReason : null,
+      cautions: sim.cautions,
+      cautionLaps: sim.cautionLaps,
+      leadChanges: sim.leadChanges,
+      leaders: sim.leaders,
+      marginOfVictory: m.text,
+      marginLaps: m.laps,
+      marginSeconds: m.seconds,
+      averageSpeedMph: null,
+      durationSeconds: null,
+      poleEntryId: pole,
+      poleNotAwarded: false,
+      poleMethod: sim.poleMethod,
+      mostLapsLedEntryId: topLeaders.length === 1 ? entryIdOf(topLeaders[0]!.key) : null,
+      lapLeadersComplete: true,
+      fastestLapEntryId: null,
+      fastestLapTimeSec: null,
+      fastestLapSpeedMph: null,
+      fastestLapNumber: null,
+      canonStatus: race.canonStatus === "INVENTED" ? "INVENTED" : "ALTERED",
+      resultsState: "PUBLISHED",
+      resultsPublishedAt: race.resultsState === "PUBLISHED" ? race.resultsPublishedAt : new Date(),
+    },
+  });
+  const { entries: _e, cautionPeriods: _c, leadSegments: _l, layout: _y, ...raceBefore } = race;
+  void _e;
+  void _c;
+  void _l;
+  void _y;
+  await log.updated("Race", raceBefore, after);
+
+  // 5. Canon must stay valid.
+  const a = await analyzeOneRace(tx, raceId);
+  const errors = (a?.analysis.stat.issues ?? []).filter((i) => i.level === "error").map((i) => i.message);
+  if (errors.length) throw new DomainError(`${sim.name}: the simulated result would leave the race invalid. Nothing was changed.\n• ${errors.join("\n• ")}`);
+}
+
+/** Enter an approved run in the archive (inside an audited transaction with rebuildStats). */
+export async function applyRunInTx(tx: Tx, log: ChangeLog, actorId: string, runId: string) {
+  const run = await tx.simulationRun.findUniqueOrThrow({ where: { id: runId }, select: { id: true, status: true, appliedAt: true, config: true, inputSnapshot: true, report: true, validation: true } });
+  if (run.status !== "APPROVED") throw new DomainError("Only an approved simulation can be entered in the archive.");
+  if (run.appliedAt) throw new DomainError("This simulation is already in the archive.");
+  const why = whyNotApplicable(run);
+  if (why) throw new DomainError(`This simulation cannot be entered in the archive: ${why}`);
+  const snap = run.inputSnapshot as unknown as SimulationSnapshot;
+  const report = run.report as unknown as SimulationReport;
+  for (const sim of report.races) {
+    const cfg = snap.races.find((r) => r.config.key === sim.key)?.config;
+    await applyRace(tx, log, cfg!.archiveRaceId!, sim);
+  }
+  const n = await tx.simulationRun.updateMany({ where: { id: runId, appliedAt: null }, data: { appliedAt: new Date(), appliedById: actorId } });
+  if (n.count !== 1) throw new DomainError("This simulation was entered a moment ago by someone else. Reload the page.");
+  await log.updated("SimulationRun", { id: runId, appliedAt: null } as { id: string }, { id: runId, appliedAt: new Date().toISOString() } as unknown as { id: string });
+  return report.races.length;
+}
+

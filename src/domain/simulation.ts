@@ -1,7 +1,7 @@
 import "server-only";
 import { hostname } from "node:os";
 import { Prisma } from "@/generated/prisma/client";
-import { db } from "@/lib/db";
+import { db, type Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
 import { universeOf } from "@/editorial/analyze";
 import type { RunConfig } from "@/simulation/config";
@@ -9,7 +9,8 @@ import { loadRun } from "@/simulation/load";
 import { newSeed } from "@/simulation/rng";
 import { checksum, runSimulation, SimulationCancelled, type SimulationReport, type SimulationSnapshot } from "@/simulation/run";
 import { MODEL_VERSION } from "@/simulation/types";
-import { audited, type Actor } from "./audit";
+import { audited, type Actor, type ChangeLog } from "./audit";
+import { applyRunInTx, whyNotApplicable } from "./sim-apply";
 
 /**
  * Simulation runs and their background jobs.
@@ -321,7 +322,17 @@ export async function retryRun(actor: Actor, id: string) {
   });
 }
 
-async function transition(actor: Actor, id: string, from: string[], to: "AWAITING_REVIEW" | "APPROVED" | "REJECTED" | "ARCHIVED", summary: string, note: string | null, extra: Prisma.SimulationRunUncheckedUpdateManyInput = {}) {
+async function transition(
+  actor: Actor,
+  id: string,
+  from: string[],
+  to: "AWAITING_REVIEW" | "APPROVED" | "REJECTED" | "ARCHIVED",
+  summary: string,
+  note: string | null,
+  extra: Prisma.SimulationRunUncheckedUpdateManyInput = {},
+  then?: (tx: Tx, log: ChangeLog) => Promise<boolean>,
+) {
+  let rebuild = false;
   return audited(
     actor,
     summary,
@@ -342,9 +353,10 @@ async function transition(actor: Actor, id: string, from: string[], to: "AWAITIN
           await log.updated("ConsequenceProposal", { id: p.id, status: p.status } as { id: string }, { id: upd.id, status: upd.status } as { id: string });
         }
       }
+      if (then) rebuild = await then(tx, log);
       return after;
     },
-    { reason: note },
+    { reason: note, rebuildStats: async () => rebuild },
   );
 }
 
@@ -352,11 +364,27 @@ export const submitForReview = (actor: Actor, id: string) => transition(actor, i
 
 export async function decideRun(actor: Actor, id: string, decision: "APPROVED" | "REJECTED", note: string | null) {
   if (decision === "REJECTED" && !note) throw new DomainError("Give a reason for rejecting the simulation.");
-  return transition(actor, id, ["AWAITING_REVIEW"], decision, decision === "APPROVED" ? "Simulation approved as a candidate (not entered in the archive)" : "Simulation rejected", note, {
-    reviewedById: actor.id,
-    reviewedAt: new Date(),
-    reviewNote: note,
-  });
+  // Approved simulations become canon: approval enters an archive race's
+  // simulated results in the archive in the same transaction, so a run is
+  // never approved but half-entered. A custom race (or a run with its own
+  // participant list) has no archive record to enter; it is approved only.
+  const run = await db.simulationRun.findUniqueOrThrow({ where: { id }, select: { config: true, inputSnapshot: true, report: true, validation: true } });
+  const enter = decision === "APPROVED" && whyNotApplicable(run) === null;
+  return transition(
+    actor,
+    id,
+    ["AWAITING_REVIEW"],
+    decision,
+    decision === "REJECTED" ? "Simulation rejected" : enter ? "Simulation approved and entered in the archive as canon" : "Simulation approved (custom race: nothing to enter in the archive)",
+    note,
+    { reviewedById: actor.id, reviewedAt: new Date(), reviewNote: note },
+    enter ? async (tx, log) => (await applyRunInTx(tx, log, actor.id, id), true) : undefined,
+  );
+}
+
+/** Enter an already-approved run in the archive (runs approved before approval entered them). */
+export async function applyApprovedRun(actor: Actor, id: string) {
+  return audited(actor, "Approved simulation entered in the archive as canon", (tx, log) => applyRunInTx(tx, log, actor.id, id), { rebuildStats: true });
 }
 
 export const archiveRun = (actor: Actor, id: string, note: string | null) =>
