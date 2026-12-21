@@ -16,6 +16,7 @@ const MODULES: { href: string; title: string; text: string }[] = [
   { href: "/admin/simulation/ratings/manufacturer", title: "Manufacturer Management", text: "Season-specific make performance and reliability." },
   { href: "/admin/simulation/ratings/track", title: "Tracks", text: "Track layout characteristics the engine reads." },
   { href: "/admin/simulation/eras", title: "Historical Eras", text: "Era settings with their basis; unknown settings stay unknown." },
+  { href: "/admin/simulation/silly-season", title: "Silly Season", text: "Between seasons: driver and team moves suggested by what happened in this universe." },
   { href: "/admin/simulation/consequences", title: "Consequence Review", text: "Approve, reject, modify, defer or send for research." },
   { href: "/admin/simulation/runs", title: "Simulation History", text: "Every run: inspect, compare, reproduce, export, review, archive." },
   { href: "/admin/simulation/settings", title: "Simulation Settings", text: "Model version, attribute definitions, defaults and the worker." },
