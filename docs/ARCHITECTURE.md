@@ -925,7 +925,7 @@ generator, forked per race and stage, so the same snapshot, seed and model
 version give identical results. "Reproduce exactly" re-runs the stored
 snapshot and records whether the result checksum matches; "Re-run with current
 data" keeps configuration and seed but rebuilds the snapshot. `MODEL_VERSION`
-(`sim-1.1.0`) must be bumped whenever a code change would change a result; a
+(`sim-1.2.0`) must be bumped whenever a code change would change a result; a
 run from another model version is refused for exact reproduction.
 
 ### 13.5 Ratings
@@ -1000,6 +1000,10 @@ documented weather; unknown ones are assumed neutral and listed.
    the reference; each other car is slower by 5% per unit of qualifying-score
    gap. The speeds use no random draws, so they change nothing else in the
    race. With no reference, no speeds are shown (an assumption says so).
+   Finishing intervals are behind the winner: laps down, and on the lead
+   lap simulated seconds from the race-time gap, where an ordinary lap takes
+   the track length at the reference pole speed (no lap time, no seconds).
+   Printed as "-.035", "-1.204", "-1 lap", "-3 laps".
 3. Lap by lap: lap time from pace, tire wear (reduced by conservation), noise
    (reduced by consistency) and green-flag pit stops; adjacent cars battle,
    passing decided by pace gap, passing and defense, track passing difficulty
@@ -1023,8 +1027,8 @@ whose entry lists repeat a number before a run starts, and the run page flags
 repeated numbers in each race (`src/simulation/duplicates.ts`).
 
 The model version is part of every random stream's seed, so moving to
-`sim-1.1.0` (qualifying speeds) changed the race a given seed produces; runs
-made under 1.0.0 keep their results but cannot be reproduced exactly.
+`sim-1.1.0` (qualifying speeds) and `sim-1.2.0` (intervals) each changed the race a given seed produces; runs
+made under an earlier version keep their results but cannot be reproduced exactly.
 
 Preliminary calibration on a 30-car, 200-lap field: about 15 ms per race; the
 strongest car wins roughly half the time; around 11% retirements, three

@@ -230,7 +230,7 @@ test("driver profile: career, season and track statistics with a race log", asyn
   await expect(pub.getByRole("heading", { name: `At P2 Raceway ${RUN}` })).toBeVisible();
   await expect(pub.locator("tbody tr")).toHaveCount(2);
   await pub.goto("/tracks");
-  await pub.getByRole("link", { name: `P2 Raceway ${RUN}` }).click();
+  await pub.getByRole("link", { name: `P2 Raceway ${RUN}`, exact: true }).click();
   await expect(pub.getByRole("heading", { name: "Track Records" })).toBeVisible();
   await expect(pub.getByRole("heading", { name: `Drivers at P2 Raceway ${RUN}` })).toBeVisible();
   await pub.close();
