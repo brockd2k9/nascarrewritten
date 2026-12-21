@@ -4,7 +4,7 @@ import { ResearchForm, type ResearchDefaults } from "../ResearchForm";
 
 export const metadata = { title: "New Research Reference" };
 
-const IDS = ["raceId", "personId", "teamId", "manufacturerId", "trackId", "divergenceNoteId"] as const;
+const IDS = ["raceId", "personId", "teamId", "manufacturerId", "trackId", "divergenceNoteId", "driverRelationshipId"] as const;
 
 export default async function NewResearchPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;

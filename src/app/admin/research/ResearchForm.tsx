@@ -8,7 +8,7 @@ import { CANON_ENUMS } from "@/lib/validation/canon";
 import type { ActionState } from "@/lib/validation/form";
 import { partialDateInput } from "@/lib/validation/partial-date";
 
-export type ResearchDefaults = Partial<Pick<ResearchReference, "seasonYear" | "raceId" | "personId" | "teamId" | "manufacturerId" | "trackId" | "divergenceNoteId">>;
+export type ResearchDefaults = Partial<Pick<ResearchReference, "seasonYear" | "raceId" | "personId" | "teamId" | "manufacturerId" | "trackId" | "divergenceNoteId" | "driverRelationshipId">>;
 
 export async function ResearchForm({
   action,
@@ -78,6 +78,12 @@ export async function ResearchForm({
           <Select name="trackId" label="Track" options={tracks.map((t) => ({ value: t.id, label: t.name }))} placeholder="—" defaultValue={v.trackId} />
         </FieldRow>
         <Select name="divergenceNoteId" label="Alternate-history decision" options={notes.map((n) => ({ value: n.id, label: n.title }))} placeholder="—" defaultValue={v.divergenceNoteId} />
+        {v.driverRelationshipId && (
+          <p className="text-sm">
+            <input type="hidden" name="driverRelationshipId" value={v.driverRelationshipId} />
+            Supports a <a className="link" href={`/admin/simulation/relationships/${v.driverRelationshipId}`}>driver relationship</a> (Simulation Center).
+          </p>
+        )}
         <p className="text-xs text-ink-3">Races are listed for the chosen season; save with a season first to pick a race.</p>
       </Fieldset>
     </AdminForm>
