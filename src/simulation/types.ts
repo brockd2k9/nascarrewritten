@@ -8,7 +8,7 @@ import type { EffectiveRelationship } from "./relationships";
  */
 
 /** Bump whenever a change would make the same seed and inputs give a different result. */
-export const MODEL_VERSION = "sim-1.1.0";
+export const MODEL_VERSION = "sim-1.2.0";
 
 export type Surface = "DIRT" | "PAVED" | "ROAD" | "SAND" | "MIXED" | "UNKNOWN";
 export type Precipitation = "NONE" | "LIGHT" | "HEAVY";
@@ -121,6 +121,13 @@ export interface CarResult {
   status: string;
   statusCategory: "RUNNING" | "MECHANICAL" | "ACCIDENT" | "OTHER" | null;
   lapsCompleted: number | null;
+  /** Laps behind the winner at the finish (0 = lead lap; null = did not start). */
+  behindLaps: number | null;
+  /**
+   * Seconds behind the winner, for lead-lap cars only, when the race has a lap
+   * time (track length at the reference pole speed). Simulated, never historical.
+   */
+  behindSeconds: number | null;
   lapsLed: number;
   retiredLap: number | null;
   /** Points from the archive's own engine (filled in by points.ts). */

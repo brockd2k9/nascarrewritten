@@ -10,6 +10,7 @@ import type { SimulationReport, SimulationSnapshot } from "@/simulation/run";
 import type { RaceSimResult } from "@/simulation/types";
 import { MODEL_VERSION } from "@/simulation/types";
 import { describeRepeated, repeatedCarNumbers } from "@/simulation/duplicates";
+import { formatInterval } from "@/simulation/interval";
 import {
   archiveRunAction,
   cancelRunAction,
@@ -70,7 +71,7 @@ function RaceSection({ race, people, showEvents, runRaceId }: { race: RaceSimRes
         </Notice>
       )}
       <table className="agate" aria-label={`${race.name} results`}>
-        <thead><tr><th>Fin</th><th>St</th><th>Q</th>{hasSpeeds && <th title="Simulated time-trial speed">Q speed</th>}<th>Car</th><th>Driver</th><th>Team</th><th>Make</th><th>Laps</th><th>Led</th><th>Status</th><th>Pts</th><th>Owner pts</th><th title="Pace index derived from ratings">Pace</th></tr></thead>
+        <thead><tr><th>Fin</th><th>St</th><th>Q</th>{hasSpeeds && <th title="Simulated time-trial speed">Q speed</th>}<th>Car</th><th>Driver</th><th>Team</th><th>Make</th><th>Laps</th><th title="Behind the winner: seconds on the lead lap, else laps">Interval</th><th>Led</th><th>Status</th><th>Pts</th><th>Owner pts</th><th title="Pace index derived from ratings">Pace</th></tr></thead>
         <tbody>
           {race.results.map((r) => {
             const f = factors.get(r.key);
@@ -85,6 +86,7 @@ function RaceSection({ race, people, showEvents, runRaceId }: { race: RaceSimRes
                 <td className="text-xs">{r.teamName ?? "—"}</td>
                 <td className="text-xs">{r.manufacturerName ?? "—"}</td>
                 <td className="num">{r.lapsCompleted ?? "—"}</td>
+                <td className="num">{formatInterval(r)}</td>
                 <td className="num">{r.lapsLed || ""}</td>
                 <td className="text-xs">{r.outcome === "DID_NOT_QUALIFY" ? "DNQ" : r.status}</td>
                 <td className="num">{r.driverPoints ?? "—"}</td>
@@ -100,6 +102,7 @@ function RaceSection({ race, people, showEvents, runRaceId }: { race: RaceSimRes
       <p className="text-xs text-ink-3">
         * some ratings unknown; the neutral value was used (hover for the list).
         {hasSpeeds && " Q speed: simulated time-trial speed in mph; the pole runs the reference speed named in the assumptions. Not a historical speed."}
+        {" Interval: behind the winner, in simulated seconds on the lead lap, otherwise in laps."}
       </p>
       <details>
         <summary className="text-sm link cursor-pointer">Starting grid and lap leaders</summary>

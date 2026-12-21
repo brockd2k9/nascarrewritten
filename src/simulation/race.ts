@@ -447,6 +447,8 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
     status: s.status,
     statusCategory: s.statusCategory,
     lapsCompleted: s.gridIndex == null ? null : lapsOf(s),
+    behindLaps: null,
+    behindSeconds: null,
     lapsLed: s.lapsLed,
     retiredLap: s.retiredLap,
     driverPoints: null,
@@ -458,6 +460,22 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
     const cur = results[i]!;
     const prev = results[i - 1]!;
     if ((cur.lapsCompleted ?? 0) > (prev.lapsCompleted ?? 0)) cur.lapsCompleted = prev.lapsCompleted;
+  }
+  // Intervals behind the winner: laps down, and seconds on the lead lap when a
+  // lap time is known (track length at the reference pole speed).
+  const lapSeconds = race.referenceSpeed && race.lengthMiles ? (race.lengthMiles / race.referenceSpeed.mph) * 3600 : null;
+  const winnerLaps = results[0]?.lapsCompleted ?? actualLaps;
+  const winnerT = classified[0]?.T ?? 0;
+  classified.forEach((s, i) => {
+    const r = results[i]!;
+    r.behindLaps = Math.max(0, winnerLaps - (r.lapsCompleted ?? 0));
+    if (i === 0) r.behindSeconds = 0;
+    else if (r.behindLaps === 0 && s.running && lapSeconds != null) r.behindSeconds = Number((Math.max(0, s.T - winnerT) * lapSeconds).toFixed(3));
+  });
+  if (lapSeconds != null) {
+    assumptions.push(`Intervals in seconds are simulated: an ordinary lap of ${lapSeconds.toFixed(3)} s (${race.lengthMiles} miles at the reference pole speed of ${race.referenceSpeed!.mph.toFixed(3)} mph).`);
+  } else {
+    assumptions.push("No lap time for this track (it needs a track length and a reference pole speed): lead-lap intervals are shown without seconds.");
   }
   results.push(...dnq.map((s) => resultOf(s, null)));
 

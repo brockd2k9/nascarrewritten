@@ -10,6 +10,7 @@ import { createRng } from "./rng";
 import { checkRace, checksum, runSimulation } from "./run";
 import { MODEL_VERSION, type RaceSimInput } from "./types";
 import { describeRepeated, repeatedCarNumbers } from "./duplicates";
+import { formatInterval } from "./interval";
 
 const raceInput = (over: Partial<RaceSimInput> = {}): RaceSimInput => ({
   seed: "SEED-1",
@@ -438,7 +439,7 @@ describe("qualifying speeds", () => {
   });
 
   it("changes nothing else about the race", () => {
-    const strip = (r: ReturnType<typeof simulateRace>) => JSON.stringify({ ...r, assumptions: [], results: r.results.map((c) => ({ ...c, qualifyingSpeedMph: null })) });
+    const strip = (r: ReturnType<typeof simulateRace>) => JSON.stringify({ ...r, assumptions: [], results: r.results.map((c) => ({ ...c, qualifyingSpeedMph: null, behindSeconds: c.finishPosition === 1 ? 0 : null })) });
     expect(strip(simulateRace(raceInput({ race: withRef(60) })))).toBe(strip(simulateRace(raceInput())));
   });
 
@@ -482,5 +483,41 @@ describe("repeated car numbers", () => {
     expect(r.results).toHaveLength(6);
     expect(r.results.filter((c) => c.carNumber === "7")).toHaveLength(2);
     expect(new Set(r.results.map((c) => c.finishPosition)).size).toBe(6);
+  });
+});
+
+describe("finishing intervals", () => {
+  it("prints seconds on the lead lap and laps otherwise", () => {
+    expect(formatInterval({ finishPosition: 1, behindLaps: 0, behindSeconds: 0 })).toBe("—");
+    expect(formatInterval({ finishPosition: 2, behindLaps: 0, behindSeconds: 0.035 })).toBe("-.035");
+    expect(formatInterval({ finishPosition: 3, behindLaps: 0, behindSeconds: 1.2 })).toBe("-1.200");
+    expect(formatInterval({ finishPosition: 4, behindLaps: 0, behindSeconds: 12.3456 })).toBe("-12.346");
+    expect(formatInterval({ finishPosition: 5, behindLaps: 1, behindSeconds: null })).toBe("-1 lap");
+    expect(formatInterval({ finishPosition: 6, behindLaps: 3, behindSeconds: null })).toBe("-3 laps");
+    expect(formatInterval({ finishPosition: 7, behindLaps: 0, behindSeconds: null })).toBe("Lead lap");
+    expect(formatInterval({ finishPosition: null, behindLaps: null, behindSeconds: null })).toBe("");
+  });
+
+  it("gives every finisher a gap that never shrinks down the order", () => {
+    const r = simulateRace(raceInput({ race: raceConfig({ lengthMiles: 0.5, referenceSpeed: { mph: 60, source: "test" } }) }));
+    const fin = r.results.filter((c) => c.finishPosition != null);
+    expect(fin[0]!.behindLaps).toBe(0);
+    expect(fin[0]!.behindSeconds).toBe(0);
+    for (let i = 1; i < fin.length; i++) {
+      const a = fin[i - 1]!;
+      const b = fin[i]!;
+      expect(b.behindLaps!).toBeGreaterThanOrEqual(a.behindLaps!);
+      expect(b.behindLaps).toBe(fin[0]!.lapsCompleted! - b.lapsCompleted!);
+      if (b.behindLaps === 0 && a.behindLaps === 0 && b.behindSeconds != null && a.behindSeconds != null) expect(b.behindSeconds).toBeGreaterThanOrEqual(a.behindSeconds);
+      if (b.behindLaps! > 0) expect(b.behindSeconds).toBeNull();
+    }
+    expect(fin.some((c) => c.behindLaps === 0 && (c.behindSeconds ?? 0) > 0)).toBe(true);
+    expect(r.assumptions.some((a) => /ordinary lap of 30\.000 s/.test(a))).toBe(true);
+  });
+
+  it("leaves lead-lap seconds blank without a lap time, and says so", () => {
+    const r = simulateRace(raceInput());
+    expect(r.results.filter((c) => c.finishPosition !== 1).every((c) => c.behindSeconds === null)).toBe(true);
+    expect(r.assumptions.some((a) => /No lap time for this track/.test(a))).toBe(true);
   });
 });
