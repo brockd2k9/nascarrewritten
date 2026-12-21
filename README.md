@@ -9,7 +9,7 @@ for the approved architecture, data model, rules and roadmap.
 
 ## Running locally
 
-Requirements: Node.js 20.9 or newer (developed on 22), and PostgreSQL 16 —
+Requirements: Node.js 22.19 or newer (the version in `.node-version`; wrangler refuses older ones), and PostgreSQL 16 —
 either through Docker or a local install.
 
 1. Install dependencies:
@@ -88,8 +88,11 @@ One-time setup in the dashboards:
 3. **Plan.** The Worker is about 4.4 MB compressed, above the 3 MB limit of
    the Workers Free plan, so it needs Workers Paid.
 4. **Worker → Settings → Build.** Build command: leave empty. Deploy command:
-   `npm run deploy`. Build variables and secrets: `DATABASE_URL` (secret),
-   `ADMIN_EMAIL`, `ADMIN_PASSWORD` (secret, 12+ characters), `ADMIN_NAME`.
+   `npm run deploy` (the default `npx wrangler deploy` works too: the
+   `build.command` in `wrangler.jsonc` runs the same steps first). Node.js
+   comes from `.node-version` (wrangler needs 22.19 or newer); a
+   `NODE_VERSION` build variable, if set, must not be older. Build variables
+   and secrets: `DATABASE_URL` (secret), `ADMIN_EMAIL`, `ADMIN_PASSWORD` (secret, 12+ characters), `ADMIN_NAME`.
 5. **Worker → Settings → Variables and Secrets** (what the running site
    reads): `DATABASE_URL` as a secret, the same value. Optional:
    `EDITORIAL_AI_PROVIDER`, `ANTHROPIC_API_KEY` (secret), `EDITORIAL_AI_MODEL`.

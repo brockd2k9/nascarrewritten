@@ -22,7 +22,7 @@
     "test:db": "vitest run --config vitest.db.config.ts",
     "deploy": "node scripts/cloudflare-deploy.mjs",
     "cf:build": "node scripts/cloudflare-deploy.mjs --build-only",
-    "cf:preview": "node scripts/cloudflare-deploy.mjs --build-only && wrangler dev",
+    "cf:preview": "node scripts/cloudflare-deploy.mjs --preview",
     "archive:bootstrap": "tsx --conditions=react-server scripts/archive-bootstrap.ts",
     "sim:worker": "tsx --conditions=react-server scripts/sim-worker.ts"
   },
@@ -55,6 +55,6 @@
     "wrangler": "^4.176.0"
   },
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22.19"
   }
 }
