@@ -18,8 +18,8 @@ export type LineupChange =
   | { lineup: "SWAP"; season: number; driverId: string; otherDriverId: string }
   /** The driver takes a team's car; whoever was entered in it loses those entries. */
   | { lineup: "SEAT"; season: number; driverId: string; teamId: string; carNumber: string | null }
-  /** The driver is added to every race. */
-  | { lineup: "ADD"; season: number; driverId: string; teamId: string | null; carNumber: string | null; manufacturerId: string | null }
+  /** The driver is added to `races` races spread over the schedule (null = every race). */
+  | { lineup: "ADD"; season: number; driverId: string; teamId: string | null; carNumber: string | null; manufacturerId: string | null; races: number | null }
   /** The driver's entries are removed. */
   | { lineup: "SIT_OUT"; season: number; driverId: string }
   /** The team's entries (or one car's) are removed. */
@@ -148,14 +148,17 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
     if (other && ownsRide(other, other.next)) continue;
     const change: LineupChange = other
       ? { lineup: "SEAT", season, driverId: d.id, teamId: teamId!, carNumber: other.next!.carNumber }
-      : { lineup: "ADD", season, driverId: d.id, teamId, carNumber, manufacturerId };
+      : { lineup: "ADD", season, driverId: d.id, teamId, carNumber, manufacturerId, races: d.universe.starts };
+    const entrant = teamId && teamName(teamId) !== d.name ? ` for ${teamName(teamId)}` : "";
     add(
       {
         kind: other || !teamId ? "DRIVER_RETIREMENT" : "TEAM_ENTRY",
         title: `${d.name} races on in ${season}`,
-        whatHappened: `In this universe ${d.name} had a better ${year} than in reality (${line(d.universe)}; in reality ${line(d.real)}).`,
+        whatHappened: d.real
+          ? `${d.name} ${surprise(d) >= 8 ? "did better" : extraWins > 0 ? "won more" : "raced"} in ${year} in this universe (${line(d.universe)}) ${surprise(d) >= 8 || extraWins > 0 ? "than in reality" : "and in reality"} (${line(d.real)}).`
+          : `${d.name} raced in ${year} in this universe (${line(d.universe)}), but not in reality.`,
         rationale: `${d.name} is not in the real ${season} lineup. The archive does not say why (it may be retirement, injury, death or another choice), so check the history before approving. After this ${year} season there is a reason to continue.`,
-        immediateEffects: other ? `${d.name} keeps a ${teamName(teamId)} car for ${season}. ${other.name} loses those entries.` : `${d.name}${teamId ? ` and ${teamName(teamId)}` : ""} are added to every ${season} race.`,
+        immediateEffects: other ? `${d.name} keeps a ${teamName(teamId)} car for ${season}. ${other.name} loses those entries.` : `${d.name} is entered${entrant} in about as many ${season} races as this year (${d.universe.starts}).`,
         futureEffects: `The ${season} offseason asks again whether ${d.name} continues.`,
         personId: d.id, person2Id: other?.id ?? null, teamId,
         influences: evidence(...(other ? [d, other] : [d])),
@@ -204,13 +207,15 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
     if (form > 38 || form - formOf(t.real) > -10 || !rng.chance(0.5)) continue;
     const affected = drivers.filter((d) => d.next?.teamId === t.id);
     if (affected.some((d) => used.has(d.id))) continue;
-    const cars = [...t.nextCars].sort((a, b) => a.races - b.races);
-    const cut = cars.length > 1 ? cars[0]! : null;
+    // Only a car with a known number can be told apart from the others.
+    const numbered = t.nextCars.filter((c) => c.carNumber != null).sort((a, b) => a.races - b.races);
+    const cut = t.nextCars.length > 1 ? numbered[0] : null;
+    if (cut === undefined) continue;
     const losing = cut ? affected.filter((d) => d.next!.carNumber === cut.carNumber) : affected;
     add(
       {
         kind: "TEAM_CLOSURE",
-        title: cut ? `${t.name} drops its No. ${cut.carNumber ?? "?"} car for ${season}` : `${t.name} does not return for ${season}`,
+        title: cut ? `${t.name} drops its No. ${cut.carNumber} car for ${season}` : `${t.name} does not return for ${season}`,
         whatHappened: `${t.name} had a poor ${year} in this universe (${line(t.universe)}; in reality ${line(t.real)}).`,
         rationale: "Results this far below the real season would have meant less prize money and fewer reasons for sponsors to stay.",
         immediateEffects: `${cut ? "That car's" : "The team's"} ${season} entries are removed.${losing.length ? ` Without a ride: ${losing.map((d) => d.name).join(", ")}.` : ""}`,

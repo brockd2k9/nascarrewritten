@@ -26,7 +26,7 @@ const car = z.string().min(1).max(10).nullable();
 export const lineupChangeSchema = z.discriminatedUnion("lineup", [
   z.object({ lineup: z.literal("SWAP"), season, driverId: z.string(), otherDriverId: z.string() }),
   z.object({ lineup: z.literal("SEAT"), season, driverId: z.string(), teamId: z.string(), carNumber: car }),
-  z.object({ lineup: z.literal("ADD"), season, driverId: z.string(), teamId: z.string().nullable(), carNumber: car, manufacturerId: z.string().nullable() }),
+  z.object({ lineup: z.literal("ADD"), season, driverId: z.string(), teamId: z.string().nullable(), carNumber: car, manufacturerId: z.string().nullable(), races: z.number().int().min(1).nullable() }),
   z.object({ lineup: z.literal("SIT_OUT"), season, driverId: z.string() }),
   z.object({ lineup: z.literal("WITHDRAW_TEAM"), season, teamId: z.string(), carNumber: car }),
 ]);
@@ -223,7 +223,10 @@ export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange)
       await drive(seat, c.driverId);
     }
   } else if (c.lineup === "ADD") {
-    for (const r of races) {
+    // n races spread evenly over the schedule.
+    const n = Math.min(c.races ?? races.length, races.length);
+    const chosen = Array.from({ length: n }, (_, i) => races[Math.floor((i * races.length) / n)]!);
+    for (const r of chosen) {
       if (r.entries.some((e) => e.driverId === c.driverId)) continue;
       const taken = c.carNumber != null && r.entries.some((e) => e.carNumber === c.carNumber);
       const row = await tx.raceEntry.create({
@@ -290,7 +293,7 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
         kind = "TEAM_ENTRY";
         title = `${name} joins the ${s} field`;
         const last = await tx.raceEntry.findFirst({ where: { driverId, manufacturerId: { not: null } }, orderBy: { race: { date: "desc" } }, select: { manufacturerId: true } });
-        change = { lineup: "ADD", season: s, driverId, teamId: m.teamId, carNumber: m.carNumber, manufacturerId: last?.manufacturerId ?? null };
+        change = { lineup: "ADD", season: s, driverId, teamId: m.teamId, carNumber: m.carNumber, manufacturerId: last?.manufacturerId ?? null, races: null };
       } else {
         kind = "DRIVER_RETIREMENT";
         title = `${name} does not race in ${s}`;

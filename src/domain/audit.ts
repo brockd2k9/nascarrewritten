@@ -78,6 +78,8 @@ export interface ChangeLog {
   /** The ChangeSet these records belong to. */
   changeSetId: string;
   created(type: EntityType, row: { id: string | number }): Promise<void>;
+  /** Many new rows of one type in one statement (bulk loads). */
+  createdMany(type: EntityType, rows: { id: string }[]): Promise<void>;
   updated(type: EntityType, before: { id: string | number }, after: { id: string | number }): Promise<void>;
   deleted(type: EntityType, before: { id: string | number }): Promise<void>;
 }
@@ -137,6 +139,12 @@ export async function audited<T>(
       const log: ChangeLog = {
         changeSetId: changeSet.id,
         created: (type, row) => record(type, row.id, "CREATE", null, row),
+        createdMany: async (entityType, rows) => {
+          count += rows.length;
+          await tx.changeRecord.createMany({
+            data: rows.map((r) => ({ changeSetId: changeSet.id, entityType, entityId: r.id, operation: "CREATE" as const, before: Prisma.DbNull, after: snapshot(r) })),
+          });
+        },
         updated: async (type, before, after) => {
           if (JSON.stringify(snapshot(before)) === JSON.stringify(snapshot(after))) return;
           await record(type, after.id, "UPDATE", before, after);

@@ -9,7 +9,7 @@ import { REBUILD_TX_OPTIONS, rebuildStats, verifyStats } from "@/stats/db";
 export async function rebuildAction(_p: ActionState, _fd: FormData) {
   return handleCommand(async (actor) => {
     // A rebuild changes no canonical data, so it writes a StatsRun, not a ChangeSet.
-    await db.$transaction((tx) => rebuildStats(tx, `manual: admin ${actor.id}`), REBUILD_TX_OPTIONS);
+    await db.$transaction((tx) => rebuildStats(tx, `manual: admin ${actor.id}`, { full: true }), REBUILD_TX_OPTIONS);
     return "/admin/statistics?saved=rebuilt";
   });
 }

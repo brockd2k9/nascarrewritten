@@ -8,7 +8,7 @@ import { db } from "../src/lib/db";
 import { REBUILD_TX_OPTIONS, rebuildStats } from "../src/stats/db";
 
 async function main() {
-  const summary = await db.$transaction((tx) => rebuildStats(tx, "manual: npm run stats:rebuild"), REBUILD_TX_OPTIONS);
+  const summary = await db.$transaction((tx) => rebuildStats(tx, "manual: npm run stats:rebuild", { full: true }), REBUILD_TX_OPTIONS);
   console.log(
     `Statistics rebuilt in ${summary.ms} ms: ${summary.races} races, ${summary.entries} entries → ` +
       `${summary.statLines} stat lines, ${summary.standings} standings rows, ${summary.records} record entries.`,

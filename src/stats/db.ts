@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import type { Db, Tx } from "@/lib/db";
 import { ENGINE_VERSION, computeAll, reachedMinimumDistance } from "./engine";
@@ -151,7 +151,7 @@ export async function loadEngineInput(client: Client): Promise<EngineInput | nul
   };
 }
 
-export function checksum(input: EngineInput | null) {
+export function checksum(input: unknown) {
   return createHash("sha256").update(JSON.stringify(input)).digest("hex");
 }
 
@@ -178,8 +178,53 @@ export function toRows(o: EngineOutput) {
 
 const DERIVED = ["entryStat", "raceStat", "standingsRow", "statLine", "eventAggregate", "recordEntry"] as const;
 
-async function chunked<T>(rows: T[], fn: (chunk: T[]) => Promise<unknown>) {
-  for (let i = 0; i < rows.length; i += 1000) await fn(rows.slice(i, i + 1000));
+const TABLE: Record<(typeof DERIVED)[number], string> = { entryStat: "EntryStat", raceStat: "RaceStat", standingsRow: "StandingsRow", statLine: "StatLine", eventAggregate: "EventAggregate", recordEntry: "RecordEntry" };
+/** Tables whose rows need an id of their own. */
+const WITH_ID = new Set(["standingsRow", "recordEntry"]);
+
+/**
+ * Bulk insert: each chunk travels as one JSON parameter and PostgreSQL turns
+ * it into rows. createMany sends every value as its own parameter, which made
+ * a rebuild of a few seasons take most of a minute.
+ */
+async function insertRows(tx: Tx, table: (typeof DERIVED)[number], rows: readonly object[]) {
+  if (!rows.length) return;
+  const own = WITH_ID.has(table);
+  const cols = [...(own ? ["id"] : []), ...Object.keys(rows[0]!)].map((c) => `"${c}"`).join(", ");
+  for (let i = 0; i < rows.length; i += 2000) {
+    const part = rows.slice(i, i + 2000).map((r) => (own ? { id: randomUUID(), ...r } : r));
+    const body = JSON.stringify(part, (_k, v) => (v === Prisma.DbNull ? null : v));
+    await tx.$executeRawUnsafe(`INSERT INTO "${TABLE[table]}" (${cols}) SELECT ${cols} FROM jsonb_populate_recordset(NULL::"${TABLE[table]}", $1::jsonb)`, body);
+  }
+}
+
+/**
+ * Standings are the largest table and a season's standings depend on that
+ * season alone, so a season whose standings came out as they did last time
+ * keeps its rows. Returns a checksum per season for the next rebuild.
+ */
+async function writeStandings(tx: Tx, rows: readonly { seasonId: string }[], full: boolean) {
+  const seasons = new Map<string, { seasonId: string }[]>();
+  for (const r of rows) {
+    const list = seasons.get(r.seasonId);
+    if (list) list.push(r);
+    else seasons.set(r.seasonId, [r]);
+  }
+  const last = await tx.statsRun.findFirst({ where: { status: "SUCCEEDED" }, orderBy: { startedAt: "desc" }, select: { summary: true } });
+  const before = ((last?.summary ?? {}) as { standingsBySeason?: Record<string, string> }).standingsBySeason ?? {};
+  // The count catches rows removed along with a race or season since then.
+  const stored = new Map((await tx.standingsRow.groupBy({ by: ["seasonId"], _count: true })).map((g) => [g.seasonId, g._count]));
+  const sums: Record<string, string> = {};
+  const keep: string[] = [];
+  const write: object[] = [];
+  for (const [id, list] of seasons) {
+    sums[id] = checksum(list);
+    if (!full && before[id] === sums[id] && stored.get(id) === list.length) keep.push(id);
+    else for (const r of list) write.push(r);
+  }
+  await tx.standingsRow.deleteMany({ where: { seasonId: { notIn: keep } } });
+  await insertRows(tx, "standingsRow", write);
+  return sums;
 }
 
 /**
@@ -187,26 +232,26 @@ async function chunked<T>(rows: T[], fn: (chunk: T[]) => Promise<unknown>) {
  * pass the transaction that made the data change, so the change and its
  * statistics commit (or roll back) together.
  */
-export async function rebuildStats(tx: Tx, trigger: string) {
+export async function rebuildStats(tx: Tx, trigger: string, options: { /** Rewrite every row, even those that look right (a manual rebuild). */ full?: boolean } = {}) {
   // Serialise rebuilds: a second one waits for the first to commit.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(7240192)`;
   const started = Date.now();
   const input = await loadEngineInput(tx);
   const output = compute(input);
   const rows = toRows(output);
-  for (const t of DERIVED) await (tx[t] as unknown as { deleteMany: (a: object) => Promise<unknown> }).deleteMany({});
-  await chunked(rows.entryStat, (data) => tx.entryStat.createMany({ data }));
-  await chunked(rows.raceStat, (data) => tx.raceStat.createMany({ data }));
-  await chunked(rows.standingsRow, (data) => tx.standingsRow.createMany({ data }));
-  await chunked(rows.statLine, (data) => tx.statLine.createMany({ data }));
-  await chunked(rows.eventAggregate, (data) => tx.eventAggregate.createMany({ data }));
-  await chunked(rows.recordEntry, (data) => tx.recordEntry.createMany({ data }));
+  for (const t of DERIVED) {
+    if (t === "standingsRow") continue;
+    await (tx[t] as unknown as { deleteMany: (a: object) => Promise<unknown> }).deleteMany({});
+    await insertRows(tx, t, rows[t]);
+  }
+  const standingsBySeason = await writeStandings(tx, rows.standingsRow, options.full ?? false);
   const summary = {
     races: input?.races.length ?? 0,
     entries: input?.entries.length ?? 0,
     statLines: rows.statLine.length,
     standings: rows.standingsRow.length,
     records: rows.recordEntry.length,
+    standingsBySeason,
     ms: Date.now() - started,
   };
   await tx.statsRun.create({

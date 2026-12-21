@@ -39,7 +39,7 @@ describe("silly season", () => {
   });
   it("lets a driver whose real career ends race on, in the same car or with the team added back", () => {
     const gone = driver("a", { universe: form(20, 5, 80), real: form(20, 0, 50), ride: ride("t", "7"), nextRaces: 0 });
-    expect(proposeSillySeason(input({ drivers: [gone], teams: [team("t", { nextCars: [] })] }))[0]!.change).toEqual({ lineup: "ADD", season: 1956, driverId: "a", teamId: "t", carNumber: "7", manufacturerId: null });
+    expect(proposeSillySeason(input({ drivers: [gone], teams: [team("t", { nextCars: [] })] }))[0]!.change).toEqual({ lineup: "ADD", season: 1956, driverId: "a", teamId: "t", carNumber: "7", manufacturerId: null, races: 20 });
     const heir = driver("h", { next: ride("t", "7") });
     expect(proposeSillySeason(input({ drivers: [gone, heir], teams: [team("t")] }))[0]!.change).toEqual({ lineup: "SEAT", season: 1956, driverId: "a", teamId: "t", carNumber: "7" });
     // An ordinary season gives no reason to overrule history.
