@@ -85,6 +85,7 @@ reveals that the universe is alternate-history.
 | Validation | Zod | Shared by admin forms, imports and points-system rules. |
 | Auth | Custom credentials auth with database sessions | See §4.1. |
 | Tests | Vitest (unit, engine golden fixtures); Playwright (e2e, later) | |
+| Hosting | Node (`next start`) or Cloudflare Workers via the OpenNext adapter | See §4.3. |
 
 ### 4.1 Authentication (deviation from the original proposal)
 
@@ -120,6 +121,29 @@ src/media/             image identification and file storage (Phase 4)
 src/simulation/        Simulation Center engine (§13) — pure, deterministic, framework-free
 docs/                  this document and later references
 ```
+
+### 4.3 Cloudflare Workers
+
+The same code runs on Cloudflare Workers through `@opennextjs/cloudflare`
+(`wrangler.jsonc`, `open-next.config.ts`, `scripts/cf-build.mjs`). Three
+runtime differences are handled in code:
+
+- **Prisma engine.** Workers refuse to compile WebAssembly at run time, so the
+  Cloudflare build generates the Prisma client for the `workerd` runtime from a
+  copy of the schema (engine imported as a module), then restores the Node
+  client. That client makes Next trace the whole `node_modules`, so the
+  Cloudflare build excludes build and test tools from tracing
+  (`next.config.ts`), keeping the worker at about 3.6 MB compressed.
+- **Connections.** A Workers connection cannot be reused by another request,
+  so `src/lib/db.ts` creates the Prisma client once per request there (keyed by
+  the request context OpenNext publishes) and once per process in Node.
+- **Files.** The disk is read-only: media images go to an R2 bucket bound as
+  `MEDIA_BUCKET` (`src/media/storage.ts`); without one, uploads fail with a
+  clear message.
+
+Background work (statistics rebuilds, simulations queued from a page) runs in
+`after()`, which Workers limit in time; long simulations should use the
+separate worker process (`npm run sim:worker`) on a Node host.
 
 ## 5. Data model
 

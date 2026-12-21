@@ -5,8 +5,8 @@ import path from "node:path";
 /**
  * Where image files live. The database holds the metadata and a
  * content-addressed key; the bytes are stored here. The default is a local
- * directory (MEDIA_DIR, else ./storage/media). A production deployment can
- * swap in object storage by implementing the same three functions.
+ * directory (MEDIA_DIR, else ./storage/media); on Cloudflare Workers, the
+ * R2 bucket bound as MEDIA_BUCKET.
  */
 export interface MediaStorage {
   put(key: string, bytes: Uint8Array): Promise<void>;
@@ -42,4 +42,53 @@ export const fileStorage: MediaStorage = {
   },
 };
 
-export const storage: MediaStorage = fileStorage;
+/** The subset of a Cloudflare R2 bucket binding used here. */
+interface R2BucketLike {
+  put(key: string, value: Uint8Array): Promise<unknown>;
+  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
+  delete(key: string): Promise<void>;
+}
+
+/**
+ * On Cloudflare Workers the disk is read-only, so images go to the R2 bucket
+ * bound as MEDIA_BUCKET (see wrangler.jsonc). The binding is read from the
+ * request's Cloudflare context, which OpenNext publishes under this global
+ * symbol (what getCloudflareContext() reads).
+ */
+function r2Bucket(): R2BucketLike | null {
+  const c = (globalThis as Record<symbol, { env?: Record<string, unknown> } | undefined>)[Symbol.for("__cloudflare-context__")];
+  return (c?.env?.MEDIA_BUCKET as R2BucketLike | undefined) ?? null;
+}
+
+function onWorkers() {
+  return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+}
+
+function bucketOrThrow(): R2BucketLike {
+  const b = r2Bucket();
+  if (!b) throw new Error("Image storage is not configured on Cloudflare: bind an R2 bucket as MEDIA_BUCKET (see README → Deploying to Cloudflare).");
+  return b;
+}
+
+export const r2Storage: MediaStorage = {
+  async put(key, bytes) {
+    safePath(key);
+    await bucketOrThrow().put(key, bytes);
+  },
+  async get(key) {
+    safePath(key);
+    const obj = await r2Bucket()?.get(key);
+    return obj ? new Uint8Array(await obj.arrayBuffer()) : null;
+  },
+  async remove(key) {
+    safePath(key);
+    await bucketOrThrow().delete(key);
+  },
+};
+
+/** Local directory in Node; R2 on Cloudflare Workers. Chosen per call. */
+export const storage: MediaStorage = {
+  put: (key, bytes) => (onWorkers() ? r2Storage : fileStorage).put(key, bytes),
+  get: (key) => (onWorkers() ? r2Storage : fileStorage).get(key),
+  remove: (key) => (onWorkers() ? r2Storage : fileStorage).remove(key),
+};

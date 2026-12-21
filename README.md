@@ -74,6 +74,7 @@ npm run admin:create -- --email you@example.com --name "Your Name"
 | `npm run db:studio` | Browse the database |
 | `npm run stats:rebuild` | Recalculate every statistic from published results |
 | `npm run stats:verify` | Recalculate in memory and compare with the stored statistics (exit 1 on any difference; `--all` lists every one) |
+| `npm run cf:build` / `cf:preview` / `cf:deploy` | Build the Cloudflare worker / run it locally in Cloudflare's runtime / deploy it (see "Deploying to Cloudflare") |
 | `npm run sim:worker` | Process queued simulations in a separate process (`-- --once` to drain the queue and exit). Optional: the web server also processes them after each request that queues one |
 
 ## End-to-end tests
@@ -103,6 +104,36 @@ each run).
 
    The files run in order: `simulation.spec.ts` uses the fictional 1987 season
    that `phase3.spec.ts` imports.
+
+## Deploying to Cloudflare
+
+The site can run on Cloudflare Workers (OpenNext adapter). Details:
+`docs/ARCHITECTURE.md` §4.3.
+
+- **Build and deploy.** `npx wrangler deploy` builds the worker first (the
+  build step is set in `wrangler.jsonc`), so Cloudflare Workers Builds needs no
+  build command. By hand: `npm run cf:deploy`; locally in Cloudflare's runtime:
+  `npm run cf:preview` (reads `DATABASE_URL` from `.dev.vars`).
+- **Plan.** The worker is about 3.6 MB compressed and does real work per
+  request (database queries, statistics, simulations): it needs the **Workers
+  Paid** plan (the free plan allows 3 MB and 10 ms of CPU per request).
+- **Database.** Set `DATABASE_URL` as a secret on the worker (dashboard →
+  Settings → Variables and Secrets, or `npx wrangler secret put DATABASE_URL`).
+  It must be a PostgreSQL server reachable from the internet with TLS, not
+  `localhost`; apply migrations to it with `npm run db:deploy` and create the
+  administrator with `npm run db:seed` from your own machine.
+- **Images.** To use the media library, create an R2 bucket (R2 must be
+  enabled on the account) and add to `wrangler.jsonc`:
+
+  ```jsonc
+  "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "nascarrewritten-media" }]
+  ```
+
+  Without it, everything else works and photo uploads fail with a message
+  saying so.
+- **Long simulations** may outlast what Workers allow for background work;
+  run `npm run sim:worker` on a machine with access to the database if they
+  stall (stalled runs can be retried).
 
 ## Entering a historical race
 

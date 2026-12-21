@@ -20,10 +20,14 @@
     "stats:rebuild": "tsx scripts/stats-rebuild.ts",
     "stats:verify": "tsx scripts/stats-verify.ts",
     "test:db": "vitest run --config vitest.db.config.ts",
-    "sim:worker": "tsx --conditions=react-server scripts/sim-worker.ts"
+    "sim:worker": "tsx --conditions=react-server scripts/sim-worker.ts",
+    "cf:build": "node scripts/cf-build.mjs",
+    "cf:preview": "wrangler dev",
+    "cf:deploy": "wrangler deploy"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.10",
@@ -46,7 +50,8 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   },
   "engines": {
     "node": ">=20.9"
