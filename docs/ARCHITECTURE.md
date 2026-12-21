@@ -154,6 +154,7 @@ README (Hosting on Cloudflare).
 | Images | R2 bucket bound as `MEDIA_BUCKET` (`src/media/storage.ts`); local disk elsewhere. |
 | Password hashing | `node:crypto` scrypt (`nodejs_compat`), unchanged. |
 | Simulation jobs | `after()` runs them in the Worker after the response (`waitUntil`). A 1949 race and the full 1949 season each completed in about 4 s in the rehearsal. Work past the Workers time limits (much longer seasons) would leave a job without heartbeat, which "Recover stalled jobs" marks failed. `npm run sim:worker` cannot run on Workers; it can run from any machine with `DATABASE_URL` pointing at the hosted database. |
+| Build | Workers Builds runs `npm run deploy` or the default `npx wrangler deploy`; for the latter, `build.command` in `wrangler.jsonc` runs `scripts/cloudflare-deploy.mjs --no-deploy` first, and the script skips that second build when it started wrangler itself. Node.js comes from `.node-version`: wrangler 4 refuses anything older than 22.19, which fails a build before it starts. |
 | Secrets | `DATABASE_URL` (and the optional AI key) are Worker secrets set in the dashboard, never in `wrangler.jsonc`. |
 | Database preparation | `npm run deploy` runs `scripts/prepare-database.mjs` (migrations, the seed and `scripts/archive-bootstrap.ts`) when `DATABASE_URL` is set for the build. The bootstrap fills an empty database from the committed, approved files through the same audited scripts; each part runs only if absent, and nothing is approved, published or locked. |
 
