@@ -346,6 +346,18 @@ automatically: publishing requires ticking the review confirmation and passing
 the fact check. The editor shows the facts the draft was given and its stated
 limitations.
 
+## Schedules and lineups, 1949–1991
+
+`docs/canon/schedules/` holds the real schedule, tracks, purses and entrants of
+every season. `scripts/schedules-enter.ts` (dry run; `--commit` to write) loads
+them, and the archive bootstrap runs it on each production deploy. A season that
+already has races, is locked, or was entered once before is skipped, so your
+edits and deletions stand. No results are entered. The Busch Clash, the Daytona
+qualifiers and The Winston are exhibitions outside the points. Most purses are
+estimates, and those races say so in their notes. Only 1949 is given a points
+system. The lineups are starting points: **Simulation Center → Silly Season**
+proposes changes to the next one after each finished season.
+
 ## Populating a season (canon management)
 
 Admin → **Canon** holds the private tools for filling the archive one season at
