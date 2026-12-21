@@ -2,7 +2,7 @@
 
 Calculated by the archive's statistics engine (the same code that will score the season once it is entered), run in memory over the researched results (`results.md`, `data/results-researched.json`). Nothing was written to the archive.
 
-**Approved with the 1949 canon, December 20, 2026; not yet entered in the archive.** A race-by-race audit of the title contenders, with finishing points and bonuses in separate columns, is in `scoring-audit.md`.
+**Approved with the 1949 canon, December 20, 2026; entered and published in the archive December 21, 2026 (standings there equal these).** A race-by-race audit of the title contenders, with finishing points and bonuses in separate columns, is in `scoring-audit.md`.
 
 **Inputs as decided December 20, 2026 (Q1–Q7, `research-final.md` §16):** Littlejohn's Daytona #7 is Frank Christian's (Q1). Langhorne's most-laps leader is not established and its lap leaders are incomplete (Q2). Lap leaders are complete for Charlotte, Daytona, Occoneechee, Hamburg, Martinsville and North Wilkesboro; Heidelberg stays incomplete and Al Bonnell receives no lap-leader bonus (Q3). **No pole bonus at Occoneechee or Hamburg**: no qualifying pole is recorded there (Q5). Owners and numbers from the race tables are included (Q6).
 

@@ -1,0 +1,7195 @@
+{
+ "format": "nascar-rewritten-import",
+ "version": 1,
+ "seasons": [
+  {
+   "year": 1949,
+   "status": "COMPLETE",
+   "driverPointsSystem": "NASCAR Rewritten Points",
+   "ownerPointsSystem": "NASCAR Rewritten Points",
+   "scheduledRaceCount": 8,
+   "canonStatus": "ALTERED",
+   "notes": "Strictly Stock season. Results are historical; the championship is scored under the NASCAR Rewritten points system (decision D1). Canon approved Dec 20, 2026. Sources are secondary (see docs/canon/1949)."
+  }
+ ],
+ "people": [
+  {
+   "name": "Al Bonnell",
+   "nickname": null,
+   "birth": "1909",
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Born 1909 (Stock Car Racing Encyclopedia)."
+  },
+  {
+   "name": "Al Keller",
+   "nickname": null,
+   "birth": "1920-04-11",
+   "birthPlace": "Alexander, New York, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Alvah August Keller (Wikipedia)."
+  },
+  {
+   "name": "Al Wagoner",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Archie Smith",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "B. E. Renfro",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null,
+   "firstName": "B. E.",
+   "lastName": "Renfro"
+  },
+  {
+   "name": "Ben Cannizzaro",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Benny Georgeson",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Bill Appleton",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Bill Bennett",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Bill Blair",
+   "nickname": null,
+   "birth": "1911-07-14",
+   "birthPlace": "High Point, North Carolina, U.S.",
+   "hometown": "High Point, N.C.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: William Ivey Blair (Wikipedia). Home in 1949: High Point, N.C. (N)."
+  },
+  {
+   "name": "Bill Greever",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Bill Harrison",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Bill Rexford",
+   "nickname": null,
+   "birth": "1927-03-14",
+   "birthPlace": "Conewango Valley, New York, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: William James Rexford (Wikipedia)."
+  },
+  {
+   "name": "Bill Snowden",
+   "nickname": "Wild Bill; the Florida Hurricane",
+   "birth": "1910-05-06",
+   "birthPlace": null,
+   "hometown": "St. Augustine, Fla.",
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: William Andrew Snowden (Wikipedia). Home in 1949: St. Augustine, Fla. (W)."
+  },
+  {
+   "name": "Billy Carden",
+   "nickname": null,
+   "birth": "1924-04-01",
+   "birthPlace": "Mableton, Georgia, U.S.",
+   "hometown": "Mableton, Ga.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Home in 1949: Mableton, Ga. (W)."
+  },
+  {
+   "name": "Billy Rafter",
+   "nickname": null,
+   "birth": "1929-07-31",
+   "birthPlace": "Clarence Center, New York, U.S.",
+   "hometown": "Clarence Center, N.Y.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: William F. Rafter (Wikipedia). Home in 1949: Clarence Center, N.Y. (W)."
+  },
+  {
+   "name": "Bob Apperson",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Bob Appleton",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Bob Cameron",
+   "nickname": null,
+   "birth": "1927-12-18",
+   "birthPlace": "Kenmore, New York, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Robert Cameron (Wikipedia)."
+  },
+  {
+   "name": "Bob Flock",
+   "nickname": null,
+   "birth": "1918-04-16",
+   "birthPlace": "Fort Payne, Alabama, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Robert Newman Flock (Wikipedia)."
+  },
+  {
+   "name": "Bob Smith",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Bobby Greene",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Bruce Thompson",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Buck Baker",
+   "nickname": "Buck",
+   "birth": "1919-03-04",
+   "birthPlace": "Richburg, South Carolina, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Elzie Wylie \"Buck\" Baker Sr. (Wikipedia)."
+  },
+  {
+   "name": "Buckshot Morris",
+   "nickname": "Buckshot",
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: R. T. \"Buckshot\" Morris was an American car racer and car owner in the 1940s and 1950s. He employed drivers from 1952 to 1955 in the NASCAR Grand National Series. (Wikipedia)."
+  },
+  {
+   "name": "Budd Olsen",
+   "nickname": "Budd",
+   "birth": "1924-10-16",
+   "birthPlace": "Thorofare, New Jersey, U.S.",
+   "hometown": "Thorofare, N.J.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Purdy “Budd” Olsen (Wikipedia). Home in 1949: Thorofare, N.J. (W)."
+  },
+  {
+   "name": "Buddy Elliott",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Buddy Helms",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Buzzy Boehmen",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Charles Mobley",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Charles Muscatell",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [
+    "Charles Muscatel"
+   ],
+   "notes": null
+  },
+  {
+   "name": "Chick DiNatale",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Chuck Mahoney",
+   "nickname": null,
+   "birth": "1920-03-23",
+   "birthPlace": "Stockholm, New York, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Charles F. Mahoney (Wikipedia)."
+  },
+  {
+   "name": "Clarence Benton",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Clarence Burris",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Clyde Minter",
+   "nickname": null,
+   "birth": "1921-10-15",
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Clyde Dillard Minter (Wikipedia)."
+  },
+  {
+   "name": "Curt Foss",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Curtis Turner",
+   "nickname": "Blond Blizzard (1949 press)",
+   "birth": "1924-04-12",
+   "birthPlace": "Floyd, Virginia, U.S.",
+   "hometown": "Roanoke, Va.",
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Curtis Morton Turner (Wikipedia). Home in 1949: Roanoke, Va. (1949 press, N)."
+  },
+  {
+   "name": "Dailey Moyer",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "David Chester",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Dick Linder",
+   "nickname": null,
+   "birth": "1923-04-06",
+   "birthPlace": "Pittsburgh, Pennsylvania, U.S.",
+   "hometown": "Pittsburgh, Pa.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Richard Refeld Linder (Wikipedia). Home in 1949: Pittsburgh, Pa. (W)."
+  },
+  {
+   "name": "Dick Zimmerman",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Don Cecchini",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Don Rogala",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Don Rogalla",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ed Hastings",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ed Lawrence",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ed Tyson",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ellis Pearce",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Erwin Blatt",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ethel Flock Mobley",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [
+    "Ethel Mobley"
+   ],
+   "notes": null,
+   "firstName": "Ethel Flock",
+   "lastName": "Mobley"
+  },
+  {
+   "name": "Felix Wilkes",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Fonty Flock",
+   "nickname": "Fonty",
+   "birth": "1921-03-21",
+   "birthPlace": "Fort Payne, Alabama, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Truman Fontell \"Fonty\" Flock (Wikipedia)."
+  },
+  {
+   "name": "Frank Christian",
+   "nickname": null,
+   "birth": "1910-10-03",
+   "birthPlace": "Atlanta, Georgia, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Frank Matthews",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Frank Mundy",
+   "nickname": "Rebel",
+   "birth": "1918-06-18",
+   "birthPlace": "Atlanta, Georgia, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Frank \"Rebel\" Mundy (Wikipedia)."
+  },
+  {
+   "name": "Frank Smith",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Frankie Schneider",
+   "nickname": null,
+   "birth": "1926-08-11",
+   "birthPlace": "Maplewood, New Jersey, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Frank E. Schneider (Wikipedia)."
+  },
+  {
+   "name": "Fred Johnson",
+   "nickname": null,
+   "birth": "1929-12-11",
+   "birthPlace": null,
+   "hometown": "Hamptonville, N.C.",
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Home in 1949: Hamptonville, N.C. (W)."
+  },
+  {
+   "name": "Garland Smith",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Gene Horne",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "George Mantooth",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Glenn Dunaway",
+   "nickname": null,
+   "birth": "1914-07-06",
+   "birthPlace": "Kings Mountain, North Carolina, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Henry Glenn Dunaway (Wikipedia)."
+  },
+  {
+   "name": "Gober Sosebee",
+   "nickname": null,
+   "birth": "1915-10-15",
+   "birthPlace": "Dawsonville, Georgia, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [
+    "Goble Sosebee"
+   ],
+   "notes": "Full name: Gober Cletus Sosebee (Wikipedia)."
+  },
+  {
+   "name": "H. F. Stikeleather",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null,
+   "firstName": "H. F.",
+   "lastName": "Stikeleather"
+  },
+  {
+   "name": "Harvey Hillgas",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Herb Thomas",
+   "nickname": null,
+   "birth": "1923-04-06",
+   "birthPlace": "Olivia, North Carolina, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Herbert Watson Thomas (Wikipedia)."
+  },
+  {
+   "name": "Howard Elder",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Hubert Westmoreland",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "J. D. Edwards",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null,
+   "firstName": "J. D.",
+   "lastName": "Edwards"
+  },
+  {
+   "name": "Jack Etheridge",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Jack O'Brien",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Jack Russell",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Jack Smith",
+   "nickname": null,
+   "birth": "1924-05-24",
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Jack Thomas Smith (Wikipedia)."
+  },
+  {
+   "name": "Jack White",
+   "nickname": null,
+   "birth": "1920-05-14",
+   "birthPlace": "Lockport, New York, U.S.",
+   "hometown": "Lockport, N.Y.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Home in 1949: Lockport, N.Y. (W)."
+  },
+  {
+   "name": "Jim Carrusso",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Jim Delaney",
+   "nickname": null,
+   "birth": "1928-12-18",
+   "birthPlace": "Hope, New Jersey, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: James W. Delaney (Wikipedia)."
+  },
+  {
+   "name": "Jim Paschal",
+   "nickname": null,
+   "birth": "1926-12-05",
+   "birthPlace": "High Point, North Carolina, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: James Roy Paschal Jr. (Wikipedia)."
+  },
+  {
+   "name": "Jim Rathmann",
+   "nickname": "Jim",
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Jim Roper",
+   "nickname": "Jim",
+   "birth": "1916-08-13",
+   "birthPlace": "Halstead, Kansas, U.S.",
+   "hometown": "Halstead, Kan. (W); Great Bend, Kan. (search summary) - conflict",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Christian David \"Jim\" Roper (Wikipedia). Home in 1949: Halstead, Kan. (W); Great Bend, Kan. (search summary) - conflict."
+  },
+  {
+   "name": "Jimmie Lewallen",
+   "nickname": null,
+   "birth": "1919-08-22",
+   "birthPlace": "High Point, North Carolina, U.S.",
+   "hometown": "High Point, N.C.",
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Home in 1949: High Point, N.C. (W)."
+  },
+  {
+   "name": "Jimmy Thompson",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Joe Littlejohn",
+   "nickname": null,
+   "birth": "1908-01-03",
+   "birthPlace": "Pacolet, South Carolina, U.S.",
+   "hometown": "Spartanburg, S.C.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Home in 1949: Spartanburg, S.C. (W)."
+  },
+  {
+   "name": "Joe Merola",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "John Barker",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "John Belgard",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "John Riggi",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "John Wright",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Johnny Rogers",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Julian Buesink",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ken Marriott",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ken Schroeder",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ken Whitney",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Kenneth Wagner",
+   "nickname": null,
+   "birth": "1917-09-19",
+   "birthPlace": "Caldwell, Ohio, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Kenneth Wayne Wagner (Wikipedia)."
+  },
+  {
+   "name": "Lee Petty",
+   "nickname": null,
+   "birth": "1914-03-14",
+   "birthPlace": "Randleman, North Carolina, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Lee Arnold Petty (Wikipedia)."
+  },
+  {
+   "name": "Lee Schmidt",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Len Brown",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Leon Chester",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Lloyd Moore",
+   "nickname": null,
+   "birth": "1912-06-08",
+   "birthPlace": "Frewsburg, New York, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Lloyd David Moore (Wikipedia)."
+  },
+  {
+   "name": "Lou Volk",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Louise Smith",
+   "nickname": null,
+   "birth": "1916-07-31",
+   "birthPlace": "Barnesville, Georgia, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Marshall Teague",
+   "nickname": null,
+   "birth": "1921-02-22",
+   "birthPlace": "Daytona Beach, Florida, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Marshall Pleasant Teague (Wikipedia)."
+  },
+  {
+   "name": "Mike Eagan",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [
+    "Mike Eagen"
+   ],
+   "notes": null
+  },
+  {
+   "name": "Nick Garin",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Otis Martin",
+   "nickname": null,
+   "birth": "1918-03-01",
+   "birthPlace": "Bassett, Virginia, US",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Otis Mason Martin (Wikipedia)."
+  },
+  {
+   "name": "Pat Kirkwood",
+   "nickname": null,
+   "birth": "1927-12-22",
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Patrick Kirkwood (Wikipedia)."
+  },
+  {
+   "name": "Pee Wee Martin",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null,
+   "firstName": "Pee Wee",
+   "lastName": "Martin"
+  },
+  {
+   "name": "Penny Mullis",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Pepper Cunningham",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "R. B. McIntosh",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null,
+   "firstName": "R. B.",
+   "lastName": "McIntosh"
+  },
+  {
+   "name": "Ralph Zrimsek",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ray Erickson",
+   "nickname": null,
+   "birth": "1918-04-05",
+   "birthPlace": "Chicago, Illinois, U.S.",
+   "hometown": "Chicago, Ill.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Home in 1949: Chicago, Ill. (W)."
+  },
+  {
+   "name": "Raymond Lewis",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Raymond Parks",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Red Byron",
+   "nickname": "Red",
+   "birth": "1915-03-12",
+   "birthPlace": "Plasterco, Virginia, U.S.",
+   "hometown": "Atlanta, Ga.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Robert Nold \"Red\" Byron (Wikipedia). Home in 1949: Atlanta, Ga. (1949 press, N)."
+  },
+  {
+   "name": "Robert Dixon",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Rocco Janette",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Roy Hall",
+   "nickname": "Rapid Roy; Reckless Roy",
+   "birth": "1920-01-30",
+   "birthPlace": "Dawsonville, Georgia, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ruby Flock",
+   "roles": [
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Sam Marshall",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Sam Rice",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Sam Rider",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Sara Christian",
+   "nickname": null,
+   "birth": "1918-08-25",
+   "birthPlace": null,
+   "hometown": "Atlanta, Ga.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Sara Williams Christian (Wikipedia). Home in 1949: Atlanta, Ga. (N)."
+  },
+  {
+   "name": "Skimp Hersey",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Skip Lewis",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Slick Smith",
+   "nickname": "Slick",
+   "birth": "1929-08-17",
+   "birthPlace": "Atlanta, Georgia, U.S.",
+   "hometown": "Atlanta, Ga.",
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Ebenezer \"Slick\" Smith (Wikipedia). Home in 1949: Atlanta, Ga. (W)."
+  },
+  {
+   "name": "Sterling Long",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Ted Chamberlain",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Tim Flock",
+   "nickname": null,
+   "birth": "1924-05-11",
+   "birthPlace": "Fort Payne, Alabama, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Julius Timothy Flock (Wikipedia)."
+  },
+  {
+   "name": "Tommy Coates",
+   "nickname": null,
+   "birth": "1909-05-28",
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Tony Genove",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Wally Campbell",
+   "nickname": null,
+   "birth": "1926-07-16",
+   "birthPlace": "Trenton, New Jersey, U.S.",
+   "hometown": "Trenton, N.J.",
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: Wallace Campbell (Wikipedia). Home in 1949: Trenton, N.J. (W)."
+  },
+  {
+   "name": "Walter Minx",
+   "nickname": null,
+   "birth": null,
+   "birthPlace": null,
+   "hometown": null,
+   "roles": [
+    "DRIVER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": null
+  },
+  {
+   "name": "Woodie Wilson",
+   "nickname": null,
+   "birth": "1925-10-08",
+   "birthPlace": "Mobile, Alabama, U.S.",
+   "hometown": null,
+   "roles": [
+    "DRIVER",
+    "OWNER"
+   ],
+   "canonStatus": "HISTORICAL",
+   "aliases": [],
+   "notes": "Full name: W. Woodrow Wilson (Wikipedia)."
+  }
+ ],
+ "teams": [
+  {
+   "name": "Al Wagoner",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Al Wagoner"
+  },
+  {
+   "name": "B. E. Renfro",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "B. E. Renfro"
+  },
+  {
+   "name": "Benny Georgeson",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Benny Georgeson"
+  },
+  {
+   "name": "Bill Appleton",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Bill Appleton"
+  },
+  {
+   "name": "Bill Snowden",
+   "canonStatus": "HISTORICAL",
+   "notes": "Also entered as: Snowden Racing.",
+   "owner": "Bill Snowden"
+  },
+  {
+   "name": "Bishop Brothers",
+   "canonStatus": "HISTORICAL",
+   "notes": null
+  },
+  {
+   "name": "Bob Apperson",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Bob Apperson"
+  },
+  {
+   "name": "Bobby Greene",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Bobby Greene"
+  },
+  {
+   "name": "Bruce Thompson",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Bruce Thompson"
+  },
+  {
+   "name": "Buddy Elliott",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Buddy Elliott"
+  },
+  {
+   "name": "Buddy Helms",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Buddy Helms"
+  },
+  {
+   "name": "Buzzy Boehmen",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Buzzy Boehmen"
+  },
+  {
+   "name": "Charles Mobley",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Charles Mobley"
+  },
+  {
+   "name": "Clarence Benton",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Clarence Benton"
+  },
+  {
+   "name": "Clyde Minter",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Clyde Minter"
+  },
+  {
+   "name": "Curtis Turner",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Curtis Turner"
+  },
+  {
+   "name": "Dailey Moyer",
+   "canonStatus": "HISTORICAL",
+   "notes": "Also entered as: Moyer Co..",
+   "owner": "Dailey Moyer"
+  },
+  {
+   "name": "David Chester",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "David Chester"
+  },
+  {
+   "name": "Davis Brothers",
+   "canonStatus": "HISTORICAL",
+   "notes": null
+  },
+  {
+   "name": "Don Rogalla",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Don Rogalla"
+  },
+  {
+   "name": "Ed Hastings",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Ed Hastings"
+  },
+  {
+   "name": "Ed Lawrence",
+   "canonStatus": "HISTORICAL",
+   "notes": "Also entered as: Green Leaf Cafe.",
+   "owner": "Ed Lawrence"
+  },
+  {
+   "name": "Felix Wilkes",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Felix Wilkes"
+  },
+  {
+   "name": "Frank Christian",
+   "canonStatus": "HISTORICAL",
+   "notes": "Also entered as: Bob Flock Garage.",
+   "owner": "Frank Christian"
+  },
+  {
+   "name": "Frank Smith",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Frank Smith"
+  },
+  {
+   "name": "Frankie Schneider",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Frankie Schneider"
+  },
+  {
+   "name": "Fred Johnson",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Fred Johnson"
+  },
+  {
+   "name": "Gene Horne",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Gene Horne"
+  },
+  {
+   "name": "George Mantooth",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "George Mantooth"
+  },
+  {
+   "name": "Glenn Dunaway",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Glenn Dunaway"
+  },
+  {
+   "name": "Glimer Goode",
+   "canonStatus": "HISTORICAL",
+   "notes": "Spelled \"Glimer\" in the race article and \"Gilmer\" on the season page; the database credits this car to Petty Enterprises (open conflict)."
+  },
+  {
+   "name": "Grady Cole / Bruce Griffin",
+   "canonStatus": "HISTORICAL",
+   "notes": "Two owners named by Wikipedia; the database names Grady Cole alone (open conflict)."
+  },
+  {
+   "name": "Herb Thomas",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Herb Thomas"
+  },
+  {
+   "name": "Hubert Westmoreland",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Hubert Westmoreland"
+  },
+  {
+   "name": "Jack Etheridge",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Jack Etheridge"
+  },
+  {
+   "name": "Jim Paschal",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Jim Paschal"
+  },
+  {
+   "name": "Jimmie Lewallen",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Jimmie Lewallen"
+  },
+  {
+   "name": "Julian Buesink",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Julian Buesink"
+  },
+  {
+   "name": "Ken Whitney",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Ken Whitney"
+  },
+  {
+   "name": "LaBelle Motors",
+   "canonStatus": "HISTORICAL",
+   "notes": null
+  },
+  {
+   "name": "Leon Chester",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Leon Chester"
+  },
+  {
+   "name": "Louise Smith",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Louise Smith"
+  },
+  {
+   "name": "Pee Wee Martin",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Pee Wee Martin"
+  },
+  {
+   "name": "Penny Mullis",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Penny Mullis"
+  },
+  {
+   "name": "Petty Enterprises",
+   "canonStatus": "HISTORICAL",
+   "notes": "Founded 1949 (first called Lee Petty Engineering).",
+   "foundedYear": 1949
+  },
+  {
+   "name": "R. B. McIntosh",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "R. B. McIntosh"
+  },
+  {
+   "name": "Raymond Lewis",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Raymond Lewis"
+  },
+  {
+   "name": "Raymond Parks",
+   "canonStatus": "HISTORICAL",
+   "notes": "Also entered as: Parks Novelty.",
+   "owner": "Raymond Parks"
+  },
+  {
+   "name": "Robert Dixon",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Robert Dixon"
+  },
+  {
+   "name": "Rocco Janette",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Rocco Janette"
+  },
+  {
+   "name": "Ruby Flock",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Ruby Flock"
+  },
+  {
+   "name": "Sam Marshall",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Sam Marshall"
+  },
+  {
+   "name": "Sam Rice",
+   "canonStatus": "HISTORICAL",
+   "notes": "Also entered as: Rice Racing.",
+   "owner": "Sam Rice"
+  },
+  {
+   "name": "Skimp Hersey",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Skimp Hersey"
+  },
+  {
+   "name": "Slick Smith",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Slick Smith"
+  },
+  {
+   "name": "Sterling Long",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Sterling Long"
+  },
+  {
+   "name": "Ted Chamberlain",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Ted Chamberlain"
+  },
+  {
+   "name": "Woodie Wilson",
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "owner": "Woodie Wilson"
+  }
+ ],
+ "tracks": [
+  {
+   "name": "Charlotte Speedway",
+   "city": "Charlotte",
+   "state": "NC",
+   "country": "USA",
+   "openedYear": null,
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "layouts": [
+    {
+     "name": "¾-mile dirt oval",
+     "lengthMiles": 0.75,
+     "surface": "DIRT",
+     "shape": "OVAL"
+    }
+   ]
+  },
+  {
+   "name": "Daytona Beach and Road Course",
+   "city": "Daytona Beach",
+   "state": "FL",
+   "country": "USA",
+   "openedYear": null,
+   "canonStatus": "HISTORICAL",
+   "notes": "Course length 4.15 mi in 1949 (Encyclopedia; approved Q4). 4.2 mi is also given by other sources.",
+   "layouts": [
+    {
+     "name": "Beach and road course (4.15 mi)",
+     "lengthMiles": 4.15,
+     "surface": "SAND",
+     "shape": "BEACH_ROAD_COURSE"
+    }
+   ]
+  },
+  {
+   "name": "Occoneechee Speedway",
+   "city": "Hillsborough",
+   "state": "NC",
+   "country": "USA",
+   "openedYear": null,
+   "canonStatus": "HISTORICAL",
+   "notes": "Length conflicting: 1.0 mi (Encyclopedia) or 0.9 mi. Opening date conflicting: May 5 or September 1947.",
+   "layouts": [
+    {
+     "name": "Dirt oval",
+     "lengthMiles": null,
+     "surface": "DIRT",
+     "shape": "OVAL"
+    }
+   ]
+  },
+  {
+   "name": "Langhorne Speedway",
+   "city": "Middletown Township",
+   "state": "PA",
+   "country": "USA",
+   "openedYear": 1926,
+   "canonStatus": "HISTORICAL",
+   "notes": "Near Langhorne.",
+   "layouts": [
+    {
+     "name": "1-mile dirt circle",
+     "lengthMiles": 1.0,
+     "surface": "DIRT",
+     "shape": "OTHER"
+    }
+   ]
+  },
+  {
+   "name": "Hamburg Speedway",
+   "city": "Hamburg",
+   "state": "NY",
+   "country": "USA",
+   "openedYear": null,
+   "canonStatus": "HISTORICAL",
+   "notes": "At the Erie County Fairgrounds. Racing from 1946 (1942 also stated).",
+   "layouts": [
+    {
+     "name": "½-mile dirt oval",
+     "lengthMiles": 0.5,
+     "surface": "DIRT",
+     "shape": "OVAL"
+    }
+   ]
+  },
+  {
+   "name": "Martinsville Speedway",
+   "city": "Ridgeway",
+   "state": "VA",
+   "country": "USA",
+   "openedYear": 1947,
+   "canonStatus": "HISTORICAL",
+   "notes": "Near Martinsville. Paved in 1955 (later history, reference only).",
+   "layouts": [
+    {
+     "name": "½-mile dirt",
+     "lengthMiles": 0.5,
+     "surface": "DIRT",
+     "shape": "UNKNOWN"
+    }
+   ]
+  },
+  {
+   "name": "Heidelberg Raceway",
+   "city": "Scott Township",
+   "state": "PA",
+   "country": "USA",
+   "openedYear": null,
+   "canonStatus": "HISTORICAL",
+   "notes": "Near Pittsburgh. First races May 1948.",
+   "layouts": [
+    {
+     "name": "½-mile dirt",
+     "lengthMiles": 0.5,
+     "surface": "DIRT",
+     "shape": "UNKNOWN"
+    }
+   ]
+  },
+  {
+   "name": "North Wilkesboro Speedway",
+   "city": "North Wilkesboro",
+   "state": "NC",
+   "country": "USA",
+   "openedYear": 1947,
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "layouts": [
+    {
+     "name": "½-mile dirt",
+     "lengthMiles": 0.5,
+     "surface": "DIRT",
+     "shape": "UNKNOWN"
+    }
+   ]
+  }
+ ],
+ "manufacturers": [
+  {
+   "name": "Buick",
+   "models": []
+  },
+  {
+   "name": "Cadillac",
+   "models": []
+  },
+  {
+   "name": "Chevrolet",
+   "models": []
+  },
+  {
+   "name": "Chrysler",
+   "models": []
+  },
+  {
+   "name": "Ford",
+   "models": []
+  },
+  {
+   "name": "Hudson",
+   "models": []
+  },
+  {
+   "name": "Kaiser",
+   "models": []
+  },
+  {
+   "name": "Lincoln",
+   "models": []
+  },
+  {
+   "name": "Mercury",
+   "models": []
+  },
+  {
+   "name": "Nash",
+   "models": []
+  },
+  {
+   "name": "Oldsmobile",
+   "models": []
+  },
+  {
+   "name": "Plymouth",
+   "models": []
+  },
+  {
+   "name": "Studebaker",
+   "models": []
+  }
+ ],
+ "races": [
+  {
+   "season": 1949,
+   "round": 1,
+   "sequence": 1,
+   "ref": "1",
+   "name": "Charlotte Speedway",
+   "date": "1949-06-19",
+   "track": "Charlotte Speedway",
+   "layout": "¾-mile dirt oval",
+   "type": "POINTS",
+   "status": "COMPLETED",
+   "countsForPoints": true,
+   "countsForWins": true,
+   "countsForStats": true,
+   "scheduledLaps": 200,
+   "actualLaps": 200,
+   "scheduledDistanceMiles": 150,
+   "actualDistanceMiles": 150,
+   "pole": "Bob Flock",
+   "poleMethod": "QUALIFYING",
+   "lapLeadersComplete": true,
+   "canonStatus": "HISTORICAL",
+   "notes": "No event name is documented; the race is identified by its track. Glenn Dunaway finished first and was disqualified (spread rear springs); Jim Roper declared the winner (decision D2). Attendance conflicting: about 13,000 or 18,000.",
+   "entries": [
+    {
+     "finish": 1,
+     "start": 12,
+     "driver": "Jim Roper",
+     "carNumber": "34",
+     "team": "R. B. McIntosh",
+     "make": "Lincoln",
+     "laps": 197,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article | ledLaps: Racing-Reference lap breakdown via search summary (secondary database)"
+    },
+    {
+     "finish": 2,
+     "start": 5,
+     "driver": "Fonty Flock",
+     "carNumber": "47",
+     "team": "Grady Cole / Bruce Griffin",
+     "make": "Hudson",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article"
+    },
+    {
+     "finish": 3,
+     "start": 3,
+     "driver": "Red Byron",
+     "carNumber": "22",
+     "team": "Raymond Parks",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article"
+    },
+    {
+     "finish": 4,
+     "start": 14,
+     "driver": "Sam Rice",
+     "carNumber": "2",
+     "team": "Sam Rice",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article"
+    },
+    {
+     "finish": 5,
+     "start": 2,
+     "driver": "Tim Flock",
+     "carNumber": "90",
+     "team": "Buddy Elliott",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article"
+    },
+    {
+     "finish": 6,
+     "start": null,
+     "driver": "Archie Smith",
+     "carNumber": "37",
+     "team": "Frank Smith",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 7,
+     "start": null,
+     "driver": "Sterling Long",
+     "carNumber": "31",
+     "team": "Sterling Long",
+     "make": "Hudson",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 8,
+     "start": null,
+     "driver": "Slick Smith",
+     "carNumber": "28",
+     "team": "Slick Smith",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 9,
+     "start": 6,
+     "driver": "Curtis Turner",
+     "carNumber": "41",
+     "team": "Curtis Turner",
+     "make": "Buick",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | grid: Wikipedia race article"
+    },
+    {
+     "finish": 10,
+     "start": null,
+     "driver": "Jimmy Thompson",
+     "carNumber": "36",
+     "team": "Bruce Thompson",
+     "make": "Chrysler",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 11,
+     "start": null,
+     "driver": "Buck Baker",
+     "carNumber": "87",
+     "team": "Penny Mullis",
+     "make": "Kaiser",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 12,
+     "start": 8,
+     "driver": "Bill Blair",
+     "carNumber": "44",
+     "team": "R. B. McIntosh",
+     "make": "Lincoln",
+     "laps": 150,
+     "status": "DNF",
+     "reason": "Overheating",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article | ledLaps: Racing-Reference lap breakdown via search summary (secondary database)"
+    },
+    {
+     "finish": 13,
+     "start": null,
+     "driver": "Jack Smith",
+     "carNumber": "52",
+     "team": "Bishop Brothers",
+     "make": "Ford",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Overheating",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article"
+    },
+    {
+     "finish": 14,
+     "start": 13,
+     "driver": "Sara Christian",
+     "carNumber": "71",
+     "team": "Frank Christian",
+     "make": "Ford",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Overheating",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article"
+    },
+    {
+     "finish": 15,
+     "start": null,
+     "driver": "John Barker",
+     "carNumber": null,
+     "team": null,
+     "make": "Kaiser",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: Wikipedia race article"
+    },
+    {
+     "finish": 16,
+     "start": null,
+     "driver": "Jimmie Lewallen",
+     "carNumber": "0",
+     "team": "Jimmie Lewallen",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 17,
+     "start": 9,
+     "driver": "Lee Petty",
+     "carNumber": "38",
+     "team": "Glimer Goode",
+     "make": "Buick",
+     "laps": 105,
+     "status": "DNF",
+     "reason": "Crash",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article"
+    },
+    {
+     "finish": 18,
+     "start": null,
+     "driver": "Skimp Hersey",
+     "carNumber": "11",
+     "team": "Skimp Hersey",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 19,
+     "start": null,
+     "driver": "Bob Smith",
+     "carNumber": "25",
+     "team": null,
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 20,
+     "start": 4,
+     "driver": "Otis Martin",
+     "carNumber": "19",
+     "team": "Pee Wee Martin",
+     "make": "Ford",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Overheating",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article"
+    },
+    {
+     "finish": 21,
+     "start": null,
+     "driver": "Frank Smith",
+     "carNumber": "37",
+     "team": "Frank Smith",
+     "make": "Chrysler",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 22,
+     "start": null,
+     "driver": "Bill Snowden",
+     "carNumber": "16",
+     "team": "Bill Snowden",
+     "make": "Mercury",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Overheating",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article"
+    },
+    {
+     "finish": 23,
+     "start": null,
+     "driver": "Jim Paschal",
+     "carNumber": "60",
+     "team": "Jim Paschal",
+     "make": "Ford",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Overheating",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article"
+    },
+    {
+     "finish": 24,
+     "start": null,
+     "driver": "B. E. Renfro",
+     "carNumber": "1",
+     "team": "B. E. Renfro",
+     "make": "Hudson",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 25,
+     "start": null,
+     "driver": "Fred Johnson",
+     "carNumber": "10",
+     "team": "Fred Johnson",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 26,
+     "start": null,
+     "driver": "George Mantooth",
+     "carNumber": "88",
+     "team": "George Mantooth",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 27,
+     "start": null,
+     "driver": "Felix Wilkes",
+     "carNumber": "5",
+     "team": "Felix Wilkes",
+     "make": "Lincoln",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Overheating",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article"
+    },
+    {
+     "finish": 28,
+     "start": 10,
+     "driver": "Pee Wee Martin",
+     "carNumber": "9",
+     "team": "Pee Wee Martin",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | grid: Wikipedia race article"
+    },
+    {
+     "finish": 29,
+     "start": null,
+     "driver": "Herb Thomas",
+     "carNumber": "93",
+     "team": "Herb Thomas",
+     "make": "Ford",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Springs",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article"
+    },
+    {
+     "finish": 30,
+     "start": null,
+     "driver": "Frank Mundy",
+     "carNumber": "4",
+     "team": "Sam Rice",
+     "make": "Cadillac",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Rear-front spindle",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | status: Wikipedia race article"
+    },
+    {
+     "finish": 31,
+     "start": null,
+     "driver": "Clarence Benton",
+     "carNumber": "29",
+     "team": "Clarence Benton",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article"
+    },
+    {
+     "finish": 32,
+     "start": 1,
+     "driver": "Bob Flock",
+     "carNumber": "7",
+     "team": "Davis Brothers",
+     "make": "Hudson",
+     "laps": 38,
+     "status": "DNF",
+     "reason": "Engine",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article | ledLaps: Racing-Reference lap breakdown via search summary (secondary database)",
+     "qualifyingPosition": 1,
+     "qualifyingSpeedMph": 67.958
+    },
+    {
+     "finish": 33,
+     "start": 7,
+     "driver": "Glenn Dunaway",
+     "carNumber": "25",
+     "team": "Hubert Westmoreland",
+     "make": "Ford",
+     "laps": 200,
+     "status": "DISQUALIFIED",
+     "reason": "Spread rear springs (post-race inspection)",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | grid: Wikipedia race article"
+    }
+   ],
+   "lapLeaders": [
+    {
+     "driver": "Bob Flock",
+     "mostLaps": null,
+     "fromLap": 1,
+     "toLap": 5
+    },
+    {
+     "driver": "Bill Blair",
+     "mostLaps": true,
+     "fromLap": 6,
+     "toLap": 150
+    },
+    {
+     "driver": "Jim Roper",
+     "mostLaps": null,
+     "fromLap": 151,
+     "toLap": 197
+    },
+    {
+     "driver": "Glenn Dunaway",
+     "mostLaps": null
+    }
+   ],
+   "dataStatus": {
+    "RESULTS": "PROVISIONAL",
+    "LAPS_LED": "PROVISIONAL",
+    "QUALIFYING": "INCOMPLETE",
+    "PRIZE_MONEY": "INCOMPLETE"
+   }
+  },
+  {
+   "season": 1949,
+   "round": 2,
+   "sequence": 2,
+   "ref": "2",
+   "name": "Daytona Beach and Road Course",
+   "date": "1949-07-10",
+   "track": "Daytona Beach and Road Course",
+   "layout": "Beach and road course (4.15 mi)",
+   "type": "POINTS",
+   "status": "COMPLETED",
+   "countsForPoints": true,
+   "countsForWins": true,
+   "countsForStats": true,
+   "scheduledLaps": 40,
+   "actualLaps": 40,
+   "scheduledDistanceMiles": 166,
+   "actualDistanceMiles": 166,
+   "pole": "Gober Sosebee",
+   "poleMethod": "QUALIFYING",
+   "lapLeadersComplete": true,
+   "canonStatus": "HISTORICAL",
+   "notes": "No event name is documented; the race is identified by its track. 40 laps of the 4.15-mile beach and road course (166 mi; approved Q4). 164 mi is also given.",
+   "entries": [
+    {
+     "finish": 1,
+     "start": 2,
+     "driver": "Red Byron",
+     "carNumber": "22",
+     "team": "Raymond Parks",
+     "make": "Oldsmobile",
+     "laps": 40,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 2000,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table | make: Wikipedia narrative | owner: Wikipedia narrative | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: Stock Car Racing Encyclopedia (1997); race-history blog | ledLaps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 2,
+     "start": null,
+     "driver": "Tim Flock",
+     "carNumber": "90",
+     "team": "Buddy Elliott",
+     "make": "Oldsmobile",
+     "laps": 40,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 1000,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: Stock Car Racing Encyclopedia (1997); race-history blog"
+    },
+    {
+     "finish": 3,
+     "start": null,
+     "driver": "Frank Mundy",
+     "carNumber": "5",
+     "team": "Sam Rice",
+     "make": "Oldsmobile",
+     "laps": 40,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 500,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: Stock Car Racing Encyclopedia (1997); race-history blog"
+    },
+    {
+     "finish": 4,
+     "start": 4,
+     "driver": "Joe Littlejohn",
+     "carNumber": "7",
+     "team": "Frank Christian",
+     "make": "Oldsmobile",
+     "laps": 40,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 300,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: Stock Car Racing Encyclopedia (1997); DriverAverages race table (secondary database); race-history blog | grid: DriverAverages race table (secondary database) | laps: Stock Car Racing Encyclopedia (1997); DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: Stock Car Racing Encyclopedia (1997); race-history blog"
+    },
+    {
+     "finish": 5,
+     "start": 5,
+     "driver": "Bill Blair",
+     "carNumber": "44",
+     "team": "R. B. McIntosh",
+     "make": "Lincoln",
+     "laps": 40,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 200,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Lincoln. Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 6,
+     "start": null,
+     "driver": "Frank Christian",
+     "carNumber": "37",
+     "team": "Frank Christian",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 175,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 7,
+     "start": null,
+     "driver": "Bill Snowden",
+     "carNumber": "16",
+     "team": "Bill Snowden",
+     "make": "Mercury",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 150,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Mercury. Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 8,
+     "start": 1,
+     "driver": "Gober Sosebee",
+     "carNumber": "50",
+     "team": "Leon Chester",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 125,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table | grid: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog | ledLaps: DriverAverages race table (secondary database)",
+     "qualifyingPosition": 1
+    },
+    {
+     "finish": 9,
+     "start": null,
+     "driver": "Jimmy Thompson",
+     "carNumber": "36",
+     "team": "Bruce Thompson",
+     "make": "Chrysler",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 100,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Chrysler. Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 10,
+     "start": null,
+     "driver": "Jack Etheridge",
+     "carNumber": "15",
+     "team": "Jack Etheridge",
+     "make": "Mercury",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 75,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Mercury. Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 11,
+     "start": null,
+     "driver": "Ethel Flock Mobley",
+     "carNumber": "91",
+     "team": "Charles Mobley",
+     "make": "Cadillac",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": 50,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '48 Cadillac. Sources — pos: Wikipedia season standings | make: Wikipedia narrative | num: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 12,
+     "start": null,
+     "driver": "Herb Thomas",
+     "carNumber": "9",
+     "team": "Herb Thomas",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": 50,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Ford. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 13,
+     "start": null,
+     "driver": "Slick Smith",
+     "carNumber": "29",
+     "team": "Buddy Helms",
+     "make": "Buick",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": 50,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '48 Buick. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 14,
+     "start": 6,
+     "driver": "Marshall Teague",
+     "carNumber": "6",
+     "team": "Bill Appleton",
+     "make": "Hudson",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": 50,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Hudson. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 15,
+     "start": 3,
+     "driver": "Billy Carden",
+     "carNumber": "8",
+     "team": "David Chester",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": 50,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Ford. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 16,
+     "start": null,
+     "driver": "Howard Elder",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": 25,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | prize: race-history blog"
+    },
+    {
+     "finish": 17,
+     "start": null,
+     "driver": "Woodie Wilson",
+     "carNumber": "12",
+     "team": "Woodie Wilson",
+     "make": "Mercury",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": 25,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Mercury. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 18,
+     "start": null,
+     "driver": "Sara Christian",
+     "carNumber": "17",
+     "team": "Ruby Flock",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": 25,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Ford. Sources — pos: Wikipedia season standings | make: Wikipedia narrative | num: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 19,
+     "start": null,
+     "driver": "Fonty Flock",
+     "carNumber": "47",
+     "team": "Gene Horne",
+     "make": "Hudson",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": 25,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Hudson. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog | prize: race-history blog"
+    },
+    {
+     "finish": 20,
+     "start": null,
+     "driver": "Louise Smith",
+     "carNumber": "94",
+     "team": "Louise Smith",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Ford. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog"
+    },
+    {
+     "finish": 21,
+     "start": null,
+     "driver": "Buckshot Morris",
+     "carNumber": "71",
+     "team": "Frank Christian",
+     "make": "Ford",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Accident",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Ford. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | model: race-history blog"
+    },
+    {
+     "finish": 22,
+     "start": null,
+     "driver": "Bob Flock",
+     "carNumber": "14",
+     "team": "Raymond Parks",
+     "make": "Ford",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Shocks",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '48 Ford. Sources — pos: Wikipedia season standings | team: Wikipedia teams table | status: DriverAverages race table (secondary database) | model: race-history blog"
+    },
+    {
+     "finish": 23,
+     "start": null,
+     "driver": "Buck Baker",
+     "carNumber": "87",
+     "team": "Buzzy Boehmen",
+     "make": "Kaiser",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Kaiser. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog"
+    },
+    {
+     "finish": 24,
+     "start": null,
+     "driver": "Sam Marshall",
+     "carNumber": "34",
+     "team": "Sam Marshall",
+     "make": "Hudson",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Hudson. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog"
+    },
+    {
+     "finish": 25,
+     "start": null,
+     "driver": "Curtis Turner",
+     "carNumber": "41",
+     "team": "Curtis Turner",
+     "make": "Buick",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '48 Buick. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog"
+    },
+    {
+     "finish": 26,
+     "start": null,
+     "driver": "Fred Johnson",
+     "carNumber": "10",
+     "team": "Fred Johnson",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Ford. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog"
+    },
+    {
+     "finish": 27,
+     "start": null,
+     "driver": "Benny Georgeson",
+     "carNumber": "64",
+     "team": "Benny Georgeson",
+     "make": "Buick",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Buick. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog"
+    },
+    {
+     "finish": 28,
+     "start": null,
+     "driver": "Glenn Dunaway",
+     "carNumber": "35",
+     "team": "Glenn Dunaway",
+     "make": "Lincoln",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Lincoln. Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | model: race-history blog"
+    }
+   ],
+   "lapLeaders": [
+    {
+     "driver": "Gober Sosebee",
+     "mostLaps": true,
+     "lapsLed": 34
+    },
+    {
+     "driver": "Red Byron",
+     "mostLaps": null,
+     "lapsLed": 6
+    }
+   ],
+   "dataStatus": {
+    "RESULTS": "PROVISIONAL",
+    "LAPS_LED": "PROVISIONAL",
+    "QUALIFYING": "INCOMPLETE",
+    "PRIZE_MONEY": "PROVISIONAL"
+   }
+  },
+  {
+   "season": 1949,
+   "round": 3,
+   "sequence": 3,
+   "ref": "3",
+   "name": "Occoneechee Speedway",
+   "date": "1949-08-07",
+   "track": "Occoneechee Speedway",
+   "layout": "Dirt oval",
+   "type": "POINTS",
+   "status": "COMPLETED",
+   "countsForPoints": true,
+   "countsForWins": true,
+   "countsForStats": true,
+   "scheduledLaps": 200,
+   "actualLaps": 200,
+   "scheduledDistanceMiles": null,
+   "actualDistanceMiles": null,
+   "pole": null,
+   "poleMethod": null,
+   "lapLeadersComplete": true,
+   "canonStatus": "HISTORICAL",
+   "notes": "No event name is documented; the race is identified by its track. 200 laps. Distance conflicting: 200 mi (1.0-mile track) or 180 mi (0.9-mile track). No qualifying pole is recorded (decision Q5): Bob Flock started 1st, which is a grid position only.",
+   "entries": [
+    {
+     "finish": 1,
+     "start": null,
+     "driver": "Bob Flock",
+     "carNumber": "7",
+     "team": "Frank Christian",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table | make: Wikipedia narrative | owner: Wikipedia narrative | ledLaps: Racing-Reference lap breakdown via search summary (secondary database)"
+    },
+    {
+     "finish": 2,
+     "start": null,
+     "driver": "Gober Sosebee",
+     "carNumber": "50",
+     "team": "Leon Chester",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 3,
+     "start": null,
+     "driver": "Glenn Dunaway",
+     "carNumber": "55",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 4,
+     "start": null,
+     "driver": "Fonty Flock",
+     "carNumber": "47",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 5,
+     "start": null,
+     "driver": "Bill Snowden",
+     "carNumber": "3",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 6,
+     "start": null,
+     "driver": "Bill Blair",
+     "carNumber": "44",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 7,
+     "start": null,
+     "driver": "Tim Flock",
+     "carNumber": "90",
+     "team": "Buddy Elliott",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table | make: Wikipedia narrative"
+    },
+    {
+     "finish": 8,
+     "start": null,
+     "driver": "Otis Martin",
+     "carNumber": "19",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 9,
+     "start": null,
+     "driver": "Lee Petty",
+     "carNumber": "42",
+     "team": "Petty Enterprises",
+     "make": "Plymouth",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 10,
+     "start": null,
+     "driver": "Buddy Helms",
+     "carNumber": "28",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 11,
+     "start": null,
+     "driver": "Bobby Greene",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 12,
+     "start": null,
+     "driver": "J. D. Edwards",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 13,
+     "start": null,
+     "driver": "Bob Apperson",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 14,
+     "start": null,
+     "driver": "Frank Smith",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 15,
+     "start": null,
+     "driver": "Jim Roper",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 16,
+     "start": null,
+     "driver": "Bill Harrison",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 17,
+     "start": null,
+     "driver": "B. E. Renfro",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 18,
+     "start": null,
+     "driver": "Garland Smith",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 19,
+     "start": null,
+     "driver": "Jim Carrusso",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 20,
+     "start": null,
+     "driver": "Curtis Turner",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 21,
+     "start": null,
+     "driver": "Bob Smith",
+     "carNumber": null,
+     "team": null,
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Crash",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: Wikipedia narrative | status: Wikipedia narrative"
+    },
+    {
+     "finish": 22,
+     "start": null,
+     "driver": "Red Byron",
+     "carNumber": "22",
+     "team": "Raymond Parks",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table"
+    },
+    {
+     "finish": 23,
+     "start": null,
+     "driver": "Sara Christian",
+     "carNumber": null,
+     "team": null,
+     "make": "Ford",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Lost right-front wheel, lap 38",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: Wikipedia narrative | status: Wikipedia narrative"
+    },
+    {
+     "finish": 24,
+     "start": null,
+     "driver": "Felix Wilkes",
+     "carNumber": null,
+     "team": null,
+     "make": "Lincoln",
+     "laps": null,
+     "status": "DNF",
+     "reason": "Crash",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: Wikipedia narrative | status: Wikipedia narrative"
+    },
+    {
+     "finish": 25,
+     "start": null,
+     "driver": "Jimmie Lewallen",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 26,
+     "start": null,
+     "driver": "Herb Thomas",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 27,
+     "start": null,
+     "driver": "Louise Smith",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 28,
+     "start": null,
+     "driver": "Sterling Long",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    }
+   ],
+   "lapLeaders": [
+    {
+     "driver": "Bob Flock",
+     "mostLaps": true,
+     "fromLap": 1,
+     "toLap": 200
+    }
+   ],
+   "dataStatus": {
+    "RESULTS": "PROVISIONAL",
+    "LAPS_LED": "PROVISIONAL",
+    "QUALIFYING": "INCOMPLETE",
+    "PRIZE_MONEY": "INCOMPLETE"
+   }
+  },
+  {
+   "season": 1949,
+   "round": 4,
+   "sequence": 4,
+   "ref": "4",
+   "name": "Langhorne Speedway",
+   "date": "1949-09-11",
+   "track": "Langhorne Speedway",
+   "layout": "1-mile dirt circle",
+   "type": "POINTS",
+   "status": "COMPLETED",
+   "countsForPoints": true,
+   "countsForWins": true,
+   "countsForStats": true,
+   "scheduledLaps": 200,
+   "actualLaps": 200,
+   "scheduledDistanceMiles": 200,
+   "actualDistanceMiles": 200,
+   "pole": "Red Byron",
+   "poleMethod": "QUALIFYING",
+   "lapLeadersComplete": false,
+   "canonStatus": "HISTORICAL",
+   "notes": "No event name is documented; the race is identified by its track. Lap leaders incomplete: Bob Flock and Curtis Turner are documented; the most-laps leader is not established (decision Q2). Conflicts: most laps (Turner vs Sosebee) and whether Red Byron led laps 1–15.",
+   "entries": [
+    {
+     "finish": 1,
+     "start": null,
+     "driver": "Curtis Turner",
+     "carNumber": "41",
+     "team": "Hubert Westmoreland",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: Wikipedia narrative | owner: Wikipedia narrative"
+    },
+    {
+     "finish": 2,
+     "start": null,
+     "driver": "Bob Flock",
+     "carNumber": "7",
+     "team": "Frank Christian",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 3,
+     "start": null,
+     "driver": "Red Byron",
+     "carNumber": "22",
+     "team": "Raymond Parks",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table",
+     "qualifyingPosition": 1,
+     "qualifyingSpeedMph": 77.482
+    },
+    {
+     "finish": 4,
+     "start": null,
+     "driver": "Frank Mundy",
+     "carNumber": "44",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 5,
+     "start": null,
+     "driver": "Bill Blair",
+     "carNumber": "46",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 6,
+     "start": null,
+     "driver": "Sara Christian",
+     "carNumber": "71",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 7,
+     "start": null,
+     "driver": "Lee Petty",
+     "carNumber": "42",
+     "team": "Petty Enterprises",
+     "make": "Plymouth",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 8,
+     "start": null,
+     "driver": "Al Keller",
+     "carNumber": "89",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 9,
+     "start": null,
+     "driver": "Al Bonnell",
+     "carNumber": "6",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 10,
+     "start": null,
+     "driver": "Lou Volk",
+     "carNumber": "52",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 11,
+     "start": null,
+     "driver": "Bill Bennett",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 12,
+     "start": null,
+     "driver": "Budd Olsen",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 13,
+     "start": null,
+     "driver": "Dick Zimmerman",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 14,
+     "start": null,
+     "driver": "Bill Rexford",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 15,
+     "start": null,
+     "driver": "Erwin Blatt",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 16,
+     "start": null,
+     "driver": "Louise Smith",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 17,
+     "start": null,
+     "driver": "Don Cecchini",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 18,
+     "start": null,
+     "driver": "Lee Schmidt",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 19,
+     "start": null,
+     "driver": "Gober Sosebee",
+     "carNumber": "50",
+     "team": "Leon Chester",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table"
+    },
+    {
+     "finish": 20,
+     "start": null,
+     "driver": "Ken Marriott",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 21,
+     "start": null,
+     "driver": "Ed Tyson",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 22,
+     "start": null,
+     "driver": "Ken Schroeder",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 23,
+     "start": null,
+     "driver": "Tommy Coates",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 24,
+     "start": null,
+     "driver": "Wally Campbell",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 25,
+     "start": null,
+     "driver": "Harvey Hillgas",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 26,
+     "start": null,
+     "driver": "Dick Linder",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 27,
+     "start": null,
+     "driver": "Ben Cannizzaro",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 28,
+     "start": null,
+     "driver": "Len Brown",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 29,
+     "start": null,
+     "driver": "Pat Kirkwood",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 30,
+     "start": null,
+     "driver": "Jimmie Lewallen",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 31,
+     "start": null,
+     "driver": "Tim Flock",
+     "carNumber": "90",
+     "team": "Buddy Elliott",
+     "make": "Oldsmobile",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table"
+    },
+    {
+     "finish": 32,
+     "start": null,
+     "driver": "Jim Rathmann",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 33,
+     "start": null,
+     "driver": "Pepper Cunningham",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 34,
+     "start": null,
+     "driver": "John Belgard",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 35,
+     "start": null,
+     "driver": "Buckshot Morris",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 36,
+     "start": null,
+     "driver": "Johnny Rogers",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 37,
+     "start": null,
+     "driver": "Chick DiNatale",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 38,
+     "start": null,
+     "driver": "Jack O'Brien",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 39,
+     "start": null,
+     "driver": "Tony Genove",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 40,
+     "start": null,
+     "driver": "Jim Delaney",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 41,
+     "start": null,
+     "driver": "Felix Wilkes",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 42,
+     "start": null,
+     "driver": "Jack Russell",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 43,
+     "start": null,
+     "driver": "Walter Minx",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 44,
+     "start": null,
+     "driver": "Ethel Flock Mobley",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 45,
+     "start": null,
+     "driver": "Fonty Flock",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    }
+   ],
+   "lapLeaders": [
+    {
+     "driver": "Bob Flock",
+     "mostLaps": null
+    },
+    {
+     "driver": "Curtis Turner",
+     "mostLaps": null
+    }
+   ],
+   "dataStatus": {
+    "RESULTS": "PROVISIONAL",
+    "LAPS_LED": "INCOMPLETE",
+    "QUALIFYING": "INCOMPLETE",
+    "PRIZE_MONEY": "INCOMPLETE"
+   }
+  },
+  {
+   "season": 1949,
+   "round": 5,
+   "sequence": 5,
+   "ref": "5",
+   "name": "Hamburg Speedway",
+   "date": "1949-09-18",
+   "track": "Hamburg Speedway",
+   "layout": "½-mile dirt oval",
+   "type": "POINTS",
+   "status": "COMPLETED",
+   "countsForPoints": true,
+   "countsForWins": true,
+   "countsForStats": true,
+   "scheduledLaps": 200,
+   "actualLaps": 200,
+   "scheduledDistanceMiles": 100,
+   "actualDistanceMiles": 100,
+   "pole": null,
+   "poleMethod": null,
+   "lapLeadersComplete": true,
+   "canonStatus": "HISTORICAL",
+   "notes": "No event name is documented; the race is identified by its track. No qualifying pole is recorded (decision Q5): Glenn Dunaway started 1st, which is a grid position only. Dunaway lost a wheel while leading on lap 134.",
+   "entries": [
+    {
+     "finish": 1,
+     "start": null,
+     "driver": "Jack White",
+     "carNumber": "25",
+     "team": "Dailey Moyer",
+     "make": "Lincoln",
+     "laps": 200,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: Wikipedia narrative | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | ledLaps: Racing-Reference lap breakdown via search summary (secondary database)"
+    },
+    {
+     "finish": 2,
+     "start": null,
+     "driver": "Ray Erickson",
+     "carNumber": "5",
+     "team": "Ed Hastings",
+     "make": "Mercury",
+     "laps": 200,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 3,
+     "start": null,
+     "driver": "Billy Rafter",
+     "carNumber": null,
+     "team": null,
+     "make": "Ford",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 4,
+     "start": null,
+     "driver": "Mike Eagan",
+     "carNumber": null,
+     "team": null,
+     "make": "Mercury",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 5,
+     "start": null,
+     "driver": "Bill Rexford",
+     "carNumber": "59",
+     "team": "Julian Buesink",
+     "make": "Ford",
+     "laps": null,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 6,
+     "start": null,
+     "driver": "Frankie Schneider",
+     "carNumber": null,
+     "team": "Frankie Schneider",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 7,
+     "start": null,
+     "driver": "Jack Russell",
+     "carNumber": "43",
+     "team": "Ken Whitney",
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 8,
+     "start": null,
+     "driver": "Charles Muscatell",
+     "carNumber": null,
+     "team": null,
+     "make": "Ford",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 9,
+     "start": null,
+     "driver": "Glenn Dunaway",
+     "carNumber": "55",
+     "team": "Glenn Dunaway",
+     "make": "Oldsmobile",
+     "laps": 134,
+     "status": "DNF",
+     "reason": "Lost a wheel",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: Wikipedia narrative | laps: Wikipedia narrative | status: Wikipedia narrative | owner: DriverAverages race table (secondary database) | ledLaps: Racing-Reference lap breakdown via search summary (secondary database)"
+    },
+    {
+     "finish": 10,
+     "start": null,
+     "driver": "Ellis Pearce",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 11,
+     "start": null,
+     "driver": "Ted Chamberlain",
+     "carNumber": "93",
+     "team": "Ted Chamberlain",
+     "make": "Plymouth",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 12,
+     "start": null,
+     "driver": "Sam Rider",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 13,
+     "start": null,
+     "driver": "Frank Matthews",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 14,
+     "start": null,
+     "driver": "Bob Cameron",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 15,
+     "start": null,
+     "driver": "Bob Appleton",
+     "carNumber": null,
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings"
+    },
+    {
+     "finish": 16,
+     "start": null,
+     "driver": "Chuck Mahoney",
+     "carNumber": "77",
+     "team": null,
+     "make": "Mercury",
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database)"
+    }
+   ],
+   "lapLeaders": [
+    {
+     "driver": "Glenn Dunaway",
+     "mostLaps": true,
+     "fromLap": 1,
+     "toLap": 134
+    },
+    {
+     "driver": "Jack White",
+     "mostLaps": null,
+     "fromLap": 135,
+     "toLap": 200
+    }
+   ],
+   "dataStatus": {
+    "RESULTS": "PROVISIONAL",
+    "LAPS_LED": "PROVISIONAL",
+    "QUALIFYING": "INCOMPLETE",
+    "PRIZE_MONEY": "INCOMPLETE"
+   }
+  },
+  {
+   "season": 1949,
+   "round": 6,
+   "sequence": 6,
+   "ref": "6",
+   "name": "Martinsville Speedway",
+   "date": "1949-09-25",
+   "track": "Martinsville Speedway",
+   "layout": "½-mile dirt",
+   "type": "POINTS",
+   "status": "COMPLETED",
+   "countsForPoints": true,
+   "countsForWins": true,
+   "countsForStats": true,
+   "scheduledLaps": 200,
+   "actualLaps": 200,
+   "scheduledDistanceMiles": 100,
+   "actualDistanceMiles": 100,
+   "pole": "Curtis Turner",
+   "poleMethod": "QUALIFYING",
+   "lapLeadersComplete": true,
+   "canonStatus": "HISTORICAL",
+   "notes": "No event name is documented; the race is identified by its track. 100 mi as a half-mile track; 105 mi is also given.",
+   "entries": [
+    {
+     "finish": 1,
+     "start": 3,
+     "driver": "Red Byron",
+     "carNumber": "22",
+     "team": "Raymond Parks",
+     "make": "Oldsmobile",
+     "laps": 200,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table | make: Wikipedia narrative | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | ledLaps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 2,
+     "start": 8,
+     "driver": "Lee Petty",
+     "carNumber": "42",
+     "team": "Petty Enterprises",
+     "make": "Plymouth",
+     "laps": 197,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table | make: Wikipedia narrative | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 3,
+     "start": 5,
+     "driver": "Ray Erickson",
+     "carNumber": "5",
+     "team": "Ed Hastings",
+     "make": "Mercury",
+     "laps": 197,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 4,
+     "start": 7,
+     "driver": "Clyde Minter",
+     "carNumber": "19",
+     "team": null,
+     "make": "Ford",
+     "laps": 187,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 5,
+     "start": 11,
+     "driver": "Bill Blair",
+     "carNumber": "2",
+     "team": "Sam Rice",
+     "make": "Chevrolet",
+     "laps": 186,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 6,
+     "start": 12,
+     "driver": "Bill Snowden",
+     "carNumber": "16",
+     "team": "Bill Snowden",
+     "make": "Ford",
+     "laps": 182,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 7,
+     "start": 6,
+     "driver": "Glenn Dunaway",
+     "carNumber": "55",
+     "team": "Glenn Dunaway",
+     "make": "Oldsmobile",
+     "laps": 178,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 8,
+     "start": 13,
+     "driver": "Al Wagoner",
+     "carNumber": "3",
+     "team": "Al Wagoner",
+     "make": "Chevrolet",
+     "laps": 178,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 9,
+     "start": 1,
+     "driver": "Curtis Turner",
+     "carNumber": "41",
+     "team": "Frank Christian",
+     "make": "Oldsmobile",
+     "laps": 171,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | ledLaps: DriverAverages race table (secondary database)",
+     "qualifyingPosition": 1
+    },
+    {
+     "finish": 10,
+     "start": 15,
+     "driver": "Archie Smith",
+     "carNumber": "36",
+     "team": "Frank Smith",
+     "make": "Chrysler",
+     "laps": 161,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 11,
+     "start": 10,
+     "driver": "Kenneth Wagner",
+     "carNumber": "15",
+     "team": "Dailey Moyer",
+     "make": "Lincoln",
+     "laps": 129,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 12,
+     "start": 4,
+     "driver": "Fonty Flock",
+     "carNumber": "47",
+     "team": "Ed Lawrence",
+     "make": "Buick",
+     "laps": 103,
+     "status": "DNF",
+     "reason": "Lost right-front wheel, crash",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: Wikipedia narrative | status: Wikipedia narrative | num: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | ledLaps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 13,
+     "start": 14,
+     "driver": "Slick Smith",
+     "carNumber": "28",
+     "team": "Buddy Helms",
+     "make": "Hudson",
+     "laps": 103,
+     "status": "DNF",
+     "reason": "Crash (hit by Fonty Flock)",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: Wikipedia narrative | status: Wikipedia narrative | num: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 14,
+     "start": 2,
+     "driver": "Bob Flock",
+     "carNumber": "7",
+     "team": "Frank Christian",
+     "make": "Oldsmobile",
+     "laps": 90,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 15,
+     "start": 9,
+     "driver": "Otis Martin",
+     "carNumber": "4",
+     "team": "Raymond Lewis",
+     "make": "Buick",
+     "laps": 16,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    }
+   ],
+   "lapLeaders": [
+    {
+     "driver": "Curtis Turner",
+     "mostLaps": null,
+     "lapsLed": 18
+    },
+    {
+     "driver": "Fonty Flock",
+     "mostLaps": null,
+     "lapsLed": 85
+    },
+    {
+     "driver": "Red Byron",
+     "mostLaps": true,
+     "lapsLed": 97
+    }
+   ],
+   "dataStatus": {
+    "RESULTS": "PROVISIONAL",
+    "LAPS_LED": "PROVISIONAL",
+    "QUALIFYING": "INCOMPLETE",
+    "PRIZE_MONEY": "INCOMPLETE"
+   }
+  },
+  {
+   "season": 1949,
+   "round": 7,
+   "sequence": 7,
+   "ref": "7",
+   "name": "Heidelberg Raceway",
+   "date": "1949-10-02",
+   "track": "Heidelberg Raceway",
+   "layout": "½-mile dirt",
+   "type": "POINTS",
+   "status": "COMPLETED",
+   "countsForPoints": true,
+   "countsForWins": true,
+   "countsForStats": true,
+   "scheduledLaps": 200,
+   "actualLaps": 200,
+   "scheduledDistanceMiles": 100,
+   "actualDistanceMiles": 100,
+   "pole": "Al Bonnell",
+   "poleMethod": "QUALIFYING",
+   "lapLeadersComplete": false,
+   "canonStatus": "HISTORICAL",
+   "notes": "No event name is documented; the race is identified by its track. Lap leaders incomplete (decision Q3): Lee Petty led 196 laps; who led the other 4 is disputed (Al Bonnell 4 per DriverAverages, 0 per the Encyclopedia), so Bonnell is not credited.",
+   "entries": [
+    {
+     "finish": 1,
+     "start": null,
+     "driver": "Lee Petty",
+     "carNumber": "42",
+     "team": "Petty Enterprises",
+     "make": "Plymouth",
+     "laps": 200,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia season top-ten table | make: Wikipedia narrative | owner: Wikipedia narrative | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database) | ledLaps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 2,
+     "start": null,
+     "driver": "Dick Linder",
+     "carNumber": "8",
+     "team": null,
+     "make": "Kaiser",
+     "laps": 195,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: Wikipedia narrative | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 3,
+     "start": null,
+     "driver": "Bill Rexford",
+     "carNumber": "4",
+     "team": "Julian Buesink",
+     "make": "Ford",
+     "laps": 193,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 4,
+     "start": null,
+     "driver": "Sam Rice",
+     "carNumber": "2",
+     "team": "Sam Rice",
+     "make": "Chevrolet",
+     "laps": 192,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 5,
+     "start": null,
+     "driver": "Sara Christian",
+     "carNumber": "1",
+     "team": "Frank Christian",
+     "make": "Ford",
+     "laps": 190,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database) | status: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 6,
+     "start": null,
+     "driver": "Lloyd Moore",
+     "carNumber": "21",
+     "team": "Julian Buesink",
+     "make": "Ford",
+     "laps": 186,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 7,
+     "start": null,
+     "driver": "John Wright",
+     "carNumber": "18",
+     "team": null,
+     "make": "Ford",
+     "laps": 179,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 8,
+     "start": null,
+     "driver": "Jack Russell",
+     "carNumber": "43",
+     "team": "Ken Whitney",
+     "make": "Ford",
+     "laps": 178,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 9,
+     "start": null,
+     "driver": "Skip Lewis",
+     "carNumber": "23",
+     "team": null,
+     "make": null,
+     "laps": null,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table"
+    },
+    {
+     "finish": 10,
+     "start": null,
+     "driver": "Don Rogala",
+     "carNumber": "20",
+     "team": "Don Rogalla",
+     "make": "Ford",
+     "laps": 167,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: Wikipedia season top-ten table | make: Wikipedia narrative | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 11,
+     "start": null,
+     "driver": "Clarence Burris",
+     "carNumber": "111",
+     "team": null,
+     "make": "Ford",
+     "laps": 165,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 12,
+     "start": null,
+     "driver": "Joe Merola",
+     "carNumber": "69",
+     "team": null,
+     "make": "Ford",
+     "laps": 161,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 13,
+     "start": null,
+     "driver": "Ted Chamberlain",
+     "carNumber": "14",
+     "team": "Ted Chamberlain",
+     "make": "Ford",
+     "laps": 148,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 14,
+     "start": null,
+     "driver": "Nick Garin",
+     "carNumber": "7",
+     "team": null,
+     "make": "Ford",
+     "laps": 142,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 15,
+     "start": null,
+     "driver": "Ray Erickson",
+     "carNumber": "5",
+     "team": "Ed Hastings",
+     "make": "Mercury",
+     "laps": 122,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 16,
+     "start": null,
+     "driver": "Kenneth Wagner",
+     "carNumber": "15",
+     "team": "Dailey Moyer",
+     "make": "Lincoln",
+     "laps": 118,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 17,
+     "start": null,
+     "driver": "Jack O'Brien",
+     "carNumber": "16",
+     "team": "Rocco Janette",
+     "make": "Buick",
+     "laps": 115,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 18,
+     "start": null,
+     "driver": "Glenn Dunaway",
+     "carNumber": "55",
+     "team": "Glenn Dunaway",
+     "make": "Cadillac",
+     "laps": 82,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 19,
+     "start": null,
+     "driver": "Curt Foss",
+     "carNumber": "11",
+     "team": null,
+     "make": "Oldsmobile",
+     "laps": 68,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 20,
+     "start": null,
+     "driver": "Jim Carrusso",
+     "carNumber": "17",
+     "team": null,
+     "make": "Nash",
+     "laps": 67,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 21,
+     "start": null,
+     "driver": "Ralph Zrimsek",
+     "carNumber": "12",
+     "team": null,
+     "make": "Studebaker",
+     "laps": 59,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 22,
+     "start": null,
+     "driver": "John Riggi",
+     "carNumber": "10",
+     "team": null,
+     "make": "Oldsmobile",
+     "laps": 33,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | num: DriverAverages race table (secondary database) | make: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)"
+    },
+    {
+     "finish": 23,
+     "start": 1,
+     "driver": "Al Bonnell",
+     "carNumber": "19",
+     "team": "Don Rogalla",
+     "make": "Oldsmobile",
+     "laps": 28,
+     "status": "DNF",
+     "reason": "First car out",
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | make: Wikipedia narrative | status: Wikipedia narrative | num: DriverAverages race table (secondary database) | owner: DriverAverages race table (secondary database) | grid: DriverAverages race table (secondary database) | laps: DriverAverages race table (secondary database)",
+     "qualifyingPosition": 1,
+     "qualifyingSpeedMph": 61.475
+    }
+   ],
+   "lapLeaders": [
+    {
+     "driver": "Lee Petty",
+     "mostLaps": true,
+     "lapsLed": 196
+    }
+   ],
+   "dataStatus": {
+    "RESULTS": "PROVISIONAL",
+    "LAPS_LED": "INCOMPLETE",
+    "QUALIFYING": "INCOMPLETE",
+    "PRIZE_MONEY": "INCOMPLETE"
+   }
+  },
+  {
+   "season": 1949,
+   "round": 8,
+   "sequence": 8,
+   "ref": "8",
+   "name": "Wilkes 200",
+   "date": "1949-10-16",
+   "track": "North Wilkesboro Speedway",
+   "layout": "½-mile dirt",
+   "type": "POINTS",
+   "status": "COMPLETED",
+   "countsForPoints": true,
+   "countsForWins": true,
+   "countsForStats": true,
+   "scheduledLaps": 200,
+   "actualLaps": 200,
+   "scheduledDistanceMiles": 100,
+   "actualDistanceMiles": 100,
+   "pole": "Kenneth Wagner",
+   "poleMethod": "QUALIFYING",
+   "lapLeadersComplete": true,
+   "canonStatus": "HISTORICAL",
+   "notes": null,
+   "entries": [
+    {
+     "finish": 1,
+     "start": null,
+     "driver": "Bob Flock",
+     "carNumber": "7",
+     "team": "Frank Christian",
+     "make": "Oldsmobile",
+     "laps": 200,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": "1500",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 2,
+     "start": null,
+     "driver": "Lee Petty",
+     "carNumber": "42",
+     "team": "Petty Enterprises",
+     "make": "Plymouth",
+     "laps": 200,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": "750",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Plymouth. Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 3,
+     "start": null,
+     "driver": "Fonty Flock",
+     "carNumber": "47",
+     "team": "Ed Lawrence",
+     "make": "Buick",
+     "laps": 199,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": "400",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Buick. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 4,
+     "start": null,
+     "driver": "Clyde Minter",
+     "carNumber": "19",
+     "team": "Clyde Minter",
+     "make": "Ford",
+     "laps": 199,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": "300",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Ford. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 5,
+     "start": null,
+     "driver": "Herb Thomas",
+     "carNumber": "92",
+     "team": "Herb Thomas",
+     "make": "Ford",
+     "laps": 197,
+     "status": "FINISHED",
+     "reason": null,
+     "prizeMoney": "175",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Ford. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 6,
+     "start": null,
+     "driver": "Roy Hall",
+     "carNumber": "14",
+     "team": "Raymond Parks",
+     "make": "Oldsmobile",
+     "laps": 196,
+     "status": null,
+     "reason": null,
+     "prizeMoney": "150",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 7,
+     "start": null,
+     "driver": "Ray Erickson",
+     "carNumber": "5",
+     "team": "Ed Hastings",
+     "make": "Mercury",
+     "laps": 194,
+     "status": null,
+     "reason": null,
+     "prizeMoney": "100",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Mercury. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 8,
+     "start": null,
+     "driver": "Raymond Lewis",
+     "carNumber": "9",
+     "team": "Robert Dixon",
+     "make": "Cadillac",
+     "laps": 194,
+     "status": null,
+     "reason": null,
+     "prizeMoney": "75",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Cadillac. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 9,
+     "start": null,
+     "driver": "Curtis Turner",
+     "carNumber": "41",
+     "team": "Frank Christian",
+     "make": "Oldsmobile",
+     "laps": 193,
+     "status": null,
+     "reason": null,
+     "prizeMoney": "50",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 10,
+     "start": 2,
+     "driver": "Bill Blair",
+     "carNumber": "44",
+     "team": "Sam Rice",
+     "make": "Cadillac",
+     "laps": 191,
+     "status": "DNF",
+     "reason": "engine",
+     "prizeMoney": "50",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Cadillac. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | status: Wikipedia race article | led: Wikipedia race article | grid: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 11,
+     "start": null,
+     "driver": "Bob Apperson",
+     "carNumber": "11",
+     "team": "Bob Apperson",
+     "make": "Ford",
+     "laps": 191,
+     "status": null,
+     "reason": null,
+     "prizeMoney": "50",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Ford. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 12,
+     "start": null,
+     "driver": "Sara Christian",
+     "carNumber": "71",
+     "team": "Frank Christian",
+     "make": "Oldsmobile",
+     "laps": 188,
+     "status": null,
+     "reason": null,
+     "prizeMoney": "50",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 13,
+     "start": null,
+     "driver": "Slick Smith",
+     "carNumber": "28",
+     "team": "Buddy Helms",
+     "make": "Hudson",
+     "laps": 174,
+     "status": null,
+     "reason": null,
+     "prizeMoney": "50",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Hudson. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 14,
+     "start": null,
+     "driver": "H. F. Stikeleather",
+     "carNumber": "20",
+     "team": null,
+     "make": "Lincoln",
+     "laps": 167,
+     "status": null,
+     "reason": null,
+     "prizeMoney": "50",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '48 Lincoln. Sources — pos: Wikipedia season standings | num: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article | money: Wikipedia race article"
+    },
+    {
+     "finish": 15,
+     "start": 1,
+     "driver": "Kenneth Wagner",
+     "carNumber": "15",
+     "team": "Dailey Moyer",
+     "make": "Lincoln",
+     "laps": 165,
+     "status": null,
+     "reason": null,
+     "prizeMoney": "50",
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Lincoln. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article | grid: Wikipedia race article | money: Wikipedia race article",
+     "qualifyingPosition": 1
+    },
+    {
+     "finish": 16,
+     "start": null,
+     "driver": "Red Byron",
+     "carNumber": "22",
+     "team": "Raymond Parks",
+     "make": "Oldsmobile",
+     "laps": 155,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article"
+    },
+    {
+     "finish": 17,
+     "start": null,
+     "driver": "Bobby Greene",
+     "carNumber": "21",
+     "team": "Bobby Greene",
+     "make": "Ford",
+     "laps": 148,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '48 Ford. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article"
+    },
+    {
+     "finish": 18,
+     "start": null,
+     "driver": "Bill Greever",
+     "carNumber": "1",
+     "team": null,
+     "make": "Mercury",
+     "laps": 134,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '48 Mercury. Sources — pos: Wikipedia season standings | num: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article"
+    },
+    {
+     "finish": 19,
+     "start": null,
+     "driver": "Tim Flock",
+     "carNumber": "90",
+     "team": "Buddy Elliott",
+     "make": "Oldsmobile",
+     "laps": 117,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Oldsmobile. Sources — pos: Wikipedia season standings | team: Wikipedia teams table | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article"
+    },
+    {
+     "finish": 20,
+     "start": null,
+     "driver": "Dick Linder",
+     "carNumber": "8",
+     "team": "LaBelle Motors",
+     "make": "Kaiser",
+     "laps": 59,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Kaiser. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article"
+    },
+    {
+     "finish": 21,
+     "start": null,
+     "driver": "Otis Martin",
+     "carNumber": "4",
+     "team": "Raymond Lewis",
+     "make": "Buick",
+     "laps": 50,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '47 Buick. Sources — pos: Wikipedia season standings | num: Wikipedia race article | owner: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article"
+    },
+    {
+     "finish": 22,
+     "start": null,
+     "driver": "Frank Mundy",
+     "carNumber": "2",
+     "team": null,
+     "make": "Ford",
+     "laps": 38,
+     "status": null,
+     "reason": null,
+     "prizeMoney": null,
+     "canonStatus": "HISTORICAL",
+     "notes": "Car: '49 Ford. Sources — pos: Wikipedia season standings | num: Wikipedia race article | make: Wikipedia race article | laps: Wikipedia race article | led: Wikipedia race article"
+    }
+   ],
+   "lapLeaders": [
+    {
+     "driver": "Bill Blair",
+     "mostLaps": true,
+     "lapsLed": 180
+    },
+    {
+     "driver": "Bob Flock",
+     "mostLaps": null,
+     "lapsLed": 20
+    }
+   ],
+   "dataStatus": {
+    "RESULTS": "PROVISIONAL",
+    "LAPS_LED": "PROVISIONAL",
+    "QUALIFYING": "INCOMPLETE",
+    "PRIZE_MONEY": "PROVISIONAL"
+   }
+  }
+ ],
+ "standings": [
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 1,
+   "driver": "Red Byron",
+   "points": 368,
+   "wins": 2
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 2,
+   "driver": "Lee Petty",
+   "points": 342,
+   "wins": 1
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 3,
+   "driver": "Bob Flock",
+   "points": 300,
+   "wins": 2
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 4,
+   "driver": "Bill Blair",
+   "points": 244,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 5,
+   "driver": "Fonty Flock",
+   "points": 241,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 6,
+   "driver": "Ray Erickson",
+   "points": 210,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 7,
+   "driver": "Tim Flock",
+   "points": 190,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 8,
+   "driver": "Curtis Turner",
+   "points": 167,
+   "wins": 1
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 9,
+   "driver": "Frank Mundy",
+   "points": 150,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 10,
+   "driver": "Bill Snowden",
+   "points": 150,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 11,
+   "driver": "Glenn Dunaway",
+   "points": 142,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 12,
+   "driver": "Bill Rexford",
+   "points": 140,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 13,
+   "driver": "Clyde Minter",
+   "points": 140,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 13,
+   "driver": "Sam Rice",
+   "points": 140,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 15,
+   "driver": "Gober Sosebee",
+   "points": 127,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 16,
+   "driver": "Sara Christian",
+   "points": 110,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 17,
+   "driver": "Jim Roper",
+   "points": 101,
+   "wins": 1
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 18,
+   "driver": "Jack White",
+   "points": 101,
+   "wins": 1
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 19,
+   "driver": "Dick Linder",
+   "points": 90,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 20,
+   "driver": "Billy Rafter",
+   "points": 80,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 21,
+   "driver": "Joe Littlejohn",
+   "points": 70,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 21,
+   "driver": "Mike Eagan",
+   "points": 70,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 23,
+   "driver": "Jack Russell",
+   "points": 70,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 24,
+   "driver": "Herb Thomas",
+   "points": 60,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 25,
+   "driver": "Archie Smith",
+   "points": 60,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 26,
+   "driver": "Frank Christian",
+   "points": 50,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 26,
+   "driver": "Frankie Schneider",
+   "points": 50,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 26,
+   "driver": "Lloyd Moore",
+   "points": 50,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 26,
+   "driver": "Roy Hall",
+   "points": 50,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 30,
+   "driver": "Sterling Long",
+   "points": 40,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 31,
+   "driver": "John Wright",
+   "points": 40,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 32,
+   "driver": "Slick Smith",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 33,
+   "driver": "Otis Martin",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 34,
+   "driver": "Al Keller",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 34,
+   "driver": "Al Wagoner",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 34,
+   "driver": "Charles Muscatell",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 34,
+   "driver": "Raymond Lewis",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 38,
+   "driver": "Jimmy Thompson",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 39,
+   "driver": "Al Bonnell",
+   "points": 25,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 40,
+   "driver": "Skip Lewis",
+   "points": 20,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 41,
+   "driver": "Buddy Helms",
+   "points": 10,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 41,
+   "driver": "Don Rogala",
+   "points": 10,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 41,
+   "driver": "Ellis Pearce",
+   "points": 10,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 41,
+   "driver": "Jack Etheridge",
+   "points": 10,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 41,
+   "driver": "Lou Volk",
+   "points": 10,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 46,
+   "driver": "Kenneth Wagner",
+   "points": 5,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 47,
+   "driver": "Bob Apperson",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 47,
+   "driver": "Ted Chamberlain",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 49,
+   "driver": "Bobby Greene",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 50,
+   "driver": "Buck Baker",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 51,
+   "driver": "Ethel Flock Mobley",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 52,
+   "driver": "Bill Bennett",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 52,
+   "driver": "Clarence Burris",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 54,
+   "driver": "Budd Olsen",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 54,
+   "driver": "J. D. Edwards",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 54,
+   "driver": "Joe Merola",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 54,
+   "driver": "Sam Rider",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 58,
+   "driver": "Dick Zimmerman",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 58,
+   "driver": "Frank Matthews",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 58,
+   "driver": "Jack Smith",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 61,
+   "driver": "Frank Smith",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 62,
+   "driver": "Bob Cameron",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 62,
+   "driver": "H. F. Stikeleather",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 62,
+   "driver": "Marshall Teague",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 62,
+   "driver": "Nick Garin",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 66,
+   "driver": "Billy Carden",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 66,
+   "driver": "Bob Appleton",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 66,
+   "driver": "Erwin Blatt",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 66,
+   "driver": "John Barker",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 70,
+   "driver": "Louise Smith",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 71,
+   "driver": "Jimmie Lewallen",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 72,
+   "driver": "Bill Harrison",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 72,
+   "driver": "Chuck Mahoney",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 72,
+   "driver": "Howard Elder",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 75,
+   "driver": "B. E. Renfro",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 76,
+   "driver": "Jack O'Brien",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 77,
+   "driver": "Don Cecchini",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 77,
+   "driver": "Woodie Wilson",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 79,
+   "driver": "Bill Greever",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 79,
+   "driver": "Garland Smith",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 79,
+   "driver": "Lee Schmidt",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 79,
+   "driver": "Skimp Hersey",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 83,
+   "driver": "Jim Carrusso",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 84,
+   "driver": "Bob Smith",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 85,
+   "driver": "Curt Foss",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 86,
+   "driver": "Ken Marriott",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 87,
+   "driver": "Buckshot Morris",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 88,
+   "driver": "Ed Tyson",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 88,
+   "driver": "Ralph Zrimsek",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 90,
+   "driver": "John Riggi",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 90,
+   "driver": "Ken Schroeder",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 92,
+   "driver": "Jim Paschal",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 92,
+   "driver": "Tommy Coates",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 94,
+   "driver": "Felix Wilkes",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 95,
+   "driver": "Sam Marshall",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 95,
+   "driver": "Wally Campbell",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 97,
+   "driver": "Fred Johnson",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 98,
+   "driver": "Harvey Hillgas",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 99,
+   "driver": "George Mantooth",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 100,
+   "driver": "Ben Cannizzaro",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 100,
+   "driver": "Benny Georgeson",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 102,
+   "driver": "Len Brown",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 102,
+   "driver": "Pee Wee Martin",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 104,
+   "driver": "Pat Kirkwood",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 105,
+   "driver": "Clarence Benton",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 106,
+   "driver": "Jim Rathmann",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 107,
+   "driver": "Pepper Cunningham",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 108,
+   "driver": "John Belgard",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 109,
+   "driver": "Johnny Rogers",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 110,
+   "driver": "Chick DiNatale",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 111,
+   "driver": "Tony Genove",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 112,
+   "driver": "Jim Delaney",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "DRIVER",
+   "position": 113,
+   "driver": "Walter Minx",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 1,
+   "team": "Raymond Parks",
+   "carNumber": "22",
+   "points": 368,
+   "wins": 2
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 2,
+   "team": "Frank Christian",
+   "carNumber": "7",
+   "points": 364,
+   "wins": 2
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 3,
+   "team": "Petty Enterprises",
+   "carNumber": "42",
+   "points": 342,
+   "wins": 1
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 4,
+   "team": "Ed Hastings",
+   "carNumber": "5",
+   "points": 210,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 5,
+   "team": "Sam Rice",
+   "carNumber": "2",
+   "points": 200,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 6,
+   "team": "Buddy Elliott",
+   "carNumber": "90",
+   "points": 190,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 7,
+   "team": "Leon Chester",
+   "carNumber": "50",
+   "points": 127,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 8,
+   "team": "Dailey Moyer",
+   "carNumber": "25",
+   "points": 101,
+   "wins": 1
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 8,
+   "team": "Hubert Westmoreland",
+   "carNumber": "41",
+   "points": 101,
+   "wins": 1
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 8,
+   "team": "R. B. McIntosh",
+   "carNumber": "34",
+   "points": 101,
+   "wins": 1
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 11,
+   "team": "Grady Cole / Bruce Griffin",
+   "carNumber": "47",
+   "points": 90,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 12,
+   "team": "Bill Snowden",
+   "carNumber": "16",
+   "points": 90,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 13,
+   "team": "Ed Lawrence",
+   "carNumber": "47",
+   "points": 81,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 14,
+   "team": "Julian Buesink",
+   "carNumber": "4",
+   "points": 80,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 14,
+   "team": "Sam Rice",
+   "carNumber": "5",
+   "points": 80,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 16,
+   "team": "Clyde Minter",
+   "carNumber": "19",
+   "points": 70,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 17,
+   "team": "Ken Whitney",
+   "carNumber": "43",
+   "points": 70,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 18,
+   "team": "R. B. McIntosh",
+   "carNumber": "44",
+   "points": 62,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 19,
+   "team": "Glenn Dunaway",
+   "carNumber": "55",
+   "points": 62,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 20,
+   "team": "Frank Christian",
+   "carNumber": "1",
+   "points": 60,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 20,
+   "team": "Herb Thomas",
+   "carNumber": "92",
+   "points": 60,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 20,
+   "team": "Julian Buesink",
+   "carNumber": "59",
+   "points": 60,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 23,
+   "team": "Frank Smith",
+   "carNumber": "37",
+   "points": 50,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 24,
+   "team": "Raymond Parks",
+   "carNumber": "14",
+   "points": 50,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 25,
+   "team": "Frank Christian",
+   "carNumber": "37",
+   "points": 50,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 25,
+   "team": "Julian Buesink",
+   "carNumber": "21",
+   "points": 50,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 27,
+   "team": "Frank Christian",
+   "carNumber": "41",
+   "points": 46,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 28,
+   "team": "Sterling Long",
+   "carNumber": "31",
+   "points": 40,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 29,
+   "team": "Al Wagoner",
+   "carNumber": "3",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 29,
+   "team": "Robert Dixon",
+   "carNumber": "9",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 29,
+   "team": "Slick Smith",
+   "carNumber": "28",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 32,
+   "team": "Bruce Thompson",
+   "carNumber": "36",
+   "points": 30,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 33,
+   "team": "Curtis Turner",
+   "carNumber": "41",
+   "points": 20,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 34,
+   "team": "Sam Rice",
+   "carNumber": "44",
+   "points": 12,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 35,
+   "team": "Don Rogalla",
+   "carNumber": "20",
+   "points": 10,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 35,
+   "team": "Frank Smith",
+   "carNumber": "36",
+   "points": 10,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 35,
+   "team": "Jack Etheridge",
+   "carNumber": "15",
+   "points": 10,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 38,
+   "team": "Davis Brothers",
+   "carNumber": "7",
+   "points": 6,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 39,
+   "team": "Dailey Moyer",
+   "carNumber": "15",
+   "points": 5,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 40,
+   "team": "Don Rogalla",
+   "carNumber": "19",
+   "points": 5,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 41,
+   "team": "Bob Apperson",
+   "carNumber": "11",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 41,
+   "team": "Charles Mobley",
+   "carNumber": "91",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 41,
+   "team": "Penny Mullis",
+   "carNumber": "87",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 41,
+   "team": "Ted Chamberlain",
+   "carNumber": "93",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 45,
+   "team": "Frank Christian",
+   "carNumber": "71",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 46,
+   "team": "Herb Thomas",
+   "carNumber": "9",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 47,
+   "team": "Buddy Helms",
+   "carNumber": "28",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 48,
+   "team": "Bishop Brothers",
+   "carNumber": "52",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 48,
+   "team": "Buddy Helms",
+   "carNumber": "29",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 48,
+   "team": "Ted Chamberlain",
+   "carNumber": "14",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 51,
+   "team": "Bill Appleton",
+   "carNumber": "6",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 52,
+   "team": "Raymond Lewis",
+   "carNumber": "4",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 53,
+   "team": "David Chester",
+   "carNumber": "8",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 54,
+   "team": "Jimmie Lewallen",
+   "carNumber": "0",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 55,
+   "team": "Bobby Greene",
+   "carNumber": "21",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 55,
+   "team": "Glimer Goode",
+   "carNumber": "38",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 55,
+   "team": "Rocco Janette",
+   "carNumber": "16",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 55,
+   "team": "Woodie Wilson",
+   "carNumber": "12",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 59,
+   "team": "Ruby Flock",
+   "carNumber": "17",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 59,
+   "team": "Skimp Hersey",
+   "carNumber": "11",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 61,
+   "team": "Gene Horne",
+   "carNumber": "47",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 62,
+   "team": "LaBelle Motors",
+   "carNumber": "8",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 62,
+   "team": "Louise Smith",
+   "carNumber": "94",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 62,
+   "team": "Pee Wee Martin",
+   "carNumber": "19",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 65,
+   "team": "Buzzy Boehmen",
+   "carNumber": "87",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 65,
+   "team": "Jim Paschal",
+   "carNumber": "60",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 67,
+   "team": "B. E. Renfro",
+   "carNumber": "1",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 67,
+   "team": "Sam Marshall",
+   "carNumber": "34",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 69,
+   "team": "Fred Johnson",
+   "carNumber": "10",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 70,
+   "team": "George Mantooth",
+   "carNumber": "88",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 71,
+   "team": "Benny Georgeson",
+   "carNumber": "64",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 71,
+   "team": "Felix Wilkes",
+   "carNumber": "5",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 73,
+   "team": "Glenn Dunaway",
+   "carNumber": "35",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 73,
+   "team": "Pee Wee Martin",
+   "carNumber": "9",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 75,
+   "team": "Herb Thomas",
+   "carNumber": "93",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 76,
+   "team": "Sam Rice",
+   "carNumber": "4",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 77,
+   "team": "Clarence Benton",
+   "carNumber": "29",
+   "points": 0,
+   "wins": 0
+  },
+  {
+   "season": 1949,
+   "championship": "OWNER",
+   "position": 78,
+   "team": "Hubert Westmoreland",
+   "carNumber": "25",
+   "points": 0,
+   "wins": 0
+  }
+ ],
+ "divergenceNotes": [
+  {
+   "title": "1949 is scored under the NASCAR Rewritten points system",
+   "year": 1949,
+   "entityType": "Season",
+   "entity": "1949",
+   "realWorldOutcome": "1949 was scored on a purse-based points system (Red Byron champion, 842.5 points).",
+   "alternateOutcome": "Scored 100-90…10 for the top ten, +5 qualifying pole, +1 led a lap, +1 most laps led (S1–S10). Red Byron champion (368); Raymond Parks #22 owners' champion (368).",
+   "rationale": "Decision D1, approved by the administrator on December 19, 2026.",
+   "consequences": "Every 1949 position below 5th differs from real history. Later seasons are decided when planned; nothing follows automatically.",
+   "status": "ALTERED"
+  }
+ ]
+}

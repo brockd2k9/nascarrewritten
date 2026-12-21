@@ -1,9 +1,9 @@
 # 1949 — Championship scoring audit
 
 **Status: 1949 canon and championship outcomes approved by the
-administrator, December 20, 2026. Not entered in the production archive.
-Not locked.** Entering, publishing and locking each need separate
-authorization.
+administrator, December 20, 2026. Entered and published in the archive on
+December 21, 2026; the archive's standings equal these. Not approved as
+complete and not locked.**
 
 This audit adds no new facts. Every figure comes from the approved inputs
 (`research-final.md` §16) and the engine's output

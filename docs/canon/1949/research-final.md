@@ -1,8 +1,9 @@
 # 1949 — Final Research and Approval Package
 
 **Status: decisions Q1–Q7 made and the 1949 canon and championship
-outcomes approved (Dec 20, 2026); see §16. Nothing has been entered in the
-archive, and the season is not locked.** Scoring rules S1–S10, D1 and C-2 are approved and unchanged.
+outcomes approved (Dec 20, 2026); see §16. Entered and published in the
+archive on Dec 21, 2026 (README, "Archive entry"). Not approved as
+complete and not locked.** Scoring rules S1–S10, D1 and C-2 are approved and unchanged.
 
 This document is the research record as presented for decision. Sections
 0–15 are kept as written, so they still describe Q1–Q7 as open and show
@@ -729,6 +730,7 @@ by race in [`points.md`](points.md).
   labels (README §11–§12). Nothing in later seasons is changed; 1949 facts
   and open questions go into 1950 planning as inputs, and changes are
   proposed there for review.
-- **Not yet authorized:** entering or publishing the records in the
-  production archive, and locking the season.
+- **Entry and publication:** authorized Dec 21, 2026 and done the same day
+  (README, "Archive entry").
+- **Not yet authorized:** approving the season as complete, and locking it.
 

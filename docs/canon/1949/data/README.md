@@ -1,5 +1,5 @@
 Research data behind the 1949 package (not archive data; nothing here is
-imported). `results-researched.json` holds every 1949 start as researched, with a
+imported, except `archive-bundle-1949.json`). `results-researched.json` holds every 1949 start as researched, with a
 `src` map naming the source of each field:
 - **W-standings, W-top10, W-teams-table, W-narrative, W-race-article:**
   Wikipedia, read in full.
@@ -27,3 +27,7 @@ most-laps and DQ facts it used. Wikipedia text is CC BY-SA.
 `scenarios/` holds the scenario inputs and outputs prepared for decisions
 Q1–Q7. Their outputs **predate the decisions**; the decided calculation is
 `points-rewritten.json`.
+
+`archive-bundle-1949.json` is the import bundle that was entered in the
+archive on December 21, 2026. It is generated from the files above by
+`scripts/canon-1949-bundle.py` and entered by `scripts/canon-1949-enter.ts`.
