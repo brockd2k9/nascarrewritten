@@ -2,12 +2,16 @@
  * Bootstrap seed. Creates ONLY the structural minimum:
  *   - the universe clock (February 1, 1992),
  *   - the premier series record (its name history is left for the administrator),
- *   - the first administrator (from ADMIN_EMAIL / ADMIN_PASSWORD) if none exists.
+ *   - the first administrator (from ADMIN_EMAIL / ADMIN_PASSWORD) if none exists,
+ *   - the owner login in prisma/owner-login.json (email and scrypt password
+ *     hash, never the password) if no account has that email. An existing
+ *     account is left as it is.
  * It deliberately creates no seasons, races, drivers or results: historical
  * data is entered by the administrator, never invented by code.
  * Safe to run repeatedly.
  */
 import "dotenv/config";
+import { existsSync, readFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "../src/lib/auth/password";
@@ -55,6 +59,19 @@ async function main() {
     }
   } else {
     console.log("✓ Administrator present");
+  }
+
+  const ownerFile = new URL("./owner-login.json", import.meta.url);
+  if (existsSync(ownerFile)) {
+    const owner = JSON.parse(readFileSync(ownerFile, "utf8")) as { email: string; name: string; passwordHash: string };
+    const email = owner.email.trim().toLowerCase();
+    if (!owner.passwordHash.startsWith("scrypt$")) throw new Error("prisma/owner-login.json: passwordHash is not a scrypt hash");
+    if (await db.adminUser.findUnique({ where: { email } })) {
+      console.log(`✓ Owner login ${email} present`);
+    } else {
+      await db.adminUser.create({ data: { email, name: owner.name, passwordHash: owner.passwordHash, role: "ADMIN" } });
+      console.log(`✓ Created owner login ${email}`);
+    }
   }
 }
 

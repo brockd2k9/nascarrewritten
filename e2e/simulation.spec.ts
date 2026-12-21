@@ -4,8 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
  * Simulation Center walkthrough. Uses the fictional 1987 test season that
  * phase3.spec.ts imports (a fixture, never archive data), so it runs after
  * that file. Checks every Simulation Center page renders, rates a driver,
- * simulates a race in the background, reviews it, and confirms the public
- * standings did not change. _test database only.
+ * simulates a race in the background, reviews it, and confirms approval
+ * enters it in the archive (the public race page shows it). _test database only.
  */
 
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "admin@example.com";
@@ -77,7 +77,7 @@ test("a driver rating is added for a season and shown as in force", async () => 
   await expect(page.locator("tr").filter({ hasText: "Raw speed" }).first()).toContainText("78");
 });
 
-test("a race is simulated in the background and stored apart from the archive", async () => {
+test("a race is simulated in the background and stored apart from the archive until approved", async () => {
   await page.goto("/seasons/1987/standings");
   standingsBefore = (await page.locator("table").first().innerText()).trim();
 
@@ -97,7 +97,7 @@ test("a race is simulated in the background and stored apart from the archive", 
   await expect(page.locator("table[aria-label='Brisco 200 results'] tbody tr")).toHaveCount(6);
 });
 
-test("the run is exported, submitted, approved — and the archive is unchanged", async () => {
+test("the run is exported, submitted, approved — and approval enters it in the archive as canon", async () => {
   const csv = await page.request.get(`${runUrl}/export?format=csv`);
   expect(csv.status()).toBe(200);
   expect(await csv.text()).toContain("SIMULATED");
@@ -108,10 +108,19 @@ test("the run is exported, submitted, approved — and the archive is unchanged"
   await page.locator('select[name="decision"]').selectOption("APPROVED");
   await page.getByRole("button", { name: "Record review" }).click();
   await page.waitForURL(/saved=/);
-  await expect(page.getByText("Approved as a candidate result").first()).toBeVisible();
+  await expect(page.getByText("Approved and entered in the archive as canon").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add to the archive" })).toHaveCount(0);
+  const exported = (await (await page.request.get(`${runUrl}/export?format=json`)).json()) as { report?: { races: { results: { finishPosition: number | null; driverName: string; lapsLed: number }[] }[] } };
+  const winner = exported.report!.races[0]!.results.find((r) => r.finishPosition === 1)!;
 
-  await page.goto("/seasons/1987/standings");
-  expect((await page.locator("table").first().innerText()).trim()).toBe(standingsBefore);
+  // The public race page now shows the simulated result, with no label.
+  await page.goto("/seasons/1987");
+  await page.getByRole("link", { name: "Brisco 200" }).first().click();
+  const row = page.locator("table").filter({ hasText: "Fin" }).first().locator("tbody tr").first();
+  await expect(row).toContainText(winner.driverName);
+  await expect(row).toContainText(`${winner.lapsLed}`);
+  await expect(page.getByText("SIMULATED")).toHaveCount(0);
+  expect(standingsBefore).not.toBe("");
 });
 
 test("reproducing the run gives identical results", async () => {

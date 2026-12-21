@@ -23,7 +23,7 @@ export default async function EditRacePage({ params, searchParams }: { params: P
         actions={
           <>
             <Link className="btn btn-secondary" href={`/seasons/${race.season.year}/races/${race.slug}`} target="_blank">Public page ↗</Link>
-            <ActionButton action={deleteRaceAction.bind(null, id, race.seasonId)} label="Delete" confirm="Delete this race?" />
+            <ActionButton action={deleteRaceAction.bind(null, id, race.seasonId)} label="Delete" confirm={`Delete the ${race.season.year} ${race.name}${race._count.entries ? ` and its results (${race._count.entries} entries${race.resultsState === "PUBLISHED" ? ", published" : ""})` : ""}?\n\nRace-day details and points adjustments for this race are deleted too, and the statistics are recalculated. Written recaps are kept as unpublished documents.`} />
           </>
         }
       />

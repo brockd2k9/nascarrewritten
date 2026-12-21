@@ -1,9 +1,10 @@
 import "server-only";
 import type { z } from "zod";
-import type { Tx } from "@/lib/db";
+import { db, type Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
 import type { seasonSchema } from "@/lib/validation/entities";
 import { audited, type Actor } from "./audit";
+import { removeSeason } from "./removal";
 
 type SeasonInput = z.infer<typeof seasonSchema>;
 
@@ -44,16 +45,22 @@ export async function updateSeason(actor: Actor, id: string, input: SeasonInput,
   );
 }
 
+/** Deletes the season with all its races and results. A locked season must be unlocked first. */
 export async function deleteSeason(actor: Actor, id: string) {
-  return audited(actor, "Deleted season", async (tx, log) => {
-    const before = await tx.season.findUniqueOrThrow({ where: { id }, include: { _count: { select: { races: true } } } });
-    if (before.isLocked) throw new DomainError("This season is locked and cannot be deleted.");
-    if (before._count.races > 0) throw new DomainError("Delete or move this season's races first.");
-    const { _count, ...row } = before;
-    void _count;
-    await tx.season.delete({ where: { id } });
-    await log.deleted("Season", row);
-  });
+  const season = await db.season.findUnique({ where: { id }, select: { year: true } });
+  if (!season) throw new DomainError("The season no longer exists. It may have been deleted.");
+  let affectsStats = false;
+  return audited(
+    actor,
+    `Deleted ${season.year} season and its results`,
+    async (tx, log) => {
+      const before = await tx.season.findUniqueOrThrow({ where: { id }, include: { _count: { select: { pointsAdjustments: true } } } });
+      if (before.isLocked) throw new DomainError("This season is locked and cannot be deleted. Unlock it (with a reason) first.");
+      affectsStats = before._count.pointsAdjustments > 0 || (await hasPublishedResults(tx, id));
+      await removeSeason(tx, log, id);
+    },
+    { rebuildStats: async () => affectsStats },
+  );
 }
 
 async function hasPublishedResults(tx: Tx, seasonId: string) {

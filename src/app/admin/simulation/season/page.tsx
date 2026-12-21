@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { getUniverse } from "@/lib/universe";
 import { startSimulationAction } from "../actions";
 import { ParticipantsField, PointsAndField, SeedAndKey } from "../RunFields";
+import { RepeatedNumbersNotice, racesWithRepeatedNumbers } from "../repeated";
 
 export const metadata = { title: "Season Simulator" };
 
@@ -20,6 +21,7 @@ export default async function SeasonSimulatorPage() {
     }),
     db.pointsSystem.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
+  const repeated = await racesWithRepeatedNumbers({ season: { year: { lte: u.currentYear } } });
 
   return (
     <>
@@ -41,6 +43,7 @@ export default async function SeasonSimulatorPage() {
             placeholder="—"
             options={seasons.map((s) => ({ value: s.id, label: `${s.year} ${s.series.name} · ${s._count.races} races${s.isLocked ? " · locked" : ""}` }))}
           />
+          <RepeatedNumbersNotice races={repeated} />
           <ParticipantsField />
           <PointsAndField pointsSystems={pointsSystems} allowLimit />
           <SeedAndKey submissionKey={randomUUID()} />

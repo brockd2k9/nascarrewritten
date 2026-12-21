@@ -46,6 +46,12 @@ export function ConditionFields() {
         <Select name="cond_visibility" label="Visibility" placeholder="Unknown" options={["GOOD", "REDUCED", "POOR"].map((v) => ({ value: v, label: v.toLowerCase() }))} />
         <Select name="cond_wind" label="Wind" placeholder="Unknown" options={["CALM", "BREEZY", "WINDY"].map((v) => ({ value: v, label: v.toLowerCase() }))} />
       </FieldRow>
+      <NumberField
+        name="referenceSpeedMph"
+        label="Reference pole speed (mph)"
+        decimal
+        hint="For time trials: the fastest simulated car runs this speed and the others are slower by their simulated gap. Blank = the fastest qualifying speed the archive records for this race, else for the latest earlier race at the same track; if there is none, no speeds are shown."
+      />
     </Fieldset>
   );
 }

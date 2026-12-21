@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth/session";
+import { formatInterval } from "@/simulation/interval";
 import { db } from "@/lib/db";
 import { toCsv } from "@/import/csv";
 import type { SimulationReport } from "@/simulation/run";
@@ -42,10 +43,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   }
   const rows = report.races.flatMap((r) =>
     r.results.map((c) => [
-      "SIMULATED", r.key, r.name, String(c.finishPosition ?? ""), String(c.startPosition ?? ""), String(c.qualifyingPosition ?? ""), c.carNumber ?? "", c.driverName, c.teamName ?? "", c.manufacturerName ?? "",
-      String(c.lapsCompleted ?? ""), String(c.lapsLed), c.outcome, c.status, String(c.driverPoints ?? ""), String(c.ownerPoints ?? ""),
+      "SIMULATED", r.key, r.name, String(c.finishPosition ?? ""), String(c.startPosition ?? ""), String(c.qualifyingPosition ?? ""), c.qualifyingSpeedMph != null ? c.qualifyingSpeedMph.toFixed(3) : "", c.carNumber ?? "", c.driverName, c.teamName ?? "", c.manufacturerName ?? "",
+      String(c.lapsCompleted ?? ""), formatInterval(c), String(c.lapsLed), c.outcome, c.status, String(c.driverPoints ?? ""), String(c.ownerPoints ?? ""),
     ]),
   );
-  const body = toCsv(["Source", "Race key", "Race", "Finish", "Start", "Qualified", "Car", "Driver", "Team", "Make", "Laps", "Led", "Outcome", "Status", "Driver points", "Owner points"], rows);
+  const body = toCsv(["Source", "Race key", "Race", "Finish", "Start", "Qualified", "Qualifying speed (simulated mph)", "Car", "Driver", "Team", "Make", "Laps", "Interval (simulated)", "Led", "Outcome", "Status", "Driver points", "Owner points"], rows);
   return new Response(body, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${base}.csv"` } });
 }

@@ -38,7 +38,7 @@ export default async function RunsPage({ searchParams }: { searchParams: Promise
         back={{ href: "/admin/simulation", label: "Simulation Center" }}
         actions={<><Link className="btn btn-secondary" href="/admin/simulation/runs/compare">Compare runs</Link>{queued > 0 && <ActionButton action={processQueueAction} label={`Process queue (${queued})`} variant="primary" />}</>}
       />
-      <SimulatedBanner>Runs are never deleted. Archive a run to take it out of this list; rejected and archived runs never affect statistics (no simulation does).</SimulatedBanner>
+      <SimulatedBanner>Runs are never deleted. Archive a run to take it out of this list; only an approved run entered in the archive affects the statistics.</SimulatedBanner>
       {sp.queued && <div className="mb-3"><Notice tone="ok">The queue is being processed on the server.</Notice></div>}
       <form className="flex flex-wrap items-end gap-3 mb-3 text-sm" method="get">
         <label><span className="display text-xs font-semibold tracking-wider text-ink-2 block">Season</span><input name="year" defaultValue={sp.year ?? ""} className="field-input num w-24" /></label>

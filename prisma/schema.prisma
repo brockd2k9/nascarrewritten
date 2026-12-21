@@ -1302,6 +1302,7 @@ model AdminUser {
   relationshipsDecided DriverRelationship[]  @relation("RelationshipDecidedBy")
   simRunsCreated       SimulationRun[]       @relation("SimRunCreator")
   simRunsReviewed      SimulationRun[]       @relation("SimRunReviewer")
+  simulationsApplied   SimulationRun[]       @relation("SimRunApplier")
   consequencesDecided  ConsequenceProposal[] @relation("ConsequenceDecidedBy")
 }
 
@@ -2184,6 +2185,10 @@ model SimulationRun {
   reviewedAt       DateTime?
   reviewNote       String?
   archivedAt       DateTime?
+  /// When an approved run's results were entered in the archive as canon (null = not entered).
+  appliedAt        DateTime?
+  appliedById      String?
+  appliedBy        AdminUser?            @relation("SimRunApplier", fields: [appliedById], references: [id], onDelete: SetNull)
   createdAt        DateTime              @default(now())
   startedAt        DateTime?
   completedAt      DateTime?
@@ -2233,6 +2238,8 @@ model SimulationResult {
   carNumber          String?
   manufacturerId     String?
   qualifyingPosition Int?
+  /// Simulated time-trial speed (never a historical speed).
+  qualifyingSpeedMph Float?
   startPosition      Int?
   finishPosition     Int?
   lapsCompleted      Int?

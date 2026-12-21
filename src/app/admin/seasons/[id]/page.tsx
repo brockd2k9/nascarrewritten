@@ -35,6 +35,7 @@ export default async function EditSeasonPage({ params, searchParams }: { params:
     (await db.person.findMany({ where: { id: { in: standings.map((s) => s.driverId!).filter(Boolean) } } })).map((p) => [p.id, displayName(p)]),
   );
   const summary = await db.contentDocument.findFirst({ where: { kind: "SEASON_SUMMARY", seasonId: id }, select: { id: true, publishedRevisionId: true } });
+  const entryCount = season.races.reduce((n, r) => n + r._count.entries, 0);
   return (
     <>
       <PageHeader
@@ -44,7 +45,7 @@ export default async function EditSeasonPage({ params, searchParams }: { params:
         actions={
           <>
             <Link className="btn btn-secondary" href={`/seasons/${season.year}`} target="_blank">Public page ↗</Link>
-            <ActionButton action={deleteSeasonAction.bind(null, id)} label="Delete" confirm="Delete this season?" />
+            <ActionButton action={deleteSeasonAction.bind(null, id)} label="Delete" confirm={`Delete the ${season.year} season${season.races.length ? `, its ${season.races.length} race(s) and all their results (${entryCount} entries)` : ""}?\n\nIts points adjustments are deleted too, and the statistics are recalculated. Written recaps and summaries are kept as unpublished documents.`} />
           </>
         }
       />

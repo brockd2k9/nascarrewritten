@@ -71,7 +71,8 @@ Every production deploy runs `npm run vercel-build` (`scripts/vercel-build.mjs`)
    `scripts/archive-bootstrap.ts`. The bootstrap loads the approved archive
    (the 1949 season, its storylines and the unpublished drafts) from the
    committed files, through the same audited scripts as the first time. It
-   loads each part only if it is absent, so it never changes existing data,
+   loads each part only if it is absent, so it never changes existing data
+   (a 1949 season deleted in the admin stays deleted),
    and it approves, publishes and locks nothing. It uses Neon's direct
    connection (`DATABASE_URL_UNPOOLED`) when there is one. Preview deploys
    never touch the database.

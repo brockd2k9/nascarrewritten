@@ -8,7 +8,7 @@ import type { EffectiveRelationship } from "./relationships";
  */
 
 /** Bump whenever a change would make the same seed and inputs give a different result. */
-export const MODEL_VERSION = "sim-1.0.0";
+export const MODEL_VERSION = "sim-1.2.0";
 
 export type Surface = "DIRT" | "PAVED" | "ROAD" | "SAND" | "MIXED" | "UNKNOWN";
 export type Precipitation = "NONE" | "LIGHT" | "HEAVY";
@@ -56,6 +56,12 @@ export interface SimRaceConfig {
   conditions: RaceConditions;
   /** Archive race this configuration was read from, if any. */
   archiveRaceId: string | null;
+  /**
+   * Reference pole speed for time trials (the fastest simulated car runs it),
+   * and where it came from. null = none known: no speeds.
+   * (Absent in snapshots made before model sim-1.1.0.)
+   */
+  referenceSpeed?: { mph: number; source: string } | null;
 }
 
 /** State carried from race to race by the season simulator (explicit mechanisms only). */
@@ -107,12 +113,21 @@ export interface CarResult {
   manufacturerId: string | null;
   manufacturerName: string | null;
   qualifyingPosition: number | null;
+  /** Simulated time-trial speed (null when the field was not set by time trial, or no reference speed is known). */
+  qualifyingSpeedMph: number | null;
   startPosition: number | null;
   finishPosition: number | null;
   outcome: "FINISHED" | "DNF" | "DID_NOT_QUALIFY";
   status: string;
   statusCategory: "RUNNING" | "MECHANICAL" | "ACCIDENT" | "OTHER" | null;
   lapsCompleted: number | null;
+  /** Laps behind the winner at the finish (0 = lead lap; null = did not start). */
+  behindLaps: number | null;
+  /**
+   * Seconds behind the winner, for lead-lap cars only, when the race has a lap
+   * time (track length at the reference pole speed). Simulated, never historical.
+   */
+  behindSeconds: number | null;
   lapsLed: number;
   retiredLap: number | null;
   /** Points from the archive's own engine (filled in by points.ts). */

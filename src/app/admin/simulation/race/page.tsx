@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { getUniverse } from "@/lib/universe";
 import { startSimulationAction } from "../actions";
 import { ConditionFields, ParticipantsField, PointsAndField, SeedAndKey } from "../RunFields";
+import { RepeatedNumbersNotice, racesWithRepeatedNumbers } from "../repeated";
 
 export const metadata = { title: "Race Simulator" };
 
@@ -27,6 +28,7 @@ export default async function RaceSimulatorPage({ searchParams }: { searchParams
     db.trackLayout.findMany({ select: { id: true, name: true, track: { select: { name: true } } }, orderBy: [{ track: { name: "asc" } }, { name: "asc" }] }),
     db.pointsSystem.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
+  const repeated = year ? await racesWithRepeatedNumbers({ season: { year } }) : [];
   const key = randomUUID();
 
   return (
@@ -37,7 +39,7 @@ export default async function RaceSimulatorPage({ searchParams }: { searchParams
         <Notice>
           The race runs on the server in the background: qualifying or the era&apos;s way of setting the field, then lap by lap with pace, tire wear, pit stops,
           passing, mechanical failures, driver errors, contact and cautions, all decided by the ratings, era settings, track and conditions in force for the
-          season, and by the seed. It is scored with the archive&apos;s own points engine. Results are stored with the run, never in the archive.
+          season, and by the seed. It is scored with the archive&apos;s own points engine. Results are stored with the run; approving the run enters them in the archive as canon.
         </Notice>
 
         <section>
@@ -61,6 +63,7 @@ export default async function RaceSimulatorPage({ searchParams }: { searchParams
                 options={races.map((r) => ({ value: r.id, label: `${r.round ? `R${r.round} ` : ""}${r.name} — ${r.track.name} · ${r.scheduledLaps ?? "?"} laps · ${r._count.entries} entries` }))}
               />
               <p className="text-xs text-ink-3">Track, scheduled laps, points system and the entry list come from the race record. A race without scheduled laps cannot be simulated until they are entered.</p>
+              <RepeatedNumbersNotice races={repeated} />
               <ParticipantsField />
               <PointsAndField pointsSystems={pointsSystems} />
               <ConditionFields />

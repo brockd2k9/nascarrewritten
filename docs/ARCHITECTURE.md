@@ -425,6 +425,11 @@ INCOMPLETE, otherwise PROVISIONAL.
   differences). Both are also on **Admin → Statistics Engine**.
 - Season locking still applies: a locked season refuses result edits until it is
   unlocked with a reason, and every change remains in the ChangeSet history.
+- Deleting a race deletes its results, race-day details and points adjustments;
+  deleting a season does the same for all its races (`src/domain/removal.ts`).
+  Recaps, summaries and timeline events are kept but detached, and a published
+  recap or summary is withdrawn. People, teams and tracks are untouched. A
+  locked season refuses both.
 
 ## 7. Alternate-history continuity
 
@@ -848,9 +853,12 @@ P-3, awaiting approval).
 ## 13. Simulation Center
 
 An admin-only research tool that simulates races and seasons from the
-archive's own records. **A simulation is never history.** Its output is
-stored in its own tables, never reaches a public page or a statistic, and
-becomes canon only through explicit review of the consequences it proposes.
+archive's own records. **A simulation is not history until it is
+approved.** Its output is stored in its own tables and reaches no public page
+or statistic while it is under review. Approving a simulation of an archive
+race makes it canon (the owner's rule, 2026-12-21): its results are entered in
+the archive and published (§13.2a). Consequences it proposes for other records
+are still reviewed one by one.
 
 ### 13.1 Inspection findings (before the Simulation Center)
 
@@ -859,7 +867,7 @@ What already existed and is reused, not duplicated:
 | Existing | Used for |
 |---|---|
 | `requireAdmin()` and `handleForm` / `handleCommand` | Every simulation page and server action. |
-| `audited()` ChangeSets (`src/domain/audit.ts`) | Every simulation write: ratings, eras, relationships, runs, decisions, consequence approval. `rebuildStats` is never set. |
+| `audited()` ChangeSets (`src/domain/audit.ts`) | Every simulation write: ratings, eras, relationships, runs, decisions, consequence approval. `rebuildStats` is set only when an approved run is entered in the archive (§13.2a). |
 | Statistics engine `computeAll` (`src/stats`) | Scores simulated races **in memory**: points, owner points, standings, validation issues. No second points implementation. |
 | Points systems and season/plan points | The simulation's points rules (chosen, the season's, or the approved plan's). |
 | Universe clock (`universeOf`) | No rating, era, relationship or run may be dated after the universe's current year. |
@@ -885,13 +893,40 @@ progress). No existing table, route or test changed behavior.
   race's **configuration** (track, layout, laps, entry list, documented
   weather) — never its results.
 - Status flow: Draft → Running → Completed / Failed → Awaiting review →
-  Approved / Rejected → Archived. "Approved" means an acceptable candidate; it
-  does not enter results, change standings or publish. Entering a season's
-  results in the archive stays a separate, explicitly authorized step (§11).
+  Approved / Rejected → Archived. Approving a run of archive races enters it
+  in the archive (§13.2a); approving a run with its own participant list or a
+  custom race enters nothing (there is no race record to enter it in).
 - Runs are never deleted (no delete path exists); they can be archived.
-- Database tests fingerprint the archive tables and confirm a queued, run,
-  approved and rejected simulation leaves them, and the stored statistics,
-  unchanged.
+  Archiving an entered run does not take its results out of the archive.
+- Database tests fingerprint the archive tables and confirm a queued, run and
+  rejected simulation, and an approved custom-field run, leave them and the
+  stored statistics unchanged.
+
+### 13.2a Approved simulations become canon
+
+`src/domain/sim-apply.ts`. When a run of archive races (each race's own entry
+list, cars keyed `e<entryId>`) is approved, the same audited transaction:
+
+- replaces each race's results with the simulated ones: finish, start and
+  qualifying positions, simulated qualifying speed, laps, laps led, outcome
+  and status. Prize money, qualifying times, fastest lap, average speed and
+  duration are cleared: the simulation does not produce them, and the
+  replaced values would describe a race that no longer happened;
+- replaces the race's lap leaders (`LeadSegment`) and cautions (`Caution`,
+  with the drivers involved), and sets pole, most laps led, lead changes,
+  leaders, cautions, laps, distance and margin (from the second-place
+  interval);
+- marks the race `COMPLETED`, results `PUBLISHED`, canon `ALTERED` (an
+  `INVENTED` race stays `INVENTED`), with no public label;
+- validates every race with `analyzeOneRace` (any error rolls everything back),
+  rebuilds the statistics, and flags published writing that depended on the
+  changed records for review (`flagStaleContent`) — nothing is rewritten;
+- records `SimulationRun.appliedAt` / `appliedById`, so a run enters once.
+
+Every replaced value stays in the ChangeSet's history. Locked seasons refuse
+the approval, leaving the run awaiting review. Runs approved before approval
+entered results have an "Add to the archive" button that does the same.
+Weather, red flags, relief drivers and points adjustments are kept.
 
 ### 13.3 Code layout
 
@@ -925,7 +960,7 @@ generator, forked per race and stage, so the same snapshot, seed and model
 version give identical results. "Reproduce exactly" re-runs the stored
 snapshot and records whether the result checksum matches; "Re-run with current
 data" keeps configuration and seed but rebuilds the snapshot. `MODEL_VERSION`
-(`sim-1.0.0`) must be bumped whenever a code change would change a result; a
+(`sim-1.2.0`) must be bumped whenever a code change would change a result; a
 run from another model version is refused for exact reproduction.
 
 ### 13.5 Ratings
@@ -993,7 +1028,17 @@ documented weather; unknown ones are assumed neutral and listed.
    rate.
 2. Set the field by the era's format (time trial uses qualifying ability and
    pace with noise; draw; entry order; points order in a season). A starting
-   limit produces did-not-qualify entries.
+   limit produces did-not-qualify entries. Time trials report a simulated
+   speed when the race has a reference pole speed: given on the race form,
+   else the fastest published qualifying speed of that race, else of the
+   latest earlier race at the same layout (or track). The fastest car runs
+   the reference; each other car is slower by 5% per unit of qualifying-score
+   gap. The speeds use no random draws, so they change nothing else in the
+   race. With no reference, no speeds are shown (an assumption says so).
+   Finishing intervals are behind the winner: laps down, and on the lead
+   lap simulated seconds from the race-time gap, where an ordinary lap takes
+   the track length at the reference pole speed (no lap time, no seconds).
+   Printed as "-.035", "-1.204", "-1 lap", "-3 laps".
 3. Lap by lap: lap time from pace, tire wear (reduced by conservation), noise
    (reduced by consistency) and green-flag pit stops; adjacent cars battle,
    passing decided by pace gap, passing and defense, track passing difficulty
@@ -1010,6 +1055,15 @@ documented weather; unknown ones are assumed neutral and listed.
    laps led adding up to the laps run, no car beyond the race distance, a
    winner, no event classified as intentional, plus the statistics engine's own
    issues); points by the statistics engine.
+
+Car numbers are labels: cars are keyed by entry, so two cars with the same
+number race as two cars. The race and season simulators list archive races
+whose entry lists repeat a number before a run starts, and the run page flags
+repeated numbers in each race (`src/simulation/duplicates.ts`).
+
+The model version is part of every random stream's seed, so moving to
+`sim-1.1.0` (qualifying speeds) and `sim-1.2.0` (intervals) each changed the race a given seed produces; runs
+made under an earlier version keep their results but cannot be reproduced exactly.
 
 Preliminary calibration on a 30-car, 200-lap field: about 15 ms per race; the
 strongest car wins roughly half the time; around 11% retirements, three
