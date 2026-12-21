@@ -6,7 +6,7 @@ export function SiteFooter({ universe }: { universe: Universe }) {
   return (
     <footer className="mt-16 bg-chrome text-paper/80">
       <div className="h-1 bg-red" />
-      <div className="mx-auto max-w-6xl px-4 py-8 grid gap-6 md:grid-cols-[2fr_1fr] text-sm">
+      <div className="mx-auto max-w-7xl px-4 py-8 grid gap-6 md:grid-cols-[2fr_1fr] text-sm">
         <div>
           <div className="display text-paper text-xl font-bold">{universe.siteTitle}</div>
           <p className="mt-2 max-w-prose">

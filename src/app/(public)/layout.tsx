@@ -1,4 +1,5 @@
 import { Masthead } from "@/components/public/Masthead";
+import { ResultsTicker } from "@/components/public/ResultsTicker";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { SiteNav } from "@/components/public/SiteNav";
 import { getUniverse } from "@/lib/universe";
@@ -13,9 +14,10 @@ export default async function PublicLayout({ children }: { children: React.React
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2 focus:bg-gold-2">
         Skip to content
       </a>
+      <ResultsTicker />
       <Masthead universe={universe} />
       <SiteNav />
-      <main id="main" className="mx-auto max-w-6xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-7xl px-4 py-8">
         {children}
       </main>
       <SiteFooter universe={universe} />

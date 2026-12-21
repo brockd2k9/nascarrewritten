@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PhotoFigure } from "@/components/public/EditorialDoc";
+import { ChampionHero, RaceWinners, StandingsCard } from "@/components/public/SeasonShowcase";
 import { TimelineList } from "@/components/public/TimelineList";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
@@ -10,6 +11,7 @@ import { db } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { fmtInt, humanize } from "@/lib/format";
 import { loadFrontPage, linkedDocs, type LinkedDoc } from "@/lib/queries/front-page";
+import { loadShowcase } from "@/lib/queries/showcase";
 import { getPremierSeries, publishedContent, seriesNameIn } from "@/lib/queries/public";
 import { raceIsPast, visible } from "@/lib/queries/visibility";
 import { getUniverse } from "@/lib/universe";
@@ -52,7 +54,7 @@ export default async function HomePage() {
   const u = await getUniverse();
   const series = await getPremierSeries();
 
-  const [lastSeason, currentSeason, counts, seasons, latestContent, front] = await Promise.all([
+  const [lastSeason, currentSeason, counts, seasons, latestContent, front, showcase] = await Promise.all([
     db.season.findFirst({
       where: { year: u.lastCompletedYear, series: { isPremier: true } },
       include: { _count: { select: { races: { where: { countsForPoints: true } } } } },
@@ -75,6 +77,7 @@ export default async function HomePage() {
     db.season.findMany({ where: visible.season(u), select: { year: true }, orderBy: { year: "asc" } }),
     linkedDocs(u, { kind: { in: ["RACE_RECAP", "SEASON_SUMMARY", "BIOGRAPHY"] } }, { take: 4 }),
     loadFrontPage(u),
+    loadShowcase(),
   ]);
 
   const lastSummary = lastSeason ? await publishedContent(u, { kind: "SEASON_SUMMARY", seasonId: lastSeason.id }) : null;
@@ -91,9 +94,20 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10">
+      {/* The latest season on file: champion, standings, winners */}
+      {showcase && (
+        <>
+          <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
+            <ChampionHero s={showcase} />
+            {showcase.standings.length > 0 && <StandingsCard s={showcase} />}
+          </div>
+          <RaceWinners s={showcase} />
+        </>
+      )}
+
       {/* Featured stories */}
       {leadStory && (
-        <section className="border-b-4 border-double border-ink pb-8">
+        <section className="card p-5 md:p-6">
           <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
             <div className={leadStory.lead ? "grid gap-5 md:grid-cols-[1fr_1fr]" : ""}>
               {leadStory.lead && <PhotoFigure p={leadStory.lead} />}
@@ -111,9 +125,10 @@ export default async function HomePage() {
 
       <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-10 min-w-0">
-          {/* The most recently completed season */}
+          {/* The most recently completed season (when it is on file and not already featured above) */}
+          {lastSeason && lastSeason.year !== showcase?.year && (
           <section>
-            <SectionHeading as={leadStory ? "h2" : "h1"} kicker={seriesNameIn(series, u.lastCompletedYear) ?? undefined}>
+            <SectionHeading as={leadStory || showcase ? "h2" : "h1"} kicker={seriesNameIn(series, u.lastCompletedYear) ?? undefined}>
               The {u.lastCompletedYear} Season
             </SectionHeading>
             {lastSeason ? (
@@ -143,16 +158,15 @@ export default async function HomePage() {
                   ]}
                 />
               </div>
-            ) : (
-              <EmptyState title={`The ${u.lastCompletedYear} season has not been added to the archive yet.`} />
-            )}
+            ) : null}
           </section>
+          )}
 
           {/* Race of the week */}
           {raceOfWeek && (
             <section>
               <SectionHeading kicker={`${raceOfWeek.year} · ${raceOfWeek.track}`}>Race of the Week</SectionHeading>
-              <div className="border-2 border-ink p-4 bg-paper-2/40">
+              <div className="card p-4">
                 <Link href={raceOfWeek.href} className="font-sans font-bold text-2xl link">
                   {raceOfWeek.headline ?? raceOfWeek.recap?.title ?? `${raceOfWeek.year} ${raceOfWeek.name}`}
                 </Link>
@@ -175,10 +189,11 @@ export default async function HomePage() {
           )}
 
           {/* This week in history */}
+          {thisWeek.length > 0 && (
           <section>
             <SectionHeading kicker={formatPartialDate(u.currentDate, "DAY") ?? undefined}>This Week in History</SectionHeading>
             {thisWeek.length > 0 ? (
-              <ul className="divide-y divide-rule border-y border-rule">
+              <ul className="card divide-y divide-rule px-4">
                 {thisWeek.map((r) => (
                   <li key={r.id} className="py-2 flex gap-4">
                     <span className="display font-bold text-red text-lg w-14 shrink-0 num">{r.year}</span>
@@ -193,10 +208,9 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
-            ) : (
-              <EmptyState title="No races on file were run this week in past seasons." />
-            )}
+            ) : null}
           </section>
+          )}
 
           {/* Season retrospectives */}
           {retrospectives.length > 0 && (
@@ -248,6 +262,7 @@ export default async function HomePage() {
           )}
 
           {/* The coming season */}
+          {currentSeason && currentSeason.races.length > 0 && (
           <section>
             <SectionHeading kicker="Schedule">{u.currentYear} Season</SectionHeading>
             {currentSeason && currentSeason.races.length > 0 ? (
@@ -285,10 +300,9 @@ export default async function HomePage() {
                   ))}
                 </tbody>
               </table>
-            ) : (
-              <EmptyState title={`The ${u.currentYear} schedule has not been announced in the archive yet.`} />
-            )}
+            ) : null}
           </section>
+          )}
         </div>
 
         <div className="space-y-8">
@@ -333,7 +347,7 @@ export default async function HomePage() {
             </section>
           )}
 
-          <section>
+          <section className="card p-4">
             <SectionHeading as="h3">Seasons</SectionHeading>
             {decades.size > 0 ? (
               <div className="space-y-2 text-sm">
@@ -360,7 +374,8 @@ export default async function HomePage() {
             </p>
           </section>
 
-          <section>
+          {latestContent.length > 0 && (
+          <section className="card p-4">
             <SectionHeading as="h3">From the Archive</SectionHeading>
             {latestContent.length > 0 ? (
               <ul className="space-y-4">
@@ -376,10 +391,9 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
-            ) : (
-              <EmptyState title="No recaps, reviews or biographies have been published yet." />
-            )}
+            ) : null}
           </section>
+          )}
         </div>
       </div>
     </div>

@@ -48,7 +48,7 @@ reveals that the universe is alternate-history.
 | 2 | Standings are always calculated from results + the applicable points system. Historical corrections are `PointsAdjustment` rows with a mandatory documented reason. No manual standings overrides. |
 | 3 | Both drivers' and owners' championships. Owner points accrue per car (team + car number) per season, matching historical practice. |
 | 4 | Alternate-history divergence markers (`canonStatus`, `DivergenceNote`) are **admin-only**. |
-| 5 | Visual direction: a professional modern sports statistics site — white pages, black header, racing red navigation bar, racing red accents, condensed sans-serif headlines (Barlow Condensed), Inter body text, dense striped statistics tables. (Changed December 21, 2026 at the administrator's request from the original 1992 press-guide look: no cream paper, gold rules, serif text or italic masthead.) No real series or sponsor logos. |
+| 5 | Visual direction: a professional modern sports statistics site — white pages, black header, racing red navigation bar, racing red accents, condensed sans-serif headlines (Barlow Condensed), Inter body text, dense striped statistics tables; light-gray page with white cards, a results strip, dark hero bands with racing stripes and car-number badges (added the same day after the administrator asked for a bolder look in the style of major sports league sites). (Changed December 21, 2026 at the administrator's request from the original 1992 press-guide look: no cream paper, gold rules, serif text or italic masthead.) No real series or sponsor logos. |
 | 6 | One administrator initially; `AdminUser.role` supports ADMIN / EDITOR / VIEWER for later. |
 | 7 | Local development first (PostgreSQL locally or via Docker Compose). Hosting decided later: Vercel (Hobby, free) with Neon PostgreSQL, set up December 21, 2026; Cloudflare Workers also supported but needs Workers Paid (§4.3). |
 | 8 | The starting driver receives official credit. Relief drivers are stored separately (`ReliefDriver`). Substitute drivers (who replaced the entered driver before the start) are credited and the replaced driver is recorded (`substituteForId`). |
@@ -442,9 +442,19 @@ INCOMPLETE, otherwise PROVISIONAL.
 ## 8. Website structure
 
 Visual direction: a modern professional sports statistics site (decision 5) —
-white pages, black header and a red navigation bar with a white active marker,
-condensed bold headlines, striped statistics tables with tabular numerals,
-racing red accents. Tokens are in `src/app/globals.css`.
+a light-gray page with white cards, a results strip above the black header,
+a sticky red navigation bar with a white active marker, dark hero bands with
+red and yellow racing stripes, car-number badges, condensed bold headlines,
+striped statistics tables with tabular numerals. Tokens and the card, hero and
+section-title classes are in `src/app/globals.css`.
+
+The results strip (`ResultsTicker`) and the home page's champion hero,
+standings card and race-winner cards (`SeasonShowcase`) read only published
+archive data through `loadShowcase()` (`src/lib/queries/showcase.ts`): the
+most recent visible season with race entries. The champion hero appears only
+for a COMPLETE season with a single points leader after the final round. A
+driver's badge number is the number they ran most that season; a tie shows
+no number.
 
 | Section | URL |
 |---|---|

@@ -21,6 +21,8 @@
   --color-gold-2: #ffd03d;
   --color-ok: #1f7a3a;
   --color-warn: #a16207;
+  /* Page background behind the white cards. */
+  --color-page: #eceef1;
   /* Site chrome: header and navigation bars. */
   --color-chrome: #0b0c0f;
   --color-chrome-2: #1d2026;
@@ -35,7 +37,7 @@
 
 @layer base {
   html {
-    background: var(--color-paper);
+    background: var(--color-page);
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -75,6 +77,8 @@
   /* Agate statistics table. */
   .agate {
     width: 100%;
+    background: var(--color-paper);
+    box-shadow: 0 1px 2px rgb(15 17 21 / 0.08);
     border-collapse: collapse;
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums lining-nums;
@@ -317,5 +321,100 @@
   .prose-archive .lede p {
     font-size: 1.2rem;
     line-height: 1.5;
+  }
+}
+
+/* ── Sports-site surfaces: cards, hero bands, stripes ── */
+@layer components {
+  .card {
+    background: var(--color-paper);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgb(15 17 21 / 0.08), 0 1px 1px rgb(15 17 21 / 0.04);
+  }
+  .card-hover {
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+  .card-hover:hover {
+    box-shadow: 0 6px 18px rgb(15 17 21 / 0.14);
+    transform: translateY(-2px);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 3px solid var(--color-red);
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 1rem;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 1.6rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .section-title::before {
+    content: "";
+    width: 6px;
+    align-self: stretch;
+    background: var(--color-red);
+    transform: skewX(-12deg);
+  }
+
+  /* Dark feature band with racing stripes. */
+  .hero-band {
+    background:
+      radial-gradient(120% 140% at 0% 0%, #2a2f38 0%, transparent 60%),
+      linear-gradient(135deg, #15181d 0%, #0b0c0f 100%);
+  }
+  .hero-stripes {
+    position: absolute;
+    top: 0;
+    right: 12%;
+    width: 9rem;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-red) 0 45%, transparent 45% 58%, var(--color-gold) 58% 70%, transparent 70%);
+    transform: skewX(-18deg);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .btn-hero {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    font-size: 0.95rem;
+    padding: 0.55rem 1.1rem;
+    background: var(--color-red);
+    color: var(--color-paper);
+    border-radius: 3px;
+  }
+  .btn-hero:hover {
+    background: var(--color-red-2);
+  }
+  .btn-hero-ghost {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6);
+  }
+  .btn-hero-ghost:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  /* Masthead stripe accent. */
+  .mast-stripes {
+    background: linear-gradient(90deg, var(--color-red) 0 40%, transparent 40% 55%, var(--color-gold) 55% 70%, transparent 70%);
+    transform: skewX(-18deg);
+  }
+
+  .ticker-scroll {
+    scrollbar-width: thin;
   }
 }

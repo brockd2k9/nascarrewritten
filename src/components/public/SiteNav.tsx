@@ -7,8 +7,8 @@ import { PUBLIC_NAV } from "@/lib/nav";
 export function SiteNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="bg-red text-paper">
-      <ul className="mx-auto max-w-6xl px-4 flex flex-wrap">
+    <nav aria-label="Main" className="bg-red text-paper sticky top-0 z-30 shadow-md">
+      <ul className="mx-auto max-w-7xl px-4 flex flex-wrap">
         {PUBLIC_NAV.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
