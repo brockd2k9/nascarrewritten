@@ -1,0 +1,243 @@
+import "server-only";
+import { z } from "zod";
+import { Prisma } from "@/generated/prisma/client";
+import { db, type Tx } from "@/lib/db";
+import { displayName } from "@/lib/format";
+import { DomainError } from "@/lib/validation/form";
+import { universeOf } from "@/editorial/analyze";
+import { ATTRIBUTE_BY_KEY, periodsOverlap } from "@/simulation/attributes";
+import { audited, type Actor } from "./audit";
+
+/**
+ * Consequence review. Every development the simulator proposes — and any an
+ * administrator records by hand — waits here until it is approved,
+ * rejected, modified, deferred or sent for research. Approval is one audited
+ * ChangeSet. It applies only what the simulation layer owns (relationship
+ * events, new relationships, ratings); a development that would change the
+ * archive (a team change, retirement, title…) becomes a PROPOSED decision in
+ * Decisions & Divergence for the canon workflow. Locked or completed seasons
+ * are never touched: such a conflict blocks approval.
+ */
+
+export interface Conflict {
+  level: "blocking" | "warning";
+  year: number;
+  message: string;
+}
+
+export async function consequenceConflicts(client: Tx | typeof db, years: number[]): Promise<Conflict[]> {
+  const out: Conflict[] = [];
+  const u = await universeOf(client);
+  for (const year of [...new Set(years)].sort()) {
+    const season = await client.season.findFirst({ where: { year, series: { isPremier: true } }, select: { isLocked: true, status: true, races: { where: { resultsState: "PUBLISHED" }, select: { id: true }, take: 1 } } });
+    const plan = await client.seasonPlan.findUnique({ where: { year }, select: { status: true, completedAt: true } });
+    if (season?.isLocked) out.push({ level: "blocking", year, message: `The ${year} season is locked. Unlock it (with a reason) before anything about it can change.` });
+    if (plan?.completedAt) out.push({ level: "blocking", year, message: `${year} has been approved as complete. Reopen its completion (with a reason) first.` });
+    else if (plan?.status === "APPROVED") out.push({ level: "warning", year, message: `${year} has approved canon. Approval does not change the plan; reflect it there through the canon workflow if adopted.` });
+    if (season?.races.length) out.push({ level: "warning", year, message: `${year} has published results. Nothing here changes them.` });
+    if (year > u.currentYear) out.push({ level: "blocking", year, message: `${year} is after the universe date.` });
+  }
+  return out;
+}
+
+const relationshipChangePayload = z.object({ relationshipId: z.string(), tensionDelta: z.number().int().min(-50).max(50), respectDelta: z.number().int().min(-50).max(50).default(0), year: z.number().int(), eventTitle: z.string().max(300) });
+const newRelationshipPayload = z.object({
+  type: z.enum(["RIVALRY", "RESPECTFUL_RIVALRY", "PERSONAL_FEUD", "TEAMMATES", "FORMER_TEAMMATES", "FRIENDS", "MENTORSHIP", "PROFESSIONAL_RESPECT", "COMPETITIVE_TENSION", "OTHER"]),
+  driverAId: z.string(),
+  driverBId: z.string(),
+  mutual: z.boolean(),
+  intensity: z.number().int().min(1).max(100).nullable(),
+  tension: z.number().int().min(1).max(100).nullable(),
+  respect: z.number().int().min(1).max(100).nullable(),
+  startYear: z.number().int(),
+});
+const ratingPayload = z.object({
+  subjectType: z.enum(["DRIVER", "TEAM", "MANUFACTURER", "TRACK_LAYOUT"]),
+  subjectId: z.string(),
+  attribute: z.string(),
+  value: z.number().int().min(1).max(100),
+  seasonFrom: z.number().int(),
+});
+
+const PAYLOAD_SCHEMA = { RELATIONSHIP_CHANGE: relationshipChangePayload, NEW_RELATIONSHIP: newRelationshipPayload, RATING_CHANGE: ratingPayload } as const;
+const SIM_LAYER = new Set(Object.keys(PAYLOAD_SCHEMA));
+
+export const consequenceEditSchema = z.object({
+  title: z.string().min(1).max(300),
+  whatHappened: z.string().min(1).max(8000),
+  rationale: z.string().min(1).max(8000),
+  immediateEffects: z.string().max(8000).nullable(),
+  futureEffects: z.string().max(8000).nullable(),
+  editorialNotes: z.string().max(8000).nullable(),
+  affectedYears: z.array(z.number().int().min(1948).max(2200)).min(1, "Name at least one season"),
+  payload: z.record(z.string(), z.unknown()).nullable(),
+});
+export type ConsequenceEdit = z.infer<typeof consequenceEditSchema>;
+
+export const manualConsequenceSchema = consequenceEditSchema.extend({
+  kind: z.enum(["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "OTHER"]),
+  personId: z.string().nullable(),
+  person2Id: z.string().nullable(),
+});
+
+function checkPayload(kind: string, payload: unknown) {
+  const schema = PAYLOAD_SCHEMA[kind as keyof typeof PAYLOAD_SCHEMA];
+  if (!schema) return null;
+  const p = schema.safeParse(payload);
+  if (!p.success) throw new DomainError(`The change to apply is incomplete or invalid for this kind: ${p.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+  return p.data;
+}
+
+/** An administrator records a development by hand (it still needs approval). */
+export async function createConsequence(actor: Actor, input: z.infer<typeof manualConsequenceSchema>) {
+  if (input.payload) checkPayload(input.kind, input.payload);
+  return audited(actor, `Recorded consequence: ${input.title}`, async (tx, log) => {
+    const row = await tx.consequenceProposal.create({
+      data: { ...input, payload: input.payload ? (input.payload as Prisma.InputJsonValue) : Prisma.DbNull, seasonYear: Math.min(...input.affectedYears) },
+    });
+    await log.created("ConsequenceProposal", row);
+    return row;
+  });
+}
+
+const OPEN = ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"] as const;
+
+/** Modify a proposal before deciding it. */
+export async function modifyConsequence(actor: Actor, id: string, input: ConsequenceEdit, reason: string | null) {
+  return audited(
+    actor,
+    `Modified consequence: ${input.title}`,
+    async (tx, log) => {
+      const before = await tx.consequenceProposal.findUniqueOrThrow({ where: { id } });
+      if (!(OPEN as readonly string[]).includes(before.status)) throw new DomainError(`This proposal is ${before.status.toLowerCase()}; it can no longer be modified.`);
+      if (input.payload) checkPayload(before.kind, input.payload);
+      const after = await tx.consequenceProposal.update({
+        where: { id },
+        data: { ...input, payload: input.payload ? (input.payload as Prisma.InputJsonValue) : Prisma.DbNull, seasonYear: Math.min(...input.affectedYears) },
+      });
+      await log.updated("ConsequenceProposal", before, after);
+      return after;
+    },
+    { reason },
+  );
+}
+
+export type ConsequenceAction = "APPROVE" | "REJECT" | "DEFER" | "REQUEST_RESEARCH";
+
+export async function decideConsequence(actor: Actor, id: string, action: ConsequenceAction, note: string | null) {
+  if ((action === "REJECT" || action === "REQUEST_RESEARCH" || action === "DEFER") && !note) {
+    throw new DomainError(action === "REQUEST_RESEARCH" ? "Say what research is needed." : action === "DEFER" ? "Say why it is deferred and until when." : "Give a reason for rejecting it.");
+  }
+  const status = action === "APPROVE" ? "APPROVED" : action === "REJECT" ? "REJECTED" : action === "DEFER" ? "DEFERRED" : "RESEARCH_REQUESTED";
+  return audited(
+    actor,
+    `Consequence ${status.toLowerCase().replace("_", " ")}`,
+    async (tx, log) => {
+      const before = await tx.consequenceProposal.findUniqueOrThrow({ where: { id }, include: { run: { select: { status: true, title: true } } } });
+      if (!(OPEN as readonly string[]).includes(before.status)) throw new DomainError(`This proposal has already been ${before.status.toLowerCase()}.`);
+      if (before.status === status) throw new DomainError(`It is already ${status.toLowerCase().replace("_", " ")}.`);
+      const { run, ...prev } = before;
+      let divergenceNoteId: string | null = null;
+      if (action === "APPROVE") {
+        if (run && run.status !== "APPROVED") throw new DomainError(`The simulation that proposed this ("${run.title}") has not been approved. Review and approve the simulation first.`);
+        const conflicts = await consequenceConflicts(tx, before.affectedYears);
+        const blocking = conflicts.filter((c) => c.level === "blocking");
+        if (blocking.length) throw new DomainError(`Conflict: ${blocking.map((c) => c.message).join(" ")} Nothing was changed.`);
+        divergenceNoteId = await apply(tx, log, actor, before);
+      }
+      // Conditional update: a second approval finds nothing to change.
+      const n = await tx.consequenceProposal.updateMany({
+        where: { id, status: before.status },
+        data: { status, decisionNote: note, decidedAt: new Date(), decidedById: actor.id, appliedChangeSetId: action === "APPROVE" ? log.changeSetId : null, divergenceNoteId },
+      });
+      if (n.count !== 1) throw new DomainError("This proposal was decided by someone else a moment ago.");
+      const after = await tx.consequenceProposal.findUniqueOrThrow({ where: { id } });
+      await log.updated("ConsequenceProposal", prev, after);
+      return after;
+    },
+    { reason: note },
+  );
+}
+
+type ProposalRow = Awaited<ReturnType<typeof db.consequenceProposal.findUniqueOrThrow>>;
+
+/** Apply an approved proposal. Returns the proposed decision created for archive-level kinds. */
+async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], actor: Actor, p: ProposalRow): Promise<string | null> {
+  if (SIM_LAYER.has(p.kind) && !p.payload) throw new DomainError("This proposal has no change to apply. Modify it to add one, or reject it.");
+  if (p.kind === "RELATIONSHIP_CHANGE") {
+    const d = checkPayload(p.kind, p.payload) as z.infer<typeof relationshipChangePayload>;
+    const rel = await tx.driverRelationship.findUnique({ where: { id: d.relationshipId } });
+    if (!rel || rel.decision !== "APPROVED") throw new DomainError("The relationship is no longer approved; this change cannot be applied.");
+    if (d.year < rel.startYear || (rel.endYear != null && d.year > rel.endYear)) throw new DomainError(`The relationship does not run in ${d.year}.`);
+    const ev = await tx.driverRelationshipEvent.create({
+      data: { relationshipId: rel.id, year: d.year, title: d.eventTitle, description: `${p.title}\n\n${p.whatHappened}`.slice(0, 4000), tensionDelta: d.tensionDelta, respectDelta: d.respectDelta, basis: "ALTERNATE_HISTORY", consequenceId: p.id },
+    });
+    await log.created("DriverRelationshipEvent", ev);
+    return null;
+  }
+  if (p.kind === "NEW_RELATIONSHIP") {
+    const d = checkPayload(p.kind, p.payload) as z.infer<typeof newRelationshipPayload>;
+    const existing = await tx.driverRelationship.findFirst({
+      where: { decision: { not: "REJECTED" }, type: d.type, OR: [{ driverAId: d.driverAId, driverBId: d.driverBId }, { driverAId: d.driverBId, driverBId: d.driverAId }] },
+    });
+    if (existing) throw new DomainError("These drivers already have a relationship of this kind. Modify the proposal to change that one instead.");
+    const people = await tx.person.findMany({ where: { id: { in: [d.driverAId, d.driverBId] } }, select: { id: true } });
+    if (people.length !== 2) throw new DomainError("Both drivers must exist in the register.");
+    const rel = await tx.driverRelationship.create({
+      data: {
+        ...d,
+        status: "ACTIVE",
+        basis: "ALTERNATE_HISTORY",
+        decision: "APPROVED",
+        decisionNote: `Approved alternate-history development (consequence: ${p.title}).`,
+        decidedAt: new Date(),
+        decidedById: actor.id,
+        notes: `Created by an approved consequence proposal.\n\n${p.whatHappened}`.slice(0, 8000),
+      },
+    });
+    await log.created("DriverRelationship", rel);
+    return null;
+  }
+  if (p.kind === "RATING_CHANGE") {
+    const d = checkPayload(p.kind, p.payload) as z.infer<typeof ratingPayload>;
+    if (!ATTRIBUTE_BY_KEY.has(`${d.subjectType}:${d.attribute}`)) throw new DomainError(`"${d.attribute}" is not a rating for this kind of record.`);
+    const rows = await tx.simRating.findMany({ where: { subjectType: d.subjectType, subjectId: d.subjectId, attribute: d.attribute } });
+    for (const r of rows) {
+      if (!periodsOverlap(r, { seasonFrom: d.seasonFrom, seasonTo: null })) continue;
+      if (r.seasonFrom >= d.seasonFrom) throw new DomainError(`A value from ${r.seasonFrom} already exists for this attribute; edit that rating instead.`);
+      const upd = await tx.simRating.update({ where: { id: r.id }, data: { seasonTo: d.seasonFrom - 1 } });
+      await log.updated("SimRating", r, upd);
+    }
+    const field = d.subjectType === "DRIVER" ? "personId" : d.subjectType === "TEAM" ? "teamId" : d.subjectType === "MANUFACTURER" ? "manufacturerId" : "layoutId";
+    const row = await tx.simRating.create({
+      data: { subjectType: d.subjectType, subjectId: d.subjectId, [field]: d.subjectId, attribute: d.attribute, value: d.value, seasonFrom: d.seasonFrom, basis: "ALTERNATE_HISTORY", explanation: `Approved consequence: ${p.title}`, consequenceId: p.id, createdById: actor.id },
+    });
+    await log.created("SimRating", row);
+    return null;
+  }
+  // Archive-level development: a proposed decision for the canon workflow. No archive record changes.
+  const note = await tx.divergenceNote.create({
+    data: {
+      title: p.title.slice(0, 300),
+      year: p.seasonYear,
+      alternateOutcome: p.whatHappened,
+      rationale: `Proposed by the Simulation Center and approved for canon review.\n\n${p.rationale}`,
+      consequences: p.immediateEffects,
+      longTermConsequences: p.futureEffects,
+      affectedYears: p.affectedYears,
+      status: "ALTERED",
+      decision: "PROPOSED",
+    },
+  });
+  await log.created("DivergenceNote", note);
+  for (const personId of [p.personId, p.person2Id].filter((x): x is string => !!x)) {
+    const link = await tx.divergenceLink.create({ data: { noteId: note.id, personId } });
+    await log.created("DivergenceLink", link);
+  }
+  return note.id;
+}
+
+export async function consequenceLabel(p: { personId: string | null; person2Id: string | null }) {
+  const people = await db.person.findMany({ where: { id: { in: [p.personId, p.person2Id].filter((x): x is string => !!x) } }, select: { firstName: true, lastName: true, suffix: true } });
+  return people.map(displayName).join(" – ");
+}

@@ -77,6 +77,8 @@ export const researchSchema = z
     manufacturerId: optId(),
     trackId: optId(),
     divergenceNoteId: optId(),
+    /** Simulation Center: the driver relationship this source supports. */
+    driverRelationshipId: optId(),
   })
   .refine((v) => !v.url || /^https?:\/\/\S+$/i.test(v.url), { message: "Must be an http(s) address", path: ["url"] })
   .refine((v) => v.kind !== "NOTE" || v.confidence !== "VERIFIED", {

@@ -1,0 +1,417 @@
+import { readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it } from "vitest";
+import { db } from "@/lib/db";
+import { resetDatabase } from "@/test/db-helpers";
+import { analyzeBatch, approveBatch, createBatch } from "@/import/service";
+import { verifyStats } from "@/stats/db";
+import { addRating, createEra, deleteRating, updateRating } from "@/domain/sim-config";
+import { addRelationshipEvent, createRelationship, decideRelationship, setRelationshipStatus, type RelationshipInput } from "@/domain/relationships";
+import { createConsequence, decideConsequence, modifyConsequence } from "@/domain/consequences";
+import { archiveRun, cancelRun, claimNextJob, createRun, decideRun, drainQueue, executeJob, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
+import { createResearch } from "@/domain/canon";
+import { researchSchema } from "@/lib/validation/canon";
+import type { RunConfig } from "./config";
+import type { SimulationReport } from "./run";
+
+/**
+ * Simulation Center integration tests on the isolated *_test database, using
+ * the fictional 1987 test season. They prove that simulations never touch
+ * the archive, that failures leave nothing behind, and that every canon
+ * change goes through review and the audit trail.
+ */
+
+const SEASON = readFileSync("e2e/fixtures/import/test-season-1987.json", "utf8");
+let actor: { id: string };
+const ids: Record<string, string> = {};
+
+const raceConfig = (over: Partial<Extract<RunConfig, { type: "RACE" }>> = {}): RunConfig => ({
+  type: "RACE",
+  raceId: ids.race1!,
+  year: null,
+  layoutId: null,
+  name: null,
+  round: null,
+  scheduledLaps: null,
+  participants: null,
+  maxStarters: null,
+  pointsSystemId: null,
+  seed: "DB-SEED-1",
+  conditions: { temperatureF: null, precipitation: null, trackCondition: null, visibility: null, wind: null },
+  submissionKey: null,
+  ...over,
+});
+const seasonConfig = (over: Partial<Extract<RunConfig, { type: "SEASON" }>> = {}): RunConfig => ({
+  type: "SEASON",
+  seasonId: ids.season!,
+  participants: null,
+  maxStarters: null,
+  pointsSystemId: null,
+  seed: "DB-SEASON",
+  raceLimit: null,
+  submissionKey: null,
+  ...over,
+});
+
+/** Everything the archive and its statistics hold, to prove nothing changed. */
+async function archiveFingerprint() {
+  const [entries, races, standings, stats, lines, seasons, plans, people] = await Promise.all([
+    db.raceEntry.findMany({ orderBy: { id: "asc" } }),
+    db.race.findMany({ orderBy: { id: "asc" } }),
+    db.standingsRow.findMany({ orderBy: { id: "asc" }, select: { driverId: true, position: true, points: true, round: true, championship: true } }),
+    db.entryStat.findMany({ orderBy: { entryId: "asc" }, select: { entryId: true, driverPoints: true, isWin: true } }),
+    db.statLine.count(),
+    db.season.findMany({ orderBy: { id: "asc" } }),
+    db.seasonPlan.findMany({ orderBy: { id: "asc" } }),
+    db.person.findMany({ orderBy: { id: "asc" } }),
+  ]);
+  return JSON.stringify({ entries, races, standings, stats, lines, seasons, plans, people });
+}
+
+async function runToCompletion(config: RunConfig) {
+  const { id } = await createRun(actor, config);
+  await drainQueue();
+  return db.simulationRun.findUniqueOrThrow({ where: { id }, include: { job: true, results: true, events: true, consequences: true } });
+}
+
+const rel = (over: Partial<RelationshipInput> = {}): RelationshipInput => ({
+  driverAId: ids.alton!,
+  driverBId: ids.dewey!,
+  type: "RIVALRY",
+  customType: null,
+  mutual: true,
+  intensity: 70,
+  respect: 40,
+  tension: 60,
+  startYear: 1985,
+  endYear: null,
+  basis: "RESEARCHED",
+  notes: null,
+  storylineId: null,
+  ...over,
+});
+
+beforeAll(async () => {
+  actor = await resetDatabase();
+  const b = await createBatch(actor, { type: "season", files: [{ filename: "s.json", content: SEASON, type: "season" }] });
+  await analyzeBatch(actor, b.id);
+  await approveBatch(actor, b.id, { reason: null, confirm: true });
+  const person = (first: string) => db.person.findFirstOrThrow({ where: { firstName: first } });
+  ids.alton = (await person("Alton")).id;
+  ids.dewey = (await person("Dewey")).id;
+  ids.lyle = (await person("Lyle")).id;
+  ids.season = (await db.season.findFirstOrThrow({ where: { year: 1987 } })).id;
+  ids.race1 = (await db.race.findFirstOrThrow({ where: { name: "Brisco 200" } })).id;
+  ids.team = (await db.team.findFirstOrThrow({ where: { name: "Brisco Brothers Racing" } })).id;
+  ids.layout = (await db.trackLayout.findFirstOrThrow()).id;
+});
+
+describe("simulation isolation", () => {
+  it("runs a race simulation without modifying official results, standings or statistics", async () => {
+    const before = await archiveFingerprint();
+    const changeSetsBefore = await db.changeSet.count();
+    const run = await runToCompletion(raceConfig());
+    expect(run.status).toBe("COMPLETED");
+    expect(run.job?.status).toBe("SUCCEEDED");
+    expect(run.results).toHaveLength(6);
+    expect(run.results.every((r) => r.raceKey === "R1")).toBe(true);
+    expect(await archiveFingerprint()).toBe(before);
+    expect((await verifyStats(db)).ok).toBe(true);
+    // Only the queueing itself was audited; the archive's change history gained nothing else.
+    expect(await db.changeSet.count()).toBe(changeSetsBefore + 1);
+    // The simulation used the entry list, not the real results.
+    const report = run.report as unknown as SimulationReport;
+    expect(report.races[0]!.results.map((r) => r.driverName).sort()).toEqual(["Alton Brisco", "Cass Tolliver", "Dewey Hargrove", "Emmett Sorrell", "Lyle Penwright", "Rory Vantreese"]);
+    expect(report.pointsSystem).toBe("1987 Test Points");
+  });
+
+  it("keeps separate runs separate: two runs cannot overwrite one another", async () => {
+    const a = await runToCompletion(raceConfig({ seed: "ISO-A" }));
+    const b = await runToCompletion(raceConfig({ seed: "ISO-B" }));
+    expect(a.id).not.toBe(b.id);
+    const aAgain = await db.simulationResult.findMany({ where: { runId: a.id }, orderBy: { finishPosition: "asc" } });
+    expect(aAgain.map((r) => r.id).sort()).toEqual(a.results.map((r) => r.id).sort());
+    expect(await db.simulationResult.count({ where: { runId: b.id } })).toBe(6);
+  });
+
+  it("leaves no partial records when a simulation fails", async () => {
+    const before = await archiveFingerprint();
+    const { id } = await createRun(actor, seasonConfig({ seed: "FAIL-1" }));
+    const jobId = await claimNextJob();
+    expect(await executeJob(jobId!, { failAfterRace: 2 })).toBe("FAILED");
+    const run = await db.simulationRun.findUniqueOrThrow({ where: { id }, include: { job: true } });
+    expect(run.status).toBe("FAILED");
+    expect(run.errorMessage).toMatch(/Injected failure/);
+    expect(run.job?.status).toBe("FAILED");
+    expect(await db.simulationResult.count({ where: { runId: id } })).toBe(0);
+    expect(await db.simulationEvent.count({ where: { runId: id } })).toBe(0);
+    expect(await db.consequenceProposal.count({ where: { runId: id } })).toBe(0);
+    expect(await archiveFingerprint()).toBe(before);
+    // …and can be retried.
+    await retryRun(actor, id);
+    await drainQueue();
+    const retried = await db.simulationRun.findUniqueOrThrow({ where: { id }, include: { job: true } });
+    expect(retried.status).toBe("COMPLETED");
+    expect(retried.job?.attempt).toBe(2);
+    expect(await db.simulationResult.count({ where: { runId: id } })).toBe(18);
+  });
+
+  it("does not let rejected simulations affect statistics, and never deletes them", async () => {
+    const before = await archiveFingerprint();
+    const run = await runToCompletion(raceConfig({ seed: "REJECT-1" }));
+    await submitForReview(actor, run.id);
+    await expect(decideRun(actor, run.id, "REJECTED", null)).rejects.toThrow(/reason/);
+    await decideRun(actor, run.id, "REJECTED", "Not credible");
+    expect(await archiveFingerprint()).toBe(before);
+    await archiveRun(actor, run.id, "Kept for the record");
+    const kept = await db.simulationRun.findUniqueOrThrow({ where: { id: run.id } });
+    expect(kept.status).toBe("ARCHIVED");
+    expect(await db.simulationResult.count({ where: { runId: run.id } })).toBe(6);
+    expect((await verifyStats(db)).ok).toBe(true);
+  });
+});
+
+describe("reproducibility", () => {
+  it("reproduces a run exactly from its seed and model version", async () => {
+    const run = await runToCompletion(seasonConfig({ seed: "REPRO-DB" }));
+    const { id } = await reproduceRun(actor, run.id);
+    await drainQueue();
+    const copy = await db.simulationRun.findUniqueOrThrow({ where: { id } });
+    expect(copy.reproducedFromId).toBe(run.id);
+    expect(copy.resultChecksum).toBe(run.resultChecksum);
+    expect((copy.validation as { reproduction: { matches: boolean } }).reproduction.matches).toBe(true);
+  });
+
+  it("re-running with current data uses today's ratings (same seed, new snapshot)", async () => {
+    const run = await runToCompletion(raceConfig({ seed: "CURRENT" }));
+    await addRating(actor, "DRIVER", ids.lyle!, { attribute: "rawSpeed", value: 99, seasonFrom: 1980, seasonTo: null, basis: "ESTIMATED", explanation: "Test: a much faster Lyle", researchId: null });
+    const { id } = await rerunWithCurrentData(actor, run.id);
+    await drainQueue();
+    const fresh = await db.simulationRun.findUniqueOrThrow({ where: { id } });
+    expect(fresh.seed).toBe(run.seed);
+    expect(fresh.inputChecksum).not.toBe(run.inputChecksum);
+    const snap = fresh.inputSnapshot as { races: { cars: { personId: string; driver: Record<string, { value: number }> }[] }[] };
+    expect(snap.races[0]!.cars.find((c) => c.personId === ids.lyle)!.driver.rawSpeed!.value).toBe(99);
+  });
+});
+
+describe("jobs", () => {
+  it("prevents duplicate submissions", async () => {
+    const a = await createRun(actor, raceConfig({ seed: "DUP", submissionKey: "form-key-1" }));
+    const b = await createRun(actor, raceConfig({ seed: "DUP", submissionKey: "form-key-1" }));
+    expect(b).toEqual({ id: a.id, duplicate: true });
+    await expect(createRun(actor, raceConfig({ seed: "DUP", submissionKey: "form-key-2" }))).rejects.toThrow(/already queued or running/);
+    await drainQueue();
+  });
+
+  it("can be cancelled before it starts and then retried", async () => {
+    const { id } = await createRun(actor, raceConfig({ seed: "CANCEL" }));
+    expect(await cancelRun(actor, id)).toBe("cancelled");
+    expect(await drainQueue()).toBe(0);
+    const run = await db.simulationRun.findUniqueOrThrow({ where: { id }, include: { job: true } });
+    expect(run.status).toBe("FAILED");
+    expect(run.job?.status).toBe("CANCELLED");
+    await retryRun(actor, id);
+    await expect(retryRun(actor, id)).rejects.toThrow();
+    await drainQueue();
+    expect((await db.simulationRun.findUniqueOrThrow({ where: { id } })).status).toBe("COMPLETED");
+  });
+
+  it("stops a running job at the next race when cancellation is requested", async () => {
+    const { id } = await createRun(actor, seasonConfig({ seed: "CANCEL-RUNNING" }));
+    const jobId = (await claimNextJob())!;
+    expect(await cancelRun(actor, id)).toBe("requested");
+    expect(await executeJob(jobId)).toBe("CANCELLED");
+    expect(await db.simulationResult.count({ where: { runId: id } })).toBe(0);
+  });
+
+  it("tracks progress and recovers jobs abandoned by a stopped worker", async () => {
+    const { id } = await createRun(actor, seasonConfig({ seed: "STALE" }));
+    const jobId = (await claimNextJob())!;
+    await db.simulationJob.update({ where: { id: jobId }, data: { heartbeatAt: new Date(Date.now() - 60 * 60 * 1000) } });
+    expect(await recoverStaleJobs()).toBe(1);
+    expect((await db.simulationRun.findUniqueOrThrow({ where: { id } })).status).toBe("FAILED");
+    await retryRun(actor, id);
+    await drainQueue();
+    const done = await db.simulationJob.findUniqueOrThrow({ where: { runId: id } });
+    expect(done.status).toBe("SUCCEEDED");
+    expect(done.progress).toBe(3);
+    expect(done.total).toBe(3);
+  });
+
+  it("refuses seasons after the universe date and incomplete configurations", async () => {
+    await expect(createRun(actor, raceConfig({ raceId: null, year: 1993, layoutId: ids.layout!, scheduledLaps: 100, participants: "x" }))).rejects.toThrow(/universe stands at 1992/);
+    await expect(createRun(actor, raceConfig({ raceId: null, year: 1987, layoutId: ids.layout!, scheduledLaps: 100, participants: "no-such-driver" }))).rejects.toThrow(/no driver with slug/);
+  });
+});
+
+describe("review and approval", () => {
+  it("never treats a completed run as approved, and prevents double approval", async () => {
+    const run = await runToCompletion(raceConfig({ seed: "APPROVE-1" }));
+    await expect(decideRun(actor, run.id, "APPROVED", null)).rejects.toThrow(/cannot be approved now/);
+    await submitForReview(actor, run.id);
+    await decideRun(actor, run.id, "APPROVED", "Plausible");
+    await expect(decideRun(actor, run.id, "APPROVED", "again")).rejects.toThrow();
+    const cs = await db.changeSet.findFirstOrThrow({ where: { summary: { startsWith: "Simulation approved" } }, include: { records: true } });
+    expect(cs.records[0]!.entityType).toBe("SimulationRun");
+  });
+});
+
+describe("ratings", () => {
+  it("validates ranges, provenance, overlaps and the universe date", async () => {
+    const base = { attribute: "consistency", value: 70, seasonFrom: 1985, seasonTo: null, basis: "ESTIMATED" as const, explanation: "Test", researchId: null };
+    const r = await addRating(actor, "DRIVER", ids.alton!, base);
+    await expect(addRating(actor, "DRIVER", ids.alton!, { ...base, seasonFrom: 1987 })).rejects.toThrow(/already has a value/);
+    await expect(addRating(actor, "DRIVER", ids.alton!, { ...base, attribute: "warp" })).rejects.toThrow(/not a driver attribute/);
+    await expect(addRating(actor, "DRIVER", ids.alton!, { ...base, attribute: "patience", value: 0 })).rejects.toThrow();
+    await expect(addRating(actor, "DRIVER", ids.alton!, { ...base, attribute: "patience", seasonFrom: 1995 })).rejects.toThrow(/universe stands at 1992/);
+    await expect(addRating(actor, "DRIVER", ids.alton!, { ...base, attribute: "patience", basis: "DOCUMENTED", explanation: null })).rejects.toThrow();
+    await updateRating(actor, r.id, { ...base, seasonTo: 1986 }, null);
+    await addRating(actor, "DRIVER", ids.alton!, { ...base, seasonFrom: 1987, value: 80 });
+    await addRating(actor, "TEAM", ids.team!, { attribute: "equipment", value: 75, seasonFrom: 1980, seasonTo: null, basis: "ESTIMATED", explanation: "Test", researchId: null });
+    const run = await runToCompletion(raceConfig({ seed: "RATED" }));
+    const snap = run.inputSnapshot as { races: { cars: { personId: string; driver: Record<string, { value: number }>; team: Record<string, { value: number }> }[] }[] };
+    const alton = snap.races[0]!.cars.find((c) => c.personId === ids.alton)!;
+    expect(alton.driver.consistency!.value).toBe(80);
+    expect(alton.team.equipment!.value).toBe(75);
+    const tmp = await addRating(actor, "TRACK_LAYOUT", ids.layout!, { attribute: "roughness", value: 60, seasonFrom: 1960, seasonTo: null, basis: "ESTIMATED", explanation: "Test", researchId: null });
+    await deleteRating(actor, tmp.id);
+    const audit = await db.changeRecord.count({ where: { entityType: "SimRating" } });
+    expect(audit).toBeGreaterThanOrEqual(6);
+  });
+
+  it("validates eras", async () => {
+    await createEra(actor, { name: "Test era", startYear: 1980, endYear: 1989, settings: { qualifyingFormat: { value: "TIME_TRIAL", basis: "DOCUMENTED", note: null } }, notes: null });
+    await expect(createEra(actor, { name: "Overlap", startYear: 1989, endYear: 1991, settings: {}, notes: null })).rejects.toThrow(/Overlaps/);
+    await expect(createEra(actor, { name: "Future", startYear: 1990, endYear: 1999, settings: {}, notes: null })).rejects.toThrow(/universe stands/);
+    await expect(createEra(actor, { name: "Bad", startYear: 1950, endYear: 1955, settings: { fieldSpread: { value: 500, basis: "DOCUMENTED" } }, notes: null })).rejects.toThrow();
+  });
+});
+
+describe("relationships", () => {
+  it("requires research or an explicit alternate-history approval, and authorization through the audited layer", async () => {
+    const r = await createRelationship(actor, rel());
+    expect(r.status).toBe("PROPOSED");
+    await expect(decideRelationship(actor, r.id, "APPROVED", "Looks right")).rejects.toThrow(/needs supporting research/);
+    await createResearch(actor, researchSchema.parse({ kind: "SOURCE", title: "Test source", confidence: "SINGLE_SOURCE", supports: "They raced hard in 1985–87", driverRelationshipId: r.id }));
+    const ok = await decideRelationship(actor, r.id, "APPROVED", null);
+    expect(ok.status).toBe("ACTIVE");
+    await expect(decideRelationship(actor, r.id, "APPROVED", null)).rejects.toThrow(/already been approved/);
+    const alt = await createRelationship(actor, rel({ driverBId: ids.lyle!, type: "FRIENDS", basis: "ALTERNATE_HISTORY" }));
+    await expect(decideRelationship(actor, alt.id, "APPROVED", null)).rejects.toThrow(/approval note/);
+    await decideRelationship(actor, alt.id, "APPROVED", "Deliberate divergence for testing");
+    await expect(setRelationshipStatus(actor, alt.id, "DORMANT", null)).rejects.toThrow(/reason/);
+    await setRelationshipStatus(actor, alt.id, "DORMANT", "They drifted apart");
+    expect(await db.changeRecord.count({ where: { entityType: "DriverRelationship" } })).toBeGreaterThanOrEqual(5);
+    await expect(createRelationship(actor, rel({ driverBId: ids.alton! }))).rejects.toThrow();
+    await expect(createRelationship(actor, rel({ startYear: 1999 }))).rejects.toThrow(/universe stands/);
+    ids.rivalry = r.id;
+  });
+
+  it("feeds only approved, active relationships into the snapshot", async () => {
+    const run = await runToCompletion(raceConfig({ seed: "REL-SNAP" }));
+    const snap = run.inputSnapshot as { relationships: { id: string; type: string }[] };
+    expect(snap.relationships.map((x) => x.id)).toEqual([ids.rivalry, ids.rivalry]); // mutual: both directions
+    expect(snap.relationships.some((x) => x.type === "FRIENDS")).toBe(false); // dormant
+  });
+
+  it("adds events with tension changes inside the relationship's span only", async () => {
+    await addRelationshipEvent(actor, ids.rivalry!, { year: 1986, title: "Close battle", description: "Documented in a test source", tensionDelta: 5, respectDelta: 5, basis: "RESEARCHED", raceId: null });
+    await expect(addRelationshipEvent(actor, ids.rivalry!, { year: 1980, title: "Too early", description: "x", tensionDelta: 0, respectDelta: 0, basis: "RESEARCHED", raceId: null })).rejects.toThrow(/outside/);
+  });
+});
+
+describe("consequences", () => {
+  it("require an approved simulation, apply through one audited ChangeSet, and cannot be approved twice", async () => {
+    // Force contact by running until a proposal appears (deterministic seeds).
+    let proposal = null as Awaited<ReturnType<typeof db.consequenceProposal.findFirst>>;
+    let runId = "";
+    for (let i = 0; i < 40 && !proposal; i++) {
+      const run = await runToCompletion(seasonConfig({ seed: `CONSEQ-${i}` }));
+      proposal = await db.consequenceProposal.findFirst({ where: { runId: run.id, kind: { in: ["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP"] } } });
+      runId = run.id;
+    }
+    expect(proposal, "some seed produces a relationship proposal").not.toBeNull();
+    await expect(decideConsequence(actor, proposal!.id, "APPROVE", null)).rejects.toThrow(/has not been approved/);
+    await submitForReview(actor, runId);
+    await decideRun(actor, runId, "APPROVED", "OK");
+    const relBefore = await db.driverRelationship.count();
+    const evBefore = await db.driverRelationshipEvent.count();
+    const after = await decideConsequence(actor, proposal!.id, "APPROVE", "Accepted as alternate history");
+    expect(after.status).toBe("APPROVED");
+    expect(after.appliedChangeSetId).toBeTruthy();
+    const cs = await db.changeSet.findUniqueOrThrow({ where: { id: after.appliedChangeSetId! }, include: { records: true } });
+    expect(cs.records.map((r) => r.entityType)).toContain("ConsequenceProposal");
+    if (proposal!.kind === "NEW_RELATIONSHIP") {
+      expect(await db.driverRelationship.count()).toBe(relBefore + 1);
+      const created = await db.driverRelationship.findFirstOrThrow({ orderBy: { createdAt: "desc" } });
+      expect(created.basis).toBe("ALTERNATE_HISTORY");
+    } else {
+      expect(await db.driverRelationshipEvent.count()).toBe(evBefore + 1);
+    }
+    await expect(decideConsequence(actor, proposal!.id, "APPROVE", null)).rejects.toThrow(/already been approved/);
+  });
+
+  it("flags conflicts with locked seasons instead of changing them", async () => {
+    await db.season.update({ where: { id: ids.season! }, data: { isLocked: true, lockReason: "Test lock" } });
+    const c = await createConsequence(actor, {
+      kind: "DRIVER_RETIREMENT",
+      title: "Test retirement",
+      whatHappened: "A driver retires after 1987",
+      rationale: "Manual test",
+      immediateEffects: null,
+      futureEffects: null,
+      editorialNotes: null,
+      affectedYears: [1987],
+      payload: null,
+      personId: ids.lyle!,
+      person2Id: null,
+    });
+    const before = await archiveFingerprint();
+    await expect(decideConsequence(actor, c.id, "APPROVE", null)).rejects.toThrow(/locked/);
+    expect(await archiveFingerprint()).toBe(before);
+    expect((await db.consequenceProposal.findUniqueOrThrow({ where: { id: c.id } })).status).toBe("PROPOSED");
+    await db.season.update({ where: { id: ids.season! }, data: { isLocked: false, lockReason: null } });
+  });
+
+  it("turns an archive-level development into a proposed decision, not a change", async () => {
+    const c = await createConsequence(actor, {
+      kind: "DRIVER_TEAM_CHANGE",
+      title: "Test team change",
+      whatHappened: "Lyle Penwright joins Brisco Brothers for 1988",
+      rationale: "Manual test",
+      immediateEffects: "None until adopted",
+      futureEffects: null,
+      editorialNotes: null,
+      affectedYears: [1988],
+      payload: null,
+      personId: ids.lyle!,
+      person2Id: null,
+    });
+    await expect(decideConsequence(actor, c.id, "REQUEST_RESEARCH", null)).rejects.toThrow(/research is needed/);
+    await decideConsequence(actor, c.id, "REQUEST_RESEARCH", "Check 1988 entry lists");
+    await modifyConsequence(actor, c.id, { title: "Test team change (revised)", whatHappened: "Lyle Penwright joins Brisco Brothers for 1988", rationale: "Manual test", immediateEffects: null, futureEffects: null, editorialNotes: null, affectedYears: [1988], payload: null }, "revised");
+    const before = await archiveFingerprint();
+    const after = await decideConsequence(actor, c.id, "APPROVE", "Proceed to canon review");
+    expect(after.divergenceNoteId).toBeTruthy();
+    const note = await db.divergenceNote.findUniqueOrThrow({ where: { id: after.divergenceNoteId! }, include: { links: true } });
+    expect(note.decision).toBe("PROPOSED");
+    expect(note.links[0]!.personId).toBe(ids.lyle);
+    expect(await archiveFingerprint()).toBe(before);
+  });
+
+  it("rejecting a simulation rejects its pending proposals", async () => {
+    let runId = "";
+    for (let i = 0; i < 40; i++) {
+      const run = await runToCompletion(seasonConfig({ seed: `REJ-${i}` }));
+      if (run.consequences.length) {
+        runId = run.id;
+        break;
+      }
+    }
+    expect(runId).not.toBe("");
+    await submitForReview(actor, runId);
+    await decideRun(actor, runId, "REJECTED", "Not used");
+    const pending = await db.consequenceProposal.count({ where: { runId, status: "PROPOSED" } });
+    expect(pending).toBe(0);
+  });
+});

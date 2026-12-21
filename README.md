@@ -4,7 +4,7 @@ A historical statistics archive and encyclopedia for an alternate-history NASCAR
 universe that begins in 1948. The public site behaves as if it is early 1992:
 records are complete through the 1991 season.
 
-**Status: Phases 1–4 complete** (foundation; results, statistics engine; historical data import; editorial system). See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+**Status: Phases 1–5 complete** (foundation; results, statistics engine; historical data import; editorial system; canon management), plus the initial Simulation Center (admin only). See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 for the approved architecture, data model, rules and roadmap.
 
 ## Running locally
@@ -85,7 +85,7 @@ One-time setup in the dashboards:
    `sslmode=require`).
 2. **Image bucket.** Cloudflare → R2 → Create bucket → `nascarrewritten-media`
    (the name in `wrangler.jsonc`).
-3. **Plan.** The Worker is about 4.3 MB compressed, above the 3 MB limit of
+3. **Plan.** The Worker is about 4.4 MB compressed, above the 3 MB limit of
    the Workers Free plan, so it needs Workers Paid.
 4. **Worker → Settings → Build.** Build command: leave empty. Deploy command:
    `npm run deploy`. Build variables and secrets: `DATABASE_URL` (secret),
@@ -103,6 +103,10 @@ To check a Cloudflare build locally, against a local database in `.dev.vars`
 npm run cf:preview
 ```
 
+Simulations run in the Worker after the response; the separate
+`npm run sim:worker` process cannot run on Cloudflare, but can be run from any
+machine with `DATABASE_URL` set to the hosted database.
+
 On Workers, each request gets its own database client (`src/lib/db.ts`),
 because a socket opened by one request cannot be used by another. Images go
 to R2 (`src/media/storage.ts`). See `docs/ARCHITECTURE.md` §4.3.
@@ -115,7 +119,7 @@ to R2 (`src/media/storage.ts`). See `docs/ARCHITECTURE.md` §4.3.
 | `npm run build` / `npm start` | Production build / server |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:db` | Database integration tests (import pipeline, editorial system) on a throwaway `nascar_rewritten_unit_test` database — created and migrated automatically, wiped by every test file |
+| `npm run test:db` | Database integration tests (import pipeline, editorial system, simulation isolation and workflows) on a throwaway `nascar_rewritten_unit_test` database — created and migrated automatically, wiped by every test file |
 | `npm run test:e2e` | End-to-end walkthrough (Playwright) — see below |
 | `npm run db:migrate` | Create/apply a migration after editing `prisma/schema.prisma` |
 | `npm run db:deploy` | Apply existing migrations |
@@ -126,6 +130,7 @@ to R2 (`src/media/storage.ts`). See `docs/ARCHITECTURE.md` §4.3.
 | `npm run cf:build` / `npm run cf:preview` | Cloudflare build only / build and run it locally with wrangler |
 | `npm run archive:bootstrap` | Load the approved archive into an empty database (each part only if absent) |
 | `npm run stats:verify` | Recalculate in memory and compare with the stored statistics (exit 1 on any difference; `--all` lists every one) |
+| `npm run sim:worker` | Process queued simulations in a separate process (`-- --once` to drain the queue and exit). Optional: the web server also processes them after each request that queues one |
 
 ## End-to-end tests
 
@@ -151,6 +156,9 @@ each run).
    ```bash
    E2E_DATABASE_URL="postgresql://nascar:nascar@localhost:5432/nascar_rewritten_test" E2E_ADMIN_PASSWORD="your-admin-password" npm run test:e2e
    ```
+
+   The files run in order: `simulation.spec.ts` uses the fictional 1987 season
+   that `phase3.spec.ts` imports.
 
 ## Entering a historical race
 
@@ -362,6 +370,39 @@ Data entry → Verification → Editorial completion → Complete) is computed f
 these records, never set by hand. Approved canon and completed seasons can only
 be reopened with a recorded reason. See `docs/ARCHITECTURE.md` §11.
 
+## Simulation Center
+
+**Admin → Simulation Center** simulates races and seasons from the archive's
+own records, for research. A simulation is never history: its results are
+stored apart from the archive, never shown publicly, never counted in
+statistics, and change canon only through reviewed consequences. Details:
+`docs/ARCHITECTURE.md` §13.
+
+1. **Inputs.** Rate drivers, teams, manufacturers and track layouts (1–100,
+   per season, with a basis: documented with a research reference, or
+   estimated / alternate history with an explanation). Describe eras (how the
+   field was set, cautions, failure rates…). Anything left blank is unknown:
+   the engine uses a neutral value and lists it as an assumption.
+2. **Relationships.** Propose driver relationships. A researched one needs an
+   attached source before approval; an alternate-history one needs an approval
+   note. Only approved, active ones affect simulations, and they never force an
+   incident.
+3. **Run.** Race Simulator (an archive race's configuration and entry list, or
+   a custom race) or Season Simulator (a season's schedule). Give a seed to
+   reproduce a result, or leave it blank. Runs process in the background; the
+   run page shows progress, results, events, assumptions, validation and
+   standings scored by the archive's own points engine.
+4. **Review.** Submit a completed run for review, approve or reject it, archive
+   it, reproduce it exactly, re-run it with current data, compare two runs,
+   export JSON or CSV. Approving a run never enters its results anywhere.
+5. **Consequences.** Proposals from approved runs (or recorded by hand) are
+   approved, rejected, modified, deferred or sent for research. Approval is one
+   change set; locked or completed seasons block it; archive-level changes
+   become proposed decisions in Decisions & Divergence.
+
+World simulation (offseason developments) is planned and marked as not
+available.
+
 ## Data rules (short version)
 
 - Race results are the single source of truth; points, standings, champions and
@@ -375,6 +416,8 @@ be reopened with a recorded reason. See `docs/ARCHITECTURE.md` §11.
   continuity findings and research references are admin-only.
 - A proposed decision is not canon; only approved decisions start timeline
   events. Warnings never change canon by themselves.
+- Simulations are research material: they never write archive records,
+  results or statistics, and nothing they propose applies without approval.
 - Prose never hard-codes a statistic it can take from a token; texts that
   contradict the results cannot be published; generated text is never
   published without an administrator's approval.

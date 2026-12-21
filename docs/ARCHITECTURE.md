@@ -117,6 +117,7 @@ src/import/            CSV/JSON import pipeline (Phase 3)
 src/editorial/         editorial system (Phase 4): sections, live tokens, fact checker,
                        staleness, timeline, AI drafting (src/editorial/ai)
 src/media/             image identification and file storage (Phase 4; R2 on Cloudflare)
+src/simulation/        Simulation Center engine (§13) — pure, deterministic, framework-free
 docs/                  this document and later references
 ```
 
@@ -132,9 +133,10 @@ README (Hosting on Cloudflare).
 | Prisma's query compiler | Workers cannot compile WebAssembly at run time. For the Worker build, `scripts/prisma-generate-workers.mjs` generates the client with `runtime = "workerd"` (pre-compiled module); the committed schema keeps the Node runtime for dev, scripts and tests. |
 | Database connections | A socket belongs to the request that opened it. On Workers `src/lib/db.ts` keeps one client per request (keyed on the request's execution context); on Node, one per process. |
 | Request context | `src/lib/cloudflare.ts` reads the adapter's per-request global. Importing the adapter into app code makes file tracing take in all of `node_modules`. |
-| Bundle size | The Workers Prisma client is loaded through Turbopack's wasm loader, whose dynamic file pattern traces the whole project. For the Cloudflare build (`NEXT_BUILD_TARGET=cloudflare`) `next.config.ts` excludes build, test and tooling packages and Prisma's unused compilers. Result: about 4.3 MB compressed (Workers Paid; limit 10 MB). |
+| Bundle size | The Workers Prisma client is loaded through Turbopack's wasm loader, whose dynamic file pattern traces the whole project. For the Cloudflare build (`NEXT_BUILD_TARGET=cloudflare`) `next.config.ts` excludes build, test and tooling packages and Prisma's unused compilers. Result: about 4.4 MB compressed (Workers Paid; limit 10 MB). |
 | Images | R2 bucket bound as `MEDIA_BUCKET` (`src/media/storage.ts`); local disk elsewhere. |
 | Password hashing | `node:crypto` scrypt (`nodejs_compat`), unchanged. |
+| Simulation jobs | `after()` runs them in the Worker after the response (`waitUntil`). A 1949 race and the full 1949 season each completed in about 4 s in the rehearsal. Work past the Workers time limits (much longer seasons) would leave a job without heartbeat, which "Recover stalled jobs" marks failed. `npm run sim:worker` cannot run on Workers; it can run from any machine with `DATABASE_URL` pointing at the hosted database. |
 | Secrets | `DATABASE_URL` (and the optional AI key) are Worker secrets set in the dashboard, never in `wrangler.jsonc`. |
 | Database preparation | `npm run deploy` runs migrations, the seed and `scripts/archive-bootstrap.ts` when `DATABASE_URL` is set for the build. The bootstrap fills an empty database from the committed, approved files through the same audited scripts; each part runs only if absent, and nothing is approved, published or locked. |
 
@@ -142,8 +144,9 @@ Rehearsed on a fresh database before the first deploy: the bootstrapped
 archive matched the local one row for row (210 entries, 1,082 standings rows,
 11 storylines with 65 links and 28 beats, 17 unpublished drafts, 1949
 complete and unlocked). Statistics verified. A second run changed nothing.
-The built Worker, run locally in workerd, served the archive pages, signed in
-and stored and served an image through R2.
+The built Worker, run locally in workerd, served the archive pages, signed in,
+stored and served an image through R2, and completed a race and a season
+simulation.
 
 ## 5. Data model
 
@@ -811,3 +814,232 @@ P-3, awaiting approval).
 | 5 | **Done.** Canon management: season plans and approval, computed season stages, cross-season continuity checker with exceptions, decision management with impact tracing, research references, archive completion dashboard, import checks against canon. |
 | 6 | Population of the archive, one approved season at a time, starting with the pilot season. |
 | 7 | Record progression, full-text search, driver comparison; draft ChangeSets and shadow impact diffs; performance, deployment. |
+| Sim | **Initial implementation.** Simulation Center (§13): run and job models, season-specific ratings for drivers, teams, makes and track layouts, era framework, driver relationships, deterministic race engine, season simulator scored by the statistics engine, background processing, run history and reproduction, consequence review. World simulation is planned, not built. |
+
+## 13. Simulation Center
+
+An admin-only research tool that simulates races and seasons from the
+archive's own records. **A simulation is never history.** Its output is
+stored in its own tables, never reaches a public page or a statistic, and
+becomes canon only through explicit review of the consequences it proposes.
+
+### 13.1 Inspection findings (before the Simulation Center)
+
+What already existed and is reused, not duplicated:
+
+| Existing | Used for |
+|---|---|
+| `requireAdmin()` and `handleForm` / `handleCommand` | Every simulation page and server action. |
+| `audited()` ChangeSets (`src/domain/audit.ts`) | Every simulation write: ratings, eras, relationships, runs, decisions, consequence approval. `rebuildStats` is never set. |
+| Statistics engine `computeAll` (`src/stats`) | Scores simulated races **in memory**: points, owner points, standings, validation issues. No second points implementation. |
+| Points systems and season/plan points | The simulation's points rules (chosen, the season's, or the approved plan's). |
+| Universe clock (`universeOf`) | No rating, era, relationship or run may be dated after the universe's current year. |
+| Season plans, locks, completion (§11) | Conflicts that block or warn on consequence approval. |
+| Decisions & Divergence (§7, §11.4) | Archive-level consequences become PROPOSED decisions there; the canon workflow takes over. |
+| Research references (§11) | Documented ratings and researched relationships cite them (new `driverRelationshipId` link). |
+| Storylines (§11.7) | Team and owner rivalries (organizational, not personal) stay there. |
+
+Missing before: any rating of drivers, teams, makes or tracks; any notion of a
+run, seed or job; relationships between drivers as structured data; a queue
+for long work. No schema conflict: everything is additive (one migration,
+`20261221062211_simulation_center`, with CHECK constraints for rating ranges,
+periods, one-subject-per-rating, era spans, relationship ranges and job
+progress). No existing table, route or test changed behavior.
+
+### 13.2 Separation from the archive
+
+- Simulation tables: `SimulationRun`, `SimulationJob`, `SimulationResult`,
+  `SimulationEvent`, `ConsequenceProposal`, `SimRating`, `SimEra`,
+  `DriverRelationship`, `DriverRelationshipEvent`. The statistics engine never
+  reads them; no public route queries them.
+- Loading a run (`src/simulation/load.ts`) is read-only and reads an archive
+  race's **configuration** (track, layout, laps, entry list, documented
+  weather) — never its results.
+- Status flow: Draft → Running → Completed / Failed → Awaiting review →
+  Approved / Rejected → Archived. "Approved" means an acceptable candidate; it
+  does not enter results, change standings or publish. Entering a season's
+  results in the archive stays a separate, explicitly authorized step (§11).
+- Runs are never deleted (no delete path exists); they can be archived.
+- Database tests fingerprint the archive tables and confirm a queued, run,
+  approved and rejected simulation leaves them, and the stored statistics,
+  unchanged.
+
+### 13.3 Code layout
+
+```
+src/simulation/   pure engine (no React, no database):
+  rng.ts            seeded generator (cyrb128 → sfc32), per-stage forks, stableStringify
+  attributes.ts     attribute catalog, ratingsForYear, rating validation
+  era.ts            era settings catalog, resolveEra (unknown → default + assumption)
+  relationships.ts  relationships in force for a season and their bounded effect
+  race.ts           one race: field setting, lap loop, incidents, classification
+  points.ts         scores simulated races with src/stats computeAll
+  consequences.ts   proposals derived from results (suggestions only)
+  run.ts            orchestration, carry-over between races, report, validation
+  config.ts         configuration schemas;  load.ts  read-only snapshot builder
+  types.ts          MODEL_VERSION and engine types
+src/domain/simulation.ts     runs, queue, jobs, review transitions
+src/domain/sim-config.ts     ratings and eras
+src/domain/relationships.ts  relationships and their events
+src/domain/consequences.ts   consequence review, conflicts, application
+src/app/admin/simulation/    admin pages and server actions
+scripts/sim-worker.ts        optional separate worker process
+```
+
+### 13.4 Determinism and reproducibility
+
+A run stores its configuration, the **input snapshot** (every rating, era
+setting, track attribute, condition, entry and relationship the engine read,
+copied at queue time), the seed, the model version, and sha256-based checksums
+of the inputs and the results. The engine's only randomness is the seeded
+generator, forked per race and stage, so the same snapshot, seed and model
+version give identical results. "Reproduce exactly" re-runs the stored
+snapshot and records whether the result checksum matches; "Re-run with current
+data" keeps configuration and seed but rebuilds the snapshot. `MODEL_VERSION`
+(`sim-1.0.0`) must be bumped whenever a code change would change a result; a
+run from another model version is refused for exact reproduction.
+
+### 13.5 Ratings
+
+Season-specific, 1–100, per subject (driver, team, manufacturer, track
+layout). A rating holds from `seasonFrom` until `seasonTo` or the next rating
+for the attribute; periods may not overlap. Basis: **Documented** (requires a
+research reference), **Estimated** or **Alternate history** (both require an
+explanation). Unknown is no row — never zero; the engine uses the neutral 50 and
+lists the attribute as an assumption on the car. No rating may begin after the
+universe's current year, and the loader ignores ratings that begin after the
+simulated season, so later knowledge cannot leak backwards. Ratings change
+only by an administrator or by an approved consequence (which ends the previous
+period and adds a new one) — never at random.
+
+The catalog (`src/simulation/attributes.ts`, shown on Simulation Settings):
+driver ability (raw speed, qualifying, racecraft, passing, defense,
+consistency, adaptability, conservation), personality (aggression, patience,
+confidence, composure, risk tolerance, sportsmanship, leadership,
+determination), experience (career, dirt, paved, stock car); team (equipment,
+preparation, reliability, finances, development, morale, stability, driver
+priority, manufacturer support); manufacturer (engine, reliability, technical,
+factory involvement, financial support, strength); track layout (passing
+difficulty, roughness, mechanical stress, weather sensitivity, width).
+Attributes marked "recorded only" are stored for later models and not read by
+`sim-1`.
+
+### 13.6 Relationships
+
+Types: rivalry, respectful rivalry, personal feud, teammates, former
+teammates, friends, mentorship, professional respect, competitive tension,
+other (named). Fields: drivers A and B, mutual or one-sided (A toward B),
+intensity, respect, tension (each 1–100 or unknown), span, status, basis,
+notes, optional storyline, research references, and dated events with
+tension/respect changes.
+
+A relationship between real people is **never assumed**: a *researched* one
+needs at least one attached reference that is verified, single-source or
+conflicting before approval; an *alternate-history* one needs an approval
+note. Only an approved, active relationship whose span covers the season
+reaches the engine, where it multiplies aggression (0.7–1.4) and contact
+likelihood (0.4–2.0) in close battles between the two drivers — it makes
+contact more or less likely; it never forces it. The simulator itself never
+creates or changes a relationship: it proposes, and an administrator decides.
+
+### 13.7 Eras, tracks and conditions
+
+An era is a span of seasons (no overlaps, 1948 to the universe's year) with
+optional settings, each with a value, basis and note: how the field was set
+(time trial, draw, entry order, points), whether cautions were used, caution
+length, weight of equipment versus driver, field spread, mechanical failure
+rate, tire wear, pit-stop cost, accident severity, plus documentation-only notes
+(vehicles, surfaces, distances, pit procedures, tires and fuel, safety, rules,
+strategy, manufacturers, teams). Unknown settings fall back to model defaults
+and are listed as assumptions. Track layouts contribute surface and length from
+the archive plus their ratings. Race conditions (temperature, rain, track
+condition, visibility, wind) are taken from the configuration or the archive's
+documented weather; unknown ones are assumed neutral and listed.
+
+### 13.8 Race engine (`sim-1`)
+
+1. Resolve each car's pace from driver ratings, team and make ratings, weighted
+   by the era's equipment weight and surface experience; reliability from team
+   preparation and reliability, make reliability, track stress and era failure
+   rate.
+2. Set the field by the era's format (time trial uses qualifying ability and
+   pace with noise; draw; entry order; points order in a season). A starting
+   limit produces did-not-qualify entries.
+3. Lap by lap: lap time from pace, tire wear (reduced by conservation), noise
+   (reduced by consistency) and green-flag pit stops; adjacent cars battle,
+   passing decided by pace gap, passing and defense, track passing difficulty
+   and width, aggression and relationships.
+4. Incidents, classified — never labelled intentional: mechanical failure
+   (weighted components, some repairable), driver error (spin or crash, from
+   consistency, composure, risk and conditions), contact in a close battle
+   (from aggression, sportsmanship, relationships) classified as contact or a
+   racing incident. Each event records type, lap, drivers, context, effects and
+   confidence "SIMULATED". Cautions close up the field when the era uses them;
+   heavy rain can stop a race short.
+5. Classification by laps completed, running before retired; lap leaders, lead
+   changes, cautions; validation (finishing positions 1…n without duplicates,
+   laps led adding up to the laps run, no car beyond the race distance, a
+   winner, no event classified as intentional, plus the statistics engine's own
+   issues); points by the statistics engine.
+
+Preliminary calibration on a 30-car, 200-lap field: about 15 ms per race; the
+strongest car wins roughly half the time; around 11% retirements, three
+cautions and five lead changes. These are model outputs, not historical
+targets, and need tuning against documented seasons.
+
+### 13.9 Season simulator
+
+Runs a season's non-cancelled races in sequence (optionally the first N) and
+scores the whole season once with the statistics engine. Between races it
+carries only what is explicitly modeled: confidence (win +3, top five +1,
+self-made crash −1.5, decaying 20% per race, within ±10), title pressure in the
+last third for the top three within 15% of the leader, and the points order for
+fields set by points. The report lists these mechanisms, the points leader by
+round, and observations; it compares the simulated champion with the approved
+plan's, if any.
+
+### 13.10 Background processing
+
+Queuing creates the run (Draft) and its job in one audited transaction. A
+form carries a submission key, so a double submit returns the same run; an
+identical active run (same inputs and seed) is refused. Jobs are claimed with
+`SELECT … FOR UPDATE SKIP LOCKED`, record a heartbeat and progress after each
+race, check a cancellation flag between races, and write all results, events
+and proposals plus the Completed status in **one** transaction, so a failure
+leaves nothing partial. A failed or cancelled run can be retried. A running job
+with no heartbeat for ten minutes is marked failed ("Recover stalled jobs").
+Jobs run on the web server after the response (`after()` from `next/server`) or
+in `npm run sim:worker`.
+
+### 13.11 Consequence review
+
+Each proposal shows: what happened, why it was proposed, the data that
+influenced it, immediate and potential future effects, seasons affected,
+records potentially affected, and editorial content to review. Actions:
+approve, reject, modify (before a decision), defer, request research; every
+one but approve needs a note. Approval requires the proposing simulation to be
+approved, is refused when a season is locked, completed or after the universe
+date (warnings for approved plans and published results), uses a conditional
+update so it cannot happen twice, and is one ChangeSet. What it applies:
+
+- relationship change → a dated relationship event (alternate history);
+- new relationship → an approved, active alternate-history relationship;
+- rating change → a new rating period (the previous one ends);
+- anything archive-level (team change, retirement, title impact…) → a
+  **proposed** decision in Decisions & Divergence. No archive record changes.
+
+`sim-1` proposes only relationship changes, new competitive tension after
+repeated contact, respectful rivalries after repeated close duels, and a
+championship-impact note when the simulated champion differs from the approved
+plan. Administrators can record any kind by hand.
+
+### 13.12 Not built yet (planned)
+
+- World simulation between seasons (driver moves, retirements, team entries and
+  closures, manufacturer changes, sponsors, rule changes) — design only: it must
+  respect the universe date and produce proposals only.
+- Simulator-generated storylines and news (the report lists observations only).
+- Per-track experience, injuries, in-season equipment development, team
+  orders; schedules built outside an existing Season record; batch
+  calibration across many seeds.
+- Owner standings are labelled by car number and team.

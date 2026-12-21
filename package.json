@@ -23,7 +23,8 @@
     "deploy": "node scripts/cloudflare-deploy.mjs",
     "cf:build": "node scripts/cloudflare-deploy.mjs --build-only",
     "cf:preview": "node scripts/cloudflare-deploy.mjs --build-only && wrangler dev",
-    "archive:bootstrap": "tsx --conditions=react-server scripts/archive-bootstrap.ts"
+    "archive:bootstrap": "tsx --conditions=react-server scripts/archive-bootstrap.ts",
+    "sim:worker": "tsx --conditions=react-server scripts/sim-worker.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

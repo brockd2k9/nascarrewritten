@@ -318,6 +318,7 @@ model Season {
   featureSlots     FeatureSlot[]
   divergenceLinks  DivergenceLink[]
   storylineLinks   StorylineLink[]
+  simulationRuns   SimulationRun[]
 
   @@unique([seriesId, year])
   @@index([year])
@@ -418,6 +419,7 @@ model TrackLayout {
   validTo     Int?
   notes       String?
   races       Race[]
+  simRatings  SimRating[]
 
   @@index([trackId])
 }
@@ -515,15 +517,17 @@ model Race {
   leadSegments           LeadSegment[]
   dataStatuses           RaceDataStatus[]
 
-  contentRelations ContentRelation[]
-  mediaLinks       MediaLink[]
-  timelineEvents   TimelineEvent[]     @relation("TimelineRace")
-  featureSlots     FeatureSlot[]
-  planItems        SeasonPlanItem[]
-  divergenceLinks  DivergenceLink[]
-  research         ResearchReference[]
-  storylineLinks   StorylineLink[]
-  storylineBeats   StorylineBeat[]
+  contentRelations   ContentRelation[]
+  mediaLinks         MediaLink[]
+  timelineEvents     TimelineEvent[]           @relation("TimelineRace")
+  featureSlots       FeatureSlot[]
+  planItems          SeasonPlanItem[]
+  divergenceLinks    DivergenceLink[]
+  research           ResearchReference[]
+  storylineLinks     StorylineLink[]
+  storylineBeats     StorylineBeat[]
+  relationshipEvents DriverRelationshipEvent[]
+  simulationRuns     SimulationRun[]
 
   @@unique([seasonId, slug])
   @@unique([seasonId, round])
@@ -738,15 +742,21 @@ model Person {
 
   contentRelations ContentRelation[]
   mediaLinks       MediaLink[]
-  timelineEvents   TimelineEvent[]      @relation("TimelinePerson")
-  timelineEvents2  TimelineEvent[]      @relation("TimelinePerson2")
+  timelineEvents   TimelineEvent[]       @relation("TimelinePerson")
+  timelineEvents2  TimelineEvent[]       @relation("TimelinePerson2")
   planStandings    SeasonPlanStanding[]
-  planItems        SeasonPlanItem[]     @relation("PlanItemPerson")
-  planItems2       SeasonPlanItem[]     @relation("PlanItemPerson2")
+  planItems        SeasonPlanItem[]      @relation("PlanItemPerson")
+  planItems2       SeasonPlanItem[]      @relation("PlanItemPerson2")
   divergenceLinks  DivergenceLink[]
   research         ResearchReference[]
   featureSlots     FeatureSlot[]
   storylineLinks   StorylineLink[]
+  simRatings       SimRating[]
+  relationshipsA   DriverRelationship[]  @relation("RelationshipA")
+  relationshipsB   DriverRelationship[]  @relation("RelationshipB")
+  simResults       SimulationResult[]
+  consequences     ConsequenceProposal[] @relation("ConsequencePerson")
+  consequences2    ConsequenceProposal[] @relation("ConsequencePerson2")
 
   @@index([lastName, firstName])
 }
@@ -804,6 +814,7 @@ model Team {
   divergenceLinks   DivergenceLink[]
   research          ResearchReference[]
   storylineLinks    StorylineLink[]
+  simRatings        SimRating[]
 }
 
 model TeamName {
@@ -857,6 +868,7 @@ model Manufacturer {
   divergenceLinks  DivergenceLink[]
   research         ResearchReference[]
   storylineLinks   StorylineLink[]
+  simRatings       SimRating[]
 }
 
 model CarModel {
@@ -1044,30 +1056,30 @@ model DivergenceNote {
 
 /// Per-entry derived flags and points.
 model EntryStat {
-  entryId        String   @id
-  raceId         String
-  seasonId       String
-  driverId       String?
-  teamId         String?
-  carNumber      String?
-  manufacturerId String?
-  trackId        String
-  layoutId       String?
-  isStart        Boolean
-  isWin          Boolean
-  isPole         Boolean
-  isTop5         Boolean
-  isTop10        Boolean
-  isDnf          Boolean
-  isDq           Boolean
-  countsForStats Boolean
-  driverPoints   Decimal? @db.Decimal(9, 2)
-  ownerPoints    Decimal? @db.Decimal(9, 2)
+  entryId         String   @id
+  raceId          String
+  seasonId        String
+  driverId        String?
+  teamId          String?
+  carNumber       String?
+  manufacturerId  String?
+  trackId         String
+  layoutId        String?
+  isStart         Boolean
+  isWin           Boolean
+  isPole          Boolean
+  isTop5          Boolean
+  isTop10         Boolean
+  isDnf           Boolean
+  isDq            Boolean
+  countsForStats  Boolean
+  driverPoints    Decimal? @db.Decimal(9, 2)
+  ownerPoints     Decimal? @db.Decimal(9, 2)
   /// Confirmed points plus bonuses that are possible but not documented (S10).
   driverMaxPoints Decimal? @db.Decimal(9, 2)
   ownerMaxPoints  Decimal? @db.Decimal(9, 2)
   /// Itemised points: [{ rule, label, points }].
-  pointsDetail   Json?
+  pointsDetail    Json?
 
   @@index([raceId])
   @@index([driverId])
@@ -1287,6 +1299,10 @@ model AdminUser {
   continuityRuns       ContinuityRun[]
   researchReferences   ResearchReference[]
   storylinesDecided    Storyline[]           @relation("StorylineDecidedBy")
+  relationshipsDecided DriverRelationship[]  @relation("RelationshipDecidedBy")
+  simRunsCreated       SimulationRun[]       @relation("SimRunCreator")
+  simRunsReviewed      SimulationRun[]       @relation("SimRunReviewer")
+  consequencesDecided  ConsequenceProposal[] @relation("ConsequenceDecidedBy")
 }
 
 model AdminSession {
@@ -1791,34 +1807,37 @@ model ContinuityRun {
 
 /// A research source or administrative note. Never shown publicly and never canon by itself.
 model ResearchReference {
-  id                 String             @id @default(cuid())
-  kind               ResearchKind       @default(SOURCE)
-  title              String
-  publisher          String?
-  author             String?
-  publishedDate      DateTime?          @db.Date
-  publishedPrecision DatePrecision      @default(UNKNOWN)
-  url                String?
+  id                   String              @id @default(cuid())
+  kind                 ResearchKind        @default(SOURCE)
+  title                String
+  publisher            String?
+  author               String?
+  publishedDate        DateTime?           @db.Date
+  publishedPrecision   DatePrecision       @default(UNKNOWN)
+  url                  String?
   /// What the source supports (or the note itself).
-  supports           String?
-  confidence         ResearchConfidence @default(UNVERIFIED)
-  seasonYear         Int?
-  raceId             String?
-  race               Race?              @relation(fields: [raceId], references: [id], onDelete: SetNull)
-  personId           String?
-  person             Person?            @relation(fields: [personId], references: [id], onDelete: SetNull)
-  teamId             String?
-  team               Team?              @relation(fields: [teamId], references: [id], onDelete: SetNull)
-  manufacturerId     String?
-  manufacturer       Manufacturer?      @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
-  trackId            String?
-  track              Track?             @relation(fields: [trackId], references: [id], onDelete: SetNull)
-  divergenceNoteId   String?
-  divergenceNote     DivergenceNote?    @relation(fields: [divergenceNoteId], references: [id], onDelete: SetNull)
-  createdById        String?
-  createdBy          AdminUser?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
+  supports             String?
+  confidence           ResearchConfidence  @default(UNVERIFIED)
+  seasonYear           Int?
+  raceId               String?
+  race                 Race?               @relation(fields: [raceId], references: [id], onDelete: SetNull)
+  personId             String?
+  person               Person?             @relation(fields: [personId], references: [id], onDelete: SetNull)
+  teamId               String?
+  team                 Team?               @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  manufacturerId       String?
+  manufacturer         Manufacturer?       @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
+  trackId              String?
+  track                Track?              @relation(fields: [trackId], references: [id], onDelete: SetNull)
+  divergenceNoteId     String?
+  divergenceNote       DivergenceNote?     @relation(fields: [divergenceNoteId], references: [id], onDelete: SetNull)
+  createdById          String?
+  createdBy            AdminUser?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  driverRelationshipId String?
+  driverRelationship   DriverRelationship? @relation(fields: [driverRelationshipId], references: [id], onDelete: SetNull)
+  simRatings           SimRating[]
 
   @@index([seasonYear])
   @@index([personId])
@@ -1838,25 +1857,26 @@ enum StorylineKind {
 /// beat is entered by an administrator, and the continuity checker only
 /// points out seasons that do not yet address an open thread.
 model Storyline {
-  id           String              @id @default(cuid())
-  kind         StorylineKind
-  title        String
-  summary      String?
+  id            String               @id @default(cuid())
+  kind          StorylineKind
+  title         String
+  summary       String?
   /// Why it exists and where it leads. Admin-only.
-  notes        String?
-  startYear    Int
+  notes         String?
+  startYear     Int
   /// Null while the thread is still open.
-  endYear      Int?
-  decision     CanonDecisionStatus @default(PROPOSED)
-  decisionNote String?
-  decidedAt    DateTime?
-  decidedById  String?
-  decidedBy    AdminUser?          @relation("StorylineDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
-  links        StorylineLink[]
-  beats        StorylineBeat[]
-  planItems    SeasonPlanItem[]
+  endYear       Int?
+  decision      CanonDecisionStatus  @default(PROPOSED)
+  decisionNote  String?
+  decidedAt     DateTime?
+  decidedById   String?
+  decidedBy     AdminUser?           @relation("StorylineDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  links         StorylineLink[]
+  beats         StorylineBeat[]
+  planItems     SeasonPlanItem[]
+  relationships DriverRelationship[]
 
   @@index([startYear])
 }
@@ -1910,4 +1930,376 @@ model StorylineBeat {
   createdAt        DateTime         @default(now())
 
   @@index([storylineId, year])
+}
+
+// ───────────────────────────── Simulation Center (Phase 6S) ─────────────────────────────
+// Admin-only research and production tool. Nothing here is archive data:
+// simulated results live in their own tables, are never read by the
+// statistics engine or the public site, and never become canon by themselves.
+// See docs/ARCHITECTURE.md §13.
+
+/// Who or what a simulation rating describes.
+enum SimSubject {
+  DRIVER
+  TEAM
+  MANUFACTURER
+  TRACK_LAYOUT
+}
+
+/// How a simulation value is known.
+enum SimBasis {
+  /// Taken from documented history (cite a research reference).
+  DOCUMENTED
+  /// An administrator's estimate for simulation purposes (explanation required).
+  ESTIMATED
+  /// A deliberate alternate-history value, or one set by an approved consequence.
+  ALTERNATE_HISTORY
+}
+
+enum SimulationType {
+  RACE
+  SEASON
+}
+
+enum SimulationStatus {
+  DRAFT
+  RUNNING
+  COMPLETED
+  FAILED
+  AWAITING_REVIEW
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+enum SimJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum RelationshipType {
+  RIVALRY
+  RESPECTFUL_RIVALRY
+  PERSONAL_FEUD
+  TEAMMATES
+  FORMER_TEAMMATES
+  FRIENDS
+  MENTORSHIP
+  PROFESSIONAL_RESPECT
+  COMPETITIVE_TENSION
+  OTHER
+}
+
+enum RelationshipStatus {
+  PROPOSED
+  ACTIVE
+  DORMANT
+  RESOLVED
+  REJECTED
+}
+
+/// Where a relationship comes from: documented history, or an approved alternate-history development.
+enum RelationshipBasis {
+  RESEARCHED
+  ALTERNATE_HISTORY
+}
+
+enum ConsequenceKind {
+  RELATIONSHIP_CHANGE
+  NEW_RELATIONSHIP
+  RATING_CHANGE
+  DRIVER_TEAM_CHANGE
+  DRIVER_RETIREMENT
+  TEAM_ENTRY
+  TEAM_CLOSURE
+  MANUFACTURER_CHANGE
+  CHAMPIONSHIP_IMPACT
+  DISCIPLINARY
+  OTHER
+}
+
+enum ConsequenceStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+  DEFERRED
+  RESEARCH_REQUESTED
+}
+
+/// A season-specific simulation attribute (1–100) for a driver, team,
+/// manufacturer or track layout. A missing row means "unknown", never zero.
+/// Valid from `seasonFrom` through `seasonTo` (blank = until replaced).
+model SimRating {
+  id             String             @id @default(cuid())
+  subjectType    SimSubject
+  /// The subject's id, whatever its type (also held in the typed column below).
+  subjectId      String
+  personId       String?
+  person         Person?            @relation(fields: [personId], references: [id], onDelete: Cascade)
+  teamId         String?
+  team           Team?              @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  manufacturerId String?
+  manufacturer   Manufacturer?      @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  layoutId       String?
+  layout         TrackLayout?       @relation(fields: [layoutId], references: [id], onDelete: Cascade)
+  /// Attribute key from the catalog in src/simulation/attributes.ts.
+  attribute      String
+  value          Int
+  seasonFrom     Int
+  seasonTo       Int?
+  basis          SimBasis           @default(ESTIMATED)
+  /// Why this value (required for estimates and alternate-history values).
+  explanation    String?
+  researchId     String?
+  research       ResearchReference? @relation(fields: [researchId], references: [id], onDelete: SetNull)
+  consequenceId  String?
+  createdById    String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@unique([subjectType, subjectId, attribute, seasonFrom])
+  @@index([subjectType, subjectId])
+  @@index([personId])
+}
+
+/// A configurable historical era: how racing worked over a span of seasons.
+/// Each setting is unknown until documented or approved (see src/simulation/era.ts).
+model SimEra {
+  id        String   @id @default(cuid())
+  name      String
+  startYear Int
+  endYear   Int
+  /// Validated by eraSettingsSchema: { key: { value, basis, note } }.
+  settings  Json
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([startYear])
+}
+
+/// A structured relationship between two drivers. Direction matters for
+/// one-sided relationships (A's view of B). Influences the simulator only
+/// once approved and ACTIVE for the season simulated.
+model DriverRelationship {
+  id           String                    @id @default(cuid())
+  driverAId    String
+  driverA      Person                    @relation("RelationshipA", fields: [driverAId], references: [id], onDelete: Restrict)
+  driverBId    String
+  driverB      Person                    @relation("RelationshipB", fields: [driverBId], references: [id], onDelete: Restrict)
+  type         RelationshipType
+  /// Free label for OTHER (administrator-defined).
+  customType   String?
+  mutual       Boolean                   @default(true)
+  /// 1–100; blank = unknown.
+  intensity    Int?
+  respect      Int?
+  tension      Int?
+  startYear    Int
+  endYear      Int?
+  status       RelationshipStatus        @default(PROPOSED)
+  basis        RelationshipBasis         @default(RESEARCHED)
+  notes        String?
+  storylineId  String?
+  storyline    Storyline?                @relation(fields: [storylineId], references: [id], onDelete: SetNull)
+  decision     CanonDecisionStatus       @default(PROPOSED)
+  decisionNote String?
+  decidedAt    DateTime?
+  decidedById  String?
+  decidedBy    AdminUser?                @relation("RelationshipDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  events       DriverRelationshipEvent[]
+  research     ResearchReference[]
+
+  @@index([driverAId])
+  @@index([driverBId])
+}
+
+/// A documented or approved development in a relationship. Tension and
+/// respect deltas apply from its year on.
+model DriverRelationshipEvent {
+  id             String             @id @default(cuid())
+  relationshipId String
+  relationship   DriverRelationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
+  year           Int
+  title          String
+  description    String?
+  tensionDelta   Int                @default(0)
+  respectDelta   Int                @default(0)
+  basis          RelationshipBasis  @default(RESEARCHED)
+  raceId         String?
+  race           Race?              @relation(fields: [raceId], references: [id], onDelete: SetNull)
+  consequenceId  String?
+  createdAt      DateTime           @default(now())
+
+  @@index([relationshipId, year])
+}
+
+/// One simulation (a race or a season). Inputs are snapshotted so the run can
+/// be reproduced from its seed and model version. Never archive data.
+model SimulationRun {
+  id               String                @id @default(cuid())
+  type             SimulationType
+  status           SimulationStatus      @default(DRAFT)
+  title            String
+  seasonYear       Int
+  /// Archive references the configuration was taken from (read only).
+  raceId           String?
+  race             Race?                 @relation(fields: [raceId], references: [id], onDelete: SetNull)
+  seasonId         String?
+  season           Season?               @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  seed             String
+  modelVersion     String
+  /// The administrator's configuration (validated by simulationConfigSchema).
+  config           Json
+  /// Every input the engine used: ratings, era, track, conditions, field.
+  inputSnapshot    Json
+  inputChecksum    String
+  /// The engine's full report (results, laps led, events, standings, assumptions).
+  report           Json?
+  resultChecksum   String?
+  validation       Json?
+  errorMessage     String?
+  /// A double-submitted form carries the same key: one run, not two.
+  submissionKey    String?               @unique
+  reproducedFromId String?
+  reproducedFrom   SimulationRun?        @relation("SimReproduction", fields: [reproducedFromId], references: [id], onDelete: SetNull)
+  reproductions    SimulationRun[]       @relation("SimReproduction")
+  createdById      String?
+  createdBy        AdminUser?            @relation("SimRunCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  reviewedById     String?
+  reviewedBy       AdminUser?            @relation("SimRunReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt       DateTime?
+  reviewNote       String?
+  archivedAt       DateTime?
+  createdAt        DateTime              @default(now())
+  startedAt        DateTime?
+  completedAt      DateTime?
+  updatedAt        DateTime              @updatedAt
+  job              SimulationJob?
+  results          SimulationResult[]
+  events           SimulationEvent[]
+  consequences     ConsequenceProposal[]
+
+  @@index([status, createdAt])
+  @@index([seasonYear])
+}
+
+/// The background job that executes a run.
+model SimulationJob {
+  id              String        @id @default(cuid())
+  runId           String        @unique
+  run             SimulationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  status          SimJobStatus  @default(QUEUED)
+  attempt         Int           @default(0)
+  progress        Int           @default(0)
+  total           Int           @default(1)
+  message         String?
+  cancelRequested Boolean       @default(false)
+  workerId        String?
+  heartbeatAt     DateTime?
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  error           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// One simulated finishing line. Kept apart from RaceEntry: never a statistic.
+model SimulationResult {
+  id                 String        @id @default(cuid())
+  runId              String
+  run                SimulationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  /// Race key within the run ("R1", "R2"… for seasons).
+  raceKey            String
+  raceIndex          Int
+  personId           String?
+  person             Person?       @relation(fields: [personId], references: [id], onDelete: SetNull)
+  teamId             String?
+  carNumber          String?
+  manufacturerId     String?
+  qualifyingPosition Int?
+  startPosition      Int?
+  finishPosition     Int?
+  lapsCompleted      Int?
+  lapsLed            Int           @default(0)
+  outcome            String
+  status             String
+  driverPoints       Float?
+  ownerPoints        Float?
+
+  @@index([runId, raceIndex])
+  @@index([personId])
+}
+
+/// A generated race event (incident, failure, caution…). Simulated, never historical.
+model SimulationEvent {
+  id             String        @id @default(cuid())
+  runId          String
+  run            SimulationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  raceKey        String
+  raceIndex      Int
+  seq            Int
+  lap            Int
+  type           String
+  /// MECHANICAL_FAILURE, DRIVER_ERROR, RACING_INCIDENT, CONTACT, CAUTION, RESTART, WEATHER…
+  classification String
+  personIds      String[]
+  description    String
+  context        Json?
+  effects        Json?
+
+  @@index([runId, raceIndex, seq])
+}
+
+/// A development the simulator (or an administrator) proposes for canon.
+/// Nothing changes until it is approved, and approval is audited.
+model ConsequenceProposal {
+  id                 String            @id @default(cuid())
+  runId              String?
+  run                SimulationRun?    @relation(fields: [runId], references: [id], onDelete: SetNull)
+  kind               ConsequenceKind
+  status             ConsequenceStatus @default(PROPOSED)
+  title              String
+  /// 1. What happened.
+  whatHappened       String
+  /// 2. Why the simulator generated it.
+  rationale          String
+  /// 3. Data that influenced it.
+  influences         Json?
+  /// 4–5. Immediate and potential future effects.
+  immediateEffects   String?
+  futureEffects      String?
+  /// 6. Seasons affected.
+  affectedYears      Int[]             @default([])
+  /// 7. Records potentially affected (refs such as driver:slug).
+  affectedRecords    Json?
+  /// 8. Editorial content to review.
+  editorialNotes     String?
+  /// Machine-applicable change for kinds the simulation layer can apply.
+  payload            Json?
+  seasonYear         Int
+  personId           String?
+  person             Person?           @relation("ConsequencePerson", fields: [personId], references: [id], onDelete: SetNull)
+  person2Id          String?
+  person2            Person?           @relation("ConsequencePerson2", fields: [person2Id], references: [id], onDelete: SetNull)
+  teamId             String?
+  sourceEventId      String?
+  decisionNote       String?
+  decidedById        String?
+  decidedBy          AdminUser?        @relation("ConsequenceDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt          DateTime?
+  appliedChangeSetId String?
+  divergenceNoteId   String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@index([runId])
 }

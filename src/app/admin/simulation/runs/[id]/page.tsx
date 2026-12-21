@@ -1,0 +1,345 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ActionButton } from "@/components/admin/ActionButton";
+import { AdminForm } from "@/components/admin/AdminForm";
+import { Select, TextArea } from "@/components/admin/fields";
+import { ProgressBar, SimulatedBanner, StatusPill, label } from "@/components/admin/simulation";
+import { Card, Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
+import { db } from "@/lib/db";
+import type { SimulationReport, SimulationSnapshot } from "@/simulation/run";
+import type { RaceSimResult } from "@/simulation/types";
+import { MODEL_VERSION } from "@/simulation/types";
+import {
+  archiveRunAction,
+  cancelRunAction,
+  decideRunAction,
+  reproduceRunAction,
+  rerunAction,
+  retryRunAction,
+  submitRunAction,
+} from "../../actions";
+import { AutoRefresh } from "../../AutoRefresh";
+
+export const metadata = { title: "Simulation" };
+
+const CLASS_TONE: Record<string, "ok" | "warn" | "bad" | "muted" | "ink"> = {
+  MECHANICAL_FAILURE: "muted",
+  DRIVER_ERROR: "warn",
+  RACING_INCIDENT: "warn",
+  CONTACT: "bad",
+  CAUTION: "ink",
+  RESTART: "muted",
+  WEATHER: "muted",
+  PIT: "muted",
+};
+
+function RaceSection({ race, people, showEvents }: { race: RaceSimResult; people: Record<string, { name: string; slug: string }>; showEvents: boolean }) {
+  const byKey = new Map(race.results.map((r) => [r.key, r]));
+  const name = (key: string | null) => (key ? (byKey.get(key)?.driverName ?? key) : "—");
+  const factors = new Map(race.factors.map((f) => [f.key, f]));
+  const grid = [...race.results].filter((r) => r.startPosition != null).sort((a, b) => a.startPosition! - b.startPosition!);
+  return (
+    <section id={race.key} className="scroll-mt-4 space-y-3">
+      <h2 className="display text-xl font-bold border-b-2 border-ink">
+        {race.key} · {race.name}
+      </h2>
+      <p className="text-sm">
+        Winner <strong>{name(race.winnerKey)}</strong> · pole {name(race.poleKey)} ({race.poleMethod.toLowerCase()}) · {race.actualLaps}/{race.scheduledLaps} laps
+        {race.shortened && <> · <Pill tone="warn">shortened</Pill> {race.shortenedReason}</>} · {race.cautions} cautions for {race.cautionLaps} laps · {race.leadChanges} lead changes among {race.leaders} leaders
+      </p>
+      {race.assumptions.length > 0 && (
+        <details>
+          <summary className="text-sm link cursor-pointer">Simulation assumptions ({race.assumptions.length})</summary>
+          <ul className="text-xs list-disc pl-5 mt-1 space-y-0.5">{race.assumptions.map((a, i) => <li key={i}>{a}</li>)}</ul>
+        </details>
+      )}
+      <table className="agate" aria-label={`${race.name} results`}>
+        <thead><tr><th>Fin</th><th>St</th><th>Q</th><th>Car</th><th>Driver</th><th>Team</th><th>Make</th><th>Laps</th><th>Led</th><th>Status</th><th>Pts</th><th>Owner pts</th><th title="Pace index derived from ratings">Pace</th></tr></thead>
+        <tbody>
+          {race.results.map((r) => {
+            const f = factors.get(r.key);
+            return (
+              <tr key={r.key}>
+                <td className="num">{r.finishPosition ?? "—"}</td>
+                <td className="num">{r.startPosition ?? "—"}</td>
+                <td className="num">{r.qualifyingPosition ?? "—"}</td>
+                <td className="num">{r.carNumber ?? "—"}</td>
+                <td>{r.personId && people[r.personId] ? <Link className="link" href={`/admin/simulation/ratings/driver/${r.personId}`}>{r.driverName}</Link> : r.driverName}</td>
+                <td className="text-xs">{r.teamName ?? "—"}</td>
+                <td className="text-xs">{r.manufacturerName ?? "—"}</td>
+                <td className="num">{r.lapsCompleted ?? "—"}</td>
+                <td className="num">{r.lapsLed || ""}</td>
+                <td className="text-xs">{r.outcome === "DID_NOT_QUALIFY" ? "DNQ" : r.status}</td>
+                <td className="num">{r.driverPoints ?? "—"}</td>
+                <td className="num">{r.ownerPoints ?? "—"}</td>
+                <td className="num text-xs" title={f?.unknownRatings.length ? `Unknown (neutral used): ${f.unknownRatings.join(", ")}` : undefined}>
+                  {f ? f.pace.toFixed(3) : "—"}{f?.unknownRatings.length ? "*" : ""}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="text-xs text-ink-3">* some ratings unknown; the neutral value was used (hover for the list).</p>
+      <details>
+        <summary className="text-sm link cursor-pointer">Starting grid and lap leaders</summary>
+        <div className="grid gap-4 md:grid-cols-2 mt-2">
+          <table className="agate"><thead><tr><th>Pos</th><th>Driver</th></tr></thead><tbody>{grid.map((r) => <tr key={r.key}><td className="num">{r.startPosition}</td><td>{r.driverName}</td></tr>)}</tbody></table>
+          <table className="agate"><thead><tr><th>Laps</th><th>Leader</th></tr></thead><tbody>{race.lapLeaders.map((l, i) => <tr key={i}><td className="num">{l.fromLap}–{l.toLap}</td><td>{name(l.key)}</td></tr>)}</tbody></table>
+        </div>
+      </details>
+      {showEvents && (
+        <details>
+          <summary className="text-sm link cursor-pointer">Events ({race.events.length})</summary>
+          <p className="text-xs text-ink-3 mt-1">Every event is simulated. Contact is classified as contact or a racing incident; the simulator never labels a collision intentional.</p>
+          <table className="agate mt-1" aria-label={`${race.name} events`}>
+            <thead><tr><th>Lap</th><th>Class</th><th>Event</th><th>What happened</th></tr></thead>
+            <tbody>
+              {race.events.map((e) => (
+                <tr key={e.seq}>
+                  <td className="num">{e.lap}</td>
+                  <td><Pill tone={CLASS_TONE[e.classification] ?? "muted"}>{label(e.classification)}</Pill></td>
+                  <td className="text-xs">{label(e.type)}</td>
+                  <td className="text-xs">
+                    {e.description}
+                    {Object.keys(e.context).length > 0 && (
+                      <details><summary className="cursor-pointer text-ink-3">context and effects</summary><pre className="text-[0.7rem] whitespace-pre-wrap">{JSON.stringify({ context: e.context, effects: e.effects }, null, 1)}</pre></details>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+    </section>
+  );
+}
+
+export default async function RunPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; race?: string }> }) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const run = await db.simulationRun.findUnique({
+    where: { id },
+    include: {
+      job: true,
+      createdBy: { select: { name: true } },
+      reviewedBy: { select: { name: true } },
+      race: { select: { id: true, name: true } },
+      season: { select: { year: true } },
+      reproducedFrom: { select: { id: true, title: true } },
+      reproductions: { select: { id: true, title: true, status: true, validation: true }, orderBy: { createdAt: "desc" } },
+      consequences: { orderBy: { createdAt: "asc" }, select: { id: true, kind: true, title: true, status: true } },
+    },
+  });
+  if (!run) notFound();
+  const snap = run.inputSnapshot as unknown as SimulationSnapshot;
+  const report = run.report as unknown as SimulationReport | null;
+  const validation = run.validation as unknown as (SimulationReport["validation"] & { reproduction: { originalRunId: string; matches: boolean } | null }) | null;
+  const active = run.job && (run.job.status === "QUEUED" || run.job.status === "RUNNING");
+  const races = report?.races ?? [];
+  const oneRace = sp.race ? races.filter((r) => r.key === sp.race) : races;
+  const many = races.length > 1;
+
+  return (
+    <>
+      <PageHeader
+        title={run.title}
+        kicker={`${run.type.toLowerCase()} simulation · ${run.seasonYear} · seed ${run.seed} · model ${run.modelVersion}`}
+        back={{ href: "/admin/simulation/runs", label: "Simulation History" }}
+        actions={
+          report ? (
+            <>
+              <a className="btn btn-secondary" href={`/admin/simulation/runs/${id}/export?format=json`}>Export JSON</a>
+              <a className="btn btn-secondary" href={`/admin/simulation/runs/${id}/export?format=csv`}>Export CSV</a>
+            </>
+          ) : undefined
+        }
+      />
+      <SavedNotice saved={sp.saved} />
+      <SimulatedBanner>
+        {run.status === "APPROVED"
+          ? "Approved as a candidate result. It is still stored apart from the archive: approval does not enter results, change standings or publish anything. Entering a season's results remains a separate, explicitly authorized step."
+          : undefined}
+      </SimulatedBanner>
+
+      <div className="grid gap-6 xl:grid-cols-[3fr_1fr]">
+        <div className="space-y-6 min-w-0">
+          {run.status === "FAILED" && <Notice tone="warn">{run.errorMessage ?? run.job?.error ?? "The simulation failed."} Nothing was stored for it except this record.</Notice>}
+          {!report && !active && run.status !== "FAILED" && <Notice>No results yet.</Notice>}
+          {active && (
+            <Card title="Progress">
+              <p className="text-sm mb-2"><StatusPill status={run.job!.status} /> {run.job!.message}</p>
+              <ProgressBar value={run.job!.progress} total={run.job!.total} />
+              <div className="mt-2"><AutoRefresh /></div>
+            </Card>
+          )}
+
+          {report && (
+            <>
+              {validation && (
+                <Notice tone={validation.ok ? "ok" : "warn"}>
+                  {validation.ok ? "Validation passed: every race has a complete, consistent classification and was scored by the archive's points engine." : "Validation found problems; this run cannot be submitted for review."}
+                  {validation.reproduction && (
+                    <div className="mt-1">
+                      Reproduction of <Link className="link" href={`/admin/simulation/runs/${validation.reproduction.originalRunId}`}>the original run</Link>:{" "}
+                      {validation.reproduction.matches ? <strong>identical results.</strong> : <strong className="text-red">results differ.</strong>}
+                    </div>
+                  )}
+                  {[...validation.errors, ...validation.warnings].length > 0 && (
+                    <ul className="list-disc pl-5 text-xs mt-1">{[...validation.errors.map((e) => `Error: ${e}`), ...validation.warnings.map((w) => `Warning: ${w}`)].map((m, i) => <li key={i}>{m}</li>)}</ul>
+                  )}
+                </Notice>
+              )}
+
+              {many && (
+                <section>
+                  <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Simulated championship</h2>
+                  <p className="text-sm text-ink-2 mb-2">Scored with {report.pointsSystem ?? "the season's points system"} by the archive&apos;s points engine. Not the archive&apos;s standings.</p>
+                  <table className="agate" aria-label="Simulated driver standings">
+                    <thead><tr><th>Pos</th><th>Driver</th><th>Pts</th><th>Behind</th><th>Starts</th><th>Wins</th><th>Top 5</th><th>Led</th></tr></thead>
+                    <tbody>
+                      {report.driverStandings.map((s) => (
+                        <tr key={`${s.driverId}-${s.name}`}>
+                          <td className="num">{s.position}{s.tied ? "T" : ""}</td>
+                          <td>{s.name}</td>
+                          <td className="num font-semibold">{s.points}</td>
+                          <td className="num">{s.behind ? `−${s.behind}` : "—"}</td>
+                          <td className="num">{s.starts}</td>
+                          <td className="num">{s.wins || ""}</td>
+                          <td className="num">{s.top5 || ""}</td>
+                          <td className="num">{s.lapsLed || ""}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <details className="mt-2">
+                    <summary className="text-sm link cursor-pointer">Owner standings and points leader by round</summary>
+                    <div className="grid gap-4 md:grid-cols-2 mt-2">
+                      <table className="agate"><thead><tr><th>Pos</th><th>Entry</th><th>Pts</th></tr></thead><tbody>{report.ownerStandings.map((s, i) => <tr key={i}><td className="num">{s.position}</td><td>{s.name}</td><td className="num">{s.points}</td></tr>)}</tbody></table>
+                      <table className="agate"><thead><tr><th>Round</th><th>Leader</th><th>Pts</th></tr></thead><tbody>{report.leaderByRound.map((l) => <tr key={l.raceKey}><td className="num">{l.round}</td><td>{l.name}</td><td className="num">{l.points}</td></tr>)}</tbody></table>
+                    </div>
+                  </details>
+                  <form method="get" className="flex items-end gap-2 mt-4 text-sm">
+                    <label>
+                      <span className="display text-xs font-semibold tracking-wider text-ink-2 block">Show race</span>
+                      <select name="race" defaultValue={sp.race ?? ""} className="field-input">
+                        <option value="">All races</option>
+                        {races.map((r) => <option key={r.key} value={r.key}>{r.key} · {r.name}</option>)}
+                      </select>
+                    </label>
+                    <button className="btn btn-sm" type="submit">Show</button>
+                  </form>
+                </section>
+              )}
+
+              {(report.storylines.length > 0 || report.mechanisms.length > 0) && (
+                <section>
+                  <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Observations</h2>
+                  {report.storylines.length > 0 && <ul className="list-disc pl-5 text-sm space-y-0.5">{report.storylines.map((s, i) => <li key={i}>{s}</li>)}</ul>}
+                  <p className="text-xs text-ink-3 mt-2">Observations describe simulated results only. They are not news, not canon and not anyone&apos;s motives.</p>
+                  {report.mechanisms.length > 0 && (
+                    <details className="mt-2">
+                      <summary className="text-sm link cursor-pointer">Mechanisms carried between races</summary>
+                      <ul className="list-disc pl-5 text-xs mt-1">{report.mechanisms.map((m, i) => <li key={i}>{m}</li>)}</ul>
+                    </details>
+                  )}
+                </section>
+              )}
+
+              {oneRace.map((r) => <RaceSection key={r.key} race={r} people={snap.people} showEvents={!many || !!sp.race || races.length <= 4} />)}
+            </>
+          )}
+        </div>
+
+        <div className="space-y-6">
+          <Card title="Status">
+            <p className="text-sm"><StatusPill status={run.status} /></p>
+            <ul className="text-xs text-ink-2 mt-2 space-y-0.5">
+              <li>Created {run.createdAt.toISOString().slice(0, 16).replace("T", " ")}{run.createdBy ? ` by ${run.createdBy.name}` : ""}</li>
+              {run.startedAt && <li>Started {run.startedAt.toISOString().slice(0, 16).replace("T", " ")}</li>}
+              {run.completedAt && <li>Completed {run.completedAt.toISOString().slice(0, 16).replace("T", " ")}</li>}
+              {run.job && <li>Job attempt {run.job.attempt} · {run.job.status.toLowerCase()}</li>}
+              {run.reviewedAt && <li>Reviewed {run.reviewedAt.toISOString().slice(0, 10)}{run.reviewedBy ? ` by ${run.reviewedBy.name}` : ""}</li>}
+              {run.archivedAt && <li>Archived {run.archivedAt.toISOString().slice(0, 10)}</li>}
+            </ul>
+            {run.reviewNote && <p className="text-sm mt-2 whitespace-pre-line">{run.reviewNote}</p>}
+            <div className="mt-3 flex flex-col gap-2">
+              {active && <ActionButton action={cancelRunAction.bind(null, id)} label="Cancel" confirm="Cancel this simulation?" />}
+              {run.status === "FAILED" && run.job && <ActionButton action={retryRunAction.bind(null, id)} label="Retry" variant="primary" />}
+              {run.status === "COMPLETED" && validation?.ok && <ActionButton action={submitRunAction.bind(null, id)} label="Submit for review" variant="primary" />}
+            </div>
+            {run.status === "AWAITING_REVIEW" && (
+              <div className="mt-3">
+                <AdminForm action={decideRunAction.bind(null, id)} submitLabel="Record review" compact>
+                  <Select name="decision" label="Decision" options={[{ value: "APPROVED", label: "Approve as a candidate" }, { value: "REJECTED", label: "Reject" }]} />
+                  <TextArea name="note" label="Note (required to reject)" rows={2} />
+                </AdminForm>
+                <p className="text-xs text-ink-3 mt-1">Approval marks the run as an acceptable candidate and lets its consequence proposals be approved. It never enters results in the archive.</p>
+              </div>
+            )}
+            {["COMPLETED", "FAILED", "AWAITING_REVIEW", "APPROVED", "REJECTED"].includes(run.status) && (
+              <details className="mt-3">
+                <summary className="text-sm link cursor-pointer">Archive…</summary>
+                <div className="mt-2">
+                  <AdminForm action={archiveRunAction.bind(null, id)} submitLabel="Archive" compact>
+                    <TextArea name="note" label="Why (optional)" rows={2} />
+                  </AdminForm>
+                </div>
+              </details>
+            )}
+          </Card>
+
+          <Card title="Reproduce">
+            <p className="text-xs text-ink-2 mb-2">
+              Inputs checksum <span className="num">{run.inputChecksum}</span>
+              {run.resultChecksum && <><br />Results checksum <span className="num">{run.resultChecksum}</span></>}
+            </p>
+            <div className="flex flex-col gap-2">
+              {run.resultChecksum && run.modelVersion === MODEL_VERSION && <ActionButton action={reproduceRunAction.bind(null, id)} label="Reproduce exactly" variant="secondary" />}
+              <ActionButton action={rerunAction.bind(null, id)} label="Re-run with current data" variant="secondary" />
+            </div>
+            <p className="text-xs text-ink-3 mt-2">Reproduce uses the stored inputs, seed and model version, and checks the results are identical. Re-run uses the same configuration and seed with today&apos;s ratings, eras and relationships.</p>
+            {run.reproducedFrom && <p className="text-xs mt-2">Reproduction of <Link className="link" href={`/admin/simulation/runs/${run.reproducedFrom.id}`}>{run.reproducedFrom.title}</Link></p>}
+            {run.reproductions.length > 0 && (
+              <ul className="text-xs mt-2 space-y-0.5">
+                {run.reproductions.map((r) => {
+                  const v = r.validation as { reproduction?: { matches: boolean } } | null;
+                  return <li key={r.id}><Link className="link" href={`/admin/simulation/runs/${r.id}`}>Reproduction</Link> <StatusPill status={r.status} /> {v?.reproduction ? (v.reproduction.matches ? "identical" : "differs") : ""}</li>;
+                })}
+              </ul>
+            )}
+          </Card>
+
+          <Card title="Consequence proposals">
+            {run.consequences.length === 0 ? (
+              <p className="text-sm text-ink-3">None.</p>
+            ) : (
+              <ul className="text-sm space-y-1">
+                {run.consequences.map((c) => <li key={c.id}><StatusPill status={c.status} /> <Link className="link" href={`/admin/simulation/consequences/${c.id}`}>{c.title}</Link></li>)}
+              </ul>
+            )}
+            <p className="text-xs text-ink-3 mt-2">A proposal can be approved only after this run is approved. Approval goes through the change history; nothing is applied automatically.</p>
+          </Card>
+
+          <Card title="Inputs">
+            <ul className="text-xs space-y-0.5">
+              <li>Archive source: {run.race ? <Link className="link" href={`/admin/races/${run.race.id}`}>{run.race.name}</Link> : run.season ? `${run.season.year} season` : "custom"}</li>
+              <li>Era: {snap.era.eraName ?? "none on file (model defaults)"}</li>
+              <li>Points: {snap.points.systemName ?? "none (unscored)"}</li>
+              <li>Relationships in force: {snap.relationships.length}</li>
+              <li>Universe date: {snap.universeDate.slice(0, 10)}</li>
+              <li>Races: {snap.races.length} · cars in first race: {snap.races[0]?.cars.length ?? 0}</li>
+            </ul>
+            {report && report.assumptions.length > 0 && (
+              <details className="mt-2">
+                <summary className="text-xs link cursor-pointer">Run-level assumptions ({report.assumptions.length})</summary>
+                <ul className="list-disc pl-4 text-xs mt-1">{report.assumptions.map((a, i) => <li key={i}>{a}</li>)}</ul>
+              </details>
+            )}
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}

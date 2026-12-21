@@ -56,7 +56,14 @@ export type EntityType =
   | "ResearchReference"
   | "Storyline"
   | "StorylineLink"
-  | "StorylineBeat";
+  | "StorylineBeat"
+  | "SimRating"
+  | "SimEra"
+  | "DriverRelationship"
+  | "DriverRelationshipEvent"
+  | "SimulationRun"
+  | "SimulationJob"
+  | "ConsequenceProposal";
 
 export interface Actor {
   id: string;

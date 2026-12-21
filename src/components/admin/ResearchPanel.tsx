@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { ConfidencePill } from "./canon";
 import { Card, Pill } from "./ui";
 
-type Field = "personId" | "teamId" | "manufacturerId" | "trackId" | "raceId" | "divergenceNoteId";
+type Field = "personId" | "teamId" | "manufacturerId" | "trackId" | "raceId" | "divergenceNoteId" | "driverRelationshipId";
 
 /** Research references attached to a record (admin only). */
 export async function ResearchPanel({ field, id }: { field: Field; id: string }) {
