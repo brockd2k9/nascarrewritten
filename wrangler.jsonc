@@ -10,6 +10,10 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // Keep variables set in the dashboard; secrets are always kept.
   "keep_vars": true,
+  // Lets the default Workers Builds deploy command (`npx wrangler deploy`)
+  // build the Worker first, the same as `npm run deploy`: database steps when
+  // DATABASE_URL is a build variable, then the OpenNext build.
+  "build": { "command": "node scripts/cloudflare-deploy.mjs --no-deploy" },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nascarrewritten" }],
   // Uploaded images (src/media/storage.ts). Create the bucket once before the
