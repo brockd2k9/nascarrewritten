@@ -425,6 +425,11 @@ INCOMPLETE, otherwise PROVISIONAL.
   differences). Both are also on **Admin → Statistics Engine**.
 - Season locking still applies: a locked season refuses result edits until it is
   unlocked with a reason, and every change remains in the ChangeSet history.
+- Deleting a race deletes its results, race-day details and points adjustments;
+  deleting a season does the same for all its races (`src/domain/removal.ts`).
+  Recaps, summaries and timeline events are kept but detached, and a published
+  recap or summary is withdrawn. People, teams and tracks are untouched. A
+  locked season refuses both.
 
 ## 7. Alternate-history continuity
 
