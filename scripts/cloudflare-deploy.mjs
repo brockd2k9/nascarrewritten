@@ -14,23 +14,14 @@
  * it is absent. Without DATABASE_URL those steps are skipped with a warning.
  */
 import { execFileSync } from "node:child_process";
+import { prepareDatabase } from "./prepare-database.mjs";
 
 const buildOnly = process.argv.includes("--build-only");
 const deploy = !buildOnly && !process.argv.includes("--no-deploy");
 const sh = (cmd, ...args) => execFileSync(cmd, args, { stdio: "inherit" });
 process.env.NEXT_BUILD_TARGET = "cloudflare"; // next.config.ts: tracing for the Worker
 
-if (!buildOnly) {
-  if (process.env.DATABASE_URL) {
-    console.log("\n=== Database: migrations, seed, archive ===");
-    sh("npx", "prisma", "generate"); // the Node client, whatever a previous build left
-    sh("npx", "prisma", "migrate", "deploy");
-    sh("npx", "prisma", "db", "seed");
-    sh("npx", "tsx", "--conditions=react-server", "scripts/archive-bootstrap.ts");
-  } else {
-    console.warn("\n! DATABASE_URL is not set for the build: database steps skipped (see README, Hosting on Cloudflare).");
-  }
-}
+if (!buildOnly) prepareDatabase();
 
 console.log("\n=== Build for Cloudflare Workers ===");
 sh("node", "scripts/prisma-generate-workers.mjs");

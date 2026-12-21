@@ -2,13 +2,15 @@ import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cloudflareContext } from "@/lib/cloudflare";
+import { db } from "@/lib/db";
 
 /**
  * Where image files live. The database holds the metadata and a
  * content-addressed key; the bytes are stored here. The default is a local
  * directory (MEDIA_DIR, else ./storage/media). On Cloudflare Workers, which
  * has no disk, the bytes go to the R2 bucket bound as MEDIA_BUCKET
- * (wrangler.jsonc).
+ * (wrangler.jsonc). On Vercel, which keeps no files between requests, or with
+ * MEDIA_STORAGE=database, they go to the MediaFile table.
  */
 export interface MediaStorage {
   put(key: string, bytes: Uint8Array): Promise<void>;
@@ -77,9 +79,34 @@ export const r2Storage: MediaStorage = {
   },
 };
 
-/** R2 on Cloudflare Workers, the local directory everywhere else. */
+export const databaseStorage: MediaStorage = {
+  async put(key, bytes) {
+    const data = new Uint8Array(bytes);
+    await db.mediaFile.upsert({ where: { key: checkedKey(key) }, create: { key, data }, update: { data } });
+  },
+  async get(key) {
+    const row = await db.mediaFile.findUnique({ where: { key: checkedKey(key) }, select: { data: true } });
+    return row ? new Uint8Array(row.data) : null;
+  },
+  async remove(key) {
+    await db.mediaFile.deleteMany({ where: { key: checkedKey(key) } });
+  },
+};
+
+/**
+ * R2 on Cloudflare Workers; the database on Vercel or with
+ * MEDIA_STORAGE=database; the local directory otherwise (MEDIA_STORAGE=file
+ * forces it).
+ */
+function backend(): MediaStorage {
+  if (r2Bucket()) return r2Storage;
+  const choice = process.env.MEDIA_STORAGE?.toLowerCase();
+  if (choice === "database" || (!choice && process.env.VERCEL)) return databaseStorage;
+  return fileStorage;
+}
+
 export const storage: MediaStorage = {
-  put: (key, bytes) => (r2Bucket() ? r2Storage : fileStorage).put(key, bytes),
-  get: (key) => (r2Bucket() ? r2Storage : fileStorage).get(key),
-  remove: (key) => (r2Bucket() ? r2Storage : fileStorage).remove(key),
+  put: (key, bytes) => backend().put(key, bytes),
+  get: (key) => backend().get(key),
+  remove: (key) => backend().remove(key),
 };

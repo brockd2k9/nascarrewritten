@@ -50,7 +50,7 @@ reveals that the universe is alternate-history.
 | 4 | Alternate-history divergence markers (`canonStatus`, `DivergenceNote`) are **admin-only**. |
 | 5 | Visual direction: a 1992 print press guide / yearbook adapted to a modern website. Not a literal early-web/BBS look. No real series or sponsor logos. |
 | 6 | One administrator initially; `AdminUser.role` supports ADMIN / EDITOR / VIEWER for later. |
-| 7 | Local development first (PostgreSQL locally or via Docker Compose). Hosting decided later: Cloudflare Workers with hosted PostgreSQL, set up December 21, 2026 (§4.3). |
+| 7 | Local development first (PostgreSQL locally or via Docker Compose). Hosting decided later: Vercel (Hobby, free) with Neon PostgreSQL, set up December 21, 2026; Cloudflare Workers also supported but needs Workers Paid (§4.3). |
 | 8 | The starting driver receives official credit. Relief drivers are stored separately (`ReliefDriver`). Substitute drivers (who replaced the entered driver before the start) are credited and the replaced driver is recorded (`substituteForId`). |
 | 9 | Qualifying speeds/times, DNQs, prize money, crew chiefs and other historical fields exist from the beginning; unknown values stay `null`. |
 | 10 | Recaps and biographies support manual writing and AI-assisted drafts. AI-assisted revisions can never be published without an explicit administrator approval, which is recorded. |
@@ -121,7 +121,24 @@ src/simulation/        Simulation Center engine (§13) — pure, deterministic, 
 docs/                  this document and later references
 ```
 
-### 4.3 Hosting (Cloudflare Workers)
+### 4.3 Hosting
+
+**Vercel (the free option).** Vercel runs the app as ordinary Node
+functions, so nothing in the app changes except where photos go: Vercel keeps
+no files between requests, so on Vercel (`VERCEL` set, or
+`MEDIA_STORAGE=database`) the bytes are stored in the `MediaFile` table,
+keyed like the files on disk. `vercel-build` runs
+`scripts/prepare-database.mjs` (migrations, seed, archive bootstrap, described
+below) on production deploys only, over Neon's direct connection when one is
+set, then `next build`. Limits that matter: request bodies over 4.5 MB are
+refused (large photos and imports), and Neon's free plan holds 0.5 GB.
+Rehearsed on a fresh database: the bootstrapped archive matched the local one,
+a preview build left the database untouched, and the built site, run with
+Vercel's environment, served the archive pages, signed in, stored and served
+a photo from the database, and completed a race and a season simulation.
+
+**Cloudflare Workers.** Needs Workers Paid: the Worker exceeds the free
+plan's 3 MB.
 
 The site is built with `@opennextjs/cloudflare` and runs as one Worker
 (`wrangler.jsonc`, `nodejs_compat`). The database is a hosted PostgreSQL,
@@ -138,7 +155,7 @@ README (Hosting on Cloudflare).
 | Password hashing | `node:crypto` scrypt (`nodejs_compat`), unchanged. |
 | Simulation jobs | `after()` runs them in the Worker after the response (`waitUntil`). A 1949 race and the full 1949 season each completed in about 4 s in the rehearsal. Work past the Workers time limits (much longer seasons) would leave a job without heartbeat, which "Recover stalled jobs" marks failed. `npm run sim:worker` cannot run on Workers; it can run from any machine with `DATABASE_URL` pointing at the hosted database. |
 | Secrets | `DATABASE_URL` (and the optional AI key) are Worker secrets set in the dashboard, never in `wrangler.jsonc`. |
-| Database preparation | `npm run deploy` runs migrations, the seed and `scripts/archive-bootstrap.ts` when `DATABASE_URL` is set for the build. The bootstrap fills an empty database from the committed, approved files through the same audited scripts; each part runs only if absent, and nothing is approved, published or locked. |
+| Database preparation | `npm run deploy` runs `scripts/prepare-database.mjs` (migrations, the seed and `scripts/archive-bootstrap.ts`) when `DATABASE_URL` is set for the build. The bootstrap fills an empty database from the committed, approved files through the same audited scripts; each part runs only if absent, and nothing is approved, published or locked. |
 
 Rehearsed on a fresh database before the first deploy: the bootstrapped
 archive matched the local one row for row (210 entries, 1,082 standings rows,
@@ -568,7 +585,7 @@ the clock reaches it.
 **Media.** Images are uploaded to the library (JPEG, PNG, GIF, WebP,
 identified by their bytes; SVG refused; 15 MB), stored content-addressed
 (`storage/media/ab/<sha256>.<ext>`, or `MEDIA_DIR`; on Cloudflare the R2
-bucket `MEDIA_BUCKET`, same keys) with metadata: title,
+bucket `MEDIA_BUCKET`, on Vercel the `MediaFile` table, same keys) with metadata: title,
 type (portrait, race, victory lane, track, team, advertisement, editorial,
 document), description, caption, year/date, photographer, source, rights,
 public flag, admin notes. Credits are stored exactly as entered; blank is shown
