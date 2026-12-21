@@ -27,6 +27,11 @@ export function SiteFooter({ universe }: { universe: Universe }) {
       </div>
       <div className="border-t border-paper/15 py-3 text-center text-xs display tracking-widest text-paper/50">
         © {universe.currentYear} {universe.siteTitle}
+        <span className="mx-2" aria-hidden="true">·</span>
+        {/* /login goes straight on to /admin when already signed in. */}
+        <Link href="/login" rel="nofollow" className="hover:text-gold-2">
+          Admin
+        </Link>
       </div>
     </footer>
   );
