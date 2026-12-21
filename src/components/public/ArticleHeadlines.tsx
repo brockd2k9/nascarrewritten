@@ -12,7 +12,7 @@ export function ArticleHeadlines({ articles }: { articles: { id: string; title: 
             {formatPartialDate(a.inUniverseDate, "DAY")}
             {a.category && <> · {humanize(a.category)}</>}
           </div>
-          <Link href={`/news/${a.slug}`} className="link font-semibold font-serif text-lg leading-snug">{a.title}</Link>
+          <Link href={`/news/${a.slug}`} className="link font-semibold font-sans text-lg leading-snug">{a.title}</Link>
           {a.subtitle && <p className="text-sm text-ink-2">{a.subtitle}</p>}
         </li>
       ))}

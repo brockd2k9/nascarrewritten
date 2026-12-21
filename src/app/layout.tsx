@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed, Source_Serif_4 } from "next/font/google";
+import { Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
 
-const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-barlow" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
-  style: ["normal", "italic"],
   variable: "--font-barlow-condensed",
 });
-const sourceSerif = Source_Serif_4({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-source-serif" });
 
 export const metadata: Metadata = {
   title: { default: "NASCAR Rewritten — The Stock Car Racing Archive", template: "%s — NASCAR Rewritten" },
@@ -18,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${barlowCondensed.variable} ${sourceSerif.variable}`}>
+    <html lang="en" className={`${inter.variable} ${barlowCondensed.variable}`}>
       <body>{children}</body>
     </html>
   );

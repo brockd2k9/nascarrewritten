@@ -72,8 +72,8 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
     <>
       <header className="border-b-4 border-ink pb-3 mb-5">
         <div className="display text-sm tracking-[0.2em] text-red font-semibold uppercase">The Chronology</div>
-        <h1 className="font-serif font-bold text-4xl md:text-5xl leading-none">Historical Timeline</h1>
-        <p className="font-serif italic text-ink-2 mt-2">
+        <h1 className="font-sans font-bold text-4xl md:text-5xl leading-none">Historical Timeline</h1>
+        <p className="font-sans text-ink-2 mt-2">
           Championships, first victories, debuts, team formations, track openings and rule changes, {firstYear} to the present day.
         </p>
       </header>

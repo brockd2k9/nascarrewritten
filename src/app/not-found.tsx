@@ -4,10 +4,10 @@ export default function NotFound() {
   return (
     <div className="min-h-screen flex flex-col">
       <div className="bg-ink text-paper">
-        <div className="mx-auto max-w-6xl px-4 py-4 display italic font-extrabold text-3xl">
+        <div className="mx-auto max-w-6xl px-4 py-4 display font-extrabold text-3xl">
           NASCAR <span className="text-red">Rewritten</span>
         </div>
-        <div className="h-1 bg-gold" />
+        <div className="h-1 bg-red" />
       </div>
       <main className="flex-1 mx-auto max-w-xl px-4 py-16 text-center">
         <div className="display text-red font-semibold tracking-widest">Not in the record</div>

@@ -52,8 +52,8 @@ export function EditorialDoc({ doc, showHeader = false, headline = false }: { do
     <article>
       {showHeader && (
         <header className="mb-4">
-          {headline && <h2 className="font-serif font-bold text-3xl leading-tight">{doc.title}</h2>}
-          {doc.subtitle && <p className="text-lg text-ink-2 font-serif italic">{doc.subtitle}</p>}
+          {headline && <h2 className="font-sans font-bold text-3xl leading-tight">{doc.title}</h2>}
+          {doc.subtitle && <p className="text-lg text-ink-2 font-sans">{doc.subtitle}</p>}
           {(doc.byline || doc.date) && (
             <p className="display text-xs tracking-[0.15em] text-ink-3 mt-1">
               {doc.byline}

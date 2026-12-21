@@ -48,8 +48,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <div className="min-w-0 max-w-3xl">
           <header className="border-b-4 border-ink pb-3 mb-5">
             <div className="display text-sm tracking-[0.15em] text-red font-semibold uppercase">{formatPartialDate(a.date, "DAY")}</div>
-            <h1 className="font-serif font-bold text-4xl md:text-5xl leading-[1.05] mt-1">{a.title}</h1>
-            {a.subtitle && <p className="font-serif italic text-xl text-ink-2 mt-2">{a.subtitle}</p>}
+            <h1 className="font-sans font-bold text-4xl md:text-5xl leading-[1.05] mt-1">{a.title}</h1>
+            {a.subtitle && <p className="font-sans text-xl text-ink-2 mt-2">{a.subtitle}</p>}
             {a.byline && <p className="display text-xs tracking-[0.2em] text-ink-3 mt-3 uppercase">{a.byline}</p>}
           </header>
           <EditorialDoc doc={a} />
@@ -80,7 +80,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 {related.map((r) => (
                   <li key={r.id}>
                     <div className="display text-xs text-ink-3 tracking-wider">{formatPartialDate(r.inUniverseDate, "DAY")}</div>
-                    <Link className="link font-serif" href={`/news/${r.slug}`}>{r.title}</Link>
+                    <Link className="link font-sans" href={`/news/${r.slug}`}>{r.title}</Link>
                   </li>
                 ))}
               </ul>

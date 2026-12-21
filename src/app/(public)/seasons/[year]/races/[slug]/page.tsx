@@ -125,7 +125,7 @@ export default async function RacePage({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
           {winner && (
-            <p className="border-l-4 border-red pl-3 font-serif text-lg">
+            <p className="border-l-4 border-red pl-3 font-sans text-lg">
               Won by <strong><Ref r={driverOf(winner)} /></strong>
               {winner.teamId && <> for <Ref r={ref("TEAM", winner.teamId)} /></>}
               {race.marginOfVictory && <span className="text-ink-2"> by {race.marginOfVictory}</span>}
@@ -383,7 +383,7 @@ export default async function RacePage({ params }: Props) {
                   ))}
                 </ul>
               )}
-              {race.weatherNotes && <p className="mt-2 text-sm font-serif">{race.weatherNotes}</p>}
+              {race.weatherNotes && <p className="mt-2 text-sm font-sans">{race.weatherNotes}</p>}
             </section>
           )}
 

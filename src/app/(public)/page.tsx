@@ -39,11 +39,11 @@ function StoryTeaser({ d, size = "sm" }: { d: LinkedDoc; size?: "lg" | "sm" }) {
         {docKicker(d)}
         {d.date && <> · {formatPartialDate(d.date, "DAY", "short")}</>}
       </Kicker>
-      <Link href={d.href ?? "#"} className={`font-serif font-bold leading-tight link block ${size === "lg" ? "text-3xl md:text-4xl mt-1" : "text-lg"}`}>
+      <Link href={d.href ?? "#"} className={`font-sans font-bold leading-tight link block ${size === "lg" ? "text-3xl md:text-4xl mt-1" : "text-lg"}`}>
         {d.title}
       </Link>
-      {d.subtitle && <p className={`font-serif italic text-ink-2 ${size === "lg" ? "text-lg mt-1" : "text-sm"}`}>{d.subtitle}</p>}
-      <p className={`font-serif text-ink-2 ${size === "lg" ? "mt-2" : "text-sm line-clamp-3"}`}>{plain(d.body, size === "lg" ? 420 : 180)}</p>
+      {d.subtitle && <p className={`font-sans text-ink-2 ${size === "lg" ? "text-lg mt-1" : "text-sm"}`}>{d.subtitle}</p>}
+      <p className={`font-sans text-ink-2 ${size === "lg" ? "mt-2" : "text-sm line-clamp-3"}`}>{plain(d.body, size === "lg" ? 420 : 180)}</p>
     </article>
   );
 }
@@ -153,7 +153,7 @@ export default async function HomePage() {
             <section>
               <SectionHeading kicker={`${raceOfWeek.year} · ${raceOfWeek.track}`}>Race of the Week</SectionHeading>
               <div className="border-2 border-ink p-4 bg-paper-2/40">
-                <Link href={raceOfWeek.href} className="font-serif font-bold text-2xl link">
+                <Link href={raceOfWeek.href} className="font-sans font-bold text-2xl link">
                   {raceOfWeek.headline ?? raceOfWeek.recap?.title ?? `${raceOfWeek.year} ${raceOfWeek.name}`}
                 </Link>
                 <p className="display text-xs tracking-wider text-ink-3 uppercase mt-1">
@@ -165,7 +165,7 @@ export default async function HomePage() {
                   )}
                 </p>
                 {(raceOfWeek.blurb || raceOfWeek.recap) && (
-                  <p className="font-serif text-ink-2 mt-2">{raceOfWeek.blurb ?? plain(raceOfWeek.recap!.body, 360)}</p>
+                  <p className="font-sans text-ink-2 mt-2">{raceOfWeek.blurb ?? plain(raceOfWeek.recap!.body, 360)}</p>
                 )}
                 <Link href={raceOfWeek.href} className="display text-red font-semibold tracking-wider text-sm mt-2 inline-block">
                   {raceOfWeek.recap ? "Read the race report →" : "Results and box score →"}
@@ -206,8 +206,8 @@ export default async function HomePage() {
                 {retrospectives.map(({ label, doc }) => (
                   <article key={doc.id} className="border-t-2 border-ink pt-2">
                     <Kicker>{label}</Kicker>
-                    <Link href={doc.href ?? "#"} className="font-serif font-bold text-lg leading-tight link block">{doc.title}</Link>
-                    <p className="text-sm text-ink-2 font-serif line-clamp-4">{plain(doc.body, 200)}</p>
+                    <Link href={doc.href ?? "#"} className="font-sans font-bold text-lg leading-tight link block">{doc.title}</Link>
+                    <p className="text-sm text-ink-2 font-sans line-clamp-4">{plain(doc.body, 200)}</p>
                   </article>
                 ))}
               </div>
@@ -223,7 +223,7 @@ export default async function HomePage() {
                   {championships.docs.length ? (
                     championships.docs.map((d) => <StoryTeaser key={d.id} d={d} />)
                   ) : (
-                    <p className="font-serif text-ink-2">The champions of recent seasons, as decided in the final standings.</p>
+                    <p className="font-sans text-ink-2">The champions of recent seasons, as decided in the final standings.</p>
                   )}
                 </div>
                 {championships.champions.length > 0 && (
@@ -307,7 +307,7 @@ export default async function HomePage() {
             <section>
               <SectionHeading as="h3">Driver Spotlight</SectionHeading>
               {spotlight.photo && <PhotoFigure p={spotlight.photo} />}
-              <Link href={spotlight.href} className="font-serif font-bold text-2xl link block mt-2">{spotlight.headline ?? spotlight.name}</Link>
+              <Link href={spotlight.href} className="font-sans font-bold text-2xl link block mt-2">{spotlight.headline ?? spotlight.name}</Link>
               {spotlight.headline && <div className="display text-xs tracking-wider uppercase text-ink-3">{spotlight.name}</div>}
               {spotlight.career && (
                 <dl className="grid grid-cols-5 text-center border-y-2 border-ink my-2 py-1 num">
@@ -319,7 +319,7 @@ export default async function HomePage() {
                   ))}
                 </dl>
               )}
-              <p className="text-sm font-serif text-ink-2">{spotlight.blurb ?? (spotlight.bio ? plain(spotlight.bio.body, 200) : "")}</p>
+              <p className="text-sm font-sans text-ink-2">{spotlight.blurb ?? (spotlight.bio ? plain(spotlight.bio.body, 200) : "")}</p>
               <Link href={spotlight.href} className="display text-red font-semibold tracking-wider text-sm">Career record →</Link>
             </section>
           )}
@@ -328,8 +328,8 @@ export default async function HomePage() {
             <section>
               <SectionHeading as="h3">From the Photo Files</SectionHeading>
               <PhotoFigure p={photoFeature.photo} />
-              {photoFeature.headline && <div className="font-serif font-bold mt-1">{photoFeature.href ? <Link className="link" href={photoFeature.href}>{photoFeature.headline}</Link> : photoFeature.headline}</div>}
-              {photoFeature.blurb && <p className="text-sm font-serif text-ink-2">{photoFeature.blurb}</p>}
+              {photoFeature.headline && <div className="font-sans font-bold mt-1">{photoFeature.href ? <Link className="link" href={photoFeature.href}>{photoFeature.headline}</Link> : photoFeature.headline}</div>}
+              {photoFeature.blurb && <p className="text-sm font-sans text-ink-2">{photoFeature.blurb}</p>}
             </section>
           )}
 
@@ -372,7 +372,7 @@ export default async function HomePage() {
                     ) : (
                       <div className="display text-lg font-bold leading-tight">{c.title}</div>
                     )}
-                    <p className="text-sm text-ink-2 line-clamp-3 font-serif">{plain(c.body, 180)}</p>
+                    <p className="text-sm text-ink-2 line-clamp-3 font-sans">{plain(c.body, 180)}</p>
                   </li>
                 ))}
               </ul>

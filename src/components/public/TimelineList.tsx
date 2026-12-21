@@ -26,7 +26,7 @@ export function TimelineList({ items, groupByYear = true }: { items: TimelineIte
                   <div className={e.importance === 1 ? "font-bold" : "font-semibold"}>
                     {e.href ? <Link className="link" href={e.href}>{e.title}</Link> : e.title}
                   </div>
-                  {e.description && <p className="text-sm text-ink-2 font-serif">{e.description}</p>}
+                  {e.description && <p className="text-sm text-ink-2 font-sans">{e.description}</p>}
                 </li>
               ))}
             </ol>

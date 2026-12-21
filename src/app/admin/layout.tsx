@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="min-h-screen grid md:grid-cols-[15rem_1fr]">
       <aside className="bg-ink text-paper md:min-h-screen">
         <div className="px-3 py-4 border-b border-paper/15">
-          <Link href="/admin" className="display italic font-extrabold text-xl leading-none block">
+          <Link href="/admin" className="display font-extrabold text-xl leading-none block">
             NASCAR <span className="text-red">Rewritten</span>
           </Link>
           <div className="display text-[0.7rem] tracking-[0.2em] text-paper/60 mt-1">Archive Administration</div>

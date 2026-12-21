@@ -61,7 +61,7 @@ export default async function NewsArchive({ searchParams }: { searchParams: Prom
   return (
     <>
       <SectionHeading as="h1" kicker="From the archive">News</SectionHeading>
-      <p className="-mt-1 mb-6 font-serif text-ink-2 max-w-3xl">
+      <p className="-mt-1 mb-6 font-sans text-ink-2 max-w-3xl">
         Race reports, driver and team news, rule changes and features as they were written at the time, from 1948 through {formatPartialDate(u.currentDate, "DAY")}.
       </p>
 
@@ -84,11 +84,11 @@ export default async function NewsArchive({ searchParams }: { searchParams: Prom
                     <div className="display text-xs tracking-[0.15em] text-red font-semibold uppercase">
                       {formatPartialDate(lead.date, "DAY")}{lead.category && ` · ${humanize(lead.category)}`}
                     </div>
-                    <h2 className="font-serif font-bold text-3xl leading-tight mt-1">
+                    <h2 className="font-sans font-bold text-3xl leading-tight mt-1">
                       <Link href={`/news/${lead.slug}`} className="hover:text-red">{lead.title}</Link>
                     </h2>
-                    {lead.subtitle && <p className="font-serif italic text-lg text-ink-2 mt-1">{lead.subtitle}</p>}
-                    <p className="font-serif mt-2">{teaser(lead.body, 360)}</p>
+                    {lead.subtitle && <p className="font-sans text-lg text-ink-2 mt-1">{lead.subtitle}</p>}
+                    <p className="font-sans mt-2">{teaser(lead.body, 360)}</p>
                     {lead.byline && <p className="display text-xs tracking-wider text-ink-3 mt-2">{lead.byline}</p>}
                   </div>
                   {lead.lead && <PhotoFigure p={lead.lead} />}
@@ -102,11 +102,11 @@ export default async function NewsArchive({ searchParams }: { searchParams: Prom
                         {formatPartialDate(a.date, "DAY")}
                         {a.category && <> · <Link className="hover:text-red" href={link({ category: a.category })}>{humanize(a.category)}</Link></>}
                       </div>
-                      <h3 className="font-serif font-bold text-xl leading-snug">
+                      <h3 className="font-sans font-bold text-xl leading-snug">
                         <Link href={`/news/${a.slug}`} className="hover:text-red">{a.title}</Link>
                       </h3>
-                      {a.subtitle && <p className="font-serif italic text-ink-2">{a.subtitle}</p>}
-                      <p className="text-sm text-ink-2 font-serif mt-1">{teaser(a.body)}</p>
+                      {a.subtitle && <p className="font-sans text-ink-2">{a.subtitle}</p>}
+                      <p className="text-sm text-ink-2 font-sans mt-1">{teaser(a.body)}</p>
                     </div>
                     {a.lead && <img src={a.lead.url} alt="" className="w-28 h-20 object-cover border border-rule hidden sm:block" loading="lazy" />}
                   </li>

@@ -115,12 +115,12 @@ export default async function SeasonPage({ params }: Props) {
         {year} Season
       </SectionHeading>
       {!plan?.completedAt && (
-        <p className="-mt-2 mb-4 text-sm italic text-ink-3" data-testid="season-compiling">
+        <p className="-mt-2 mb-4 text-sm text-ink-3" data-testid="season-compiling">
           The complete record of this season is still being compiled.
         </p>
       )}
       {champions.length > 0 && (
-        <p className="-mt-1 mb-6 font-serif text-lg border-l-4 border-gold pl-3">
+        <p className="-mt-1 mb-6 font-sans text-lg border-l-4 border-red pl-3">
           {champions.length > 1 ? "Championship undecided: " : "Champion: "}
           {champions.map((c, i) => (
             <span key={c.id}>{i > 0 && " and "}<strong><Ref r={ref("DRIVER", c.driverId)} /></strong></span>

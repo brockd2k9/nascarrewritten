@@ -4,21 +4,21 @@ import type { Universe } from "@/lib/universe";
 
 export function SiteFooter({ universe }: { universe: Universe }) {
   return (
-    <footer className="mt-16 bg-ink text-paper/80">
+    <footer className="mt-16 bg-chrome text-paper/80">
       <div className="h-1 bg-red" />
       <div className="mx-auto max-w-6xl px-4 py-8 grid gap-6 md:grid-cols-[2fr_1fr] text-sm">
         <div>
-          <div className="display text-paper text-xl font-bold italic">{universe.siteTitle}</div>
+          <div className="display text-paper text-xl font-bold">{universe.siteTitle}</div>
           <p className="mt-2 max-w-prose">
             Results, statistics and history of stock car racing&apos;s premier series, compiled race by race from the official
-            record. Figures marked <span className="text-gold-2">—</span> are not known; figures marked{" "}
-            <span className="text-gold-2">†</span> are compiled from incomplete records.
+            record. Figures marked <span className="text-paper">—</span> are not known; figures marked{" "}
+            <span className="text-paper">†</span> are compiled from incomplete records.
           </p>
         </div>
         <ul className="grid grid-cols-2 gap-1 display tracking-wider">
           {PUBLIC_NAV.map((n) => (
             <li key={n.href}>
-              <Link href={n.href} className="hover:text-gold-2">
+              <Link href={n.href} className="hover:text-paper">
                 {n.label}
               </Link>
             </li>

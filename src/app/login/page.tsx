@@ -12,10 +12,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="min-h-screen flex flex-col">
       <div className="bg-ink text-paper">
-        <div className="mx-auto max-w-md px-4 py-4 display italic font-extrabold text-3xl">
+        <div className="mx-auto max-w-md px-4 py-4 display font-extrabold text-3xl">
           NASCAR <span className="text-red">Rewritten</span>
         </div>
-        <div className="h-1 bg-gold" />
+        <div className="h-1 bg-red" />
       </div>
       <main className="flex-1 mx-auto w-full max-w-md px-4 py-12">
         <h1 className="display text-2xl font-bold mb-1">Archive Administration</h1>
