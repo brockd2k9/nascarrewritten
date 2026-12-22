@@ -5,12 +5,19 @@ import { EmptyRow, Notice, PageHeader } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { RELATIONSHIP_LABEL } from "@/simulation/relationships";
+import { BulkDecide, type BulkAction } from "@/components/admin/BulkDecide";
+import { bulkDecideRelationshipsAction } from "../actions";
+
+const BULK: BulkAction[] = [
+  { value: "APPROVED", label: "Approve", noteRule: "required for alternate history", notePlaceholder: "Why they belong in the universe (recorded with each)" },
+  { value: "REJECTED", label: "Reject", noteRule: "required", notePlaceholder: "Why they are rejected" },
+];
 
 export const metadata = { title: "Driver Relationships" };
 
 const DECISIONS = ["PROPOSED", "APPROVED", "REJECTED"] as const;
 
-export default async function RelationshipsPage({ searchParams }: { searchParams: Promise<{ decision?: string; year?: string }> }) {
+export default async function RelationshipsPage({ searchParams }: { searchParams: Promise<{ decision?: string; year?: string; bulk?: string }> }) {
   const sp = await searchParams;
   const where: Prisma.DriverRelationshipWhereInput = {};
   if ((DECISIONS as readonly string[]).includes(sp.decision ?? "")) where.decision = sp.decision as never;
@@ -29,6 +36,7 @@ export default async function RelationshipsPage({ searchParams }: { searchParams
     },
   });
 
+  const selectable = rows.filter((r) => r.decision === "PROPOSED").length;
   return (
     <>
       <PageHeader title="Driver Relationships" kicker="Simulation Center · admin only" back={{ href: "/admin/simulation", label: "Simulation Center" }} actions={<Link className="btn" href="/admin/simulation/relationships/new">Propose relationship</Link>} />
@@ -48,12 +56,15 @@ export default async function RelationshipsPage({ searchParams }: { searchParams
         </label>
         <button className="btn btn-sm" type="submit">Filter</button>
       </form>
+      {sp.bulk && <div role="status" className="mb-3 border-l-4 border-ok bg-ok/10 px-3 py-2 text-sm">{sp.bulk}</div>}
+      <BulkDecide action={bulkDecideRelationshipsAction} actions={BULK} noun={["relationship", "relationships"]} selectable={selectable}>
       <table className="agate" aria-label="Driver relationships">
-        <thead><tr><th>Seasons</th><th>Drivers</th><th>Type</th><th>Basis</th><th>Tension</th><th>Respect</th><th>Events</th><th>Sources</th><th>Decision</th><th>Status</th></tr></thead>
+        <thead><tr><th className="w-8"><span className="sr-only">Select</span></th><th>Seasons</th><th>Drivers</th><th>Type</th><th>Basis</th><th>Tension</th><th>Respect</th><th>Events</th><th>Sources</th><th>Decision</th><th>Status</th></tr></thead>
         <tbody>
-          {rows.length === 0 && <EmptyRow cols={10}>No relationships{Object.keys(where).length ? " match" : " yet"}.</EmptyRow>}
+          {rows.length === 0 && <EmptyRow cols={11}>No relationships{Object.keys(where).length ? " match" : " yet"}.</EmptyRow>}
           {rows.map((r) => (
             <tr key={r.id}>
+              <td>{r.decision === "PROPOSED" && <input type="checkbox" name="ids" value={r.id} aria-label={`Select: ${displayName(r.driverA)} – ${displayName(r.driverB)}`} />}</td>
               <td className="num whitespace-nowrap">{r.startYear}–{r.endYear ?? ""}</td>
               <td><Link className="link font-semibold" href={`/admin/simulation/relationships/${r.id}`}>{displayName(r.driverA)} {r.mutual ? "–" : "→"} {displayName(r.driverB)}</Link></td>
               <td className="text-xs">{r.type === "OTHER" ? r.customType : RELATIONSHIP_LABEL[r.type]}</td>
@@ -68,6 +79,7 @@ export default async function RelationshipsPage({ searchParams }: { searchParams
           ))}
         </tbody>
       </table>
+      </BulkDecide>
     </>
   );
 }

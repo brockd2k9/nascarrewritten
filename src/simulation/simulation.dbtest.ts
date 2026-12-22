@@ -5,7 +5,7 @@ import { resetDatabase } from "@/test/db-helpers";
 import { analyzeBatch, approveBatch, createBatch } from "@/import/service";
 import { verifyStats } from "@/stats/db";
 import { addRating, createEra, deleteRating, updateRating } from "@/domain/sim-config";
-import { addRelationshipEvent, createRelationship, decideRelationship, setRelationshipStatus, type RelationshipInput } from "@/domain/relationships";
+import { addRelationshipEvent, createRelationship, decideRelationship, decideRelationships, setRelationshipStatus, type RelationshipInput } from "@/domain/relationships";
 import { createConsequence, decideConsequence, decideConsequences, modifyConsequence } from "@/domain/consequences";
 import { applyApprovedRun, archiveRun, cancelRun, claimNextJob, createRun, decideRun, drainQueue, executeJob, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
 import { missingSeconds } from "@/domain/sim-intervals";
@@ -469,6 +469,24 @@ describe("relationships", () => {
     await expect(createRelationship(actor, rel({ driverBId: ids.alton! }))).rejects.toThrow();
     await expect(createRelationship(actor, rel({ startYear: 1999 }))).rejects.toThrow(/universe stands/);
     ids.rivalry = r.id;
+  });
+
+  it("approves several at once, each through its own checks", async () => {
+    const a = await createRelationship(actor, rel({ driverAId: ids.lyle!, driverBId: ids.dewey!, type: "COMPETITIVE_TENSION", basis: "ALTERNATE_HISTORY" }));
+    const b = await createRelationship(actor, rel({ driverAId: ids.lyle!, driverBId: ids.dewey!, type: "PROFESSIONAL_RESPECT", basis: "ALTERNATE_HISTORY" }));
+    const c = await createRelationship(actor, rel({ driverAId: ids.lyle!, driverBId: ids.dewey!, type: "MENTORSHIP" })); // researched, no source
+    // Alternate-history approval without a note: nothing changes.
+    await expect(decideRelationships(actor, [a.id, b.id, c.id], "APPROVED", null)).rejects.toThrow(/approval note/);
+    expect(await db.driverRelationship.count({ where: { id: { in: [a.id, b.id, c.id] }, decision: "PROPOSED" } })).toBe(3);
+    const { done, failed } = await decideRelationships(actor, [a.id, b.id, c.id], "APPROVED", "Bulk approval for testing");
+    expect(done).toEqual([a.id, b.id]);
+    expect(failed.map((f) => f.id)).toEqual([c.id]);
+    expect(failed[0]!.message).toMatch(/needs supporting research/);
+    for (const id of [a.id, b.id]) expect((await db.driverRelationship.findUniqueOrThrow({ where: { id } })).status).toBe("ACTIVE");
+    await expect(decideRelationships(actor, [c.id], "REJECTED", null)).rejects.toThrow(/reason/);
+    expect((await decideRelationships(actor, [c.id], "REJECTED", "Not supported")).done).toEqual([c.id]);
+    // Leave the register as the following tests expect it.
+    await db.driverRelationship.deleteMany({ where: { id: { in: [a.id, b.id, c.id] } } });
   });
 
   it("feeds only approved, active relationships into the snapshot", async () => {
