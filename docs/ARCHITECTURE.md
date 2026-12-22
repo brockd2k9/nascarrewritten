@@ -1131,6 +1131,36 @@ RULE_CHANGE and TRACK_CHANGE; each approved one publishes a news article
 Schedule changes are only made to a season with no results and not locked;
 the season's races are renumbered by date.
 
+### 13.2a-i-h Crew chiefs moving between teams
+
+The owner asked (2026-12-22) for crew chiefs moving between teams, with a
+crew chief register plus suggested pairings, and a small effect on results.
+
+- **Register** (`CrewChiefTenure`): a real crew chief with a team from
+  `startYear` to `endYear`. Simulation Center → Crew Chiefs. "Add suggested
+  pairings" adds the starter list (`STARTER_CREW_CHIEFS`, each with its
+  Wikipedia source, only where the team is in the register) as PROPOSED; a
+  person not in the people register is created only when the owner approves.
+  Pairings the owner adds are approved.
+- **Silly season step 11** (kind CREW_CHIEF_CHANGE, lineup CREW_CHIEF_MOVE):
+  a crew chief may leave his team after a poor season (form < 30: 25%,
+  < 40: 12%; 8+ seasons: 4%), 40% of those hired by the best team (form 55+)
+  with no crew chief on record; a free crew chief (worked as one in the last
+  five seasons) may join a team with form 50+ and none on record (25%). At
+  most three. A pairing that starts with the next season is history's own
+  move and left alone; later register pairings are named as research only.
+  Own move on the Silly Season page.
+- **Approved:** the old pairing ends (`endedByProposalId`, `realEndYear`
+  keeps the register's end), a new one starts (`proposalId`); the crew chief
+  on the teams' entries in later unpublished races follows. A news article
+  (TEAM_NEWS) is published.
+- **Effect:** a crew chief's rating is the top-five share of his teams' cars
+  in this universe's published results over the three seasons before
+  (10+ starts): round((share − 0.2) × 15), −3 to +4 preparation points. A
+  team he joined in this universe gains it; a team he left early loses it
+  until the register's end (two seasons if it gives none). Real pairings are
+  already in the ratings.
+
 ### 13.2a-ii Storylines and rivalries in the simulator
 
 The owner asked (2026-12-22) for the Storylines & Rivalries editor and the

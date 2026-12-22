@@ -6,6 +6,7 @@ import { createConsequence, decideConsequence, decideConsequences, modifyConsequ
 import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
 import { proposeSafetyMeasure } from "@/domain/safety";
 import { addStarterSponsors, createSponsor, decideSponsor, deleteSponsor } from "@/domain/sponsors";
+import { addStarterCrewChiefs, createTenure, decideTenure, deleteTenure } from "@/domain/crew-chiefs";
 import { addStarterLinks, createPersonLink, decidePersonLink, decideRipple, deletePersonLink, scanDeathRipples } from "@/domain/ripples";
 import { z } from "zod";
 import { addRelationshipEvent, createRelationship, decideRelationship, decideRelationships, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
@@ -29,6 +30,7 @@ import {
   runDecisionSchema,
   sillySeasonRunSchema,
   sponsorSchema,
+  tenureSchema,
   rippleDecisionSchema,
   personLinkSchema,
 } from "@/lib/validation/simulation";
@@ -335,6 +337,32 @@ export async function proposeSafetyAction(_p: ActionState, fd: FormData) {
   return handleForm(fd, safetyProposalSchema, async (d, actor) => {
     await proposeSafetyMeasure(actor, d.key, d.year, d.reason);
     return "/admin/simulation/safety?saved=1";
+  });
+}
+
+const CHIEFS = "/admin/simulation/crew-chiefs";
+export async function createTenureAction(_p: ActionState, fd: FormData) {
+  return handleForm(fd, tenureSchema, async (d, actor) => {
+    await createTenure(actor, d);
+    return `${CHIEFS}?saved=1`;
+  });
+}
+export async function addStarterCrewChiefsAction(_p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await addStarterCrewChiefs(actor);
+    return CHIEFS;
+  });
+}
+export async function decideTenureAction(id: string, status: "APPROVED" | "REJECTED" | "PROPOSED", _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await decideTenure(actor, id, status);
+    return CHIEFS;
+  });
+}
+export async function deleteTenureAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await deleteTenure(actor, id);
+    return CHIEFS;
   });
 }
 

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { SPONSOR_GAIN, SPONSOR_LOSS, sponsorEquipmentDelta } from "./sponsors";
 import { enterChance, factoryDeltas, factoryState, withdrawChance } from "./factories";
 import { makeLimitDeltas, parityWeight, scheduleDate } from "./rules";
-import { finishScore, formOf, proposeSillySeason, sponsorLeaveChance, teamChangeChance, type SillyDriver, type SillyInput, type SillyMake, type SillyTeam } from "./silly-season";
+import { chiefPreparationDelta, chiefRating } from "./crew-chiefs";
+import { finishScore, formOf, proposeSillySeason, sponsorLeaveChance, teamChangeChance, type SillyDriver, type SillyInput, type SillyMake, type SillyTeam, type SillyChief } from "./silly-season";
 
 const form = (starts: number, wins: number, avg: number) => ({ starts, wins, score: starts * avg });
 const ride = (teamId: string, carNumber: string, races = 20) => ({ teamId, carNumber, manufacturerId: null, races });
@@ -269,5 +270,50 @@ describe("rule changes and the schedule", () => {
     expect(parityWeight(12, rules, 1960)).toBe(10);
     expect(scheduleDate("1953-06-10", 1956, [])).toBe("1956-06-10");
     expect(scheduleDate("1953-06-10", 1956, ["1956-06-10", "1956-06-11"])).toBe("1956-06-12");
+  });
+});
+
+describe("crew chiefs", () => {
+  const all = (i: SillyInput, n = 40) => Array.from({ length: n }, (_, k) => proposeSillySeason({ ...i, seed: `CC${k}` })).flat().filter((p) => p.kind === "CREW_CHIEF_CHANGE");
+  const chief = (id: string, over: Partial<SillyChief> = {}): SillyChief => ({ id, name: `Chief ${id}`, teamId: null, since: null, rating: 2, laterTenure: null, ...over });
+
+  it("a crew chief may leave a team after a poor season, sometimes for a team that did well and has none", () => {
+    const teams = [team("poor", { universe: form(20, 0, 20) }), team("good", { universe: form(20, 4, 80) }), team("mid")];
+    const p = all(input({ teams, crewChiefs: [chief("c1", { teamId: "poor", since: 1950 })] }));
+    expect(p.length).toBeGreaterThan(0);
+    for (const x of p) {
+      expect(x.personId).toBe("c1");
+      expect(x.change).toMatchObject({ lineup: "CREW_CHIEF_MOVE", season: 1956, personId: "c1", fromTeamId: "poor" });
+      expect([null, "good"]).toContain((x.change as { toTeamId: string | null }).toTeamId);
+    }
+    expect(p.some((x) => (x.change as { toTeamId: string | null }).toTeamId === "good")).toBe(true);
+    // A crew chief at a team that did fine stays.
+    expect(all(input({ teams, crewChiefs: [chief("c1", { teamId: "mid", since: 1954 })] }))).toEqual([]);
+  });
+
+  it("a free crew chief may join a good team without one, never a team that has one", () => {
+    const teams = [team("good", { universe: form(20, 4, 80) })];
+    const p = all(input({ teams, crewChiefs: [chief("free", { laterTenure: { teamName: "Team X", startYear: 1960 } })] }));
+    expect(p.length).toBeGreaterThan(0);
+    expect(p[0]!.change).toEqual({ lineup: "CREW_CHIEF_MOVE", season: 1956, personId: "free", fromTeamId: null, toTeamId: "good" });
+    expect(p[0]!.rationale).toMatch(/The register has him at Team X from 1960; that is research only/);
+    expect(all(input({ teams, crewChiefs: [chief("free"), chief("busy", { teamId: "good", since: 1950 })] }))).toEqual([]);
+  });
+
+  it("ratings and the effect on a team's preparation", () => {
+    expect(chiefRating({ starts: 9, top5: 9, wins: 9 })).toBe(0);
+    expect(chiefRating({ starts: 20, top5: 4, wins: 0 })).toBe(0);
+    expect(chiefRating({ starts: 20, top5: 10, wins: 3 })).toBe(4);
+    expect(chiefRating({ starts: 20, top5: 0, wins: 0 })).toBe(-3);
+    const ratings = new Map([["a", 4]]);
+    const joined = { personId: "a", startYear: 1960, endYear: null, realEndYear: null, joinedInUniverse: true, endedInUniverse: false };
+    expect(chiefPreparationDelta([joined], ratings, 1959)).toBe(0);
+    expect(chiefPreparationDelta([joined], ratings, 1961)).toBe(4);
+    const left = { personId: "a", startYear: 1950, endYear: 1959, realEndYear: 1962, joinedInUniverse: false, endedInUniverse: true };
+    expect(chiefPreparationDelta([left], ratings, 1959)).toBe(0);
+    expect(chiefPreparationDelta([left], ratings, 1962)).toBe(-4);
+    expect(chiefPreparationDelta([left], ratings, 1963)).toBe(0);
+    expect(chiefPreparationDelta([{ ...left, realEndYear: null }], ratings, 1961)).toBe(-4);
+    expect(chiefPreparationDelta([{ ...left, realEndYear: null }], ratings, 1962)).toBe(0);
   });
 });

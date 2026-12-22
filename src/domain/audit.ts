@@ -65,6 +65,7 @@ export type EntityType =
   | "RippleQuestion"
   | "RuleChange"
   | "ScheduleChange"
+  | "CrewChiefTenure"
   | "SimRating"
   | "SimEra"
   | "DriverRelationship"
