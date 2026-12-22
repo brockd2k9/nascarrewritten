@@ -1035,6 +1035,14 @@ the archive plus their ratings. Race conditions (temperature, rain, track
 condition, visibility, wind) are taken from the configuration or the archive's
 documented weather; unknown ones are assumed neutral and listed.
 
+The bootstrap enters four *Estimated* eras (`scripts/eras-enter.ts`) that set
+only the mechanical failure rate, because the default broke far too few cars
+before the 1980s: 1949–1959 (210), 1960–1963 (170), 1964–1971 (180) and
+1972–1979 (95). Each value was found by simulating the real schedules and
+lineups until about as many cars broke down as in the real results. That
+setting runs 1–400; the others marked as scales run 1–100. From 1980 the
+default stays in force.
+
 ### 13.8 Race engine (`sim-1`)
 
 1. Resolve each car's pace from driver ratings, team and make ratings, weighted
