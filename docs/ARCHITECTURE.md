@@ -938,6 +938,29 @@ Weather, red flags, relief drivers and points adjustments are kept.
 When every race of a season has its results after an entry, the season is
 marked `COMPLETE` in the same transaction, so its champion is decided.
 
+### 13.2a-i Fatal accidents
+
+The owner asked (2026-12-22) for driver deaths in the simulator: rare, as in
+the sport's history. A crash that ends a driver's day is fatal with the chance
+`fatalAccidentChance(year, crashSeverity, lengthMiles)` (`src/simulation/race.ts`):
+about 1.1% of such crashes in the 1950s, falling by era to 0.03% after 2000,
+higher at faster tracks and in eras with a higher accident severity. The roll
+uses its own random stream (`injury`), so it never changes the rest of the
+race. The car's status is "Fatal accident" and a `FATALITY` event
+(classification `SAFETY`) follows the crash; intent is never implied. Model
+`sim-1.3.0`.
+
+In a season run the driver's car takes no part in the later races
+(`RaceSimResult.absent`); the loader also leaves out entries of drivers whose
+recorded death date is before the race. The run page warns before approval.
+When the run enters the archive, the driver's death date and place (the
+race's date and track) go on the person record (replacing any date on file,
+which stays in the change history), the later entries become did not start,
+and the newsroom reports it plainly (no tributes, no feelings, no pronouns): a
+line in the race report and recap, and a Driver News notice with career
+figures as live tokens. Later seasons' entries for the driver are flagged by
+the continuity checker, never changed automatically.
+
 ### 13.2b The newsroom
 
 Once an approved run is in the archive, `src/domain/sim-news.ts` writes it up

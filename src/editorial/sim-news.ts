@@ -32,6 +32,8 @@ export interface NEntry {
   status: string | null;
   category: string | null;
   outcome: string;
+  /** Fatally injured in a crash in this race (simulated). */
+  fatal?: boolean;
 }
 export interface NEvent {
   lap: number;
@@ -242,6 +244,8 @@ function eventLine(r: NRace, e: NEvent): string | null {
       return names.length === 2 ? `Lap ${e.lap} — ${names[0]} and ${names[1]} touched while racing; both continued.` : null;
     case "ACCIDENT":
       return names[0] ? `Lap ${e.lap} — ${names[0]} crashed out.` : null;
+    case "FATALITY":
+      return names[0] ? `Lap ${e.lap} — ${names[0]} was fatally injured.` : null;
     case "RAIN_STOP":
       return `Lap ${e.lap} — Rain stopped the race.`;
     default:
@@ -307,7 +311,10 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
   const flagLine = `The lead changed hands {{leadchanges ${ref}}} times among {{leaders ${ref}}} drivers, and the caution flag flew {{cautions ${ref}}} times for {{cautionlaps ${ref}}} laps.`;
   const rest = top5.slice(1).map((e) => `${e.name} ${ordinalWord(e.finish!)}`);
   const restLine = rest.length ? `${rest[0]!.replace(/ (\S+)$/, " finished $1")}${rest.length > 1 ? `, with ${list(rest.slice(1))}` : ""}.` : "";
-  const outs = retirements(r).filter((e) => (e.start ?? 99) <= 10 || e.lapsLed > 0).slice(0, 4);
+  const fatal = r.entries.filter((e) => e.fatal);
+  const fatalLap = (e: NEntry) => r.events.find((x) => x.type === "FATALITY" && x.personIds.includes(e.personId ?? ""))?.lap ?? null;
+  const fatalLine = fatal.map((e) => `${e.name}${e.carNumber ? `, driver of the No. ${e.carNumber}${e.makeName ? ` ${e.makeName}` : ""},` : ""} was fatally injured in an accident${fatalLap(e) ? ` on lap ${fatalLap(e)}` : ""}.`).join(" ");
+  const outs = retirements(r).filter((e) => !e.fatal && ((e.start ?? 99) <= 10 || e.lapsLed > 0)).slice(0, 4);
   const outLine = outs.length ? outs.map((e) => `${e.name}${e.start ? `, who started ${ordinalWord(e.start)},` : ""} was out after ${e.laps} laps with ${statusPhrase(e)}.`).join(" ") : "";
   const shortLine = r.shortenedReason && r.scheduledLaps && laps && laps < r.scheduledLaps ? `The race was stopped after ${laps} of the scheduled ${r.scheduledLaps} laps (${r.shortenedReason.toLowerCase().replace(/\.$/, "")}).` : "";
   const points = leader
@@ -339,7 +346,7 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
     ]
       .filter(Boolean)
       .join(" "),
-    recap: [leadStory(r), flagLine, shortLine, outLine].filter(Boolean).join("\n\n"),
+    recap: [fatalLine, leadStory(r), flagLine, shortLine, outLine].filter(Boolean).join("\n\n"),
     keyMoments: moments,
     finalLaps: [
       lastSeg && nameOf(r, lastSeg.personId) === winner.name && laps
@@ -388,7 +395,7 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
     seasonId: r.seasonId,
     relations: relationsFor(r, [winner.personId, second?.personId ?? null, fin[2]?.personId ?? null, r.poleId]),
     sections: {
-      body: [lede, [startLine, ledLine].filter(Boolean).join(" "), [restLine, shortLine].filter(Boolean).join(" "), outLine, flagLine, points, nextLine].filter(Boolean).join("\n\n"),
+      body: [lede, fatalLine, [startLine, ledLine].filter(Boolean).join(" "), [restLine, shortLine].filter(Boolean).join(" "), outLine, flagLine, points, nextLine].filter(Boolean).join("\n\n"),
     },
   });
 
@@ -450,11 +457,43 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
     });
   }
 
+  // ── A driver's death ──
+  for (const e of fatal) {
+    if (!e.personId) continue;
+    const lap = fatalLap(e);
+    const car = [e.carNumber ? `the No. ${e.carNumber}` : null, e.makeName].filter(Boolean).join(" ");
+    docs.push({
+      key: `death:${r.id}:${e.personId}`,
+      kind: "ARTICLE",
+      title: `${e.name} Dies After Accident ${placeOf(r)}`,
+      subtitle: `${r.name}${r.dateText ? `, ${r.dateText}` : `, ${r.year}`}`,
+      category: "DRIVER_NEWS",
+      tags: ["obituary"],
+      date: r.date,
+      slugHint: `${r.year}-${e.slug ?? "driver"}-dies-${r.slug}`,
+      raceId: r.id,
+      seasonId: r.seasonId,
+      relations: [{ personId: e.personId }, { raceId: r.id }, { seasonId: r.seasonId }, { trackId: r.trackId }, ...(e.teamId ? [{ teamId: e.teamId }] : [])],
+      sections: {
+        body: [
+          `${e.name} died after an accident${lap ? ` on lap ${lap}` : ""} of ${raceAt(r).replace(/^at /, "the race at ")}${when}.`,
+          car ? `${e.name} was driving ${car}${e.teamName && e.teamName !== e.name ? ` for ${e.teamName}` : ""} and had started ${e.start ? ordinalWord(e.start) : "the race"}.` : "",
+          e.slug ? `${e.name} made {{starts driver:${e.slug}}} premier-series starts, with {{wins driver:${e.slug}}} wins.` : "",
+          `${winner.name} won the race.`,
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
+      },
+    });
+  }
+
   // ── Approved rivalries that met on track ──
   for (const rv of input.rivalries) {
     const a = r.entries.find((e) => e.personId === rv.aId && e.start != null);
     const b = r.entries.find((e) => e.personId === rv.bId && e.start != null);
     if (!a || !b) continue;
+    // Not a rivalry story when one of the two was killed.
+    if (a.fatal || b.fatal) continue;
     const touched = contactEvents(r).filter((e) => e.personIds.includes(rv.aId) && e.personIds.includes(rv.bId));
     const duel = a.finish != null && b.finish != null && a.finish <= 5 && b.finish <= 5;
     if (!touched.length && !duel) continue;
@@ -566,6 +605,7 @@ export function seasonDocs(s: NSeasonInput): GeneratedDoc[] {
       `The ${s.year} season ran ${plural(s.races.length, "race")}, from ${first.name === first.trackName ? first.trackName : `the ${first.name}`}${first.dateText ? ` on ${first.dateText}` : ""} to ${lastRace.name === lastRace.trackName ? lastRace.trackName : `the ${lastRace.name}`}${lastRace.dateText ? ` on ${lastRace.dateText}` : ""}.`,
       `${champ.name} ${champWord} with ${pts(champ.points)} points${gapPhrase(champ, runner)}.`,
       `${cap(plural(winnerCount, "different driver"))} won races.`,
+      ...s.races.flatMap(({ race }) => race.entries.filter((e) => e.fatal).map((e) => `The season saw the death of ${e.name}, fatally injured in an accident ${raceAt(race).startsWith("at ") ? raceAt(race) : `in ${raceAt(race)}`}${race.dateText ? ` on ${race.dateText}` : ""}.`)),
     ].join(" "),
     championshipBattle: [battle, runner && gap != null ? `${gap === 0 ? `${sn(champ)} took the title on the tie-break, finishing level on points with ${sn(runner)}` : `${sn(champ)} finished ${pts(gap)} points clear of ${sn(runner)}`}.` : ""].filter(Boolean).join(" "),
     champion: `${champ.name} won ${tok("wins", champ.slug)} races in ${s.year}, with ${tok("top5", champ.slug)} top-five finishes from ${tok("starts", champ.slug)} starts.`,

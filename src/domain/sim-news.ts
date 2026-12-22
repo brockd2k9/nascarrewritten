@@ -95,6 +95,8 @@ function toNRace(r: RaceRow, events: NEvent[]): NRace {
       status: e.finishStatusText,
       category: e.finishStatusCategory,
       outcome: e.entryOutcome,
+      // The archive keeps it as the finishing status; the run's events say it too.
+      fatal: e.finishStatusText === "Fatal accident" || events.some((x) => x.type === "FATALITY" && !!e.driverId && x.personIds.includes(e.driverId)),
     })),
     segments: r.leadSegments.map((s) => ({ personId: s.entry.driverId, fromLap: s.fromLap, toLap: s.toLap })),
     events,

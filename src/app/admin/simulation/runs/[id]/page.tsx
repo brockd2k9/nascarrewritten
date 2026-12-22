@@ -37,6 +37,7 @@ const CLASS_TONE: Record<string, "ok" | "warn" | "bad" | "muted" | "ink"> = {
   RESTART: "muted",
   WEATHER: "muted",
   PIT: "muted",
+  SAFETY: "bad",
 };
 
 function RaceSection({ race, people, showEvents, runRaceId }: { race: RaceSimResult; people: Record<string, { name: string; slug: string }>; showEvents: boolean; runRaceId: string | null }) {
@@ -165,6 +166,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
   const report = run.report ? await withSeconds(run) : null;
   const validation = run.validation as unknown as (SimulationReport["validation"] & { reproduction: { originalRunId: string; matches: boolean } | null }) | null;
   const notApplicable = report ? whyNotApplicable(run) : null;
+  const deaths = (report?.races ?? []).flatMap((r) => r.events.filter((e) => e.type === "FATALITY").map((e) => ({ name: r.results.find((c) => c.key === e.carKeys[0])?.driverName ?? "A driver", race: r.name, lap: e.lap })));
   // Articles written from this run (newest revision per document).
   const articleRevs = run.appliedAt
     ? await db.contentRevision.findMany({
@@ -320,6 +322,12 @@ export default async function RunPage({ params, searchParams }: { params: Promis
               )}
               {run.status === "COMPLETED" && validation?.ok && <ActionButton action={submitRunAction.bind(null, id)} label="Submit for review" variant="primary" />}
             </div>
+            {deaths.length > 0 && ["COMPLETED", "AWAITING_REVIEW"].includes(run.status) && (
+              <Notice tone="warn">
+                This run includes a fatal accident: {deaths.map((d) => `${d.name} (${d.race}, lap ${d.lap})`).join("; ")}.{" "}
+                {notApplicable ? "" : "Approving it records the death on the driver's record (the race's date and track), the driver's later entries in this season do not start, and the news reports it. Reject the run and simulate again with another seed if that is not the history you want."}
+              </Notice>
+            )}
             {run.status === "AWAITING_REVIEW" && (
               <div className="mt-3">
                 <AdminForm action={decideRunAction.bind(null, id)} submitLabel="Record review" compact>

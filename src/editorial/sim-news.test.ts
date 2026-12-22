@@ -180,3 +180,35 @@ describe("the newsroom: the season", () => {
     expect(text(docs)).not.toMatch(/won the championship|champion\b/i);
   });
 });
+
+describe("the newsroom: a fatal accident", () => {
+  const fatalRace = race({
+    entries: [entry(1, { start: 9, lapsLed: 120 }), entry(2, { start: 1, lapsLed: 80 }), entry(3), entry(4), entry(5), entry(6, { finish: 6, outcome: "DNF", laps: 49, status: "Fatal accident", category: "ACCIDENT", start: 2, fatal: true })],
+    events: [
+      { lap: 49, type: "COLLISION", classification: "CONTACT", personIds: ["p6", "p3"], reason: null, retired: ["p6"] },
+      { lap: 49, type: "FATALITY", classification: "SAFETY", personIds: ["p6"], reason: null, retired: [] },
+      { lap: 49, type: "CAUTION", classification: "CAUTION", personIds: [], reason: "accident", retired: [] },
+    ],
+  });
+
+  it("reports the death plainly in the race report and recap, and writes a separate notice", () => {
+    const docs = raceDocs(input({ race: fatalRace, rivalries: [{ aId: "p6", bId: "p3", type: "RIVALRY", startYear: 1948 }] }));
+    const report = docs.find((d) => d.key === "report:r1")!;
+    expect(report.sections.body).toContain("Driver6 Last6, driver of the No. 6 Hudson, was fatally injured in an accident on lap 49.");
+    expect(report.sections.body).not.toContain("was out after 49 laps");
+    const recap = docs.find((d) => d.key === "recap:r1")!;
+    expect(recap.sections.keyMoments).toContain("Lap 49 — Driver6 Last6 was fatally injured.");
+    const notice = docs.find((d) => d.key === "death:r1:p6")!;
+    expect(notice.title).toBe("Driver6 Last6 Dies After Accident at Charlotte Speedway");
+    expect(notice.category).toBe("DRIVER_NEWS");
+    expect(notice.sections.body).toContain("Driver6 Last6 died after an accident on lap 49 of the race at Charlotte Speedway on June 19, 1949.");
+    expect(notice.sections.body).toContain("{{starts driver:driver-6}}");
+    // No rivalry story about a driver who was killed.
+    expect(docs.some((d) => d.key.startsWith("rivalry:"))).toBe(false);
+    expect(text(docs)).not.toMatch(/\b(he|his|him|she|her)\b|deliberate|intentional|tragic hero|brave/i);
+  });
+
+  it("writes no notice when nobody died", () => {
+    expect(raceDocs(input()).some((d) => d.key.startsWith("death:"))).toBe(false);
+  });
+});

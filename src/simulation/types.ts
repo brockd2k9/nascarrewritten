@@ -8,7 +8,7 @@ import type { EffectiveRelationship } from "./relationships";
  */
 
 /** Bump whenever a change would make the same seed and inputs give a different result. */
-export const MODEL_VERSION = "sim-1.2.0";
+export const MODEL_VERSION = "sim-1.3.0";
 
 export type Surface = "DIRT" | "PAVED" | "ROAD" | "SAND" | "MIXED" | "UNKNOWN";
 export type Precipitation = "NONE" | "LIGHT" | "HEAVY";
@@ -89,7 +89,7 @@ export interface RaceSimInput {
   carry?: CarryState;
 }
 
-export type EventClass = "MECHANICAL_FAILURE" | "DRIVER_ERROR" | "RACING_INCIDENT" | "CONTACT" | "CAUTION" | "RESTART" | "WEATHER" | "PIT";
+export type EventClass = "MECHANICAL_FAILURE" | "DRIVER_ERROR" | "RACING_INCIDENT" | "CONTACT" | "CAUTION" | "RESTART" | "WEATHER" | "PIT" | "SAFETY";
 
 export interface SimEvent {
   seq: number;
@@ -135,6 +135,8 @@ export interface CarResult {
   behindSeconds: number | null;
   lapsLed: number;
   retiredLap: number | null;
+  /** The driver was fatally injured in a crash in this race (simulated; absent = no). */
+  fatal?: boolean;
   /** Points from the archive's own engine (filled in by points.ts). */
   driverPoints: number | null;
   ownerPoints: number | null;
@@ -160,6 +162,11 @@ export interface RaceSimResult {
   poleMethod: "QUALIFYING" | "DRAW" | "POINTS" | "OTHER";
   winnerKey: string | null;
   events: SimEvent[];
+  /**
+   * Entries that did not take part because the driver had died earlier in the
+   * simulated season (season runs from model sim-1.3.0; absent = none).
+   */
+  absent?: { key: string; personId: string | null; driverName: string; reason: string }[];
   /** Inputs the engine needed but did not have, and what it used instead. */
   assumptions: string[];
   /** The car-level factors the engine derived (for the report). */
