@@ -144,6 +144,23 @@ describe("historical eras", () => {
     expect(eraSettingsSchema.safeParse({ warpDrive: { value: 1, basis: "DOCUMENTED" } }).success).toBe(false);
   });
 
+  it("spreads the field when the era says cars fell off the lead lap, and changes nothing otherwise", () => {
+    const { fieldGaps: _, ...before } = resolveEra(null);
+    const plain = simulateRace(raceInput());
+    // Runs stored before the setting existed replay the same.
+    expect(JSON.stringify(simulateRace(raceInput({ era: before })).results)).toBe(JSON.stringify(plain.results));
+    const onLeadLap = (fieldGaps: number) => {
+      let n = 0;
+      for (let i = 0; i < 10; i++) {
+        const r = simulateRace(raceInput({ seed: `GAP-${i}`, race: raceConfig({ scheduledLaps: 200 }), era: { ...resolveEra(null), fieldGaps } })).results;
+        n += r.filter((c) => c.lapsCompleted === r[0]!.lapsCompleted).length;
+      }
+      return n / 10;
+    };
+    expect(onLeadLap(8)).toBeLessThan(4);
+    expect(onLeadLap(0)).toBeGreaterThan(8);
+  });
+
   it("finds the era for a year and refuses overlaps", () => {
     const eras = [era({ id: "a", startYear: 1948, endYear: 1955 }), era({ id: "b", name: "Late", startYear: 1956, endYear: 1971 })];
     expect(eraForYear(eras, 1960)?.id).toBe("b");
