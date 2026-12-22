@@ -36,6 +36,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 interface CarState {
   car: SimCar;
+  /** Fatally injured in a crash (simulated). */
+  fatal?: boolean;
   r: (group: "driver" | "team" | "make", key: string) => number;
   pace: number;
   sd: number;
@@ -290,6 +292,18 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
     s.status = status;
     s.statusCategory = category;
   };
+  // A crash that ends a driver's day is, very rarely, fatal. A separate random
+  // stream, so the rest of the race is the same with or without it.
+  const frng = rng.fork("injury");
+  const fatalP = fatalAccidentChance(race.year, era.crashSeverity, race.lengthMiles);
+  const fatalCheck = (lap: number, victims: CarState[], cause: string) => {
+    for (const v of victims) {
+      if (!frng.chance(fatalP)) continue;
+      v.fatal = true;
+      v.status = "Fatal accident";
+      addEvent(lap, "FATALITY", "SAFETY", [v], `${v.car.driverName} was fatally injured in the ${cause} on lap ${lap}.`, { chance: Number(fatalP.toFixed(5)), note: "Simulated. Rare, and more likely in earlier eras and at faster tracks." }, { fatal: v.car.key });
+    }
+  };
   const throwCaution = (lap: number, reason: string, cars: CarState[]) => {
     if (!cautionsOn || cautionLeft > 0) return false;
     cautions++;
@@ -390,6 +404,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
           if (crash) {
             retire(s, lap, "Accident", "ACCIDENT");
             addEvent(lap, "ACCIDENT", "DRIVER_ERROR", [s], `${s.car.driverName} crashed out (single-car).`, { position: pos, late }, { retired: true });
+            fatalCheck(lap, [s], "accident");
             throwCaution(lap, `accident, car ${s.car.carNumber ?? s.car.driverName}`, [s]);
           } else {
             const lost = 0.3 + 0.6 * lrng.next();
@@ -422,6 +437,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
       const victims = both ? [attacker, defender] : [lrng.chance(0.5) ? attacker : defender];
       for (const v of victims) retire(v, lap, "Accident", "ACCIDENT");
       addEvent(lap, "COLLISION", "CONTACT", [attacker, defender], `${attacker.car.driverName} and ${defender.car.driverName} made contact; ${victims.map((v) => v.car.driverName).join(" and ")} out.`, context, { retired: victims.map((v) => v.car.key) });
+      fatalCheck(lap, victims, "collision");
       throwCaution(lap, "accident", [attacker, defender]);
     } else if (roll < crashP + 0.35) {
       const spun = lrng.chance(0.6) ? defender : attacker;
@@ -474,6 +490,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
     behindSeconds: null,
     lapsLed: s.lapsLed,
     retiredLap: s.retiredLap,
+    ...(s.fatal ? { fatal: true } : {}),
     driverPoints: null,
     ownerPoints: null,
   });
@@ -540,3 +557,15 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
 }
 
 export type { Rng };
+
+/**
+ * The chance that a crash which ends a driver's day is fatal. Calibrated so a
+ * premier-series season sees roughly one fatal race accident every 60 races
+ * in the 1950s, falling to one in several hundred by the 1980s and rarer
+ * still after; faster tracks and a harsher era (accident severity) raise it.
+ */
+export function fatalAccidentChance(year: number, crashSeverity: number, lengthMiles: number | null): number {
+  const base = year < 1960 ? 0.011 : year < 1970 ? 0.006 : year < 1980 ? 0.003 : year < 1990 ? 0.0022 : year < 2001 ? 0.0012 : 0.0003;
+  const speed = lengthMiles == null ? 1 : lengthMiles >= 2 ? 1.8 : lengthMiles >= 1.3 ? 1.3 : lengthMiles >= 0.9 ? 1 : 0.7;
+  return base * speed * Math.max(0.25, crashSeverity / 50);
+}

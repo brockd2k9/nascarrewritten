@@ -2192,6 +2192,10 @@ model SimulationRun {
   appliedAt        DateTime?
   appliedById      String?
   appliedBy        AdminUser?            @relation("SimRunApplier", fields: [appliedById], references: [id], onDelete: SetNull)
+  /// When the news articles for the entered results were written (null = not yet).
+  articlesAt       DateTime?
+  /// Why writing the articles stopped, or which articles stayed drafts (null = all published).
+  articlesNote     String?
   createdAt        DateTime              @default(now())
   startedAt        DateTime?
   completedAt      DateTime?

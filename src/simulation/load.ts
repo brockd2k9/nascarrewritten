@@ -59,7 +59,7 @@ const raceInclude = {
       carNumber: true,
       manufacturerId: true,
       entryOutcome: true,
-      driver: { select: { firstName: true, lastName: true, suffix: true } },
+      driver: { select: { firstName: true, lastName: true, suffix: true, deathDate: true } },
       team: { select: { name: true } },
       manufacturer: { select: { name: true } },
     },
@@ -83,10 +83,10 @@ async function loadRace(client: Client, cfg: RaceRunConfig, seed: string, univer
   const laps = cfg.scheduledLaps ?? race?.scheduledLaps ?? null;
   if (!laps) throw new DomainError("The race's scheduled laps are not recorded. Give the laps to simulate (recorded as a simulation assumption).");
 
-  const cars = cfg.participants ? await carsFromText(client, cfg.participants) : race ? carsFromEntries(race.entries) : [];
+  const assumptionNotes: string[] = [];
+  const cars = cfg.participants ? await carsFromText(client, cfg.participants) : race ? carsFromEntries(race.entries, race.date, assumptionNotes) : [];
   if (cars.length < 2) throw new DomainError("A race needs at least two participants.");
   const conditions = { ...documentedConditions(race), ...pickKnown(cfg.conditions) };
-  const assumptionNotes: string[] = [];
   if (race && !race.scheduledLaps && cfg.scheduledLaps) assumptionNotes.push(`Scheduled laps not recorded for ${race.name}: ${cfg.scheduledLaps} used as given by the administrator.`);
   if (race?.rain === true && !cfg.conditions.precipitation) assumptionNotes.push("Rain is recorded but not its intensity: simulated as light rain.");
 
@@ -135,8 +135,9 @@ async function loadSeason(client: Client, cfg: SeasonRunConfig, seed: string, un
   const fixed = cfg.participants ? await carsFromText(client, cfg.participants) : null;
   const references = new Map<string, Awaited<ReturnType<typeof referenceSpeed>>>();
   for (const race of races) references.set(race.id, await referenceSpeed(client, { raceId: race.id, date: race.date ?? universe.currentDate, layoutId: race.layout?.id ?? null, trackId: race.trackId }));
+  const seasonNotes: string[] = [];
   const list = races.map((race, i) => {
-    const cars = fixed ?? carsFromEntries(race.entries);
+    const cars = fixed ?? carsFromEntries(race.entries, race.date, seasonNotes);
     if (cars.length < 2) throw new DomainError(`${race.name} has fewer than two entries. Give a participant list for the whole season instead.`);
     const config: SimRaceConfig = {
       key: `R${i + 1}`,
@@ -157,7 +158,7 @@ async function loadSeason(client: Client, cfg: SeasonRunConfig, seed: string, un
     };
     return { config, cars, layoutId: race.layout?.id ?? null };
   });
-  const snapshot = await assemble(client, { type: "SEASON", year: season.year, seed, races: list, pointsSystemId: cfg.pointsSystemId, season, universe, notes: [] });
+  const snapshot = await assemble(client, { type: "SEASON", year: season.year, seed, races: list, pointsSystemId: cfg.pointsSystemId, season, universe, notes: seasonNotes });
   return { snapshot, title: `${season.year} season (${list.length} races)`, raceId: null, seasonId: season.id };
 }
 
@@ -262,15 +263,20 @@ interface EntryRow {
   carNumber: string | null;
   manufacturerId: string | null;
   entryOutcome: string;
-  driver: { firstName: string; lastName: string; suffix: string | null } | null;
+  driver: { firstName: string; lastName: string; suffix: string | null; deathDate?: Date | null } | null;
   team: { name: string } | null;
   manufacturer: { name: string } | null;
 }
 
-/** An archive entry list (withdrawn and did-not-start entries excluded). Results are never read. */
-function carsFromEntries(entries: EntryRow[]): SimCar[] {
+const died = (e: EntryRow, raceDate: Date | null) => !!(raceDate && e.driver?.deathDate && e.driver.deathDate < raceDate);
+
+/** An archive entry list (withdrawn and did-not-start entries, and drivers who died before the race, excluded). Results are never read. */
+function carsFromEntries(entries: EntryRow[], raceDate: Date | null = null, notes: string[] = []): SimCar[] {
+  for (const e of entries) {
+    if (died(e, raceDate) && e.entryOutcome !== "WITHDRAWN" && e.entryOutcome !== "DID_NOT_START") notes.push(`${displayName(e.driver!)} died on ${e.driver!.deathDate!.toISOString().slice(0, 10)}, before this race: the entry is left out (it is entered as did not start).`);
+  }
   return entries
-    .filter((e) => e.entryOutcome !== "WITHDRAWN" && e.entryOutcome !== "DID_NOT_START")
+    .filter((e) => e.entryOutcome !== "WITHDRAWN" && e.entryOutcome !== "DID_NOT_START" && !died(e, raceDate))
     .map((e) => ({
       key: `e${e.id}`,
       personId: e.driverId,

@@ -938,6 +938,62 @@ the approval, leaving the run awaiting review. Runs approved before approval
 entered results have an "Add to the archive" button that does the same.
 Weather, red flags, relief drivers and points adjustments are kept.
 
+When every race of a season has its results after an entry, the season is
+marked `COMPLETE` in the same transaction, so its champion is decided.
+
+### 13.2a-i Fatal accidents
+
+The owner asked (2026-12-22) for driver deaths in the simulator: rare, as in
+the sport's history. A crash that ends a driver's day is fatal with the chance
+`fatalAccidentChance(year, crashSeverity, lengthMiles)` (`src/simulation/race.ts`):
+about 1.1% of such crashes in the 1950s, falling by era to 0.03% after 2000,
+higher at faster tracks and in eras with a higher accident severity. The roll
+uses its own random stream (`injury`), so it never changes the rest of the
+race. The car's status is "Fatal accident" and a `FATALITY` event
+(classification `SAFETY`) follows the crash; intent is never implied. Model
+`sim-1.3.0`.
+
+In a season run the driver's car takes no part in the later races
+(`RaceSimResult.absent`); the loader also leaves out entries of drivers whose
+recorded death date is before the race. The run page warns before approval.
+When the run enters the archive, the driver's death date and place (the
+race's date and track) go on the person record (replacing any date on file,
+which stays in the change history), the later entries become did not start,
+and the newsroom reports it plainly (no tributes, no feelings, no pronouns): a
+line in the race report and recap, and a Driver News notice with career
+figures as live tokens. Later seasons' entries for the driver are flagged by
+the continuity checker, never changed automatically.
+
+### 13.2b The newsroom
+
+Once an approved run is in the archive, `src/domain/sim-news.ts` writes it up
+(the owner's choice, 2026-12-22: written by the built-in writer, published
+automatically). `src/editorial/sim-news.ts` (pure) writes, for every race:
+
+- the race recap (the race's own `RACE_RECAP`: preview, the race, key
+  moments, final laps, the winner, championship);
+- a race report (`ARTICLE`, Race Report, dated the race day);
+- a first-win story when the winner had never won before (Driver News);
+- a points-lead story when the championship lead changes (not after the last
+  race);
+- a rivalry story when an **approved, active** rivalry (rivalry, respectful
+  rivalry, feud, competitive tension) met on track — contact between the two,
+  or both in the top five. Contact is described as contact, never as intent;
+
+and, once every race of the season has results, the season recap
+(`SEASON_SUMMARY`) and, when the season is complete, the champion's story.
+
+Everything comes from the archive's facts: no quotes, motives, feelings or
+pronouns. Counts the archive keeps (cautions, lead changes, season wins) are
+live tokens. Each document is fact-checked (`analyzeDocument`) and published
+only with no errors; otherwise it stays a draft and is named in
+`SimulationRun.articlesNote`. Each document is its own ChangeSet, so one
+problem never holds back the rest or undoes the approval. A document is found
+again by its key (`aiContext.articleKey`), so writing again revises it;
+generated articles of the same race that a later run no longer supports are
+unpublished. Earlier drafts are superseded (kept in the history). The run page
+lists the articles and can write them again.
+
 ### 13.3 Code layout
 
 ```

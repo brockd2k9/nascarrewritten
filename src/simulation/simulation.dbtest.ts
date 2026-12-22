@@ -604,3 +604,116 @@ describe("consequences", () => {
     expect(pending).toBe(0);
   });
 });
+
+describe("approval writes the news", () => {
+  it("publishes a recap and a report for every race, and the season recap and champion's story, all passing the fact check", async () => {
+    // An approved rivalry on record, so the newsroom can write about it when the two meet.
+    const rv = await createRelationship(actor, rel({ basis: "ALTERNATE_HISTORY", startYear: 1985 }));
+    await decideRelationship(actor, rv.id, "APPROVED", "Approved for the news test");
+    await db.driverRelationship.update({ where: { id: rv.id }, data: { status: "ACTIVE" } });
+
+    const run = await runToCompletion(seasonConfig({ seed: "NEWS-1" }));
+    await submitForReview(actor, run.id);
+    await decideRun(actor, run.id, "APPROVED", "Canon");
+    const after = await db.simulationRun.findUniqueOrThrow({ where: { id: run.id } });
+    expect(after.articlesNote).toBeNull();
+    expect(after.articlesAt).not.toBeNull();
+    expect(after.articlesNote).toBeNull();
+    expect((await db.season.findUniqueOrThrow({ where: { id: ids.season! } })).status).toBe("COMPLETE");
+
+    const revs = await db.contentRevision.findMany({ where: { aiContext: { path: ["runId"], equals: run.id } }, include: { document: true } });
+    const races = await db.race.findMany({ where: { seasonId: ids.season! } });
+    for (const race of races) {
+      const recap = revs.find((r) => r.document.kind === "RACE_RECAP" && r.document.raceId === race.id);
+      expect(recap?.status, `${race.name} recap`).toBe("PUBLISHED");
+      expect(recap!.document.publishedRevisionId).toBe(recap!.id);
+      const report = revs.find((r) => r.document.kind === "ARTICLE" && r.document.category === "RACE_REPORT" && (r.aiContext as { raceId?: string }).raceId === race.id);
+      expect(report?.status, `${race.name} report`).toBe("PUBLISHED");
+      expect(report!.document.inUniverseDate?.toISOString().slice(0, 10)).toBe(race.date?.toISOString().slice(0, 10));
+    }
+    expect(revs.find((r) => r.document.kind === "SEASON_SUMMARY")?.status).toBe("PUBLISHED");
+    expect(revs.some((r) => r.document.title.includes("Wins the 1987 Championship") && r.status === "PUBLISHED")).toBe(true);
+    for (const r of revs) expect((r.checks as { errors: number }).errors, r.document.title).toBe(0);
+    for (const r of revs) expect(r.body).not.toMatch(/\b(he|his|him|she|her)\b/i);
+
+    // The rivalry, when the two met on track, is written about as an approved rivalry on record.
+    const rivalry = revs.filter((r) => r.document.tags.includes("rivalry"));
+    for (const r of rivalry) expect(r.body).toMatch(/whose (rivalry|feud) has been on the record since \d{4}/);
+
+    // Writing again revises the same documents: nothing is duplicated, one published text each.
+    const docs = await db.contentDocument.count();
+    const { writeRunArticles } = await import("@/domain/simulation");
+    await writeRunArticles(actor, run.id);
+    expect(await db.contentDocument.count()).toBe(docs);
+    for (const id of new Set(revs.map((r) => r.documentId))) expect(await db.contentRevision.count({ where: { documentId: id, status: "PUBLISHED" } })).toBe(1);
+    expect((await verifyStats(db)).ok).toBe(true);
+  });
+
+  it("unpublishes generated articles a later simulation of the race no longer supports", async () => {
+    // A first-win story written for one result goes when a new result has another winner.
+    const stories = await db.contentRevision.findMany({ where: { status: "PUBLISHED", aiContext: { path: ["articleKey"], string_starts_with: "firstwin:" } }, select: { documentId: true, aiContext: true } });
+    let seed = 0;
+    let run = null as Awaited<ReturnType<typeof runToCompletion>> | null;
+    const before = new Map(stories.map((s) => [(s.aiContext as { articleKey: string }).articleKey, s.documentId]));
+    for (; seed < 10; seed++) {
+      run = await runToCompletion(seasonConfig({ seed: `NEWS-AGAIN-${seed}` }));
+      const winners = (run.report as unknown as SimulationReport).races.map((r) => r.results.find((c) => c.finishPosition === 1)?.personId);
+      if ([...before.keys()].some((k) => !winners.includes(k.split(":")[2]))) break;
+    }
+    await submitForReview(actor, run!.id);
+    await decideRun(actor, run!.id, "APPROVED", "Canon again");
+    expect((await db.simulationRun.findUniqueOrThrow({ where: { id: run!.id } })).articlesNote).toBeNull();
+    const report = run!.report as unknown as SimulationReport;
+    for (const [key, docId] of before) {
+      const raceKey = key.split(":")[1];
+      const race = report.races.find((r) => (run!.inputSnapshot as unknown as { races: { config: { key: string; archiveRaceId: string } }[] }).races.find((x) => x.config.key === r.key)?.config.archiveRaceId === raceKey);
+      const stillFirst = race?.results.find((c) => c.finishPosition === 1)?.personId === key.split(":")[2];
+      const doc = await db.contentDocument.findUniqueOrThrow({ where: { id: docId } });
+      if (!stillFirst) expect(doc.publishedRevisionId, key).toBeNull();
+    }
+  });
+});
+
+describe("a fatal accident in an approved run", () => {
+  it("records the death, leaves the driver's later entries as did not start, and reports it", async () => {
+    // A fatal accident is rare; write one into a stored result, as the engine would,
+    // for a driver who crashed out of the first race and led none of the later ones.
+    const pickVictim = (rep: SimulationReport) =>
+      rep.races[0]!.results.find((c) => c.outcome === "DNF" && c.personId && rep.races.slice(1).every((r) => { const x = r.results.find((y) => y.personId === c.personId); return x && x.lapsLed === 0 && x.finishPosition !== 1 && r.poleKey !== x.key; }));
+    let run = null as Awaited<ReturnType<typeof runToCompletion>> | null;
+    for (let i = 0; i < 20 && !(run && pickVictim(run.report as unknown as SimulationReport)); i++) run = await runToCompletion(seasonConfig({ seed: `FATAL-${i}` }));
+    const report = structuredClone(run!.report) as unknown as SimulationReport;
+    const [first, ...later] = report.races;
+    const victim = pickVictim(report)!;
+    expect(victim).toBeDefined();
+    Object.assign(victim, { status: "Fatal accident", statusCategory: "ACCIDENT", fatal: true });
+    first!.events.push({ seq: 9999, lap: victim.retiredLap ?? 1, type: "FATALITY", classification: "SAFETY", carKeys: [victim.key], personIds: [victim.personId!], description: `${victim.driverName} was fatally injured.`, context: {}, effects: { fatal: victim.key }, confidence: "SIMULATED" });
+    for (const r of later) {
+      const gone = r.results.find((c) => c.personId === victim.personId)!;
+      r.results = r.results.filter((c) => c !== gone).map((c) => (c.finishPosition != null && gone.finishPosition != null && c.finishPosition > gone.finishPosition ? { ...c, finishPosition: c.finishPosition - 1 } : c));
+      r.absent = [{ key: gone.key, personId: gone.personId, driverName: gone.driverName, reason: "Died (test)." }];
+    }
+    await db.simulationRun.update({ where: { id: run!.id }, data: { report: report as never } });
+    await submitForReview(actor, run!.id);
+    await decideRun(actor, run!.id, "APPROVED", "Canon");
+
+    const person = await db.person.findUniqueOrThrow({ where: { id: victim.personId! } });
+    const races = await db.race.findMany({ where: { seasonId: ids.season! }, orderBy: { sequence: "asc" }, include: { track: true } });
+    expect(person.deathDate?.toISOString().slice(0, 10)).toBe(races[0]!.date?.toISOString().slice(0, 10));
+    expect(person.deathPlace).toContain(races[0]!.track.name);
+    for (const r of races.slice(1)) {
+      const e = await db.raceEntry.findFirstOrThrow({ where: { raceId: r.id, driverId: victim.personId! } });
+      expect(e.entryOutcome).toBe("DID_NOT_START");
+      expect(e.finishPosition).toBeNull();
+    }
+    const e0 = await db.raceEntry.findFirstOrThrow({ where: { raceId: races[0]!.id, driverId: victim.personId! } });
+    expect(e0.finishStatusText).toBe("Fatal accident");
+
+    const after = await db.simulationRun.findUniqueOrThrow({ where: { id: run!.id } });
+    expect(after.articlesNote).toBeNull();
+    const notice = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `death:${races[0]!.id}:${victim.personId}` } }, include: { document: true } });
+    expect(notice?.status).toBe("PUBLISHED");
+    expect(notice!.document.title).toContain("Dies After Accident");
+    expect((await verifyStats(db)).ok).toBe(true);
+  });
+});

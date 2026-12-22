@@ -108,6 +108,17 @@ async function applyRace(tx: Tx, log: ChangeLog, raceId: string, sim: RaceSimRes
     await log.updated("RaceEntry", before, after);
   }
 
+  // An entry the simulation left out — the driver had died before the race —
+  // did not start. (Withdrawn and did-not-start entries were never simulated.)
+  for (const before of race.entries) {
+    if (resultFor.has(before.id) || before.entryOutcome === "WITHDRAWN" || before.entryOutcome === "DID_NOT_START") continue;
+    const after = await tx.raceEntry.update({
+      where: { id: before.id },
+      data: { entryOutcome: "DID_NOT_START", qualifyingPosition: null, qualifyingSpeedMph: null, qualifyingTimeSec: null, startPosition: null, finishPosition: null, lapsCompleted: null, lapsLed: null, intervalSeconds: null, ledLap: null, finishStatusText: null, finishStatusCategory: null, prizeMoney: null },
+    });
+    await log.updated("RaceEntry", before, after);
+  }
+
   // 3. Lap leaders and cautions from the simulation.
   for (const l of sim.lapLeaders) {
     const seg = await tx.leadSegment.create({ data: { raceId, entryId: entryIdOf(l.key)!, fromLap: l.fromLap, toLap: l.toLap } });
@@ -217,9 +228,38 @@ export async function applyRunInTx(tx: Tx, log: ChangeLog, actorId: string, runI
     await applyRace(tx, log, cfg!.archiveRaceId!, sim);
   }
   await adoptPointsSystem(tx, log, runId);
+  // A driver fatally injured in a simulated race: the death goes on the
+  // driver's record (date and place of the race). It replaces any date on file.
+  for (const sim of report.races) {
+    for (const r of sim.results.filter((c) => c.fatal && c.personId)) {
+      const raceId = snap.races.find((x) => x.config.key === sim.key)!.config.archiveRaceId!;
+      await recordDeath(tx, log, r.personId!, raceId);
+    }
+  }
+  // A season whose every race now has its results is complete: its champion
+  // is decided by the standings (the season recap names the champion).
+  const seasonIds = await tx.race.findMany({ where: { id: { in: snap.races.map((r) => r.config.archiveRaceId!) } }, select: { seasonId: true }, distinct: ["seasonId"] });
+  for (const { seasonId } of seasonIds) {
+    const season = await tx.season.findUniqueOrThrow({ where: { id: seasonId } });
+    if (season.status === "COMPLETE") continue;
+    const races = await tx.race.findMany({ where: { seasonId }, select: { status: true, resultsState: true } });
+    if (!races.length || !races.every((r) => r.status === "CANCELLED" || (r.status === "COMPLETED" && r.resultsState === "PUBLISHED"))) continue;
+    const after = await tx.season.update({ where: { id: seasonId }, data: { status: "COMPLETE" } });
+    await log.updated("Season", season, after);
+  }
   const n = await tx.simulationRun.updateMany({ where: { id: runId, appliedAt: null }, data: { appliedAt: new Date(), appliedById: actorId } });
   if (n.count !== 1) throw new DomainError("This simulation was entered a moment ago by someone else. Reload the page.");
   await log.updated("SimulationRun", { id: runId, appliedAt: null } as { id: string }, { id: runId, appliedAt: new Date().toISOString() } as unknown as { id: string });
   return report.races.length;
 }
 
+
+async function recordDeath(tx: Tx, log: ChangeLog, personId: string, raceId: string) {
+  const race = await tx.race.findUniqueOrThrow({ where: { id: raceId }, select: { date: true, datePrecision: true, season: { select: { year: true } }, track: { select: { name: true, city: true, state: true } } } });
+  const before = await tx.person.findUnique({ where: { id: personId } });
+  if (!before) return;
+  const place = [race.track.name, race.track.city, race.track.state].filter(Boolean).join(", ");
+  const date = race.date ?? new Date(Date.UTC(race.season.year, 0, 1));
+  const after = await tx.person.update({ where: { id: personId }, data: { deathDate: date, deathDatePrecision: race.date ? race.datePrecision : "YEAR", deathPlace: place } });
+  await log.updated("Person", before, after);
+}

@@ -97,9 +97,18 @@ export async function runSimulation(snap: SimulationSnapshot, hooks: { onRace?: 
   const rules = { driver: snap.points.driver, owner: snap.points.owner };
   const assumptions = new Set<string>(snap.notes ?? []);
   if (!snap.points.driver) assumptions.add("No points system: points and standings are not calculated.");
+  // Drivers fatally injured earlier in the simulated season take no further part.
+  const died = new Map<string, string>();
   for (let i = 0; i < snap.races.length; i++) {
-    const { config, cars } = snap.races[i]!;
+    const { config, cars: entered } = snap.races[i]!;
+    const gone = entered.filter((c) => c.personId && died.has(c.personId));
+    const cars = gone.length ? entered.filter((c) => !gone.includes(c)) : entered;
     const result = simulateRace({ seed: snap.seed, modelVersion: snap.modelVersion, race: config, era: snap.era, cars, relationships: snap.relationships, carry: snap.type === "SEASON" ? carry : undefined });
+    if (gone.length) {
+      result.absent = gone.map((c) => ({ key: c.key, personId: c.personId, driverName: c.driverName, reason: `Died after an accident in the ${died.get(c.personId!)} (simulated).` }));
+      for (const c of gone) assumptions.add(`${c.driverName}'s entries after the ${died.get(c.personId!)} did not start: the driver died after an accident there (simulated).`);
+    }
+    for (const r of result.results) if (r.fatal && r.personId) died.set(r.personId, config.name);
     result.assumptions.forEach((a) => assumptions.add(a));
     done.push({ result, lengthMiles: config.lengthMiles, round: config.round });
     if (snap.type === "SEASON") {
