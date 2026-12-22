@@ -308,6 +308,25 @@ export async function decideMoveAction(year: number, id: string, action: "APPROV
   });
 }
 
+/** Decide the Silly Season moves ticked on the list, in the order shown. */
+export async function bulkDecideMovesAction(year: number, _p: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const ids = fd.getAll("ids").map(String).filter(Boolean);
+  const parsed = consequenceDecisionSchema.safeParse({ action: fd.get("action"), note: fd.get("note") ?? "" });
+  if (!parsed.success) return zodErrorState(parsed.error, fd);
+  if (parsed.data.action !== "APPROVE" && parsed.data.action !== "REJECT") return { ok: false, message: "Choose Approve or Reject." };
+  const action = parsed.data.action;
+  return handleCommand(async (actor) => {
+    const { done, failed } = await decideConsequences(actor, ids, action, parsed.data.note ?? (action === "REJECT" ? "Rejected on the Silly Season page." : null));
+    revalidatePath("/admin/simulation/silly-season");
+    const n = (k: number) => `${k} move${k === 1 ? "" : "s"}`;
+    if (failed.length) {
+      throw new DomainError(`${done.length ? `${BULK_DONE[action]} ${n(done.length)}. ` : ""}${n(failed.length)} could not be decided:\n${failed.map((f) => `• ${f.title}: ${f.message}`).join("\n")}`);
+    }
+    return sillyPage(year, `bulk=${encodeURIComponent(`${BULK_DONE[action]} ${n(done.length)}.`)}`);
+  });
+}
+
 const safetyProposalSchema = z.object({ key: z.string().min(1), year: z.coerce.number().int().min(1949).max(2200), reason: z.string().trim().min(1, "Required").max(4000) });
 export async function proposeSafetyAction(_p: ActionState, fd: FormData) {
   return handleForm(fd, safetyProposalSchema, async (d, actor) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { initialActionState, type ActionState } from "@/lib/validation/form";
 
 export interface BulkAction {
@@ -21,6 +21,7 @@ export function BulkDecide({
   noun,
   children,
   selectable,
+  formId,
 }: {
   action: (p: ActionState, fd: FormData) => Promise<ActionState>;
   actions: BulkAction[];
@@ -28,19 +29,39 @@ export function BulkDecide({
   noun: [string, string];
   children: React.ReactNode;
   selectable: number;
+  /**
+   * When the rows hold forms of their own (per-row buttons), forms cannot
+   * nest: give an id, render the checkboxes with form={formId}, and the list
+   * is placed after the bar instead of inside the form.
+   */
+  formId?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, initialActionState);
   const form = useRef<HTMLFormElement>(null);
   const [count, setCount] = useState(0);
   const [choice, setChoice] = useState<string>(actions[0]!.value);
   const current = actions.find((a) => a.value === choice) ?? actions[0]!;
-  const boxes = () => Array.from(form.current?.querySelectorAll<HTMLInputElement>('input[name="ids"]') ?? []);
+  const boxes = () =>
+    formId
+      ? Array.from(document.querySelectorAll<HTMLInputElement>(`input[name="ids"][form="${formId}"]`))
+      : Array.from(form.current?.querySelectorAll<HTMLInputElement>('input[name="ids"]') ?? []);
   const recount = () => setCount(boxes().filter((b) => b.checked).length);
+  // Checkboxes outside the form do not bubble their changes to it.
+  useEffect(() => {
+    if (!formId) return;
+    const on = (e: Event) => {
+      const t = e.target as HTMLInputElement | null;
+      if (t?.name === "ids" && t.getAttribute("form") === formId) setCount(Array.from(document.querySelectorAll<HTMLInputElement>(`input[name="ids"][form="${formId}"]`)).filter((b) => b.checked).length);
+    };
+    document.addEventListener("change", on);
+    return () => document.removeEventListener("change", on);
+  }, [formId]);
   const all = selectable > 0 && count === selectable;
 
-  return (
+  const bulkForm = (
     <form
       ref={form}
+      id={formId}
       onChange={recount}
       onSubmit={(e) => {
         // Submitted by hand (not through the form's action prop) so React does not
@@ -86,7 +107,15 @@ export function BulkDecide({
           </button>
         </div>
       )}
-      {children}
+      {!formId && children}
     </form>
+  );
+  return formId ? (
+    <>
+      {bulkForm}
+      {children}
+    </>
+  ) : (
+    bulkForm
   );
 }

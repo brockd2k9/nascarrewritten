@@ -8,14 +8,20 @@ import { LINEUP_KINDS, lineup, offseasonState } from "@/domain/silly-season";
 import { db } from "@/lib/db";
 import { sortName } from "@/lib/format";
 import { getUniverse } from "@/lib/universe";
-import { decideMoveAction, ownMoveAction, runSillySeasonAction } from "../actions";
+import { bulkDecideMovesAction, decideMoveAction, ownMoveAction, runSillySeasonAction } from "../actions";
+import { BulkDecide, type BulkAction } from "@/components/admin/BulkDecide";
+
+const BULK: BulkAction[] = [
+  { value: "APPROVE", label: "Approve", noteRule: "optional", notePlaceholder: "Recorded with every decision" },
+  { value: "REJECT", label: "Reject", noteRule: "optional", notePlaceholder: "Why (blank: “Rejected on the Silly Season page.”)" },
+];
 
 export const metadata = { title: "Silly Season" };
 export const maxDuration = 60;
 
 const OPEN = ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"];
 
-export default async function SillySeasonPage({ searchParams }: { searchParams: Promise<{ year?: string; saved?: string; suggested?: string }> }) {
+export default async function SillySeasonPage({ searchParams }: { searchParams: Promise<{ year?: string; saved?: string; suggested?: string; bulk?: string }> }) {
   const sp = await searchParams;
   const u = await getUniverse();
   const seasons = await db.season.findMany({ where: { series: { isPremier: true }, year: { lt: u.currentYear } }, orderBy: { year: "asc" }, select: { year: true } });
@@ -70,12 +76,16 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
               </AdminForm>
             </div>
           )}
-          <table className="agate mt-4" aria-label="Moves to decide">
-            <thead><tr><th>Move</th><th>Why</th><th>Effect</th><th>Decision</th></tr></thead>
+          {sp.bulk && <div role="status" className="mt-4 border-l-4 border-ok bg-ok/10 px-3 py-2 text-sm">{sp.bulk}</div>}
+          <div className="mt-4">
+          <BulkDecide action={bulkDecideMovesAction.bind(null, year)} actions={BULK} noun={["move", "moves"]} selectable={open.length} formId="bulk-moves">
+          <table className="agate" aria-label="Moves to decide">
+            <thead><tr><th className="w-8"><span className="sr-only">Select</span></th><th>Move</th><th>Why</th><th>Effect</th><th>Decision</th></tr></thead>
             <tbody>
-              {open.length === 0 && <EmptyRow cols={4}>No moves waiting for a decision.</EmptyRow>}
+              {open.length === 0 && <EmptyRow cols={5}>No moves waiting for a decision.</EmptyRow>}
               {open.map((m) => (
                 <tr key={m.id}>
+                  <td><input type="checkbox" name="ids" value={m.id} form="bulk-moves" aria-label={`Select: ${m.title}`} /></td>
                   <td><Link className="link font-semibold" href={`/admin/simulation/consequences/${m.id}`}>{m.title}</Link></td>
                   <td className="text-xs">{m.whatHappened} {m.rationale}</td>
                   <td className="text-xs">{m.immediateEffects ?? "—"}</td>
@@ -89,6 +99,8 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
               ))}
             </tbody>
           </table>
+          </BulkDecide>
+          </div>
           {decided.length > 0 && (
             <ul className="text-sm mt-3 space-y-1" aria-label="Decided moves">
               {decided.map((m) => <li key={m.id}><StatusPill status={m.status} /> <Link className="link" href={`/admin/simulation/consequences/${m.id}`}>{m.title}</Link></li>)}
