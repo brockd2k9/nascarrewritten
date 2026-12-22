@@ -1,0 +1,110 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { formatPartialDate } from "@/lib/dates";
+import { displayName } from "@/lib/format";
+import { analyzeDocument, checksJson } from "@/editorial/analyze";
+import type { GeneratedDoc, RelationInput } from "@/editorial/sim-news";
+import type { Actor } from "./audit";
+import { docInput, writeDocument } from "./sim-news";
+
+/**
+ * News for approved universe developments that are not race results: a
+ * safety rule adopted after a fatal accident, and a driver's retirement.
+ * Written by the built-in writer from the approved proposal and the archive,
+ * published when it passes the fact check (else kept as a draft). Never
+ * motives or feelings.
+ */
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+const SMALL = new Set(["a", "an", "and", "at", "for", "of", "on", "the", "to"]);
+const headline = (s: string) => s.split(" ").map((w, i) => (i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
+
+async function lastRaceOf(year: number) {
+  return db.race.findFirst({ where: { season: { year, series: { isPremier: true } }, date: { not: null } }, orderBy: { date: "desc" }, select: { date: true } });
+}
+
+export async function proposalArticle(proposalId: string): Promise<GeneratedDoc | null> {
+  const p = await db.consequenceProposal.findUnique({ where: { id: proposalId } });
+  if (!p || p.status !== "APPROVED") return null;
+  const payload = (p.payload ?? {}) as Record<string, unknown>;
+
+  if (p.kind === "SAFETY_MEASURE") {
+    const m = await db.safetyMeasure.findUnique({ where: { proposalId: p.id } });
+    if (!m) return null;
+    const [person, race] = await Promise.all([
+      m.personId ? db.person.findUnique({ where: { id: m.personId }, select: { id: true, firstName: true, lastName: true, suffix: true } }) : null,
+      m.raceId ? db.race.findUnique({ where: { id: m.raceId }, select: { id: true, name: true, date: true, datePrecision: true, seasonId: true, trackId: true, track: { select: { name: true } } } }) : null,
+    ]);
+    const where = race ? `${race.name === race.track.name ? `at ${race.track.name}` : `in the ${race.name} at ${race.track.name}`}${race.date ? ` on ${formatPartialDate(race.date, race.datePrecision)}` : ""}` : null;
+    const relations: RelationInput[] = [...(person ? [{ personId: person.id }] : []), ...(race ? [{ raceId: race.id }, { seasonId: race.seasonId }, { trackId: race.trackId }] : [])];
+    // Dated at the start of the season it takes effect (the article speaks of that season).
+    const date = `${m.year}-01-01`;
+    const season = await db.season.findFirst({ where: { year: m.year, series: { isPremier: true } }, select: { id: true } });
+    if (season) relations.push({ seasonId: season.id });
+    return {
+      key: `rule:${m.key}`,
+      kind: "ARTICLE",
+      title: `${headline(m.name)} From ${m.year}`,
+      subtitle: "Safety rules",
+      category: "RULE_CHANGE",
+      tags: ["safety"],
+      date,
+      slugHint: `${m.year}-${m.key}`,
+      raceId: null,
+      seasonId: null,
+      relations,
+      sections: {
+        body: [
+          `${m.description.replace(/\.$/, "")}, from the start of the ${m.year} season.`,
+          person ? `The rule follows the death of ${displayName(person)}, who was fatally injured in a crash${where ? ` ${where}` : ""}.` : "",
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
+      },
+    };
+  }
+
+  if (p.kind === "DRIVER_RETIREMENT" && payload.lineup === "RETIRE" && typeof payload.driverId === "string") {
+    const person = await db.person.findUnique({ where: { id: payload.driverId }, select: { id: true, slug: true, firstName: true, lastName: true, suffix: true, retiredAfterYear: true } });
+    if (!person?.retiredAfterYear) return null;
+    const year = person.retiredAfterYear;
+    const name = displayName(person);
+    const last = await lastRaceOf(year);
+    const complete = (await db.season.findMany({ where: { status: "COMPLETE" }, select: { id: true } })).map((x) => x.id);
+    const champs = await db.standingsRow.count({ where: { driverId: person.id, championship: "DRIVER", isFinal: true, position: 1, seasonId: { in: complete } } });
+    return {
+      key: `retire:${person.id}`,
+      kind: "ARTICLE",
+      title: `${name} Retires`,
+      subtitle: `After the ${year} season`,
+      category: "DRIVER_NEWS",
+      tags: ["retirement"],
+      date: last?.date ? isoDay(last.date) : null,
+      slugHint: `${year}-${person.slug}-retires`,
+      raceId: null,
+      seasonId: null,
+      relations: [{ personId: person.id }],
+      sections: {
+        body: [
+          `${name} has retired from premier-series racing after the ${year} season.`,
+          `${name} made {{starts driver:${person.slug}}} premier-series starts and won {{wins driver:${person.slug}}} races${champs ? `, with ${champs === 1 ? "a championship" : `${champs} championships`}` : ""}.`,
+        ].join("\n\n"),
+      },
+    };
+  }
+  return null;
+}
+
+/** Write and publish the article an approved proposal calls for, if any; never fails the approval. */
+export async function publishProposalNewsSafely(actor: Actor, proposalId: string) {
+  try {
+    const d = await proposalArticle(proposalId);
+    if (!d) return null;
+    const a = await analyzeDocument(db, docInput(d));
+    const ok = !a.check.issues.some((i) => i.level === "error");
+    await writeDocument(actor, { proposalId }, d, ok, checksJson(a.check), a.snapshot);
+    return ok ? "published" : "draft";
+  } catch (e) {
+    console.error("Proposal article", proposalId, e);
+    return null;
+  }
+}

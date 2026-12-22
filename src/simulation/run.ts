@@ -1,3 +1,4 @@
+import { safetyFactor, type AdoptedMeasure } from "./safety";
 import { createHash } from "node:crypto";
 import type { PointsRules } from "@/stats/rules";
 import type { Issue } from "@/stats/types";
@@ -37,6 +38,10 @@ export interface SimulationSnapshot {
   notes?: string[];
   /** Approved storylines open in the season that link drivers in the run (absent in older runs). */
   storylines?: SnapStoryline[];
+  /** Approved safety measures adopted by the season (absent in older runs: none). */
+  safety?: AdoptedMeasure[];
+  /** Safety measures proposed and awaiting a decision (catalog keys): not proposed twice. */
+  safetyPending?: string[];
 }
 
 export interface StandingLine {
@@ -105,7 +110,7 @@ export async function runSimulation(snap: SimulationSnapshot, hooks: { onRace?: 
     const { config, cars: entered } = snap.races[i]!;
     const gone = entered.filter((c) => c.personId && died.has(c.personId));
     const cars = gone.length ? entered.filter((c) => !gone.includes(c)) : entered;
-    const result = simulateRace({ seed: snap.seed, modelVersion: snap.modelVersion, race: config, era: snap.era, cars, relationships: snap.relationships, carry: snap.type === "SEASON" ? carry : undefined });
+    const result = simulateRace({ seed: snap.seed, modelVersion: snap.modelVersion, race: config, era: snap.era, cars, relationships: snap.relationships, carry: snap.type === "SEASON" ? carry : undefined, safetyFactor: safetyFactor(snap.safety, config.year) });
     if (gone.length) {
       result.absent = gone.map((c) => ({ key: c.key, personId: c.personId, driverName: c.driverName, reason: `Died after an accident in the ${died.get(c.personId!)} (simulated).` }));
       for (const c of gone) assumptions.add(`${c.driverName}'s entries after the ${died.get(c.personId!)} did not start: the driver died after an accident there (simulated).`);
@@ -216,6 +221,7 @@ export async function runSimulation(snap: SimulationSnapshot, hooks: { onRace?: 
     complete,
     storylines: snap.storylines ?? [],
     archiveRaceIds: Object.fromEntries(snap.races.map((r) => [r.config.key, r.config.archiveRaceId])),
+    safety: { adopted: snap.safety ?? [], pending: snap.safetyPending ?? [] },
   });
 
   return {

@@ -4,6 +4,8 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createConsequence, decideConsequence, decideConsequences, modifyConsequence } from "@/domain/consequences";
 import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
+import { proposeSafetyMeasure } from "@/domain/safety";
+import { z } from "zod";
 import { addRelationshipEvent, createRelationship, decideRelationship, decideRelationships, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
 import { addRating, createEra, deleteEra, deleteRating, updateEra, updateRating } from "@/domain/sim-config";
 import { applyApprovedRun, archiveRun, writeRunArticles, formRunStorylines, cancelRun, createRun, decideRun, drainQueue, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
@@ -106,7 +108,7 @@ export async function submitRunAction(id: string, _p: ActionState, _fd: FormData
 }
 export async function decideRunAction(id: string, _p: ActionState, fd: FormData) {
   return handleForm(fd, runDecisionSchema, async (d, actor) => {
-    await decideRun(actor, id, d.decision, d.note);
+    await decideRun(actor, id, d.decision, d.note, { confirmDeaths: d.confirmDeaths });
     return runPage(id);
   });
 }
@@ -301,5 +303,13 @@ export async function decideMoveAction(year: number, id: string, action: "APPROV
   return handleCommand(async (actor) => {
     await decideConsequence(actor, id, action, action === "REJECT" ? "Rejected on the Silly Season page." : null);
     return sillyPage(year, "decided=1");
+  });
+}
+
+const safetyProposalSchema = z.object({ key: z.string().min(1), year: z.coerce.number().int().min(1949).max(2200), reason: z.string().trim().min(1, "Required").max(4000) });
+export async function proposeSafetyAction(_p: ActionState, fd: FormData) {
+  return handleForm(fd, safetyProposalSchema, async (d, actor) => {
+    await proposeSafetyMeasure(actor, d.key, d.year, d.reason);
+    return "/admin/simulation/safety?saved=1";
   });
 }

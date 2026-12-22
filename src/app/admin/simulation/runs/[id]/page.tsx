@@ -3,7 +3,7 @@ import { DecisionPill } from "@/components/admin/canon";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminForm } from "@/components/admin/AdminForm";
-import { Select, TextArea } from "@/components/admin/fields";
+import { Checkbox, Select, TextArea } from "@/components/admin/fields";
 import { ProgressBar, SimulatedBanner, StatusPill, label } from "@/components/admin/simulation";
 import { Card, Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
 import { db } from "@/lib/db";
@@ -401,6 +401,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
                 <AdminForm action={decideRunAction.bind(null, id)} submitLabel="Record review" compact>
                   <Select name="decision" label="Decision" options={[{ value: "APPROVED", label: notApplicable ? "Approve" : "Approve and enter in the archive" }, { value: "REJECTED", label: "Reject" }]} />
                   <TextArea name="note" label="Note (required to reject)" rows={2} />
+                  {deaths.length > 0 && <Checkbox name="confirmDeaths" label={`I approve the death${deaths.length > 1 ? "s" : ""} of ${deaths.map((d) => d.name).join(" and ")}`} hint="Required to approve a run with a fatal accident." />}
                 </AdminForm>
                 <p className="text-xs text-ink-3 mt-1">{notApplicable
                     ? `Approval marks the run as accepted and lets its consequence proposals be decided. It enters nothing in the archive: ${notApplicable}`

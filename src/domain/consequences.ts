@@ -7,6 +7,8 @@ import { DomainError } from "@/lib/validation/form";
 import { universeOf } from "@/editorial/analyze";
 import { ATTRIBUTE_BY_KEY, periodsOverlap } from "@/simulation/attributes";
 import { refreshStorylineArticleSafely } from "./storyline-news";
+import { publishProposalNewsSafely } from "./universe-news";
+import { measureByKey } from "@/simulation/safety";
 import { audited, type Actor } from "./audit";
 import { applyLineupChange, LINEUP_KINDS, lineupChangeSchema } from "./silly-season";
 
@@ -62,6 +64,16 @@ const storylineBeatPayload = z.object({
   description: z.string().max(4000).nullable().optional(),
   raceId: z.string().nullable().optional(),
 });
+const safetyPayload = z.object({
+  key: z.string().refine((k) => !!measureByKey(k), "Not a safety measure the simulator knows."),
+  name: z.string().min(1).max(200),
+  description: z.string().min(1).max(2000),
+  year: z.number().int().min(1949).max(2200),
+  factor: z.number().gt(0).lte(1),
+  personId: z.string().nullable().optional(),
+  raceId: z.string().nullable().optional(),
+  reason: z.string().max(2000).nullable().optional(),
+});
 const ratingPayload = z.object({
   subjectType: z.enum(["DRIVER", "TEAM", "MANUFACTURER", "TRACK_LAYOUT"]),
   subjectId: z.string(),
@@ -70,7 +82,7 @@ const ratingPayload = z.object({
   seasonFrom: z.number().int(),
 });
 
-const PAYLOAD_SCHEMA = { RELATIONSHIP_CHANGE: relationshipChangePayload, NEW_RELATIONSHIP: newRelationshipPayload, RATING_CHANGE: ratingPayload, STORYLINE_BEAT: storylineBeatPayload } as const;
+const PAYLOAD_SCHEMA = { RELATIONSHIP_CHANGE: relationshipChangePayload, NEW_RELATIONSHIP: newRelationshipPayload, RATING_CHANGE: ratingPayload, STORYLINE_BEAT: storylineBeatPayload, SAFETY_MEASURE: safetyPayload } as const;
 const SIM_LAYER = new Set(Object.keys(PAYLOAD_SCHEMA));
 
 export const consequenceEditSchema = z.object({
@@ -86,7 +98,7 @@ export const consequenceEditSchema = z.object({
 export type ConsequenceEdit = z.infer<typeof consequenceEditSchema>;
 
 export const manualConsequenceSchema = consequenceEditSchema.extend({
-  kind: z.enum(["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "OTHER"]),
+  kind: z.enum(["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "OTHER"]),
   personId: z.string().nullable(),
   person2Id: z.string().nullable(),
 });
@@ -173,6 +185,8 @@ export async function decideConsequence(actor: Actor, id: string, action: Conseq
   if (result.kind === "STORYLINE_BEAT" && result.status === "APPROVED") {
     await refreshStorylineArticleSafely(actor, (result.payload as { storylineId?: string } | null)?.storylineId);
   }
+  // An adopted safety rule, or a retirement, is news.
+  if (result.status === "APPROVED") await publishProposalNewsSafely(actor, result.id);
   return result;
 }
 
@@ -256,6 +270,14 @@ async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], 
       data: { storylineId: story.id, year: d.year, title: d.title, description: d.description ?? null, raceId: race?.id ?? null, documentId: doc?.id ?? null, sortOrder: (last._max.sortOrder ?? -1) + 1 },
     });
     await log.created("StorylineBeat", beat);
+    return null;
+  }
+  if (p.kind === "SAFETY_MEASURE") {
+    const d = checkPayload(p.kind, p.payload) as z.infer<typeof safetyPayload>;
+    const had = await tx.safetyMeasure.findUnique({ where: { key: d.key } });
+    if (had) throw new DomainError(`"${had.name}" was already adopted (from ${had.year}). Reject this proposal.`);
+    const m = await tx.safetyMeasure.create({ data: { key: d.key, name: d.name, description: d.description, year: d.year, factor: d.factor, reason: d.reason ?? null, personId: d.personId ?? null, raceId: d.raceId ?? null, proposalId: p.id } });
+    await log.created("SafetyMeasure", m);
     return null;
   }
   if (p.kind === "RATING_CHANGE") {

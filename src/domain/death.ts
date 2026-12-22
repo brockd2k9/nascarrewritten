@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import type { Tx } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { DomainError } from "@/lib/validation/form";
@@ -15,7 +16,8 @@ import type { ChangeLog } from "./audit";
  * - later races whose results are already published are not changed: they
  *   are returned so they can be simulated again.
  *
- * Entries are refused for a race after a driver's recorded death.
+ * Entries are refused for a race after a driver's recorded death. A driver
+ * who retires in this universe (an approved proposal) leaves the same way.
  */
 
 const dayAfter = (d: Date) => new Date(d.getTime() + 24 * 3600 * 1000);
@@ -23,13 +25,36 @@ const dayAfter = (d: Date) => new Date(d.getTime() + 24 * 3600 * 1000);
 /** Later races after a death: dated after the death, or undated in a later season. */
 const laterRaces = (death: Date) => ({ OR: [{ date: { gte: dayAfter(death) } }, { date: null, season: { year: { gt: death.getUTCFullYear() } } }] });
 
-export async function removeFromLaterSeasons(tx: Tx, log: ChangeLog, personId: string): Promise<{ withdrawn: number; published: { id: string; name: string; year: number }[] }> {
+type Removal = { withdrawn: number; published: { id: string; name: string; year: number }[] };
+
+export async function removeFromLaterSeasons(tx: Tx, log: ChangeLog, personId: string): Promise<Removal> {
   const person = await tx.person.findUniqueOrThrow({ where: { id: personId }, select: { deathDate: true, deathDatePrecision: true } });
   if (!person.deathDate) return { withdrawn: 0, published: [] };
   const death = person.deathDate;
-  const note = `Withdrawn: the driver died on ${formatPartialDate(death, person.deathDatePrecision)}.`;
+  const r = await withdrawLater(tx, log, personId, laterRaces(death), `Withdrawn: the driver died on ${formatPartialDate(death, person.deathDatePrecision)}.`);
+  await endRelationships(tx, log, personId, death.getUTCFullYear());
+  return r;
+}
+
+/**
+ * A driver who retires after `afterYear` (an approved retirement in this
+ * universe) is withdrawn from every later race still to be run, and their
+ * relationships end with that season. Published later races are returned.
+ */
+export async function retireDriver(tx: Tx, log: ChangeLog, personId: string, afterYear: number): Promise<Removal> {
+  const before = await tx.person.findUniqueOrThrow({ where: { id: personId } });
+  if (before.deathDate && before.deathDate.getUTCFullYear() <= afterYear) throw new DomainError(`${before.firstName} ${before.lastName} has died; there is no retirement to record.`);
+  if (before.retiredAfterYear != null && before.retiredAfterYear <= afterYear) throw new DomainError(`${before.firstName} ${before.lastName} already retired after ${before.retiredAfterYear}.`);
+  const after = await tx.person.update({ where: { id: personId }, data: { retiredAfterYear: afterYear } });
+  await log.updated("Person", before, after);
+  const r = await withdrawLater(tx, log, personId, { season: { year: { gt: afterYear } } }, `Withdrawn: the driver retired after the ${afterYear} season.`);
+  await endRelationships(tx, log, personId, afterYear);
+  return r;
+}
+
+async function withdrawLater(tx: Tx, log: ChangeLog, personId: string, races: Prisma.RaceWhereInput, note: string): Promise<Removal> {
   const entries = await tx.raceEntry.findMany({
-    where: { driverId: personId, race: laterRaces(death) },
+    where: { driverId: personId, race: races },
     include: { race: { select: { id: true, name: true, resultsState: true, season: { select: { year: true, isLocked: true } } } } },
   });
   let withdrawn = 0;
@@ -64,14 +89,16 @@ export async function removeFromLaterSeasons(tx: Tx, log: ChangeLog, personId: s
     withdrawn++;
   }
 
-  // Relationships end with the season of the death.
-  const year = death.getUTCFullYear();
+  return { withdrawn, published: [...published.values()] };
+}
+
+/** Relationships end with the driver's last season. */
+async function endRelationships(tx: Tx, log: ChangeLog, personId: string, year: number) {
   const rels = await tx.driverRelationship.findMany({ where: { startYear: { lte: year }, AND: [{ OR: [{ driverAId: personId }, { driverBId: personId }] }, { OR: [{ endYear: null }, { endYear: { gt: year } }] }] } });
   for (const r of rels) {
     const after = await tx.driverRelationship.update({ where: { id: r.id }, data: { endYear: year } });
     await log.updated("DriverRelationship", r, after);
   }
-  return { withdrawn, published: [...published.values()] };
 }
 
 /** Refuse an entry for a driver in a race after the driver's recorded death. */
@@ -85,4 +112,6 @@ export async function assertAliveFor(tx: Tx, raceId: string, driverIds: (string 
     const after = race.date ? race.date > p.deathDate! : race.season.year > p.deathDate!.getUTCFullYear();
     if (after) throw new DomainError(`${p.firstName} ${p.lastName} died on ${formatPartialDate(p.deathDate!, p.deathDatePrecision)}, before ${race.season.year} ${race.name}, and cannot be entered.`);
   }
+  const retired = await tx.person.findFirst({ where: { id: { in: ids }, retiredAfterYear: { lt: race.season.year } }, select: { firstName: true, lastName: true, retiredAfterYear: true } });
+  if (retired) throw new DomainError(`${retired.firstName} ${retired.lastName} retired after the ${retired.retiredAfterYear} season and cannot be entered in ${race.season.year} ${race.name}.`);
 }

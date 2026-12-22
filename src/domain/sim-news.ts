@@ -256,10 +256,10 @@ export async function existingDocument(tx: Tx, d: GeneratedDoc) {
 }
 
 /** Where a generated article comes from: an approved simulation, or an approved storyline. */
-export type NewsSource = { runId: string } | { storylineId: string };
+export type NewsSource = { runId: string } | { storylineId: string } | { proposalId: string };
 
 export async function writeDocument(actor: Actor, source: NewsSource, d: GeneratedDoc, publish: boolean, checks: unknown, snapshot: unknown): Promise<string> {
-  const from = "runId" in source ? "the approved simulation" : "the approved storyline";
+  const from = "runId" in source ? "the approved simulation" : "storylineId" in source ? "the approved storyline" : "an approved proposal";
   return audited(actor, `${publish ? "Published" : "Drafted"} from ${from}: ${d.title}`, async (tx, log: ChangeLog) => {
     let doc = await existingDocument(tx, d);
     const meta = {
@@ -301,13 +301,13 @@ export async function writeDocument(actor: Actor, source: NewsSource, d: Generat
         documentId: doc.id,
         body: composeBody(d.kind, d.sections),
         sections: d.sections,
-        summary: "runId" in source ? "Written from the approved simulation's results" : "Written from the approved storyline and its beats",
+        summary: "runId" in source ? "Written from the approved simulation's results" : "storylineId" in source ? "Written from the approved storyline and its beats" : "Written from an approved proposal",
         origin: "AI_ASSISTED",
         status: publish ? "PUBLISHED" : "DRAFT",
         authorId: actor.id,
         ...(publish ? { approvedById: actor.id, approvedAt: new Date() } : {}),
         checks: checks as Prisma.InputJsonValue,
-        aiContext: { mode: "runId" in source ? "simulation" : "storyline", provider: "newsroom", ...source, articleKey: d.key, raceId: d.raceId, seasonId: d.seasonId, generatedAt: new Date().toISOString() },
+        aiContext: { mode: "runId" in source ? "simulation" : "storylineId" in source ? "storyline" : "proposal", provider: "newsroom", ...source, articleKey: d.key, raceId: d.raceId, seasonId: d.seasonId, generatedAt: new Date().toISOString() },
       },
     });
     await log.created("ContentRevision", rev);

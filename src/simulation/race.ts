@@ -295,13 +295,14 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
   // A crash that ends a driver's day is, very rarely, fatal. A separate random
   // stream, so the rest of the race is the same with or without it.
   const frng = rng.fork("injury");
-  const fatalP = fatalAccidentChance(race.year, era.crashSeverity, race.lengthMiles);
+  const safety = input.safetyFactor ?? 1;
+  const fatalP = fatalAccidentChance(race.year, era.crashSeverity, race.lengthMiles, safety);
   const fatalCheck = (lap: number, victims: CarState[], cause: string) => {
     for (const v of victims) {
       if (!frng.chance(fatalP)) continue;
       v.fatal = true;
       v.status = "Fatal accident";
-      addEvent(lap, "FATALITY", "SAFETY", [v], `${v.car.driverName} was fatally injured in the ${cause} on lap ${lap}.`, { chance: Number(fatalP.toFixed(5)), note: "Simulated. Rare, and more likely in earlier eras and at faster tracks." }, { fatal: v.car.key });
+      addEvent(lap, "FATALITY", "SAFETY", [v], `${v.car.driverName} was fatally injured in the ${cause} on lap ${lap}.`, { chance: Number(fatalP.toFixed(5)), safetyFactor: Number(safety.toFixed(4)), note: "Simulated. More likely in earlier eras, at faster tracks, and before safety measures were adopted." }, { fatal: v.car.key });
     }
   };
   const throwCaution = (lap: number, reason: string, cars: CarState[]) => {
@@ -559,13 +560,17 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
 export type { Rng };
 
 /**
- * The chance that a crash which ends a driver's day is fatal. Calibrated so a
- * premier-series season sees roughly one fatal race accident every 60 races
- * in the 1950s, falling to one in several hundred by the 1980s and rarer
- * still after; faster tracks and a harsher era (accident severity) raise it.
+ * The chance that a crash which ends a driver's day is fatal. The base is the
+ * era's cars and tracks with no safety measures: on the real 1949 entry lists
+ * that is about one fatal race accident in every 16 races (two or three in a
+ * 1950s season of 40 races), and one in about 30 once roll bars and belts are
+ * adopted. Cars and tracks alone improve slowly; most of the fall
+ * comes from the safety measures this universe adopts (`safetyFactor`, the
+ * product of the approved measures in force: src/simulation/safety.ts).
+ * Faster tracks and a harsher era (accident severity) raise it.
  */
-export function fatalAccidentChance(year: number, crashSeverity: number, lengthMiles: number | null): number {
-  const base = year < 1960 ? 0.011 : year < 1970 ? 0.006 : year < 1980 ? 0.003 : year < 1990 ? 0.0022 : year < 2001 ? 0.0012 : 0.0003;
+export function fatalAccidentChance(year: number, crashSeverity: number, lengthMiles: number | null, safetyFactor = 1): number {
+  const base = year < 1955 ? 0.035 : year < 1960 ? 0.032 : year < 1970 ? 0.026 : year < 1980 ? 0.02 : year < 1990 ? 0.015 : year < 2001 ? 0.011 : 0.008;
   const speed = lengthMiles == null ? 1 : lengthMiles >= 2 ? 1.8 : lengthMiles >= 1.3 ? 1.3 : lengthMiles >= 0.9 ? 1 : 0.7;
-  return base * speed * Math.max(0.25, crashSeverity / 50);
+  return base * speed * Math.max(0.25, crashSeverity / 50) * Math.max(0, Math.min(1, safetyFactor));
 }
