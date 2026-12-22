@@ -28,7 +28,7 @@ export function ConsequenceFields({ d }: { d?: ConsequenceDefaults }) {
         rows={4}
         mono
         defaultValue={d?.payload ? JSON.stringify(d.payload, null, 2) : ""}
-        hint='Only for relationship changes, new relationships and rating changes. Example rating change: {"subjectType":"DRIVER","subjectId":"…","attribute":"confidence","value":62,"seasonFrom":1988}. Other kinds become a proposed decision in Decisions & Divergence.'
+        hint='Only for relationship changes, new relationships, rating changes and lineup changes (made on the Silly Season page). Example rating change: {"subjectType":"DRIVER","subjectId":"…","attribute":"confidence","value":62,"seasonFrom":1988}. Other kinds become a proposed decision in Decisions & Divergence.'
       />
     </>
   );

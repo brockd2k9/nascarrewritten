@@ -57,6 +57,7 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
       { href: "/admin/simulation/ratings/manufacturer", label: "Manufacturer Management" },
       { href: "/admin/simulation/ratings/track", label: "Tracks" },
       { href: "/admin/simulation/eras", label: "Historical Eras" },
+      { href: "/admin/simulation/silly-season", label: "Silly Season" },
       { href: "/admin/simulation/consequences", label: "Consequence Review" },
       { href: "/admin/simulation/runs", label: "Simulation History" },
       { href: "/admin/simulation/settings", label: "Simulation Settings" },

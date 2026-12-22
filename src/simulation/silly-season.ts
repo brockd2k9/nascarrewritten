@@ -1,0 +1,231 @@
+import { createRng } from "./rng";
+
+/**
+ * The silly season: between one season and the next, compare what happened in
+ * this universe with what happened in reality, and suggest how the next
+ * season's lineup should differ. Pure and seeded: the same inputs and seed
+ * give the same suggestions; another seed gives another plausible offseason.
+ *
+ * The next season's real lineup is the default. A suggestion is only ever a
+ * proposal: an administrator approves it before any entry list changes, and
+ * an approval changes one season only. The following offseason starts by
+ * asking whether each changed ride continues.
+ */
+
+/** What approving a lineup change does to the open races of one season. */
+export type LineupChange =
+  /** The two drivers trade all their entries. */
+  | { lineup: "SWAP"; season: number; driverId: string; otherDriverId: string }
+  /** The driver takes a team's car; whoever was entered in it loses those entries. */
+  | { lineup: "SEAT"; season: number; driverId: string; teamId: string; carNumber: string | null }
+  /** The driver is added to `races` races spread over the schedule (null = every race). */
+  | { lineup: "ADD"; season: number; driverId: string; teamId: string | null; carNumber: string | null; manufacturerId: string | null; races: number | null }
+  /** The driver's entries are removed. */
+  | { lineup: "SIT_OUT"; season: number; driverId: string }
+  /** The team's entries (or one car's) are removed. */
+  | { lineup: "WITHDRAW_TEAM"; season: number; teamId: string; carNumber: string | null };
+
+/** Starts, wins and the sum of finish scores (see finishScore). */
+export interface Form { starts: number; wins: number; score: number }
+export interface Ride { teamId: string | null; carNumber: string | null; manufacturerId: string | null; races: number }
+
+export interface SillyDriver {
+  id: string;
+  name: string;
+  /** This universe's season, and the same season in reality (null = did not race, or no record). */
+  universe: Form;
+  real: Form | null;
+  /** Main ride in the season just finished, and in the next season's lineup as it stands. */
+  ride: Ride | null;
+  next: Ride | null;
+  /** Races entered next season with any team. */
+  nextRaces: number;
+}
+export interface SillyTeam { id: string; name: string; ownerIds: string[]; universe: Form; real: Form | null; nextCars: { carNumber: string | null; races: number }[] }
+export interface SillyInput {
+  year: number;
+  seed: string;
+  /** Races run this season. */
+  races: number;
+  drivers: SillyDriver[];
+  teams: SillyTeam[];
+  /** Drivers whose ride this season came from an approved change. */
+  changedDriverIds: string[];
+  /** Drivers and teams already decided on this offseason: left alone. */
+  settledIds: string[];
+}
+
+export interface SillyProposal {
+  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE";
+  title: string;
+  whatHappened: string;
+  rationale: string;
+  immediateEffects: string;
+  futureEffects: string;
+  personId: string | null;
+  person2Id: string | null;
+  teamId: string | null;
+  influences: Record<string, unknown>;
+  change: LineupChange;
+}
+
+/** 100 for a win; otherwise 90 for second in a large field down to 0 for last. */
+export function finishScore(finish: number, field: number): number {
+  if (finish <= 1) return 100;
+  return field > 1 ? (90 * Math.max(0, field - finish)) / (field - 1) : 0;
+}
+
+/** Average finish score, pulled toward an ordinary 45 when there are few starts. */
+export const formOf = (f: Form): number => (f.score + 45 * 5) / (f.starts + 5);
+
+const MIN_STARTS = 5;
+const MAX_RIDE_CHANGES = 8;
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const line = (f: Form | null) => (f && f.starts ? `${plural(f.starts, "start")}, ${plural(f.wins, "win")}, form ${Math.round(formOf(f))}` : "no starts on record");
+const lastName = (name: string) => name.replace(/,? (Jr|Sr|II|III|IV)\.?$/i, "").split(" ").at(-1)!.toLowerCase();
+
+export function proposeSillySeason(input: SillyInput): SillyProposal[] {
+  const { year } = input;
+  const season = year + 1;
+  const rng = createRng(`${input.seed}|silly-season|${year}`);
+  const drivers = [...input.drivers].sort((a, b) => a.id.localeCompare(b.id));
+  const teams = new Map(input.teams.map((t) => [t.id, t]));
+  const used = new Set(input.settledIds);
+  const out: SillyProposal[] = [];
+
+  const teamName = (id: string | null | undefined) => (id ? (teams.get(id)?.name ?? "an unknown team") : "an unrecorded team");
+  const teamForm = (id: string | null | undefined) => (id && teams.has(id) ? formOf(teams.get(id)!.universe) : 45);
+  /** Form above (or below) the same season in reality; without a real record, against an ordinary driver. */
+  const surprise = (d: SillyDriver) => formOf(d.universe) - (d.real ? formOf(d.real) : 45);
+  /** Drivers who own their car, by record or by the team bearing their name, keep it. */
+  const ownsRide = (d: SillyDriver, ride: Ride | null) => {
+    const t = ride?.teamId ? teams.get(ride.teamId) : null;
+    return !!t && (t.ownerIds.includes(d.id) || t.name.toLowerCase().split(/[^a-z']+/).includes(lastName(d.name)));
+  };
+  const holder = (teamId: string, carNumber: string | null, not: string) =>
+    drivers
+      .filter((d) => d.id !== not && d.next?.teamId === teamId && !used.has(d.id))
+      .sort((a, b) => Number(b.next!.carNumber === carNumber) - Number(a.next!.carNumber === carNumber) || b.next!.races - a.next!.races)[0];
+  const evidence = (...ds: SillyDriver[]) => Object.fromEntries(ds.map((d) => [d.name, { [`${year} in this universe`]: line(d.universe), [`${year} in reality`]: line(d.real) }]));
+  const add = (p: SillyProposal, ...ids: (string | null)[]) => {
+    out.push(p);
+    for (const id of ids) if (id) used.add(id);
+  };
+
+  // 1. Rides changed by an earlier approval: does the driver stay?
+  for (const d of drivers.filter((x) => input.changedDriverIds.includes(x.id))) {
+    const teamId = d.ride?.teamId;
+    if (used.has(d.id) || !teamId || !d.next || d.next.teamId === teamId) continue; // absent next season: step 2
+    if (formOf(d.universe) < 30) continue; // the experiment failed: the default lineup stands
+    const other = holder(teamId, d.ride!.carNumber, d.id);
+    if (!other || ownsRide(other, other.next)) continue;
+    add(
+      {
+        kind: "DRIVER_TEAM_CHANGE",
+        title: `${d.name} stays with ${teamName(teamId)} for ${season}`,
+        whatHappened: `${d.name} drove for ${teamName(teamId)} in ${year} because of an earlier change in this universe (${line(d.universe)}).`,
+        rationale: `The ${season} lineup still has ${d.name} with ${teamName(d.next.teamId)}, as in reality. Nothing in ${year} gives a reason for the two to part.`,
+        immediateEffects: `${d.name} and ${other.name} trade their ${season} entries: ${other.name} drives for ${teamName(d.next.teamId)}.`,
+        futureEffects: `The ${season} offseason asks again whether the ride continues.`,
+        personId: d.id, person2Id: other.id, teamId,
+        influences: evidence(d, other),
+        change: { lineup: "SWAP", season, driverId: d.id, otherDriverId: other.id },
+      },
+      d.id, other.id,
+    );
+  }
+
+  // 2. Drivers whose real careers stop here, but who did better in this universe.
+  const regular = Math.max(MIN_STARTS, Math.ceil(input.races * 0.25));
+  for (const d of drivers) {
+    if (used.has(d.id) || d.next || d.universe.starts < regular || !d.ride) continue;
+    const form = formOf(d.universe);
+    const extraWins = d.universe.wins - (d.real?.wins ?? 0);
+    const kept = input.changedDriverIds.includes(d.id) && form >= 45;
+    if (!kept && !(form >= 45 && (surprise(d) >= 8 || extraWins >= 1))) continue;
+    const { teamId, carNumber, manufacturerId } = d.ride;
+    const other = teamId ? holder(teamId, carNumber, d.id) : undefined;
+    if (other && ownsRide(other, other.next)) continue;
+    const change: LineupChange = other
+      ? { lineup: "SEAT", season, driverId: d.id, teamId: teamId!, carNumber: other.next!.carNumber }
+      : { lineup: "ADD", season, driverId: d.id, teamId, carNumber, manufacturerId, races: d.universe.starts };
+    const entrant = teamId && teamName(teamId) !== d.name ? ` for ${teamName(teamId)}` : "";
+    add(
+      {
+        kind: other || !teamId ? "DRIVER_RETIREMENT" : "TEAM_ENTRY",
+        title: `${d.name} races on in ${season}`,
+        whatHappened: d.real
+          ? `${d.name} ${surprise(d) >= 8 ? "did better" : extraWins > 0 ? "won more" : "raced"} in ${year} in this universe (${line(d.universe)}) ${surprise(d) >= 8 || extraWins > 0 ? "than in reality" : "and in reality"} (${line(d.real)}).`
+          : `${d.name} raced in ${year} in this universe (${line(d.universe)}), but not in reality.`,
+        rationale: `${d.name} is not in the real ${season} lineup. The archive does not say why (it may be retirement, injury, death or another choice), so check the history before approving. After this ${year} season there is a reason to continue.`,
+        immediateEffects: other ? `${d.name} keeps a ${teamName(teamId)} car for ${season}. ${other.name} loses those entries.` : `${d.name} is entered${entrant} in about as many ${season} races as this year (${d.universe.starts}).`,
+        futureEffects: `The ${season} offseason asks again whether ${d.name} continues.`,
+        personId: d.id, person2Id: other?.id ?? null, teamId,
+        influences: evidence(...(other ? [d, other] : [d])),
+        change,
+      },
+      d.id, other?.id ?? null,
+    );
+  }
+
+  // 3. Ride changes: drivers who beat their real season move up; drivers who fell short make room.
+  const rising = drivers
+    .filter((d) => !used.has(d.id) && d.next && d.nextRaces >= MIN_STARTS && d.universe.starts >= MIN_STARTS && surprise(d) >= 6 && !ownsRide(d, d.next))
+    .sort((a, b) => surprise(b) - surprise(a) || a.id.localeCompare(b.id));
+  let changes = 0;
+  for (const d of rising) {
+    if (changes >= MAX_RIDE_CHANGES) break;
+    if (used.has(d.id) || !rng.chance(surprise(d) / 20)) continue;
+    const seats = drivers
+      .filter((o) => o.id !== d.id && !used.has(o.id) && o.next?.teamId && o.next.teamId !== d.next!.teamId && o.universe.starts >= MIN_STARTS && surprise(o) < 0)
+      .filter((o) => !ownsRide(o, o.next) && o.nextRaces >= d.nextRaces * 0.6 && formOf(o.universe) < formOf(d.universe))
+      .map((o) => ({ item: o, weight: teamForm(o.next!.teamId) - teamForm(d.next!.teamId) - surprise(o) / 2 }))
+      .filter((s) => s.weight > 0 && teamForm(s.item.next!.teamId) >= teamForm(d.next!.teamId) + 3);
+    if (!seats.length) continue;
+    const other = rng.weighted(seats);
+    add(
+      {
+        kind: "DRIVER_TEAM_CHANGE",
+        title: `${d.name} replaces ${other.name} at ${teamName(other.next!.teamId)} for ${season}`,
+        whatHappened: `${d.name} did better in ${year} than in reality (${line(d.universe)}; in reality ${line(d.real)}). ${other.name} did worse (${line(other.universe)}; in reality ${line(other.real)}).`,
+        rationale: `${teamName(other.next!.teamId)} had the stronger cars in this universe's ${year} season (team form ${Math.round(teamForm(other.next!.teamId))}, against ${Math.round(teamForm(d.next!.teamId))} for ${teamName(d.next!.teamId)}), and a reason to prefer the driver in form.`,
+        immediateEffects: `The two trade their ${season} entries: ${other.name} drives for ${teamName(d.next!.teamId)}.`,
+        futureEffects: `The ${season} offseason asks whether ${d.name} stays.`,
+        personId: d.id, person2Id: other.id, teamId: other.next!.teamId,
+        influences: evidence(d, other),
+        change: { lineup: "SWAP", season, driverId: d.id, otherDriverId: other.id },
+      },
+      d.id, other.id,
+    );
+    changes++;
+  }
+
+  // 4. Teams that fell well short of their real season cut a car or close.
+  for (const t of [...teams.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (used.has(t.id) || !t.real || !t.nextCars.length || t.universe.starts < regular) continue;
+    const form = formOf(t.universe);
+    if (form > 38 || form - formOf(t.real) > -10 || !rng.chance(0.5)) continue;
+    const affected = drivers.filter((d) => d.next?.teamId === t.id);
+    if (affected.some((d) => used.has(d.id))) continue;
+    // Only a car with a known number can be told apart from the others.
+    const numbered = t.nextCars.filter((c) => c.carNumber != null).sort((a, b) => a.races - b.races);
+    const cut = t.nextCars.length > 1 ? numbered[0] : null;
+    if (cut === undefined) continue;
+    const losing = cut ? affected.filter((d) => d.next!.carNumber === cut.carNumber) : affected;
+    add(
+      {
+        kind: "TEAM_CLOSURE",
+        title: cut ? `${t.name} drops its No. ${cut.carNumber} car for ${season}` : `${t.name} does not return for ${season}`,
+        whatHappened: `${t.name} had a poor ${year} in this universe (${line(t.universe)}; in reality ${line(t.real)}).`,
+        rationale: "Results this far below the real season would have meant less prize money and fewer reasons for sponsors to stay.",
+        immediateEffects: `${cut ? "That car's" : "The team's"} ${season} entries are removed.${losing.length ? ` Without a ride: ${losing.map((d) => d.name).join(", ")}.` : ""}`,
+        futureEffects: `The real ${season + 1} lineup is unaffected unless you change it too.`,
+        personId: null, person2Id: null, teamId: t.id,
+        influences: { [t.name]: { [`${year} in this universe`]: line(t.universe), [`${year} in reality`]: line(t.real) } },
+        change: { lineup: "WITHDRAW_TEAM", season, teamId: t.id, carNumber: cut?.carNumber ?? null },
+      },
+      t.id, ...losing.map((d) => d.id),
+    );
+  }
+  return out;
+}

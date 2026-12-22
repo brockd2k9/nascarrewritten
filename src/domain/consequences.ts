@@ -7,14 +7,16 @@ import { DomainError } from "@/lib/validation/form";
 import { universeOf } from "@/editorial/analyze";
 import { ATTRIBUTE_BY_KEY, periodsOverlap } from "@/simulation/attributes";
 import { audited, type Actor } from "./audit";
+import { applyLineupChange, LINEUP_KINDS, lineupChangeSchema } from "./silly-season";
 
 /**
  * Consequence review. Every development the simulator proposes — and any an
  * administrator records by hand — waits here until it is approved,
  * rejected, modified, deferred or sent for research. Approval is one audited
  * ChangeSet. It applies only what the simulation layer owns (relationship
- * events, new relationships, ratings); a development that would change the
- * archive (a team change, retirement, title…) becomes a PROPOSED decision in
+ * events, new relationships, ratings) and lineup changes for races still to
+ * be run (see silly-season.ts); any other development that would change the
+ * archive (a title, a team change without a lineup change…) becomes a PROPOSED decision in
  * Decisions & Divergence for the canon workflow. Locked or completed seasons
  * are never touched: such a conflict blocks approval.
  */
@@ -81,7 +83,7 @@ export const manualConsequenceSchema = consequenceEditSchema.extend({
 });
 
 function checkPayload(kind: string, payload: unknown) {
-  const schema = PAYLOAD_SCHEMA[kind as keyof typeof PAYLOAD_SCHEMA];
+  const schema = LINEUP_KINDS.has(kind) ? lineupChangeSchema : PAYLOAD_SCHEMA[kind as keyof typeof PAYLOAD_SCHEMA];
   if (!schema) return null;
   const p = schema.safeParse(payload);
   if (!p.success) throw new DomainError(`The change to apply is incomplete or invalid for this kind: ${p.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
@@ -155,7 +157,8 @@ export async function decideConsequence(actor: Actor, id: string, action: Conseq
       await log.updated("ConsequenceProposal", prev, after);
       return after;
     },
-    { reason: note },
+    // Lineup changes touch a whole season's entries but no results: no rebuild, only the longer time limit.
+    { reason: note, rebuildStats: async () => false },
   );
 }
 
@@ -202,17 +205,32 @@ async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], 
     const d = checkPayload(p.kind, p.payload) as z.infer<typeof ratingPayload>;
     if (!ATTRIBUTE_BY_KEY.has(`${d.subjectType}:${d.attribute}`)) throw new DomainError(`"${d.attribute}" is not a rating for this kind of record.`);
     const rows = await tx.simRating.findMany({ where: { subjectType: d.subjectType, subjectId: d.subjectId, attribute: d.attribute } });
+    // It holds until the next rating already on file: later seasons are never changed by approving this one.
+    const later = rows.filter((r) => r.seasonFrom > d.seasonFrom).map((r) => r.seasonFrom);
+    const seasonTo = later.length ? Math.min(...later) - 1 : null;
     for (const r of rows) {
-      if (!periodsOverlap(r, { seasonFrom: d.seasonFrom, seasonTo: null })) continue;
-      if (r.seasonFrom >= d.seasonFrom) throw new DomainError(`A value from ${r.seasonFrom} already exists for this attribute; edit that rating instead.`);
+      if (r.seasonFrom > d.seasonFrom || !periodsOverlap(r, { seasonFrom: d.seasonFrom, seasonTo })) continue;
+      if (r.seasonFrom === d.seasonFrom) {
+        if (r.basis !== "ESTIMATED") throw new DomainError(`A value from ${r.seasonFrom} already exists for this attribute; edit that rating instead.`);
+        await tx.simRating.delete({ where: { id: r.id } });
+        await log.deleted("SimRating", r);
+        continue;
+      }
       const upd = await tx.simRating.update({ where: { id: r.id }, data: { seasonTo: d.seasonFrom - 1 } });
       await log.updated("SimRating", r, upd);
     }
     const field = d.subjectType === "DRIVER" ? "personId" : d.subjectType === "TEAM" ? "teamId" : d.subjectType === "MANUFACTURER" ? "manufacturerId" : "layoutId";
     const row = await tx.simRating.create({
-      data: { subjectType: d.subjectType, subjectId: d.subjectId, [field]: d.subjectId, attribute: d.attribute, value: d.value, seasonFrom: d.seasonFrom, basis: "ALTERNATE_HISTORY", explanation: `Approved consequence: ${p.title}`, consequenceId: p.id, createdById: actor.id },
+      data: { subjectType: d.subjectType, subjectId: d.subjectId, [field]: d.subjectId, attribute: d.attribute, value: d.value, seasonFrom: d.seasonFrom, seasonTo, basis: "ALTERNATE_HISTORY", explanation: `Approved consequence: ${p.title}`, consequenceId: p.id, createdById: actor.id },
     });
     await log.created("SimRating", row);
+    return null;
+  }
+  if (LINEUP_KINDS.has(p.kind) && p.payload) {
+    const change = checkPayload(p.kind, p.payload) as z.infer<typeof lineupChangeSchema>;
+    // The season checked for conflicts must be the season that changes.
+    if (!p.affectedYears.includes(change.season)) throw new DomainError(`The change applies to ${change.season}, which is not among the seasons affected. Modify the proposal so they agree.`);
+    await applyLineupChange(tx, log, change);
     return null;
   }
   // Archive-level development: a proposed decision for the canon workflow. No archive record changes.

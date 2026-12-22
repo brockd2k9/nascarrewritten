@@ -5,6 +5,7 @@ import { Select, TextArea } from "@/components/admin/fields";
 import { SimulatedBanner, StatusPill, label } from "@/components/admin/simulation";
 import { Card, Notice, PageHeader, SavedNotice } from "@/components/admin/ui";
 import { consequenceConflicts } from "@/domain/consequences";
+import { LINEUP_KINDS } from "@/domain/silly-season";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { decideConsequenceAction, modifyConsequenceAction } from "../../actions";
@@ -35,7 +36,7 @@ export default async function ConsequencePage({ params, searchParams }: { params
     <>
       <PageHeader title={c.title} kicker={`${label(c.kind)} · ${c.affectedYears.join(", ")} · admin only`} back={{ href: "/admin/simulation/consequences", label: "Consequence Review" }} />
       <SavedNotice saved={saved} />
-      <SimulatedBanner>{c.run ? "Proposed by a simulation. A suggestion for review, not a fact." : "Recorded by an administrator for review."}</SimulatedBanner>
+      <SimulatedBanner>{c.run ? "Proposed by a simulation. A suggestion for review, not a fact." : "Waiting for an administrator's decision."}</SimulatedBanner>
 
       <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
         <div className="max-w-3xl space-y-6">
@@ -49,7 +50,7 @@ export default async function ConsequencePage({ params, searchParams }: { params
               <tr><th className="text-left">6. Seasons affected</th><td className="num">{c.affectedYears.map((y) => <Link key={y} className="link mr-2" href={`/admin/canon/${y}`}>{y}</Link>)}</td></tr>
               <tr><th className="text-left">7. Records potentially affected</th><td className="text-xs">{records.length ? records.join(", ") : "—"}</td></tr>
               <tr><th className="text-left">8. Editorial content to review</th><td className="whitespace-pre-line">{c.editorialNotes ?? "—"}</td></tr>
-              <tr><th className="text-left">Change on approval</th><td>{c.payload ? <pre className="text-xs whitespace-pre-wrap">{JSON.stringify(c.payload, null, 1)}</pre> : <span className="text-sm">{["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE"].includes(c.kind) ? "None yet: modify to add one." : "Becomes a proposed decision in Decisions & Divergence (no archive record changes)."}</span>}</td></tr>
+              <tr><th className="text-left">Change on approval</th><td>{c.payload && LINEUP_KINDS.has(c.kind) ? <span className="text-sm">{c.immediateEffects ?? c.title} Only races of the season still to be run change.</span> : c.payload ? <pre className="text-xs whitespace-pre-wrap">{JSON.stringify(c.payload, null, 1)}</pre> : <span className="text-sm">{["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE"].includes(c.kind) ? "None yet: modify to add one." : "Becomes a proposed decision in Decisions & Divergence (no archive record changes)."}</span>}</td></tr>
             </tbody>
           </table>
 

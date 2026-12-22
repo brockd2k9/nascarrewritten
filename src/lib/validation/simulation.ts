@@ -129,3 +129,14 @@ export const runDecisionSchema = z.object({
 });
 
 export const noteSchema = z.object({ note: optText(4000) });
+
+export const sillySeasonRunSchema = z.object({ seed: optText(60) });
+
+export const ownMoveSchema = z.object({
+  move: enumField(["SWAP", "SEAT", "ADD", "SIT_OUT", "WITHDRAW_TEAM"] as const),
+  driverId: optId(),
+  otherDriverId: optId(),
+  teamId: optId(),
+  carNumber: optText(10),
+  reason: reqText(8000),
+});

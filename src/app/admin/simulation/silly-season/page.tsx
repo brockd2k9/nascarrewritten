@@ -1,0 +1,143 @@
+import Link from "next/link";
+import { ActionButton } from "@/components/admin/ActionButton";
+import { AdminForm } from "@/components/admin/AdminForm";
+import { FieldRow, Select, TextArea, TextField } from "@/components/admin/fields";
+import { SimulatedBanner, StatusPill } from "@/components/admin/simulation";
+import { EmptyRow, Notice, PageHeader, SavedNotice } from "@/components/admin/ui";
+import { LINEUP_KINDS, lineup, offseasonState } from "@/domain/silly-season";
+import { db } from "@/lib/db";
+import { sortName } from "@/lib/format";
+import { getUniverse } from "@/lib/universe";
+import { decideMoveAction, ownMoveAction, runSillySeasonAction } from "../actions";
+
+export const metadata = { title: "Silly Season" };
+export const maxDuration = 60;
+
+const OPEN = ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"];
+
+export default async function SillySeasonPage({ searchParams }: { searchParams: Promise<{ year?: string; saved?: string; suggested?: string }> }) {
+  const sp = await searchParams;
+  const u = await getUniverse();
+  const seasons = await db.season.findMany({ where: { series: { isPremier: true }, year: { lt: u.currentYear } }, orderBy: { year: "asc" }, select: { year: true } });
+  // Default: the latest season with results.
+  const latest = await db.race.findFirst({ where: { resultsState: "PUBLISHED", season: { series: { isPremier: true }, year: { lt: u.currentYear } } }, orderBy: { season: { year: "desc" } }, select: { season: { select: { year: true } } } });
+  const year = /^\d{4}$/.test(sp.year ?? "") ? Number(sp.year) : (latest?.season.year ?? seasons[0]?.year ?? 1949);
+  const next = year + 1;
+  const [state, moves, cars] = await Promise.all([
+    offseasonState(db, year),
+    db.consequenceProposal.findMany({ where: { seasonYear: next, kind: { in: [...LINEUP_KINDS] as never[] } }, orderBy: { createdAt: "asc" } }),
+    lineup(db, next),
+  ]);
+  const [people, teams] = await Promise.all([
+    db.person.findMany({
+      where: { OR: [{ id: { in: cars.map((c) => c.driverId) } }, { entriesAsDriver: { some: { race: { season: { year } } } } }] },
+      select: { id: true, firstName: true, lastName: true, suffix: true },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+    }),
+    db.team.findMany({ where: { entries: { some: { race: { season: { year: { in: [year, next] } } } } } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+  ]);
+  const inLineup = new Set(cars.map((c) => c.driverId));
+  const everyone = people.map((p) => ({ value: p.id, label: sortName(p) }));
+  const open = moves.filter((m) => OPEN.includes(m.status));
+  const decided = moves.filter((m) => !OPEN.includes(m.status));
+
+  return (
+    <>
+      <PageHeader title="Silly Season" kicker={`Between ${year} and ${next} · admin only`} back={{ href: "/admin/simulation", label: "Simulation Center" }} />
+      <SavedNotice saved={sp.saved} />
+      <SimulatedBanner>Suggestions only. A move changes the {next} entry lists when you approve it, and not before.</SimulatedBanner>
+
+      <form className="flex flex-wrap items-end gap-3 mb-4 text-sm" method="get">
+        <label>
+          <span className="display text-xs font-semibold tracking-wider text-ink-2 block">Season just finished</span>
+          <select name="year" defaultValue={String(year)} className="field-input">{seasons.map((s) => <option key={s.year} value={s.year}>{s.year}</option>)}</select>
+        </label>
+        <button className="btn btn-sm" type="submit">Show</button>
+      </form>
+
+      <div className="space-y-8 max-w-5xl">
+        <section>
+          <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Suggested moves</h2>
+          {sp.suggested === "0" && <div className="mb-3"><Notice>No moves suggested: nothing in {year} differed enough from reality. Another seed may give a different offseason.</Notice></div>}
+          {state.ready ? (
+            <Notice tone="warn">{state.ready}</Notice>
+          ) : (
+            <div className="max-w-xl mb-4">
+              <p className="text-sm mb-2">Compares the {year} results in this universe with the real {year} season and suggests who moves, who races on and which teams cut back. Running it again replaces suggestions you have not acted on.</p>
+              <AdminForm action={runSillySeasonAction.bind(null, year)} submitLabel={`Suggest moves for ${next}`} compact>
+                <TextField name="seed" label="Seed" placeholder="Blank = a new one" hint="The same seed and results give the same suggestions." />
+              </AdminForm>
+            </div>
+          )}
+          <table className="agate mt-4" aria-label="Moves to decide">
+            <thead><tr><th>Move</th><th>Why</th><th>Effect</th><th>Decision</th></tr></thead>
+            <tbody>
+              {open.length === 0 && <EmptyRow cols={4}>No moves waiting for a decision.</EmptyRow>}
+              {open.map((m) => (
+                <tr key={m.id}>
+                  <td><Link className="link font-semibold" href={`/admin/simulation/consequences/${m.id}`}>{m.title}</Link></td>
+                  <td className="text-xs">{m.whatHappened} {m.rationale}</td>
+                  <td className="text-xs">{m.immediateEffects ?? "—"}</td>
+                  <td>
+                    <div className="flex gap-2">
+                      <ActionButton action={decideMoveAction.bind(null, year, m.id, "APPROVE")} label="Approve" variant="primary" />
+                      <ActionButton action={decideMoveAction.bind(null, year, m.id, "REJECT")} label="Reject" variant="secondary" />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {decided.length > 0 && (
+            <ul className="text-sm mt-3 space-y-1" aria-label="Decided moves">
+              {decided.map((m) => <li key={m.id}><StatusPill status={m.status} /> <Link className="link" href={`/admin/simulation/consequences/${m.id}`}>{m.title}</Link></li>)}
+            </ul>
+          )}
+        </section>
+
+        <section className="max-w-3xl">
+          <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Your own move</h2>
+          <AdminForm action={ownMoveAction.bind(null, year)} submitLabel="Add move">
+            <Select
+              name="move"
+              label={`What changes in ${next}`}
+              required
+              options={[
+                { value: "SWAP", label: "Two drivers trade rides" },
+                { value: "SEAT", label: "A driver takes a team's car (its driver loses it)" },
+                { value: "ADD", label: "A driver is added to every race" },
+                { value: "SIT_OUT", label: "A driver does not race" },
+                { value: "WITHDRAW_TEAM", label: "A team drops a car or does not run" },
+              ]}
+            />
+            <FieldRow>
+              <Select name="driverId" label="Driver" placeholder="—" options={everyone} hint={`Everyone who raced in ${year} or is entered in ${next}.`} />
+              <Select name="otherDriverId" label="Trades with" placeholder="—" options={everyone.filter((p) => inLineup.has(p.value))} hint="Only for two drivers trading rides." />
+            </FieldRow>
+            <FieldRow>
+              <Select name="teamId" label="Team" placeholder="—" options={teams.map((t) => ({ value: t.id, label: t.name }))} />
+              <TextField name="carNumber" label="Car number" hint="Blank = any of the team's cars (dropping a team: all of them)." />
+            </FieldRow>
+            <TextArea name="reason" label="Why" required rows={2} />
+          </AdminForm>
+        </section>
+
+        <section>
+          <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">{next} lineup as it stands</h2>
+          <table className="agate" aria-label={`${next} lineup`}>
+            <thead><tr><th>Driver</th><th>Team</th><th>No.</th><th>Make</th><th>Races</th><th /></tr></thead>
+            <tbody>
+              {cars.length === 0 && <EmptyRow cols={6}>No entries in races still to be run.</EmptyRow>}
+              {cars.map((c) => (
+                <tr key={c.driverId}>
+                  <td>{c.name}</td><td>{c.team ?? "—"}</td><td className="num">{c.carNumber ?? "—"}</td><td>{c.make ?? "—"}</td><td className="num">{c.races}</td>
+                  <td className="text-xs">{c.changed ? "changed from reality" : ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </>
+  );
+}

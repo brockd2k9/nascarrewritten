@@ -2,6 +2,7 @@
 
 import { after } from "next/server";
 import { createConsequence, decideConsequence, modifyConsequence } from "@/domain/consequences";
+import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
 import { addRelationshipEvent, createRelationship, decideRelationship, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
 import { addRating, createEra, deleteEra, deleteRating, updateEra, updateRating } from "@/domain/sim-config";
 import { applyApprovedRun, archiveRun, cancelRun, createRun, decideRun, drainQueue, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
@@ -14,12 +15,14 @@ import {
   consequenceNewFormSchema,
   eraFormSchema,
   noteSchema,
+  ownMoveSchema,
   ratingFormSchema,
   relationshipDecisionSchema,
   relationshipEventFormSchema,
   relationshipFormSchema,
   relationshipStatusSchema,
   runDecisionSchema,
+  sillySeasonRunSchema,
 } from "@/lib/validation/simulation";
 import type { SubjectType } from "@/simulation/attributes";
 import { runConfigSchema } from "@/simulation/config";
@@ -231,3 +234,23 @@ export async function decideConsequenceAction(id: string, _p: ActionState, fd: F
   });
 }
 
+
+// ───────────── Silly season ─────────────
+
+const sillyPage = (year: number, note: string) => `/admin/simulation/silly-season?year=${year}&${note}&saved=${Date.now().toString(36)}`;
+
+export async function runSillySeasonAction(year: number, _p: ActionState, fd: FormData) {
+  return handleForm(fd, sillySeasonRunSchema, async (d, actor) => sillyPage(year, `suggested=${await runSillySeason(actor, year, d.seed)}`));
+}
+export async function ownMoveAction(year: number, _p: ActionState, fd: FormData) {
+  return handleForm(fd, ownMoveSchema, async (d, actor) => {
+    await proposeOwnMove(actor, { ...d, season: year + 1 });
+    return sillyPage(year, "added=1");
+  });
+}
+export async function decideMoveAction(year: number, id: string, action: "APPROVE" | "REJECT", _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await decideConsequence(actor, id, action, action === "REJECT" ? "Rejected on the Silly Season page." : null);
+    return sillyPage(year, "decided=1");
+  });
+}

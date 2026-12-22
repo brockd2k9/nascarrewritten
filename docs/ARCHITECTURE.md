@@ -974,7 +974,22 @@ lists the attribute as an assumption on the car. No rating may begin after the
 universe's current year, and the loader ignores ratings that begin after the
 simulated season, so later knowledge cannot leak backwards. Ratings change
 only by an administrator or by an approved consequence (which ends the previous
-period and adds a new one) — never at random.
+period and adds a new one, lasting until the next rating already on file) —
+never at random.
+
+**Starting ratings** (`docs/canon/schedules/ratings.json`, all *Estimated*) come
+from real results, 1949–1991. For each season a ridge regression over that
+season and the four before it (each year back counts half) splits finishing and
+starting positions into a driver part and a team part; races where the car broke
+or crashed count only through the starting position. Little evidence pulls a
+value toward others with as few starts. Nothing from later seasons is used. Raw speed and
+equipment are 50 + 12 × the effect in standard deviations of field position. The 12 was chosen by
+simulating ten seasons from 1952 to 1991 and comparing the number of winners and the
+top drivers' share of wins with the real ones; larger values let one car win
+almost everything. So a champion rates about 60, not 95. Qualifying compares
+starts with pace; reliability compares mechanical failures with the average
+car. A new value is stored only when it moves by 2 or more. Personality
+and other attributes stay unknown: results do not show them.
 
 The catalog (`src/simulation/attributes.ts`, shown on Simulation Settings):
 driver ability (raw speed, qualifying, racecraft, passing, defense,
@@ -1108,8 +1123,10 @@ update so it cannot happen twice, and is one ChangeSet. What it applies:
 - relationship change → a dated relationship event (alternate history);
 - new relationship → an approved, active alternate-history relationship;
 - rating change → a new rating period (the previous one ends);
-- anything archive-level (team change, retirement, title impact…) → a
-  **proposed** decision in Decisions & Divergence. No archive record changes.
+- lineup change (team change, retirement, team entry or closure, with a change
+  attached: see 13.13) → the entry lists of that season's races still to be run;
+- anything else archive-level (title impact, a team change without a lineup
+  change…) → a **proposed** decision in Decisions & Divergence. No archive record changes.
 
 `sim-1` proposes only relationship changes, new competitive tension after
 repeated contact, respectful rivalries after repeated close duels, and a
@@ -1118,11 +1135,31 @@ plan. Administrators can record any kind by hand.
 
 ### 13.12 Not built yet (planned)
 
-- World simulation between seasons (driver moves, retirements, team entries and
-  closures, manufacturer changes, sponsors, rule changes) — design only: it must
-  respect the universe date and produce proposals only.
+- Between seasons: manufacturer changes, sponsors and rule changes (driver and
+  team moves are in 13.13).
 - Simulator-generated storylines and news (the report lists observations only).
 - Per-track experience, injuries, in-season equipment development, team
   orders; schedules built outside an existing Season record; batch
   calibration across many seeds.
 - Owner standings are labelled by car number and team.
+
+### 13.13 Silly season (between two seasons)
+
+`/admin/simulation/silly-season`. Each season's **real** lineup is loaded as
+unreviewed entries: a default, not canon. Once every points race of year N has
+results, `src/simulation/silly-season.ts` (pure, seeded) compares each driver's
+and team's form in the archive with the same season in reality
+(`src/simulation/data/real-seasons.json`: starts, wins, finish scores —
+reference only, never shown as canon) and suggests changes to N+1:
+
+1. a ride changed by an earlier approval continues;
+2. a driver missing from the real N+1 lineup who beat reality races on;
+3. a driver who beat reality trades rides with one who fell short at a stronger
+   team (at most eight; never a driver who owns the car);
+4. a team that collapsed drops its weakest car, or closes.
+
+Each suggestion is a consequence proposal carrying a lineup change (`SWAP`,
+`SEAT`, `ADD`, `SIT_OUT`, `WITHDRAW_TEAM`), and administrators can add their
+own. Approval edits N+1 only, in races with no results, marks the entries
+ALTERED and is audited; later seasons are asked about in their own offseason.
+Running it again replaces only suggestions nobody has acted on.
