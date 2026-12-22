@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finishScore, formOf, proposeSillySeason, type SillyDriver, type SillyInput, type SillyTeam } from "./silly-season";
+import { finishScore, formOf, proposeSillySeason, teamChangeChance, type SillyDriver, type SillyInput, type SillyTeam } from "./silly-season";
 
 const form = (starts: number, wins: number, avg: number) => ({ starts, wins, score: starts * avg });
 const ride = (teamId: string, carNumber: string, races = 20) => ({ teamId, carNumber, manufacturerId: null, races });
@@ -78,5 +78,52 @@ describe("retirements", () => {
     }
     // Not for a driver the real lineup already leaves out.
     expect(proposeSillySeason(input({ drivers: old.map((d) => ({ ...d, next: null, nextRaces: 0 })), seed: "RET" })).filter((p) => p.change.lineup === "RETIRE")).toEqual([]);
+  });
+});
+
+describe("team sales and closures", () => {
+  const car = { teamId: "t1", carNumber: "7", manufacturerId: null, races: 20 };
+  const owner = (over: Partial<{ id: string; name: string; age: number | null; dead: boolean }> = {}) => ({ id: "own1", name: "Owner Onex", age: 50, dead: false, ...over });
+  it("a team whose owner died is sold to its driver in form, or closes when nobody can buy it", () => {
+    const t1 = team("t1", { name: "Team One", owners: [owner({ dead: true })], ownerIds: ["own1"] });
+    const star = driver("d1", { ride: car, next: car, universe: form(20, 3, 70) });
+    const sold = Array.from({ length: 12 }, (_, i) => proposeSillySeason(input({ teams: [t1], drivers: [star], seed: `OWN${i}` })).find((p) => p.teamId === "t1"));
+    const sales = sold.filter((p) => p?.change.lineup === "SELL");
+    expect(sales.length).toBeGreaterThan(0);
+    for (const p of sales) {
+      expect(p!.kind).toBe("TEAM_SALE");
+      expect(p!.change).toEqual({ lineup: "SELL", season: 1956, teamId: "t1", buyerId: "d1" });
+      expect(p!.title).toBe("Driver D1x buys Team One for 1956");
+      expect(p!.whatHappened).toMatch(/^Owner Onex died during 1955\./);
+    }
+    // No driver in form and no successful owner: it closes.
+    const weak = driver("d1", { ride: car, next: car, universe: form(20, 0, 30) });
+    const closes = Array.from({ length: 12 }, (_, i) => proposeSillySeason(input({ teams: [t1], drivers: [weak], seed: `OWN${i}` })).find((p) => p.teamId === "t1")).filter(Boolean);
+    expect(closes.length).toBeGreaterThan(0);
+    for (const p of closes) {
+      expect(p!.kind).toBe("TEAM_CLOSURE");
+      expect(p!.change).toEqual({ lineup: "CLOSE", season: 1956, teamId: "t1" });
+      expect(p!.immediateEffects).toContain("Without a ride: Driver D1x");
+    }
+  });
+
+  it("buyers are only real people in the sport: never invented, never the dead", () => {
+    const t1 = team("t1", { owners: [owner({ dead: true })], ownerIds: ["own1"], universe: form(20, 0, 20) });
+    const t2 = team("t2", { owners: [owner({ id: "own2", name: "Rich Ownerx" })], ownerIds: ["own2"], universe: form(20, 5, 80) });
+    const t3 = team("t3", { owners: [owner({ id: "own3", name: "Gone Ownerx", dead: true })], ownerIds: ["own3"], universe: form(20, 5, 80), nextCars: [] });
+    for (let i = 0; i < 15; i++) {
+      for (const p of proposeSillySeason(input({ teams: [t1, t2, t3], seed: `B${i}` })).filter((x) => x.change.lineup === "SELL")) {
+        expect(["own2"]).toContain((p.change as { buyerId: string }).buyerId);
+      }
+    }
+  });
+
+  it("odds: an owner's death almost always; a struggling team or an old owner sometimes; otherwise never", () => {
+    expect(teamChangeChance({ ownerDead: true, ownerAge: 40, form: 70, starts: 20, regular: 5 })).toBe(0.9);
+    expect(teamChangeChance({ ownerDead: false, ownerAge: 45, form: 50, starts: 20, regular: 5 })).toBe(0);
+    expect(teamChangeChance({ ownerDead: false, ownerAge: 45, form: 20, starts: 20, regular: 5 })).toBeGreaterThan(teamChangeChance({ ownerDead: false, ownerAge: 45, form: 30, starts: 20, regular: 5 }));
+    expect(teamChangeChance({ ownerDead: false, ownerAge: 45, form: 20, starts: 2, regular: 5 })).toBe(0);
+    expect(teamChangeChance({ ownerDead: false, ownerAge: 78, form: 50, starts: 20, regular: 5 })).toBeGreaterThan(teamChangeChance({ ownerDead: false, ownerAge: 66, form: 50, starts: 20, regular: 5 }));
+    expect(teamChangeChance({ ownerDead: false, ownerAge: 80, form: 10, starts: 20, regular: 5 })).toBeLessThanOrEqual(0.6);
   });
 });

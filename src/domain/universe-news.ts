@@ -91,6 +91,41 @@ export async function proposalArticle(proposalId: string): Promise<GeneratedDoc 
       },
     };
   }
+  if ((p.kind === "TEAM_SALE" && payload.lineup === "SELL") || (p.kind === "TEAM_CLOSURE" && payload.lineup === "CLOSE")) {
+    const team = await db.team.findUnique({ where: { id: String(payload.teamId) }, select: { id: true, name: true, closedAfterYear: true } });
+    const season = Number(payload.season);
+    if (!team || !Number.isInteger(season)) return null;
+    const owners = await db.teamOwnership.findMany({
+      where: { teamId: team.id, endDate: new Date(Date.UTC(season - 1, 11, 31)) },
+      select: { person: { select: { id: true, firstName: true, lastName: true, suffix: true } } },
+    });
+    const sellers = owners.map((o) => displayName(o.person));
+    const who = sellers.length ? sellers.join(" and ") : null;
+    const seasonRow = await db.season.findFirst({ where: { year: season - 1, series: { isPremier: true } }, select: { id: true } });
+    const base = { kind: "ARTICLE" as const, subtitle: `After the ${season - 1} season`, category: "TEAM_NEWS" as const, date: `${season}-01-01`, raceId: null, seasonId: null };
+    if (p.kind === "TEAM_SALE") {
+      const buyer = await db.person.findUnique({ where: { id: String(payload.buyerId) }, select: { id: true, slug: true, firstName: true, lastName: true, suffix: true } });
+      if (!buyer) return null;
+      return {
+        ...base,
+        key: `sale:${team.id}:${season}`,
+        title: `${displayName(buyer)} Buys ${team.name}`,
+        tags: ["ownership"],
+        slugHint: `${season - 1}-${buyer.slug}-buys-${team.name}`,
+        relations: [{ teamId: team.id }, { personId: buyer.id }, ...owners.map((o) => ({ personId: o.person.id })), ...(seasonRow ? [{ seasonId: seasonRow.id }] : [])],
+        sections: { body: [`${displayName(buyer)} has bought ${team.name}${who ? ` from ${who}` : ""}, and will run the team from the ${season} season.`].join("\n\n") },
+      };
+    }
+    return {
+      ...base,
+      key: `close:${team.id}:${season}`,
+      title: `${team.name} Closes`,
+      tags: ["ownership"],
+      slugHint: `${season - 1}-${team.name}-closes`,
+      relations: [{ teamId: team.id }, ...owners.map((o) => ({ personId: o.person.id })), ...(seasonRow ? [{ seasonId: seasonRow.id }] : [])],
+      sections: { body: [`${team.name}${who ? `, owned by ${who},` : ""} has closed after the ${season - 1} season and will not enter the ${season} season.`].join("\n\n") },
+    };
+  }
   return null;
 }
 

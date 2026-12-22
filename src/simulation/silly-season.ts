@@ -25,7 +25,11 @@ export type LineupChange =
   /** The team's entries (or one car's) are removed. */
   | { lineup: "WITHDRAW_TEAM"; season: number; teamId: string; carNumber: string | null }
   /** The driver retires after the season before `season`: out of this and every later season. */
-  | { lineup: "RETIRE"; season: number; driverId: string };
+  | { lineup: "RETIRE"; season: number; driverId: string }
+  /** The team's owners sell it to `buyerId`, who owns it from `season` on. */
+  | { lineup: "SELL"; season: number; teamId: string; buyerId: string }
+  /** The team closes for good after the season before `season`. */
+  | { lineup: "CLOSE"; season: number; teamId: string };
 
 /** Starts, wins and the sum of finish scores (see finishScore). */
 export interface Form { starts: number; wins: number; score: number }
@@ -47,7 +51,17 @@ export interface SillyDriver {
   /** Premier-series seasons with a start, this one included. */
   seasons?: number;
 }
-export interface SillyTeam { id: string; name: string; ownerIds: string[]; universe: Form; real: Form | null; nextCars: { carNumber: string | null; races: number }[] }
+export interface SillyOwner { id: string; name: string; age: number | null; dead: boolean }
+export interface SillyTeam {
+  id: string;
+  name: string;
+  ownerIds: string[];
+  universe: Form;
+  real: Form | null;
+  nextCars: { carNumber: string | null; races: number }[];
+  /** Principal owners at the end of the season (null = not known). */
+  owners?: SillyOwner[];
+}
 export interface SillyInput {
   year: number;
   seed: string;
@@ -62,7 +76,7 @@ export interface SillyInput {
 }
 
 export interface SillyProposal {
-  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE";
+  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE";
   title: string;
   whatHappened: string;
   rationale: string;
@@ -263,10 +277,88 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
     );
     retirements++;
   }
+  // 6. Owners: a team whose owner has died, a struggling team, or an ageing
+  // owner may be sold or close for good. A buyer is always a real person
+  // already in the sport: the team's own driver in form, or the owner of a
+  // team that did well. Proposals only: the owner of this archive approves
+  // every sale and closure.
+  const ownerOfOther = new Map<string, SillyTeam>();
+  for (const t of teams.values()) for (const o of t.owners ?? []) if (!o.dead) ownerOfOther.set(o.id, t);
+  let deals = 0;
+  for (const t of [...teams.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (deals >= MAX_OWNER_CHANGES) break;
+    const owners = t.owners ?? [];
+    if (used.has(t.id) || !owners.length || !t.nextCars.length || t.universe.starts < 1) continue;
+    const form = formOf(t.universe);
+    const gone = owners.every((o) => o.dead);
+    const oldest = Math.max(...owners.map((o) => o.age ?? 0));
+    const p = teamChangeChance({ ownerDead: gone, ownerAge: oldest || null, form, starts: t.universe.starts, regular });
+    if (p <= 0 || !rng.chance(p)) continue;
+    const affected = drivers.filter((d) => d.next?.teamId === t.id);
+    if (affected.some((d) => used.has(d.id))) continue;
+    // Buyers: its own driver in form (not owning another team), or an owner whose team did well.
+    const ownDrivers = drivers
+      .filter((d) => d.ride?.teamId === t.id && !owners.some((o) => o.id === d.id) && !ownerOfOther.has(d.id) && !used.has(d.id) && d.universe.starts >= MIN_STARTS && formOf(d.universe) >= 50)
+      .map((d) => ({ item: { id: d.id, name: d.name, why: `${d.name} drove for the team in ${year} (${line(d.universe)})` }, weight: formOf(d.universe) - 45 }));
+    const otherOwners = [...teams.values()]
+      .filter((o) => o.id !== t.id && !used.has(o.id) && o.universe.starts >= regular && formOf(o.universe) >= 55)
+      .flatMap((o) => (o.owners ?? []).filter((x) => !x.dead && !owners.some((y) => y.id === x.id)).map((x) => ({ item: { id: x.id, name: x.name, why: `${x.name}'s ${o.name} did well in ${year} (${line(o.universe)})` }, weight: formOf(o.universe) - 50 })));
+    const buyers = [...ownDrivers, ...otherOwners].filter((b) => b.weight > 0);
+    const sell = buyers.length > 0 && (gone || form >= 30 ? rng.chance(0.7) : rng.chance(0.4));
+    const sellers = owners.map((o) => o.name).join(" and ");
+    const reason = gone
+      ? `${sellers} died during ${year}${owners.length > 1 ? " (all its owners)" : ""}`
+      : form < 35
+        ? `${t.name} had a poor ${year} in this universe (${line(t.universe)})`
+        : `${sellers} ${owners.length > 1 ? "were" : "was"} ${oldest} at the end of ${year}`;
+    if (sell) {
+      const b = rng.weighted(buyers);
+      add(
+        {
+          kind: "TEAM_SALE",
+          title: `${b.name} buys ${t.name} for ${season}`,
+          whatHappened: `${reason}. ${b.why}.`,
+          rationale: `${gone ? "The team needs a new owner to continue." : form < 35 ? "A struggling team is a reason to sell." : "An ageing owner is a reason to sell."} The buyer is a real person already in the sport; the sale itself is a difference from reality: check the history before approving. (Chance of a change this offseason ${Math.round(p * 100)}%.)`,
+          immediateEffects: `${b.name} owns ${t.name} from ${season} on${gone ? "" : `; ${sellers}'s ownership ends after ${year}`}. Its cars, drivers and entries stay as they are.`,
+          futureEffects: `Owner records and the owners' championship follow the new owner. A news article is published when it is approved.`,
+          personId: b.id, person2Id: owners[0]?.id ?? null, teamId: t.id,
+          influences: { [t.name]: { [`${year} in this universe`]: line(t.universe), [`${year} in reality`]: line(t.real) }, owners: owners.map((o) => `${o.name}${o.age != null ? `, ${o.age}` : ""}${o.dead ? " (died)" : ""}`) },
+          change: { lineup: "SELL", season, teamId: t.id, buyerId: b.id },
+        },
+        t.id, b.id,
+      );
+    } else {
+      add(
+        {
+          kind: "TEAM_CLOSURE",
+          title: `${t.name} closes after the ${year} season`,
+          whatHappened: `${reason}.${buyers.length ? "" : " Nobody in the sport was placed to buy it."}`,
+          rationale: `${gone ? "Without its owner and without a buyer, the team stops." : "A team in this position may stop rather than be sold."} A difference from reality: the real ${season} lineup still has the team. Check the history before approving. (Chance of a change this offseason ${Math.round(p * 100)}%.)`,
+          immediateEffects: `${t.name} is withdrawn from every ${season} race and every later race still to be run, and cannot be entered again.${affected.length ? ` Without a ride: ${affected.map((d) => d.name).join(", ")}.` : ""}`,
+          futureEffects: "Its drivers need new rides (later offseasons can place them). A news article is published when it is approved.",
+          personId: owners[0]?.id ?? null, person2Id: null, teamId: t.id,
+          influences: { [t.name]: { [`${year} in this universe`]: line(t.universe), [`${year} in reality`]: line(t.real) }, owners: owners.map((o) => `${o.name}${o.age != null ? `, ${o.age}` : ""}${o.dead ? " (died)" : ""}`) },
+          change: { lineup: "CLOSE", season, teamId: t.id },
+        },
+        t.id, ...affected.map((d) => d.id),
+      );
+    }
+    deals++;
+  }
   return out;
 }
 
 const MAX_RETIREMENTS = 6;
+const MAX_OWNER_CHANGES = 4;
+
+/** The chance a team changes hands or closes this offseason. */
+export function teamChangeChance(t: { ownerDead: boolean; ownerAge: number | null; form: number; starts: number; regular: number }): number {
+  if (t.ownerDead) return 0.9;
+  let p = 0;
+  if (t.starts >= t.regular && t.form < 35) p += t.form < 25 ? 0.25 : 0.12;
+  if (t.ownerAge != null && t.ownerAge >= 65) p += t.ownerAge >= 75 ? 0.25 : 0.1;
+  return Math.min(0.6, p);
+}
 
 /** The chance a driver retires this offseason: by age, then form and wins. */
 export function retirementChance(d: Pick<SillyDriver, "age" | "seasons" | "universe">): number {
