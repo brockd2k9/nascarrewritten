@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { CrownJewelStatistics } from "@/components/public/CrownJewelStatistics";
 import { DriverStatistics } from "@/components/public/DriverStatistics";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
@@ -76,6 +77,7 @@ export default async function DriverPage({ params }: Props) {
           </section>
 
           <DriverStatistics personId={person.id} slug={person.slug} />
+          <CrownJewelStatistics subject="driverId" id={person.id} />
 
           {timeline.length > 0 && (
             <section>

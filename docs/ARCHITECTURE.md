@@ -478,12 +478,20 @@ no number.
 | Teams | `/teams`, `/teams/[slug]` |
 | Manufacturers | `/manufacturers`, `/manufacturers/[slug]` |
 | Tracks | `/tracks`, `/tracks/[slug]` (`?period=1960s`) |
+| Crown Jewels | `/crown-jewels`, `/crown-jewels/[jewel]` (Daytona 500, World 600, Brickyard 400, Southern 500, Talladega 500) |
 | Record Book | `/records` (search, category filter, sortable tables) |
 | Timeline | `/timeline` (`?decade=`, `from`/`to`, `driver`, `team`, `track`, `make`, `category`, `detail=1–3`) |
 | News archive | `/news` (`?category=`, `year`, `decade`, `q`, `driver`, `team`, `track`, `tag`, `page`), `/news/[slug]` |
 | Media | `/media/[id]/[file]` (public images only; private or future-dated images to admins) |
 | Compare / Search | `/compare`, `/search` (Phase 5) |
 | Admin | `/admin/...` |
+
+Crown jewel races are recognised by track and name, sponsor names included
+(`src/stats/crown-jewels.ts`); Talladega's is the last points race there from
+July on. `Race.crownJewel` is only an administrator's override. The numbers
+are sums of `EntryStat` flags and recorded laps and finishes, so they need no
+rebuild. A jewel appears once the visible schedule has one, so the Brickyard
+400 stays off the site until the universe reaches it.
 
 ## 9. Historical data import (Phase 3)
 

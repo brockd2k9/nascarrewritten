@@ -10,6 +10,7 @@ export const PUBLIC_NAV = [
   { href: "/teams", label: "Teams" },
   { href: "/manufacturers", label: "Manufacturers" },
   { href: "/tracks", label: "Tracks" },
+  { href: "/crown-jewels", label: "Crown Jewels" },
   { href: "/records", label: "Record Book" },
   { href: "/timeline", label: "Timeline" },
   { href: "/news", label: "News Archive" },
