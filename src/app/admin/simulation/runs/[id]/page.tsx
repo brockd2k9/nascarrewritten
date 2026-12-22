@@ -166,7 +166,24 @@ export default async function RunPage({ params, searchParams }: { params: Promis
   const report = run.report ? await withSeconds(run) : null;
   const validation = run.validation as unknown as (SimulationReport["validation"] & { reproduction: { originalRunId: string; matches: boolean } | null }) | null;
   const notApplicable = report ? whyNotApplicable(run) : null;
-  const deaths = (report?.races ?? []).flatMap((r) => r.events.filter((e) => e.type === "FATALITY").map((e) => ({ name: r.results.find((c) => c.key === e.carKeys[0])?.driverName ?? "A driver", race: r.name, lap: e.lap })));
+  const deaths = (report?.races ?? []).flatMap((r) => r.events.filter((e) => e.type === "FATALITY").map((e) => ({ name: r.results.find((c) => c.key === e.carKeys[0])?.driverName ?? "A driver", personId: r.results.find((c) => c.key === e.carKeys[0])?.personId ?? null, race: r.name, lap: e.lap })));
+  // After entry: what the death took the driver out of, and published races that still list the driver.
+  const afterDeaths = run.appliedAt
+    ? await Promise.all(
+        deaths
+          .filter((d) => d.personId)
+          .map(async (d) => {
+            const p = await db.person.findUnique({ where: { id: d.personId! }, select: { deathDate: true } });
+            if (!p?.deathDate) return { ...d, withdrawn: 0, published: [] as { id: string; name: string; year: number }[] };
+            const later = { OR: [{ date: { gt: p.deathDate } }, { date: null, season: { year: { gt: p.deathDate.getUTCFullYear() } } }] };
+            const [withdrawn, published] = await Promise.all([
+              db.raceEntry.count({ where: { driverId: d.personId!, entryOutcome: "WITHDRAWN", race: later } }),
+              db.race.findMany({ where: { ...later, resultsState: "PUBLISHED", entries: { some: { driverId: d.personId!, entryOutcome: { notIn: ["WITHDRAWN", "DID_NOT_START"] } } } }, select: { id: true, name: true, season: { select: { year: true } } }, orderBy: { date: "asc" } }),
+            ]);
+            return { ...d, withdrawn, published: published.map((r) => ({ id: r.id, name: r.name, year: r.season.year })) };
+          }),
+      )
+    : [];
   // Articles written from this run (newest revision per document).
   const articleRevs = run.appliedAt
     ? await db.contentRevision.findMany({
@@ -291,6 +308,41 @@ export default async function RunPage({ params, searchParams }: { params: Promis
                 </section>
               )}
 
+              {(snap.storylines?.length || snap.relationships.length) ? (
+                <section>
+                  <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Storylines and Rivalries in This Run</h2>
+                  {(snap.storylines ?? []).length > 0 && (
+                    <ul className="text-sm space-y-0.5 mb-2">
+                      {snap.storylines!.map((st) => (
+                        <li key={st.id}>
+                          <Link className="link" href={`/admin/storylines/${st.id}#simulator`}>{st.title}</Link>
+                          <span className="text-xs text-ink-3"> · {st.kind.toLowerCase()} · {st.personIds.map((p) => snap.people[p]?.name ?? p).join(", ")}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {(() => {
+                    const pairs = snap.relationships.filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i);
+                    return pairs.length > 0 ? (
+                      <ul className="text-sm space-y-0.5">
+                        {pairs.map((r) => (
+                          <li key={r.id}>
+                            {snap.people[r.fromId]?.name ?? r.fromId} – {snap.people[r.toId]?.name ?? r.toId}:{" "}
+                            {r.id.startsWith("storyline:") ? (
+                              <span>rivalry from the storyline, values unknown</span>
+                            ) : (
+                              <Link className="link" href={`/admin/simulation/relationships/${r.id}`}>{r.type.toLowerCase().replace(/_/g, " ")}</Link>
+                            )}
+                            <span className="text-xs text-ink-3"> · tension {r.tension ?? "unknown"}, respect {r.respect ?? "unknown"}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null;
+                  })()}
+                  <p className="text-xs text-ink-3 mt-2">As they stood when the run was set up. Rivals race a little harder and close battles between them are somewhat more likely to end in contact; never certain, never intentional. What happened is proposed as storyline beats and relationship changes under Consequences.</p>
+                </section>
+              ) : null}
+
               {oneRace.map((r) => <RaceSection key={r.key} race={r} people={snap.people} showEvents={!many || !!sp.race || races.length <= 4} runRaceId={snap.races.find((x) => x.config.key === r.key)?.config.archiveRaceId ?? null} />)}
             </>
           )}
@@ -322,10 +374,24 @@ export default async function RunPage({ params, searchParams }: { params: Promis
               )}
               {run.status === "COMPLETED" && validation?.ok && <ActionButton action={submitRunAction.bind(null, id)} label="Submit for review" variant="primary" />}
             </div>
+            {afterDeaths.map((d) => (
+              <Notice key={d.personId} tone={d.published.length ? "warn" : "ok"}>
+                {d.name} died after an accident in the {d.race}. Withdrawn from {d.withdrawn} later race{d.withdrawn === 1 ? "" : "s"} still to be run.
+                {d.published.length > 0 && (
+                  <>
+                    {" "}Later races with published results still list the driver and need to be simulated again:{" "}
+                    {d.published.map((r, i) => (
+                      <span key={r.id}>{i ? ", " : ""}<Link className="link" href={`/admin/races/${r.id}`}>{r.year} {r.name}</Link></span>
+                    ))}
+                    .
+                  </>
+                )}
+              </Notice>
+            ))}
             {deaths.length > 0 && ["COMPLETED", "AWAITING_REVIEW"].includes(run.status) && (
               <Notice tone="warn">
                 This run includes a fatal accident: {deaths.map((d) => `${d.name} (${d.race}, lap ${d.lap})`).join("; ")}.{" "}
-                {notApplicable ? "" : "Approving it records the death on the driver's record (the race's date and track), the driver's later entries in this season do not start, and the news reports it. Reject the run and simulate again with another seed if that is not the history you want."}
+                {notApplicable ? "" : "Approving it records the death on the driver's record (the race's date and track), the driver's later entries in this season do not start, the driver is withdrawn from every later race still to be run in later seasons, and the news reports it. Reject the run and simulate again with another seed if that is not the history you want."}
               </Notice>
             )}
             {run.status === "AWAITING_REVIEW" && (

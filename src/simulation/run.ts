@@ -5,7 +5,7 @@ import { deriveProposals, type ProposalDraft } from "./consequences";
 import type { ResolvedEra } from "./era";
 import { scoreSimulatedRaces } from "./points";
 import { simulateRace } from "./race";
-import type { EffectiveRelationship } from "./relationships";
+import type { EffectiveRelationship, SnapStoryline } from "./relationships";
 import { stableStringify } from "./rng";
 import { MODEL_VERSION, type CarryState, type RaceSimResult, type SimCar, type SimRaceConfig } from "./types";
 
@@ -35,6 +35,8 @@ export interface SimulationSnapshot {
   universeDate: string;
   /** Assumptions made while building the snapshot (e.g. a distance the archive does not record). */
   notes?: string[];
+  /** Approved storylines open in the season that link drivers in the run (absent in older runs). */
+  storylines?: SnapStoryline[];
 }
 
 export interface StandingLine {
@@ -212,6 +214,8 @@ export async function runSimulation(snap: SimulationSnapshot, hooks: { onRace?: 
     finalDriverOrder: driverStandings.map((r) => r.driverId ?? ""),
     plannedChampionId: snap.plannedChampionId,
     complete,
+    storylines: snap.storylines ?? [],
+    archiveRaceIds: Object.fromEntries(snap.races.map((r) => [r.config.key, r.config.archiveRaceId])),
   });
 
   return {

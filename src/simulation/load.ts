@@ -7,7 +7,7 @@ import { ratingsForYear, type RatingRow, type ResolvedRating } from "./attribute
 import { parseParticipants, type RaceRunConfig, type RunConfig, type SeasonRunConfig } from "./config";
 import { eraForYear, eraSettingsSchema, resolveEra, type EraRow } from "./era";
 import { estimatedSpeedMph } from "./lap-time";
-import { effectiveRelationships, type RelationshipRow } from "./relationships";
+import { effectiveRelationships, storylineRivalries, type RelationshipRow, type SnapStoryline } from "./relationships";
 import type { SimulationSnapshot } from "./run";
 import { MODEL_VERSION, type RaceConditions, type SimCar, type SimRaceConfig, type Surface } from "./types";
 
@@ -379,7 +379,20 @@ async function assemble(
     where: { decision: "APPROVED", driverAId: { in: personIds }, driverBId: { in: personIds } },
     include: { events: { select: { year: true, tensionDelta: true, respectDelta: true } } },
   });
-  const relationships = effectiveRelationships(relRows as unknown as RelationshipRow[], a.year);
+  const recorded = effectiveRelationships(relRows as unknown as RelationshipRow[], a.year);
+  // Approved storylines open in the season, with the drivers of the run they link.
+  const storyRows = await client.storyline.findMany({
+    where: { decision: "APPROVED", startYear: { lte: a.year }, OR: [{ endYear: null }, { endYear: { gte: a.year } }], links: { some: { personId: { in: personIds } } } },
+    select: { id: true, title: true, kind: true, startYear: true, endYear: true, links: { where: { personId: { not: null } }, select: { personId: true } } },
+    orderBy: [{ startYear: "asc" }, { title: "asc" }],
+  });
+  const storylines: SnapStoryline[] = storyRows.map((s) => ({ id: s.id, title: s.title, kind: s.kind, startYear: s.startYear, endYear: s.endYear, personIds: [...new Set(s.links.map((l) => l.personId!).filter((p) => personIds.includes(p)))] }));
+  const fromStories = storylineRivalries(storylines, recorded, a.year);
+  const relationships = [...recorded, ...fromStories];
+  for (const s of storylines) {
+    const pairs = fromStories.filter((r) => r.storylineId === s.id && r.fromId < r.toId);
+    if (pairs.length) a.notes.push(`Rivalry storyline "${s.title}" has no relationship record for ${pairs.length === 1 ? "one pair" : `${pairs.length} pairs`} of its drivers: simulated as a rivalry with unknown intensity, tension and respect (the model's middle values). Add a relationship record to set them.`);
+  }
 
   // Points: the chosen system, else the season's, else the approved plan's.
   let points: SimulationSnapshot["points"] = { driver: null, owner: null, systemName: null };
@@ -412,5 +425,6 @@ async function assemble(
     people,
     universeDate: a.universe.currentDate.toISOString().slice(0, 10),
     notes: a.notes,
+    storylines,
   };
 }

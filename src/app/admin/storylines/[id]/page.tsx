@@ -53,6 +53,22 @@ export default async function StorylinePage({ params, searchParams }: { params: 
   });
   if (!st) notFound();
   const u = await getUniverse();
+  // The simulator's side: relationship records of this storyline, and what simulations proposed for it.
+  const rels = await db.driverRelationship.findMany({
+    where: { storylineId: id },
+    select: { id: true, type: true, status: true, decision: true, startYear: true, endYear: true, driverA: { select: { id: true, firstName: true, lastName: true, suffix: true } }, driverB: { select: { id: true, firstName: true, lastName: true, suffix: true } } },
+    orderBy: { startYear: "asc" },
+  });
+  const proposals = await db.consequenceProposal.findMany({
+    where: { kind: { in: ["STORYLINE_BEAT", "NEW_RELATIONSHIP"] }, payload: { path: ["storylineId"], equals: id } },
+    select: { id: true, title: true, status: true, kind: true, run: { select: { id: true, title: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 30,
+  });
+  const linkedDrivers = st.links.filter((l) => l.person).map((l) => l.person!);
+  const pairs: [typeof linkedDrivers[number], typeof linkedDrivers[number]][] = [];
+  for (let i = 0; i < linkedDrivers.length; i++) for (let j = i + 1; j < linkedDrivers.length; j++) pairs.push([linkedDrivers[i]!, linkedDrivers[j]!]);
+  const recordFor = (a: string, b: string) => rels.find((r) => (r.driverA.id === a && r.driverB.id === b) || (r.driverA.id === b && r.driverB.id === a));
   const decisions = await db.divergenceNote.findMany({ where: { decision: { not: "REJECTED" } }, select: { id: true, title: true, year: true }, orderBy: [{ year: "asc" }, { title: "asc" }] });
   const through = Math.min(st.endYear ?? u.lastCompletedYear, u.lastCompletedYear);
   const plans = await db.seasonPlan.findMany({ where: { year: { gte: st.startYear, lte: through } }, select: { year: true, status: true } });
@@ -188,6 +204,65 @@ export default async function StorylinePage({ params, searchParams }: { params: 
                 <Select name="divergenceNoteId" label="Alternate-history decision" options={decisions.map((d) => ({ value: d.id, label: `${d.year ?? "—"} ${d.title}` }))} placeholder="—" />
               </AdminForm>
             </div>
+          </Card>
+
+          <Card title="In the Simulator">
+            <div id="simulator" className="scroll-mt-4" />
+            {st.decision !== "APPROVED" ? (
+              <Notice tone="warn">The simulator reads only approved storylines. Approve it to have its drivers&apos; races proposed as beats{st.kind === "RIVALRY" ? " and its drivers raced as rivals" : ""}.</Notice>
+            ) : (
+              <p className="text-sm text-ink-2 mb-2">
+                {st.kind === "RIVALRY"
+                  ? "When its drivers race each other in a simulation, they race as rivals: by the relationship record below where there is one, otherwise as a rivalry with unknown intensity, tension and respect. "
+                  : ""}
+                After each simulation its drivers took part in, the run proposes a beat with their results (approve it under Consequences).
+              </p>
+            )}
+            {linkedDrivers.length === 0 && <p className="text-sm text-ink-3">Link its drivers above for the simulator to follow it.</p>}
+            {st.kind === "RIVALRY" && pairs.length > 0 && (
+              <table className="agate mt-2" aria-label="Rival drivers in the simulator">
+                <thead><tr><th>Drivers</th><th>In the simulator</th></tr></thead>
+                <tbody>
+                  {pairs.map(([a, b]) => {
+                    const r = recordFor(a.id, b.id);
+                    return (
+                      <tr key={`${a.id}-${b.id}`}>
+                        <td>{displayName(a)} – {displayName(b)}</td>
+                        <td className="text-xs">
+                          {r ? (
+                            <Link className="link" href={`/admin/simulation/relationships/${r.id}`}>{r.type.toLowerCase().replace(/_/g, " ")}, {r.decision.toLowerCase()}{r.decision === "APPROVED" ? `, ${r.status.toLowerCase()}` : ""}</Link>
+                          ) : (
+                            <>
+                              rivalry, values unknown ·{" "}
+                              <Link className="link" href={`/admin/simulation/relationships/new?driverAId=${a.id}&driverBId=${b.id}&storylineId=${id}&type=RIVALRY&startYear=${st.startYear}`}>add a relationship record</Link>
+                            </>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+            {rels.filter((r) => !pairs.some(([a, b]) => recordFor(a.id, b.id)?.id === r.id)).map((r) => (
+              <p key={r.id} className="text-xs mt-1">
+                <Link className="link" href={`/admin/simulation/relationships/${r.id}`}>{displayName(r.driverA)} – {displayName(r.driverB)}</Link> ({r.type.toLowerCase().replace(/_/g, " ")}, {r.decision.toLowerCase()})
+              </p>
+            ))}
+            <h3 className="text-sm font-semibold mt-3 mb-1">From simulations</h3>
+            {proposals.length === 0 ? (
+              <p className="text-sm text-ink-3">No simulation has proposed anything for it yet.</p>
+            ) : (
+              <ul className="text-sm space-y-1">
+                {proposals.map((p) => (
+                  <li key={p.id}>
+                    <Link className="link" href={`/admin/simulation/consequences/${p.id}`}>{p.title}</Link>{" "}
+                    <Pill tone={p.status === "APPROVED" ? "ok" : p.status === "REJECTED" ? "muted" : "warn"}>{p.status.toLowerCase().replace("_", " ")}</Pill>
+                    {p.run && <span className="text-xs text-ink-3"> · <Link className="link" href={`/admin/simulation/runs/${p.run.id}`}>{p.run.title}</Link></span>}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
 
           <Card title="Seasons It Runs Through">

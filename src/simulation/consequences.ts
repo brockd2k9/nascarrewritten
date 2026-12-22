@@ -1,4 +1,4 @@
-import { RELATIONSHIP_LABEL, type EffectiveRelationship } from "./relationships";
+import { fromStoryline, RELATIONSHIP_LABEL, type EffectiveRelationship, type SnapStoryline } from "./relationships";
 import type { RaceSimResult } from "./types";
 
 /**
@@ -8,7 +8,7 @@ import type { RaceSimResult } from "./types";
  * intentional. An approved proposal is applied (audited) by the domain layer.
  */
 
-export type ProposalKind = "RELATIONSHIP_CHANGE" | "NEW_RELATIONSHIP" | "CHAMPIONSHIP_IMPACT";
+export type ProposalKind = "RELATIONSHIP_CHANGE" | "NEW_RELATIONSHIP" | "CHAMPIONSHIP_IMPACT" | "STORYLINE_BEAT";
 
 export interface ProposalDraft {
   kind: ProposalKind;
@@ -39,6 +39,10 @@ export function deriveProposals(args: {
   finalDriverOrder: string[];
   plannedChampionId: string | null;
   complete: boolean;
+  /** Approved storylines open in the season that link drivers in the run. */
+  storylines?: SnapStoryline[];
+  /** Race key → archive race (null for a custom race). */
+  archiveRaceIds?: Record<string, string | null>;
 }): ProposalDraft[] {
   const { year, races, names, slugs } = args;
   const out: ProposalDraft[] = [];
@@ -66,7 +70,26 @@ export function deriveProposals(args: {
     const list = p.events.map((e) => `${e.race.name}, lap ${e.lap}: ${e.description}`).join("\n");
     const first = p.events[0]!;
     const delta = Math.min(15, 4 * serious.length + 2 * (p.events.length - serious.length));
-    if (rel) {
+    if (rel && fromStoryline(rel)) {
+      const story = args.storylines?.find((s) => s.id === rel.storylineId);
+      out.push({
+        kind: "NEW_RELATIONSHIP",
+        title: `${name(p.a)} – ${name(p.b)}: record the storyline rivalry, tension raised (+${delta})`,
+        whatHappened: list,
+        rationale: `${p.events.length} simulated incident(s) between two drivers of the approved rivalry storyline "${story?.title ?? "—"}", which has no relationship record for them. Approving this creates that record, linked to the storyline, so later simulations use the raised tension. ${NOT_INTENT}`,
+        influences: { storyline: { id: rel.storylineId, title: story?.title ?? null }, incidents: p.events.length, serious: serious.length },
+        immediateEffects: `Creates an approved, active rivalry from ${year}, linked to the storyline, with tension ${50 + delta}.`,
+        futureEffects: "Higher tension makes close battles between these drivers somewhat more likely to produce contact in later simulations (never certain).",
+        affectedYears: [year],
+        affectedRecords: [ref(p.a), ref(p.b)],
+        editorialNotes: "Any article describing the incident must present it as a racing incident unless intent is documented.",
+        payload: { type: "RIVALRY", driverAId: p.a, driverBId: p.b, mutual: true, intensity: null, tension: 50 + delta, respect: null, startYear: year, storylineId: rel.storylineId ?? null },
+        seasonYear: year,
+        personId: p.a,
+        person2Id: p.b,
+        sourceEventSeq: { raceKey: first.race.key, seq: first.seq },
+      });
+    } else if (rel) {
       out.push({
         kind: "RELATIONSHIP_CHANGE",
         title: `${name(p.a)} – ${name(p.b)}: tension may rise (+${delta})`,
@@ -136,6 +159,9 @@ export function deriveProposals(args: {
     });
   }
 
+  // ── What the run adds to each approved storyline its drivers are in.
+  for (const s of args.storylines ?? []) out.push(...storylineBeat(args, s, pairs));
+
   // ── Championship differs from approved canon.
   if (args.complete && args.plannedChampionId && args.finalDriverOrder[0] && args.finalDriverOrder[0] !== args.plannedChampionId) {
     const sim = args.finalDriverOrder[0];
@@ -158,4 +184,81 @@ export function deriveProposals(args: {
     });
   }
   return out;
+}
+
+const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+
+/**
+ * One proposed beat for a storyline: the facts of the run for the storyline's
+ * drivers (results, contact between them, who finished ahead). Nothing about
+ * feelings or motives. Proposed only when a linked driver started.
+ */
+function storylineBeat(
+  args: Parameters<typeof deriveProposals>[0],
+  s: SnapStoryline,
+  pairs: Map<string, { a: string; b: string; events: { race: RaceSimResult; seq: number; lap: number; type: string; description: string }[] }>,
+): ProposalDraft[] {
+  const { year, races, names } = args;
+  const name = (id: string) => names[id] ?? id;
+  const started = (r: RaceSimResult, id: string) => r.results.find((c) => c.personId === id && c.startPosition != null);
+  const drivers = s.personIds.filter((id) => races.some((r) => started(r, id)));
+  if (!drivers.length) return [];
+  const season = races.length > 1;
+  const race = races[0]!;
+  const lines: string[] = [];
+  for (const id of drivers) {
+    if (season) {
+      const res = races.map((r) => started(r, id)).filter((c): c is NonNullable<typeof c> => !!c);
+      const wins = res.filter((c) => c.finishPosition === 1).length;
+      const top5 = res.filter((c) => c.finishPosition != null && c.finishPosition <= 5).length;
+      const pos = args.finalDriverOrder.indexOf(id);
+      lines.push(`${name(id)}: ${res.length} start${res.length === 1 ? "" : "s"}, ${wins} win${wins === 1 ? "" : "s"}, ${top5} top-five finish${top5 === 1 ? "" : "es"}${pos >= 0 && args.complete ? `, ${ord(pos + 1)} in the final standings` : ""}.`);
+    } else {
+      const c = started(race, id);
+      if (c) lines.push(`${name(id)}: started ${ord(c.startPosition!)}, ${c.outcome === "FINISHED" ? `finished ${ord(c.finishPosition!)}` : `finished ${ord(c.finishPosition!)} (${c.status.toLowerCase()})`}${c.lapsLed ? `, led ${c.lapsLed} lap${c.lapsLed === 1 ? "" : "s"}` : ""}.`);
+    }
+  }
+  const contact: string[] = [];
+  const ahead: string[] = [];
+  for (let i = 0; i < drivers.length; i++) {
+    for (let j = i + 1; j < drivers.length; j++) {
+      const [a, b] = [drivers[i]!, drivers[j]!].sort() as [string, string];
+      for (const e of pairs.get(`${a}|${b}`)?.events ?? []) contact.push(`${e.race.name}, lap ${e.lap}: ${e.description}`);
+      if (s.kind === "RIVALRY") {
+        let aw = 0;
+        let bw = 0;
+        for (const r of races) {
+          const ca = started(r, a);
+          const cb = started(r, b);
+          if (!ca || !cb || ca.finishPosition == null || cb.finishPosition == null) continue;
+          if (ca.finishPosition < cb.finishPosition) aw++;
+          else bw++;
+        }
+        if (aw + bw) ahead.push(`${name(a)} finished ahead of ${name(b)} ${aw} time${aw === 1 ? "" : "s"}, ${name(b)} ahead ${bw} time${bw === 1 ? "" : "s"}.`);
+      }
+    }
+  }
+  // A race run with nothing between the storyline's drivers and none in the top five is not a development.
+  if (!season && !contact.length && !drivers.some((id) => (started(race, id)?.finishPosition ?? 99) <= 5)) return [];
+  const what = [...lines, ...ahead, ...(contact.length ? ["Contact between them (simulated racing incidents):", ...contact] : [])].join("\n");
+  const title = season ? `${s.title}: the ${year} season (simulated)` : `${s.title}: ${race.name}, ${year} (simulated)`;
+  return [
+    {
+      kind: "STORYLINE_BEAT",
+      title: title.slice(0, 300),
+      whatHappened: what,
+      rationale: `The simulation's results for the drivers of the approved storyline "${s.title}". A beat records what happened; it does not decide what happens next.${contact.length ? ` ${NOT_INTENT}` : ""}`,
+      influences: { storyline: { id: s.id, title: s.title, kind: s.kind } },
+      immediateEffects: `Adds a ${year} beat to the storyline${season ? "" : ", linked to the race"}.`,
+      futureEffects: "None automatically. Season plans and later simulations read the storyline as it stands.",
+      affectedYears: [year],
+      affectedRecords: drivers.map((id) => (args.slugs[id] ? `driver:${args.slugs[id]}` : id)),
+      editorialNotes: "The beat links to the race recap or season recap when the newsroom has written one.",
+      payload: { storylineId: s.id, year, title: title.slice(0, 300), description: what.slice(0, 4000), raceId: season ? null : (args.archiveRaceIds?.[race.key] ?? null) },
+      seasonYear: year,
+      personId: drivers[0] ?? null,
+      person2Id: drivers[1] ?? null,
+      sourceEventSeq: null,
+    },
+  ];
 }

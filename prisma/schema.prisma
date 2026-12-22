@@ -2030,6 +2030,8 @@ enum ConsequenceKind {
   MANUFACTURER_CHANGE
   CHAMPIONSHIP_IMPACT
   DISCIPLINARY
+  /// A development in an approved storyline (adds a beat).
+  STORYLINE_BEAT
   OTHER
 }
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { assertAliveFor } from "./death";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
@@ -75,7 +76,7 @@ export async function offseasonState(client: Client, year: number): Promise<Offs
     client.race.count({ where: points }),
     client.race.count({ where: { ...points, resultsState: "PUBLISHED" } }),
     client.race.count({ where: openRaces(year + 1) }),
-    client.raceEntry.count({ where: { race: openRaces(year + 1), driverId: { not: null } } }),
+    client.raceEntry.count({ where: { race: openRaces(year + 1), driverId: { not: null }, entryOutcome: { not: "WITHDRAWN" } } }),
   ]);
   const ready = !races
     ? `There is no ${year} season with races.`
@@ -93,11 +94,12 @@ export async function buildSillyInput(client: Client, year: number, seed: string
       where: { driverId: { not: null }, finishPosition: { not: null }, race: { season: { year, series: { isPremier: true } }, countsForPoints: true, resultsState: "PUBLISHED" } },
       select: entrySelect,
     }),
-    client.raceEntry.findMany({ where: { driverId: { not: null }, race: { ...openRaces(year + 1), countsForPoints: true } }, select: entrySelect }),
+    client.raceEntry.findMany({ where: { driverId: { not: null }, entryOutcome: { not: "WITHDRAWN" }, race: { ...openRaces(year + 1), countsForPoints: true } }, select: entrySelect }),
     client.consequenceProposal.findMany({ where: { affectedYears: { hasSome: [year, year + 1] }, kind: { in: [...LINEUP_KINDS] as never[] } }, select: { status: true, payload: true, personId: true, person2Id: true, teamId: true, kind: true } }),
   ]);
+  // A driver who has died by the end of the season takes no part in the offseason.
   const people = await client.person.findMany({
-    where: { id: { in: [...new Set([...ran, ...next].map((e) => e.driverId!))] } },
+    where: { id: { in: [...new Set([...ran, ...next].map((e) => e.driverId!))] }, OR: [{ deathDate: null }, { deathDate: { gte: new Date(Date.UTC(year + 1, 0, 1)) } }] },
     select: { id: true, slug: true, firstName: true, lastName: true, suffix: true },
   });
   const teams = await client.team.findMany({
@@ -193,6 +195,7 @@ export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange)
   let changes = 0;
   type Entry = (typeof races)[number]["entries"][number];
   const drive = async (e: Entry, driverId: string) => {
+    await assertAliveFor(tx, e.raceId, [driverId]);
     const after = await tx.raceEntry.update({ where: { id: e.id }, data: { driverId, recordedDriverName: null, substituteForId: null, ...altered } });
     await log.updated("RaceEntry", e, after);
     changes++;
@@ -228,6 +231,7 @@ export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange)
     const chosen = Array.from({ length: n }, (_, i) => races[Math.floor((i * races.length) / n)]!);
     for (const r of chosen) {
       if (r.entries.some((e) => e.driverId === c.driverId)) continue;
+      await assertAliveFor(tx, r.id, [c.driverId]);
       const taken = c.carNumber != null && r.entries.some((e) => e.carNumber === c.carNumber);
       const row = await tx.raceEntry.create({
         data: { raceId: r.id, driverId: c.driverId, teamId: c.teamId, carNumber: taken ? null : c.carNumber, manufacturerId: c.manufacturerId, sortOrder: Math.max(-1, ...r.entries.map((e) => e.sortOrder)) + 1, ...altered },
