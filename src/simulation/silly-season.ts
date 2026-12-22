@@ -1,3 +1,4 @@
+import { MAKE_LIMIT_EFFECT, PARITY_FLOOR, PARITY_STEP, type RuleRow } from "./rules";
 import { enterChance, FACTORY_EFFECT, FACTORY_ERA, withdrawChance } from "./factories";
 import { SPONSOR_GAIN, SPONSOR_LOSS } from "./sponsors";
 import { createRng } from "./rng";
@@ -39,7 +40,17 @@ export type LineupChange =
   /** A manufacturer's factory program enters from `season`, signing a team (its cars switch to the make) or backing those already running it. */
   | { lineup: "MAKE_ENTER"; season: number; manufacturerId: string; teamId: string | null }
   /** A manufacturer's factory program withdraws after the season before `season`. */
-  | { lineup: "MAKE_WITHDRAW"; season: number; manufacturerId: string };
+  | { lineup: "MAKE_WITHDRAW"; season: number; manufacturerId: string }
+  /** A rule limits a make's engines for `season`. */
+  | { lineup: "RULE_MAKE_LIMIT"; season: number; manufacturerId: string }
+  /** Rules bring the cars closer together from `season` on. */
+  | { lineup: "RULE_PARITY"; season: number }
+  /** A new points system from `season` on. */
+  | { lineup: "RULE_POINTS"; season: number; pointsSystemId: string }
+  /** A track joins the `season` schedule with a race on `date`. */
+  | { lineup: "TRACK_JOIN"; season: number; trackId: string; date: string; laps: number | null; name: string }
+  /** A track's races leave the `season` schedule. */
+  | { lineup: "TRACK_LEAVE"; season: number; trackId: string };
 
 /** Starts, wins and the sum of finish scores (see finishScore). */
 export interface Form { starts: number; wins: number; score: number }
@@ -105,10 +116,23 @@ export interface SillyInput {
   sponsors?: SillySponsor[];
   /** Manufacturers in the register. */
   makes?: SillyMake[];
+  /** Rule changes approved in this universe. */
+  rules?: RuleRow[];
+  /** The next season's schedule and the tracks that could join or leave it. */
+  schedule?: SillySchedule;
+}
+
+export interface SillySchedule {
+  /** Tracks with races on the next season's schedule. */
+  next: { id: string; name: string; closedYear: number | null }[];
+  /** Fatal accidents this season, by track. */
+  deaths: { trackId: string; trackName: string; driverName: string }[];
+  /** Real tracks not on the next schedule that could join it. */
+  candidates: { id: string; name: string; why: "RETURN" | "EARLY"; lastYear: number | null; laterYear: number | null; date: string; laps: number | null; raceName: string }[];
 }
 
 export interface SillyProposal {
-  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP" | "MANUFACTURER_CHANGE";
+  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP" | "MANUFACTURER_CHANGE" | "RULE_CHANGE" | "TRACK_CHANGE";
   title: string;
   whatHappened: string;
   rationale: string;
@@ -506,6 +530,102 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
         m.id, signed?.id ?? null,
       );
       makeChanges++;
+    }
+  }
+
+  // 9. Rules: a make winning most races may be limited for a season; a team
+  // winning a large share may bring rules that bring the cars closer.
+  // (Points-system changes are the owner's own moves.) Proposals only.
+  const rules = input.rules ?? [];
+  const dominantMake = [...(input.makes ?? [])]
+    .filter((m) => m.raced && !used.has(`rule-limit:${m.id}`) && m.universe.wins >= Math.max(5, Math.ceil(input.races * 0.5)))
+    .sort((a, b) => b.universe.wins - a.universe.wins || a.id.localeCompare(b.id))[0];
+  if (dominantMake && rng.chance(0.5)) {
+    const share = Math.round((dominantMake.universe.wins / input.races) * 100);
+    add(
+      {
+        kind: "RULE_CHANGE",
+        title: `Engine rules limit ${dominantMake.name} for ${season}`,
+        whatHappened: `${dominantMake.name} won ${dominantMake.universe.wins} of ${input.races} races (${share}%) in ${year} in this universe.`,
+        rationale: "The sanctioning body has often changed engine rules to rein in a make that wins too much. A difference from reality unless the history agrees: check it before approving.",
+        immediateEffects: `For ${season}, ${dominantMake.name}'s engine performance is ${-MAKE_LIMIT_EFFECT.enginePerformance!} points lower and its strength ${-MAKE_LIMIT_EFFECT.strength!} lower in simulations.`,
+        futureEffects: "For one season only; another limit can be proposed if the make keeps dominating. A rule change article is published when it is approved.",
+        personId: null, person2Id: null, teamId: null,
+        influences: { [dominantMake.name]: { [`${year} in this universe`]: line(dominantMake.universe), "share of wins": `${share}%` } },
+        change: { lineup: "RULE_MAKE_LIMIT", season, manufacturerId: dominantMake.id },
+      },
+      `rule-limit:${dominantMake.id}`,
+    );
+  }
+  const recentParity = rules.some((r) => r.kind === "PARITY" && r.year >= season - 3);
+  const dominantTeam = recentParity ? undefined : sorted
+    .filter((t) => t.universe.wins >= Math.max(5, Math.ceil(input.races * 0.4)))
+    .sort((a, b) => b.universe.wins - a.universe.wins || a.id.localeCompare(b.id))[0];
+  if (dominantTeam && !used.has("rule-parity") && rng.chance(0.35)) {
+    const share = Math.round((dominantTeam.universe.wins / input.races) * 100);
+    add(
+      {
+        kind: "RULE_CHANGE",
+        title: `New rules to close the gap between the cars from ${season}`,
+        whatHappened: `${dominantTeam.name} won ${dominantTeam.universe.wins} of ${input.races} races (${share}%) in ${year} in this universe.`,
+        rationale: "Rules that limit what teams may change on their cars bring the field closer when one team's equipment is far ahead. A difference from reality unless the history agrees: check it before approving.",
+        immediateEffects: `From ${season}, equipment counts ${PARITY_STEP} points less in simulations (the era's equipment weight; not below ${PARITY_FLOOR}).`,
+        futureEffects: "The rules stay in force. A rule change article is published when it is approved.",
+        personId: null, person2Id: null, teamId: dominantTeam.id,
+        influences: { [dominantTeam.name]: { [`${year} in this universe`]: line(dominantTeam.universe), "share of wins": `${share}%` } },
+        change: { lineup: "RULE_PARITY", season },
+      },
+      "rule-parity",
+    );
+  }
+
+  // 10. Tracks: a track where a driver died this season, or that the
+  // register says has closed, may leave the schedule; a real track that
+  // raced before, or that the register says is open and that the real
+  // schedule has a few years later, may join it. Proposals only.
+  const sch = input.schedule;
+  if (sch) {
+    let leaves = 0;
+    for (const t of [...sch.next].sort((a, b) => a.id.localeCompare(b.id))) {
+      if (leaves >= 2 || used.has(t.id)) continue;
+      const closed = t.closedYear != null && t.closedYear < season;
+      const deaths = sch.deaths.filter((d) => d.trackId === t.id);
+      if (!closed && !(deaths.length && rng.chance(0.4))) continue;
+      add(
+        {
+          kind: "TRACK_CHANGE",
+          title: `${t.name} is not on the ${season} schedule`,
+          whatHappened: closed ? `The track register gives ${t.name} as closed in ${t.closedYear}.` : `${deaths.map((d) => d.driverName).join(" and ")} died at ${t.name} in ${year} in this universe.`,
+          rationale: closed ? "A closed track cannot hold a race." : "A fatal accident can lead promoters or the sanctioning body to drop a track. A difference from reality unless the history agrees: check it before approving.",
+          immediateEffects: `${t.name}'s ${season} races are cancelled (not held in this universe); the other races are renumbered.`,
+          futureEffects: "Only this season: later seasons keep their schedules unless changed too. A news article is published when it is approved.",
+          personId: null, person2Id: null, teamId: null,
+          influences: { [t.name]: { deaths: deaths.map((d) => d.driverName), closed: t.closedYear } },
+          change: { lineup: "TRACK_LEAVE", season, trackId: t.id },
+        },
+        t.id,
+      );
+      leaves++;
+    }
+    let joins = 0;
+    for (const c of [...sch.candidates].sort((a, b) => a.id.localeCompare(b.id))) {
+      if (joins >= 2 || used.has(c.id)) continue;
+      if (!rng.chance(c.why === "RETURN" ? 0.12 : 0.1)) continue;
+      add(
+        {
+          kind: "TRACK_CHANGE",
+          title: `${c.name} joins the ${season} schedule`,
+          whatHappened: c.why === "RETURN" ? `${c.name} last held a race in the series in ${c.lastYear}.` : `${c.name} is open by ${season} in the track register; the real schedule has it from ${c.laterYear}.`,
+          rationale: `A real track${c.why === "EARLY" ? " joining earlier than in history" : " returning"}. A difference from reality: check it before approving.`,
+          immediateEffects: `A race at ${c.name} (${c.raceName}${c.laps ? `, ${c.laps} laps` : ""}) is added on ${c.date}, entered with the field of the race before it; the season's races are renumbered.`,
+          futureEffects: "Only this season: later seasons keep their schedules unless changed too. A news article is published when it is approved.",
+          personId: null, person2Id: null, teamId: null,
+          influences: { [c.name]: { lastRaced: c.lastYear, realScheduleFrom: c.laterYear } },
+          change: { lineup: "TRACK_JOIN", season, trackId: c.id, date: c.date, laps: c.laps, name: c.raceName },
+        },
+        c.id,
+      );
+      joins++;
     }
   }
   return out;

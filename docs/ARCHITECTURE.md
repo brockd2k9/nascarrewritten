@@ -1104,6 +1104,33 @@ and what that means for Richard and Maurice Petty and Petty Enterprises.
   "Look for ripple effects of deaths" raises any missing questions for deaths
   already in the archive (for links added after the death).
 
+### 13.2a-i-g Rule changes and tracks joining or leaving
+
+The owner asked (2026-12-22) for rule changes and new tracks entering the
+sport. Proposals from the silly season (steps 9 and 10) and own moves; kinds
+RULE_CHANGE and TRACK_CHANGE; each approved one publishes a news article
+(RULE_CHANGE / TRACK_NEWS). Admin page: Simulation Center → Rules & Schedule.
+
+- **Engine limit** (RULE_MAKE_LIMIT, `RuleChange` MAKE_LIMIT): a make that won
+  at least half the season's races (5+) may be limited for the next season
+  (50%): engine performance −5, strength −3 in simulations that season.
+- **Parity** (RULE_PARITY): a team that won 40%+ (5+) may bring parity rules
+  (35%, not within three seasons of the last): the era's equipment weight
+  −5 from then on (floor 10).
+- **Points system** (RULE_POINTS, own move only): every season from the
+  given one that is unlocked and has no results gets the points system.
+- **Track leaves** (TRACK_LEAVE, `ScheduleChange` LEAVE): a track where a
+  driver died that season (40%) or that the register says closed: its races
+  in the next season are cancelled (not held in this universe).
+- **Track joins** (TRACK_JOIN, `ScheduleChange` JOIN): a real track that held
+  a race in the last five seasons (12%), or that the register says is open and
+  that the real schedule has within five years (10%): a race is added (same
+  day of the year as its reference race, moved off taken days; its laps and
+  name), entered with the field of the race before it.
+
+Schedule changes are only made to a season with no results and not locked;
+the season's races are renumbered by date.
+
 ### 13.2a-ii Storylines and rivalries in the simulator
 
 The owner asked (2026-12-22) for the Storylines & Rivalries editor and the

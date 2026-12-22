@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SPONSOR_GAIN, SPONSOR_LOSS, sponsorEquipmentDelta } from "./sponsors";
 import { enterChance, factoryDeltas, factoryState, withdrawChance } from "./factories";
+import { makeLimitDeltas, parityWeight, scheduleDate } from "./rules";
 import { finishScore, formOf, proposeSillySeason, sponsorLeaveChance, teamChangeChance, type SillyDriver, type SillyInput, type SillyMake, type SillyTeam } from "./silly-season";
 
 const form = (starts: number, wins: number, avg: number) => ({ starts, wins, score: starts * avg });
@@ -219,5 +220,54 @@ describe("manufacturers entering and leaving", () => {
     expect(factoryDeltas(rows, 1958)).toEqual({ enginePerformance: -4, strength: -4, reliability: -3 });
     expect(withdrawChance({ endsBefore: true, inUniverseProgram: false, form: 90, starts: 1, regular: 10, wins: 9 })).toBe(1);
     expect(enterChance({ raced: true, form: 70, wins: 0, starts: 80, regular: 10, withdrawnFor: 1 })).toBe(0);
+  });
+});
+
+describe("rule changes and the schedule", () => {
+  const all = (i: SillyInput, n = 30) => Array.from({ length: n }, (_, k) => proposeSillySeason({ ...i, seed: `RT${k}` })).flat().filter((p) => p.kind === "RULE_CHANGE" || p.kind === "TRACK_CHANGE");
+  const mk = (id: string, wins: number): SillyMake => ({ id, name: `Make ${id}`, universe: form(80, wins, 50), raced: true, firstYear: null, lastYear: null, state: null });
+
+  it("a make winning at least half the races may be limited for a season", () => {
+    const p = all(input({ year: 1948, makes: [mk("m1", 11), mk("m2", 9)] }));
+    expect(p.length).toBeGreaterThan(0);
+    for (const x of p) expect(x.change).toEqual({ lineup: "RULE_MAKE_LIMIT", season: 1949, manufacturerId: "m1" });
+    expect(all(input({ makes: [mk("m1", 9)] }))).toEqual([]);
+  });
+
+  it("a dominant team may bring parity rules, but not again within three seasons", () => {
+    const t = team("t1", { name: "Top Team", universe: form(20, 9, 80) });
+    const p = all(input({ teams: [t] }));
+    expect(p.length).toBeGreaterThan(0);
+    for (const x of p) expect(x.change).toEqual({ lineup: "RULE_PARITY", season: 1956 });
+    expect(all(input({ teams: [t], rules: [{ kind: "PARITY", year: 1954, endYear: null, manufacturerId: null }] }))).toEqual([]);
+  });
+
+  it("tracks leave after a death or a closure, and real tracks join", () => {
+    const schedule = {
+      next: [{ id: "a", name: "Track A", closedYear: null }, { id: "b", name: "Track B", closedYear: 1955 }, { id: "c", name: "Track C", closedYear: null }],
+      deaths: [{ trackId: "a", trackName: "Track A", driverName: "Some Driver" }],
+      candidates: [{ id: "d", name: "Track D", why: "RETURN" as const, lastYear: 1953, laterYear: null, date: "1956-06-10", laps: 200, raceName: "D 200" }],
+    };
+    const p = all(input({ schedule }), 40);
+    const byTrack = (id: string) => p.filter((x) => "trackId" in x.change && x.change.trackId === id);
+    expect(byTrack("b").length).toBe(40);
+    expect(byTrack("a").length).toBeGreaterThan(0);
+    expect(byTrack("a").length).toBeLessThan(40);
+    expect(byTrack("c")).toEqual([]);
+    expect(byTrack("d").length).toBeGreaterThan(0);
+    expect(byTrack("d")[0]!.change).toEqual({ lineup: "TRACK_JOIN", season: 1956, trackId: "d", date: "1956-06-10", laps: 200, name: "D 200" });
+    expect(byTrack("a")[0]!.whatHappened).toBe("Some Driver died at Track A in 1955 in this universe.");
+  });
+
+  it("effects and dates", () => {
+    const rules = [{ kind: "MAKE_LIMIT" as const, year: 1956, endYear: 1956, manufacturerId: "m1" }, { kind: "PARITY" as const, year: 1957, endYear: null, manufacturerId: null }];
+    expect(makeLimitDeltas(rules, "m1", 1956)).toEqual({ enginePerformance: -5, strength: -3 });
+    expect(makeLimitDeltas(rules, "m1", 1957)).toEqual({});
+    expect(makeLimitDeltas(rules, "m2", 1956)).toEqual({});
+    expect(parityWeight(40, rules, 1956)).toBe(40);
+    expect(parityWeight(40, rules, 1960)).toBe(35);
+    expect(parityWeight(12, rules, 1960)).toBe(10);
+    expect(scheduleDate("1953-06-10", 1956, [])).toBe("1956-06-10");
+    expect(scheduleDate("1953-06-10", 1956, ["1956-06-10", "1956-06-11"])).toBe("1956-06-12");
   });
 });

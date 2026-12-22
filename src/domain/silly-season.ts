@@ -3,6 +3,9 @@ import { assertAliveFor, retireDriver } from "./death";
 import { assertTeamOpen, closeTeam, sellTeam } from "./team-changes";
 import { joinSponsor, leaveSponsor } from "./sponsors";
 import { enterFactory, withdrawFactory } from "./factories";
+import { addMakeLimit, addParityRule, changePointsSystem, trackJoins, trackLeaves } from "./rules-tracks";
+import { scheduleDate } from "@/simulation/rules";
+import type { SillySchedule } from "@/simulation/silly-season";
 import { factoryState } from "@/simulation/factories";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
@@ -41,8 +44,13 @@ export const lineupChangeSchema = z.discriminatedUnion("lineup", [
   z.object({ lineup: z.literal("SPONSOR_LEAVE"), season, teamId: z.string(), sponsorId: z.string() }),
   z.object({ lineup: z.literal("MAKE_ENTER"), season, manufacturerId: z.string(), teamId: z.string().nullable() }),
   z.object({ lineup: z.literal("MAKE_WITHDRAW"), season, manufacturerId: z.string() }),
+  z.object({ lineup: z.literal("RULE_MAKE_LIMIT"), season, manufacturerId: z.string() }),
+  z.object({ lineup: z.literal("RULE_PARITY"), season }),
+  z.object({ lineup: z.literal("RULE_POINTS"), season, pointsSystemId: z.string() }),
+  z.object({ lineup: z.literal("TRACK_JOIN"), season, trackId: z.string(), date: z.string(), laps: z.number().int().positive().nullable(), name: z.string().min(1) }),
+  z.object({ lineup: z.literal("TRACK_LEAVE"), season, trackId: z.string() }),
 ]);
-export const LINEUP_KINDS = new Set(["DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "TEAM_SALE", "SPONSORSHIP", "MANUFACTURER_CHANGE"]);
+export const LINEUP_KINDS = new Set(["DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "TEAM_SALE", "SPONSORSHIP", "MANUFACTURER_CHANGE", "RULE_CHANGE", "TRACK_CHANGE"]);
 
 /** Races whose entry list may still change: scheduled, with no results. */
 const openRaces = (year: number): Prisma.RaceWhereInput => ({
@@ -156,7 +164,9 @@ export async function buildSillyInput(client: Client, year: number, seed: string
       const sponsorId = "sponsorId" in c.data ? c.data.sponsorId : null;
       const makeId = "manufacturerId" in c.data && (c.data.lineup === "MAKE_ENTER" || c.data.lineup === "MAKE_WITHDRAW") ? c.data.manufacturerId : null;
       const signed = c.data.lineup === "MAKE_ENTER" ? c.data.teamId : null;
-      for (const id of [p.personId, p.person2Id, p.kind === "TEAM_CLOSURE" || p.kind === "TEAM_SALE" ? p.teamId : null, sponsorId, makeId, signed]) if (id) settled.add(id);
+      const ruleKey = c.data.lineup === "RULE_MAKE_LIMIT" ? `rule-limit:${c.data.manufacturerId}` : c.data.lineup === "RULE_PARITY" ? "rule-parity" : null;
+      const trackId = c.data.lineup === "TRACK_JOIN" || c.data.lineup === "TRACK_LEAVE" ? c.data.trackId : null;
+      for (const id of [p.personId, p.person2Id, p.kind === "TEAM_CLOSURE" || p.kind === "TEAM_SALE" ? p.teamId : null, sponsorId, makeId, signed, ruleKey, trackId]) if (id) settled.add(id);
     }
   }
   // Sponsors: those backing each team at the end of the season, and the approved ones free to join.
@@ -173,6 +183,10 @@ export async function buildSillyInput(client: Client, year: number, seed: string
   ]);
   const ranMake = group(ran, (e) => e.manufacturerId);
   const factoryOf = group(factoryRows, (r) => r.manufacturerId);
+  const [ruleRows, schedule] = await Promise.all([
+    client.ruleChange.findMany({ select: { kind: true, year: true, endYear: true, manufacturerId: true } }),
+    scheduleInput(client, year),
+  ]);
   const makeOfTeam = (teamId: string) => {
     const counts = group(nextTeam.get(teamId) ?? [], (e) => e.manufacturerId);
     return [...counts].filter(([id]) => id).sort((a, b) => b[1].length - a[1].length)[0]?.[0] ?? null;
@@ -218,9 +232,54 @@ export async function buildSillyInput(client: Client, year: number, seed: string
       lastYear: m.lastYear,
       state: factoryState(factoryOf.get(m.id) ?? [], year + 1),
     })),
+    rules: ruleRows,
+    schedule,
     changedDriverIds: [...changed],
     settledIds: [...settled],
     sponsors: freeSponsors,
+  };
+}
+
+/** The next season's schedule, this season's fatal accidents by track, and the real tracks that could join. */
+async function scheduleInput(client: Client, year: number): Promise<SillySchedule | undefined> {
+  const season = year + 1;
+  const premier = { series: { isPremier: true } };
+  const nextRaces = await client.race.findMany({ where: { season: { year: season, ...premier }, status: { not: "CANCELLED" } }, select: { date: true, track: { select: { id: true, name: true, closedYear: true } } } });
+  if (!nextRaces.length) return undefined;
+  const onNext = new Set(nextRaces.map((r) => r.track.id));
+  const taken = nextRaces.map((r) => r.date?.toISOString().slice(0, 10)).filter((d): d is string => !!d);
+  const deaths = await client.raceEntry.findMany({
+    where: { finishStatusText: "Fatal accident", race: { season: { year, ...premier }, resultsState: "PUBLISHED" } },
+    select: { driver: { select: { firstName: true, lastName: true, suffix: true } }, race: { select: { track: { select: { id: true, name: true } } } } },
+  });
+  const around = await client.race.findMany({
+    where: { season: { year: { gte: year - 4, lte: season + 5 }, ...premier }, status: { not: "CANCELLED" }, trackId: { notIn: [...onNext] } },
+    select: { name: true, date: true, scheduledLaps: true, season: { select: { year: true } }, track: { select: { id: true, name: true, openedYear: true, closedYear: true } } },
+    orderBy: { date: "asc" },
+  });
+  const candidates: SillySchedule["candidates"] = [];
+  for (const [trackId, rows] of group(around, (r) => r.track.id)) {
+    const t = rows[0]!.track;
+    if (t.closedYear != null && t.closedYear < season) continue;
+    const before = rows.filter((r) => r.season.year <= year);
+    const after = rows.filter((r) => r.season.year > season);
+    const ref = before.length ? before[before.length - 1]! : t.openedYear != null && t.openedYear <= season ? after[0] : undefined;
+    if (!ref?.date) continue;
+    candidates.push({
+      id: trackId,
+      name: t.name,
+      why: before.length ? "RETURN" : "EARLY",
+      lastYear: before.length ? ref.season.year : null,
+      laterYear: before.length ? null : ref.season.year,
+      date: scheduleDate(ref.date.toISOString().slice(0, 10), season, taken),
+      laps: ref.scheduledLaps,
+      raceName: ref.name,
+    });
+  }
+  return {
+    next: [...new Map(nextRaces.map((r) => [r.track.id, r.track])).values()],
+    deaths: deaths.map((d) => ({ trackId: d.race.track.id, trackName: d.race.track.name, driverName: displayName(d.driver!) })),
+    candidates,
   };
 }
 
@@ -279,6 +338,12 @@ export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange,
     await withdrawFactory(tx, log, c.manufacturerId, c.season, proposalId, null);
     return;
   }
+  // Rules and the schedule.
+  if (c.lineup === "RULE_MAKE_LIMIT") return addMakeLimit(tx, log, c.manufacturerId, c.season, proposalId);
+  if (c.lineup === "RULE_PARITY") return addParityRule(tx, log, c.season, proposalId);
+  if (c.lineup === "RULE_POINTS") return changePointsSystem(tx, log, c.pointsSystemId, c.season, proposalId);
+  if (c.lineup === "TRACK_LEAVE") return trackLeaves(tx, log, c.trackId, c.season, proposalId);
+  if (c.lineup === "TRACK_JOIN") return trackJoins(tx, log, c, proposalId);
   // A retirement: out of this season and every later one (the races still to be run).
   if (c.lineup === "RETIRE") {
     await retireDriver(tx, log, c.driverId, c.season - 1);
@@ -368,7 +433,7 @@ export async function lineup(client: Client, year: number) {
     .sort((a, b) => b.races - a.races || a.name.localeCompare(b.name));
 }
 
-export interface OwnMove { season: number; move: "SWAP" | "SEAT" | "ADD" | "SIT_OUT" | "RETIRE" | "WITHDRAW_TEAM" | "SELL" | "CLOSE" | "SPONSOR_JOIN" | "SPONSOR_LEAVE" | "MAKE_ENTER" | "MAKE_WITHDRAW"; driverId: string | null; otherDriverId: string | null; teamId: string | null; carNumber: string | null; sponsorId?: string | null; manufacturerId?: string | null; reason: string }
+export interface OwnMove { season: number; move: "SWAP" | "SEAT" | "ADD" | "SIT_OUT" | "RETIRE" | "WITHDRAW_TEAM" | "SELL" | "CLOSE" | "SPONSOR_JOIN" | "SPONSOR_LEAVE" | "MAKE_ENTER" | "MAKE_WITHDRAW" | "RULE_MAKE_LIMIT" | "RULE_PARITY" | "RULE_POINTS" | "TRACK_JOIN" | "TRACK_LEAVE"; driverId: string | null; otherDriverId: string | null; teamId: string | null; carNumber: string | null; sponsorId?: string | null; manufacturerId?: string | null; pointsSystemId?: string | null; trackId?: string | null; raceDate?: string | null; laps?: number | null; raceName?: string | null; reason: string }
 
 /** A move the administrator writes; it waits for approval like any other. */
 export async function proposeOwnMove(actor: Actor, m: OwnMove) {
@@ -380,10 +445,39 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
     const person = async (id: string) => displayName(await tx.person.findUniqueOrThrow({ where: { id }, select: { firstName: true, lastName: true, suffix: true } }));
     const teamName = async (id: string) => (await tx.team.findUniqueOrThrow({ where: { id }, select: { name: true } })).name;
     const s = m.season;
-    let kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP" | "MANUFACTURER_CHANGE" = "DRIVER_TEAM_CHANGE";
+    let kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP" | "MANUFACTURER_CHANGE" | "RULE_CHANGE" | "TRACK_CHANGE" = "DRIVER_TEAM_CHANGE";
     let title: string;
     let change: LineupChange;
-    if (m.move === "MAKE_ENTER" || m.move === "MAKE_WITHDRAW") {
+    if (m.move === "RULE_MAKE_LIMIT") {
+      const manufacturerId = need(m.manufacturerId ?? null, "the manufacturer");
+      const make = (await tx.manufacturer.findUniqueOrThrow({ where: { id: manufacturerId }, select: { name: true } })).name;
+      kind = "RULE_CHANGE";
+      title = `Engine rules limit ${make} for ${s}`;
+      change = { lineup: "RULE_MAKE_LIMIT", season: s, manufacturerId };
+    } else if (m.move === "RULE_PARITY") {
+      kind = "RULE_CHANGE";
+      title = `New rules to close the gap between the cars from ${s}`;
+      change = { lineup: "RULE_PARITY", season: s };
+    } else if (m.move === "RULE_POINTS") {
+      const pointsSystemId = need(m.pointsSystemId ?? null, "the points system");
+      const ps = (await tx.pointsSystem.findUniqueOrThrow({ where: { id: pointsSystemId }, select: { name: true } })).name;
+      kind = "RULE_CHANGE";
+      title = `${ps} from ${s}`;
+      change = { lineup: "RULE_POINTS", season: s, pointsSystemId };
+    } else if (m.move === "TRACK_JOIN" || m.move === "TRACK_LEAVE") {
+      const trackId = need(m.trackId ?? null, "the track");
+      const track = await tx.track.findUniqueOrThrow({ where: { id: trackId }, select: { name: true } });
+      kind = "TRACK_CHANGE";
+      if (m.move === "TRACK_LEAVE") {
+        title = `${track.name} is not on the ${s} schedule`;
+        change = { lineup: "TRACK_LEAVE", season: s, trackId };
+      } else {
+        const date = need(m.raceDate ?? null, "the race date (YYYY-MM-DD)");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !date.startsWith(String(s))) throw new DomainError(`Give a date in ${s} (YYYY-MM-DD).`);
+        title = `${track.name} joins the ${s} schedule`;
+        change = { lineup: "TRACK_JOIN", season: s, trackId, date, laps: m.laps ?? null, name: m.raceName?.trim() || `${track.name} race` };
+      }
+    } else if (m.move === "MAKE_ENTER" || m.move === "MAKE_WITHDRAW") {
       const manufacturerId = need(m.manufacturerId ?? null, "the manufacturer");
       const make = (await tx.manufacturer.findUniqueOrThrow({ where: { id: manufacturerId }, select: { name: true } })).name;
       kind = "MANUFACTURER_CHANGE";
@@ -446,7 +540,7 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
     const row = await tx.consequenceProposal.create({
       data: {
         kind, title, whatHappened: m.reason, rationale: "Written by an administrator.", seasonYear: s, affectedYears: [s],
-        personId: ["WITHDRAW_TEAM", "CLOSE", "SPONSOR_JOIN", "SPONSOR_LEAVE", "MAKE_ENTER", "MAKE_WITHDRAW"].includes(m.move) ? null : m.driverId, person2Id: m.move === "SWAP" ? m.otherDriverId : null, teamId: m.teamId, payload: { ...change },
+        personId: ["WITHDRAW_TEAM", "CLOSE", "SPONSOR_JOIN", "SPONSOR_LEAVE", "MAKE_ENTER", "MAKE_WITHDRAW", "RULE_MAKE_LIMIT", "RULE_PARITY", "RULE_POINTS", "TRACK_JOIN", "TRACK_LEAVE"].includes(m.move) ? null : m.driverId, person2Id: m.move === "SWAP" ? m.otherDriverId : null, teamId: m.teamId, payload: { ...change },
       },
     });
     await log.created("ConsequenceProposal", row);

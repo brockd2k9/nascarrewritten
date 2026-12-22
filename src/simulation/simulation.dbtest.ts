@@ -1136,3 +1136,79 @@ describe("factory programs", () => {
     await db.manufacturerChange.deleteMany({ where: { manufacturerId: make.id } });
   });
 });
+
+describe("rules and the schedule", () => {
+  it("tracks join and leave a season's schedule, rules change points and ratings, all as approved proposals with news", async () => {
+    const { proposeOwnMove } = await import("@/domain/silly-season");
+    const { loadRun } = await import("@/simulation/load");
+    const own = (m: Record<string, unknown>) => proposeOwnMove(actor, { season: 1988, driverId: null, otherDriverId: null, teamId: null, carNumber: null, reason: "Test", ...m } as never);
+    const season87 = await db.season.findUniqueOrThrow({ where: { id: ids.season! } });
+    const race87 = await db.race.findUniqueOrThrow({ where: { id: ids.race1! } });
+    const season88 = (await db.season.findFirst({ where: { year: 1988, seriesId: season87.seriesId } })) ?? (await db.season.create({ data: { seriesId: season87.seriesId, year: 1988 } }));
+    const raceA = await db.race.create({ data: { seasonId: season88.id, sequence: 1, slug: "rules-88-a", name: "Rules Test 300", trackId: race87.trackId, layoutId: race87.layoutId, date: new Date("1988-05-01"), scheduledLaps: 300, round: 1 } });
+    await db.raceEntry.create({ data: { raceId: raceA.id, driverId: ids.lyle!, teamId: ids.team!, carNumber: "55", sortOrder: 0 } });
+    const t87 = await db.track.findUniqueOrThrow({ where: { id: race87.trackId } });
+    const race87Track = () => t87.name;
+    const track = await db.track.create({ data: { slug: "testville-speedway", name: "Testville Speedway", openedYear: 1950, layouts: { create: { name: "Oval", lengthMiles: 0.5, surface: "DIRT" } } } });
+
+    // A track joins: a new race after the first, with its field.
+    const join = await own({ move: "TRACK_JOIN", trackId: track.id, raceDate: "1988-06-12", laps: 200, raceName: "Testville 100" });
+    expect(join.kind).toBe("TRACK_CHANGE");
+    await decideConsequence(actor, join.id, "APPROVE", null);
+    const added = await db.race.findFirstOrThrow({ where: { seasonId: season88.id, trackId: track.id }, include: { entries: true } });
+    expect(added).toMatchObject({ name: "Testville 100", round: 2, sequence: 2, scheduledLaps: 200, canonStatus: "INVENTED", status: "SCHEDULED" });
+    expect(Number(added.scheduledDistanceMiles)).toBe(100);
+    expect(added.entries.map((e) => [e.driverId, e.carNumber])).toEqual([[ids.lyle!, "55"]]);
+    expect((await db.race.findUniqueOrThrow({ where: { id: raceA.id } })).round).toBe(1);
+    const joinNews = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `track:${track.id}:1988:join` } }, include: { document: true } });
+    expect(joinNews?.status, JSON.stringify(joinNews?.checks)).toBe("PUBLISHED");
+    expect(joinNews!.document.title).toBe("Testville Speedway Joins The Schedule");
+    // The offseason after 1987 sees the 1988 schedule.
+    const { buildSillyInput } = await import("@/domain/silly-season");
+    const input = await buildSillyInput(db, 1987, "S");
+    expect(input.schedule?.next.map((t) => t.name).sort()).toEqual([race87Track(), "Testville Speedway"].sort());
+    expect(input.schedule?.candidates.map((c) => c.id)).not.toContain(track.id);
+    // A season with results cannot change its schedule.
+    const early = await proposeOwnMove(actor, { season: 1987, move: "TRACK_LEAVE", trackId: race87.trackId, driverId: null, otherDriverId: null, teamId: null, carNumber: null, reason: "Test" });
+    await expect(decideConsequence(actor, early.id, "APPROVE", null)).rejects.toThrow(/has races with results/);
+
+    // ...and leaves again: cancelled, not counted.
+    const leave = await own({ move: "TRACK_LEAVE", trackId: track.id });
+    await decideConsequence(actor, leave.id, "APPROVE", null);
+    expect(await db.race.findUniqueOrThrow({ where: { id: added.id } })).toMatchObject({ status: "CANCELLED", round: null, countsForPoints: false });
+    expect((await db.scheduleChange.findMany({ where: { trackId: track.id }, orderBy: { createdAt: "asc" } })).map((c) => c.move)).toEqual(["JOIN", "LEAVE"]);
+
+    // A new points system from 1988: 1988 changes, 1987 (with results) does not.
+    const ps = await db.pointsSystem.findFirstOrThrow();
+    const before87 = season87.driverPointsSystemId;
+    const pts = await own({ move: "RULE_POINTS", pointsSystemId: ps.id });
+    await decideConsequence(actor, pts.id, "APPROVE", null);
+    expect((await db.season.findUniqueOrThrow({ where: { id: season88.id } })).driverPointsSystemId).toBe(ps.id);
+    expect((await db.season.findUniqueOrThrow({ where: { id: season87.id } })).driverPointsSystemId).toBe(before87);
+
+    // An engine limit and parity rules: recorded, news, and (for a season in force) in the simulation.
+    const make = (await db.raceEntry.findFirstOrThrow({ where: { raceId: ids.race1!, manufacturerId: { not: null } } })).manufacturerId!;
+    const limit = await own({ move: "RULE_MAKE_LIMIT", manufacturerId: make });
+    await decideConsequence(actor, limit.id, "APPROVE", null);
+    const limitNews = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `rule:limit:${make}:1988` } } });
+    expect(limitNews?.status, JSON.stringify(limitNews?.checks)).toBe("PUBLISHED");
+    const parity = await own({ move: "RULE_PARITY" });
+    await decideConsequence(actor, parity.id, "APPROVE", null);
+    const universe = { currentDate: new Date("2026-01-01"), currentYear: 2026 };
+    const base = await loadRun(db, raceConfig(), "RL", universe);
+    const r87a = await db.ruleChange.create({ data: { kind: "MAKE_LIMIT", year: 1987, endYear: 1987, manufacturerId: make, title: "Test limit" } });
+    const r87b = await db.ruleChange.create({ data: { kind: "PARITY", year: 1987, title: "Test parity" } });
+    const after = await loadRun(db, raceConfig(), "RL", universe);
+    const carMake = (r: typeof base) => r.snapshot.races[0]!.cars.find((c) => c.manufacturerId === make)!.make;
+    expect(carMake(after).enginePerformance!.value).toBe((carMake(base).enginePerformance?.value ?? 50) - 5);
+    expect(after.snapshot.era.equipmentWeight).toBe(Math.max(10, base.snapshot.era.equipmentWeight - 5));
+    expect((after.snapshot.notes ?? []).join("\n")).toMatch(/Rule changes in force in this universe: .*Test limit/);
+
+    await db.ruleChange.deleteMany({});
+    await db.scheduleChange.deleteMany({});
+    await db.season.update({ where: { id: season88.id }, data: { driverPointsSystemId: null, ownerPointsSystemId: null } });
+    await db.consequenceProposal.deleteMany({ where: { kind: { in: ["RULE_CHANGE", "TRACK_CHANGE"] } } });
+    await db.raceEntry.deleteMany({ where: { raceId: { in: [raceA.id, added.id] } } });
+    await db.race.deleteMany({ where: { id: { in: [raceA.id, added.id] } } });
+  });
+});

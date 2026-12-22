@@ -98,7 +98,7 @@ export const consequenceEditSchema = z.object({
 export type ConsequenceEdit = z.infer<typeof consequenceEditSchema>;
 
 export const manualConsequenceSchema = consequenceEditSchema.extend({
-  kind: z.enum(["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "TEAM_SALE", "SPONSORSHIP", "OTHER"]),
+  kind: z.enum(["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "TEAM_SALE", "SPONSORSHIP", "RULE_CHANGE", "TRACK_CHANGE", "OTHER"]),
   personId: z.string().nullable(),
   person2Id: z.string().nullable(),
 });

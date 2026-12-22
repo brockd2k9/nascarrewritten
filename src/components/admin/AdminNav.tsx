@@ -61,6 +61,7 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
       { href: "/admin/simulation/safety", label: "Safety" },
       { href: "/admin/simulation/sponsors", label: "Sponsors" },
       { href: "/admin/simulation/factories", label: "Factory Programs" },
+      { href: "/admin/simulation/rules", label: "Rules & Schedule" },
       { href: "/admin/simulation/ripples", label: "Ripple Effects" },
       { href: "/admin/simulation/consequences", label: "Consequence Review" },
       { href: "/admin/simulation/runs", label: "Simulation History" },

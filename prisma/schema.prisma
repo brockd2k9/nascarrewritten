@@ -345,6 +345,7 @@ model PointsSystem {
   ownerSeasons  Season[]       @relation("SeasonOwnerPoints")
   raceOverrides Race[]         @relation("RacePointsOverride")
   seasonPlans   SeasonPlan[]
+  ruleChanges   RuleChange[]
 }
 
 /// Documented correction to a championship total (penalty, bonus, ruling).
@@ -396,6 +397,7 @@ model Track {
   divergenceLinks  DivergenceLink[]
   research         ResearchReference[]
   storylineLinks   StorylineLink[]
+  scheduleChanges  ScheduleChange[]
 }
 
 model TrackName {
@@ -890,6 +892,7 @@ model Manufacturer {
   storylineLinks   StorylineLink[]
   simRatings       SimRating[]
   factoryChanges   ManufacturerChange[]
+  ruleChanges      RuleChange[]
 }
 
 model CarModel {
@@ -2062,6 +2065,8 @@ enum ConsequenceKind {
   SAFETY_MEASURE
   TEAM_SALE
   SPONSORSHIP
+  RULE_CHANGE
+  TRACK_CHANGE
   OTHER
 }
 
@@ -2508,4 +2513,53 @@ model RippleQuestion {
   decidedAt        DateTime?
 
   @@index([year, status])
+}
+
+enum RuleKind {
+  /// A limit on a dominant make (engine rules), for one season.
+  MAKE_LIMIT
+  /// Rules that bring the cars closer together, from the season on.
+  PARITY
+  /// A new points system, from the season on.
+  POINTS_SYSTEM
+}
+
+/// A rule change in this universe (an approved proposal), from `year` on
+/// (to `endYear` when it is for a time).
+model RuleChange {
+  id             String        @id @default(cuid())
+  kind           RuleKind
+  year           Int
+  endYear        Int?
+  title          String
+  manufacturerId String?
+  manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  pointsSystemId String?
+  pointsSystem   PointsSystem? @relation(fields: [pointsSystemId], references: [id], onDelete: SetNull)
+  proposalId     String?       @unique
+  reason         String?
+  createdAt      DateTime      @default(now())
+
+  @@index([year])
+}
+
+enum ScheduleMove {
+  JOIN
+  LEAVE
+}
+
+/// A track joining or leaving a season's schedule in this universe.
+model ScheduleChange {
+  id         String       @id @default(cuid())
+  year       Int
+  move       ScheduleMove
+  trackId    String
+  track      Track        @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  /// The races added (JOIN) or cancelled (LEAVE).
+  raceIds    String[]
+  proposalId String?      @unique
+  reason     String?
+  createdAt  DateTime     @default(now())
+
+  @@index([year])
 }
