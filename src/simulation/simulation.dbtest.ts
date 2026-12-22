@@ -8,10 +8,11 @@ import { addRating, createEra, deleteRating, updateRating } from "@/domain/sim-c
 import { addRelationshipEvent, createRelationship, decideRelationship, setRelationshipStatus, type RelationshipInput } from "@/domain/relationships";
 import { createConsequence, decideConsequence, modifyConsequence } from "@/domain/consequences";
 import { applyApprovedRun, archiveRun, cancelRun, claimNextJob, createRun, decideRun, drainQueue, executeJob, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
+import { missingSeconds } from "@/domain/sim-intervals";
 import { createResearch } from "@/domain/canon";
 import { researchSchema } from "@/lib/validation/canon";
 import type { RunConfig } from "./config";
-import type { SimulationReport } from "./run";
+import type { SimulationReport, SimulationSnapshot } from "./run";
 
 /**
  * Simulation Center integration tests on the isolated *_test database, using
@@ -123,6 +124,22 @@ describe("simulation isolation", () => {
     const report = run.report as unknown as SimulationReport;
     expect(report.races[0]!.results.map((r) => r.driverName).sort()).toEqual(["Alton Brisco", "Cass Tolliver", "Dewey Hargrove", "Emmett Sorrell", "Lyle Penwright", "Rory Vantreese"]);
     expect(report.pointsSystem).toBe("1987 Test Points");
+  });
+
+  it("gives lead-lap gaps in seconds without a recorded speed, and works them out for older runs", async () => {
+    const run = await runToCompletion(raceConfig({ seed: "SECONDS-1" }));
+    const report = structuredClone(run.report) as unknown as SimulationReport;
+    const snapshot = structuredClone(run.inputSnapshot) as unknown as SimulationSnapshot;
+    const lead = report.races[0]!.results.filter((c) => c.behindLaps === 0);
+    expect(lead.every((c) => c.behindSeconds != null)).toBe(true);
+    // As stored before lap times were estimated.
+    for (const r of snapshot.races) { delete r.config.estimatedLap; r.config.referenceSpeed = null; }
+    for (const c of lead.slice(1)) c.behindSeconds = null;
+    const seconds = await missingSeconds(snapshot, report);
+    expect(Object.keys(seconds)).toHaveLength(lead.length - 1);
+    expect(snapshot.races[0]!.config.estimatedLap).toBeUndefined();
+    // A replay that finishes differently is never used.
+    expect(await missingSeconds({ ...snapshot, seed: "OTHER" }, report)).toEqual({});
   });
 
   it("stores simulated qualifying speeds from a given or recorded reference speed", async () => {

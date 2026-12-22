@@ -1068,7 +1068,9 @@ unchanged and the model version stays the same.
    race. With no reference, no speeds are shown (an assumption says so).
    Finishing intervals are behind the winner: laps down, and on the lead
    lap simulated seconds from the race-time gap, where an ordinary lap takes
-   the track length at the reference pole speed (no lap time, no seconds).
+   the track length at the reference pole speed, else an estimated lap for the track's length, surface and year
+   (`lap-time.ts`; labelled as an estimate, never shown as a speed). Older runs
+   without seconds have them worked out for display by replaying the run.
    Printed as "-.035", "-1.204", "-1 lap", "-3 laps".
 3. Lap by lap: lap time from pace, tire wear (reduced by conservation), noise
    (reduced by consistency) and green-flag pit stops; adjacent cars battle,

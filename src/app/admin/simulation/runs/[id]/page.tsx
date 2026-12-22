@@ -12,6 +12,7 @@ import { MODEL_VERSION } from "@/simulation/types";
 import { describeRepeated, repeatedCarNumbers } from "@/simulation/duplicates";
 import { formatInterval } from "@/simulation/interval";
 import { whyNotApplicable } from "@/domain/sim-apply";
+import { withSeconds } from "@/domain/sim-intervals";
 import {
   applyRunAction,
   archiveRunAction,
@@ -104,7 +105,7 @@ function RaceSection({ race, people, showEvents, runRaceId }: { race: RaceSimRes
       <p className="text-xs text-ink-3">
         * some ratings unknown; the neutral value was used (hover for the list).
         {hasSpeeds && " Q speed: simulated time-trial speed in mph; the pole runs the reference speed named in the assumptions. Not a historical speed."}
-        {" Interval: behind the winner, in simulated seconds on the lead lap, otherwise in laps."}
+        {" Interval: behind the winner, in simulated seconds on the lead lap, otherwise in laps. Where no real speed is on file for the track, the seconds use an estimated lap time."}
       </p>
       <details>
         <summary className="text-sm link cursor-pointer">Starting grid and lap leaders</summary>
@@ -160,7 +161,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
   });
   if (!run) notFound();
   const snap = run.inputSnapshot as unknown as SimulationSnapshot;
-  const report = run.report as unknown as SimulationReport | null;
+  const report = run.report ? await withSeconds(run) : null;
   const validation = run.validation as unknown as (SimulationReport["validation"] & { reproduction: { originalRunId: string; matches: boolean } | null }) | null;
   const notApplicable = report ? whyNotApplicable(run) : null;
   const active = run.job && (run.job.status === "QUEUED" || run.job.status === "RUNNING");

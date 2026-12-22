@@ -62,6 +62,11 @@ export interface SimRaceConfig {
    * (Absent in snapshots made before model sim-1.1.0.)
    */
   referenceSpeed?: { mph: number; source: string } | null;
+  /**
+   * An estimated lap, only to print lead-lap gaps in seconds when the track's
+   * length or a real speed is not on file. (Absent in older snapshots.)
+   */
+  estimatedLap?: { seconds: number; basis: string } | null;
 }
 
 /** State carried from race to race by the season simulator (explicit mechanisms only). */
@@ -125,7 +130,7 @@ export interface CarResult {
   behindLaps: number | null;
   /**
    * Seconds behind the winner, for lead-lap cars only, when the race has a lap
-   * time (track length at the reference pole speed). Simulated, never historical.
+   * time (track length at the reference pole speed, else an estimated lap). Simulated, never historical.
    */
   behindSeconds: number | null;
   lapsLed: number;
