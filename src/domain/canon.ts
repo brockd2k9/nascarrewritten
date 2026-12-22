@@ -167,6 +167,31 @@ export async function completeSeason(actor: Actor, year: number, input: z.infer<
   );
 }
 
+/**
+ * Approve several seasons at once, in year order: their plans as canon, or
+ * the seasons as complete (never locked: locking stays a step on the season's
+ * own page). Each season goes through approveSeasonPlan / completeSeason with
+ * its own checks and ChangeSet; seasons that cannot be approved are reported
+ * and the rest stay approved.
+ */
+export async function approveSeasons(actor: Actor, years: number[], what: "PLAN" | "COMPLETE", note: string | null) {
+  const unique = [...new Set(years)].filter((y) => Number.isInteger(y)).sort((a, b) => a - b);
+  if (!unique.length) throw new DomainError("Select at least one season.");
+  const done: number[] = [];
+  const failed: { year: number; message: string }[] = [];
+  for (const year of unique) {
+    try {
+      if (what === "PLAN") await approveSeasonPlan(actor, year, note);
+      else await completeSeason(actor, year, { completionNote: note, lock: false });
+      done.push(year);
+    } catch (e) {
+      if (!(e instanceof DomainError)) throw e;
+      failed.push({ year, message: e.message });
+    }
+  }
+  return { done, failed };
+}
+
 export async function reopenSeasonCompletion(actor: Actor, year: number, reason: string) {
   if (!reason.trim()) throw new DomainError("Give a reason for reopening an approved season.");
   return audited(

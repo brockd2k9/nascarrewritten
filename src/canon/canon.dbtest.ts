@@ -8,6 +8,7 @@ import {
   addPlanItem,
   approveException,
   approveSeasonPlan,
+  approveSeasons,
   completeSeason,
   createResearch,
   decideDivergence,
@@ -117,6 +118,25 @@ describe("season planning and canon approval", () => {
     await approveSeasonPlan(actor, 1987, null);
     expect(await codesFor(1987)).not.toContain("CHAMPION_MISMATCH");
     expect((await stage(1987)).steps.find((s) => s.key === "champion")!.state).toBe("done");
+  });
+});
+
+describe("bulk season approval", () => {
+  it("approves each season on its own checks and reports the rest; never locks", async () => {
+    await expect(approveSeasons(actor, [], "PLAN", null)).rejects.toThrow(/at least one/);
+    await saveSeasonPlan(actor, 1975, plan());
+    await setPlanStandings(actor, 1975, [{ position: 1, personId: ids.dewey! }]);
+    const { done, failed } = await approveSeasons(actor, [1987, 1975, 1960], "PLAN", "Bulk test");
+    expect(done).toEqual([1975]);
+    expect(failed.map((f) => f.year)).toEqual([1960, 1987]); // no plan; already approved
+    expect((await db.seasonPlan.findUniqueOrThrow({ where: { year: 1975 } })).status).toBe("APPROVED");
+    expect((await db.changeSet.findFirstOrThrow({ where: { summary: "Approved 1975 canon" } })).reason).toBe("Bulk test");
+    const c = await approveSeasons(actor, [1975], "COMPLETE", null);
+    expect(c.done).toEqual([]);
+    expect(c.failed[0]!.message).toMatch(/not ready/);
+    expect(await db.season.count({ where: { isLocked: true, year: 1975 } })).toBe(0);
+    await db.seasonPlanStanding.deleteMany({ where: { plan: { year: 1975 } } });
+    await db.seasonPlan.deleteMany({ where: { year: 1975 } });
   });
 });
 

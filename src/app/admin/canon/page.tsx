@@ -6,13 +6,20 @@ import { STAGES, STAGE_LABEL, type Stage } from "@/canon/stages";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { ARCHIVE_FIRST_YEAR, getUniverse } from "@/lib/universe";
+import { BulkDecide, type BulkAction } from "@/components/admin/BulkDecide";
+import { bulkApproveSeasonsAction } from "./actions";
 import { archiveCompletion, ENTITY_FILTERS, entityGaps, type EntityFilter } from "@/lib/queries/canon";
 
 export const metadata = { title: "Archive Completion" };
 
+const BULK: BulkAction[] = [
+  { value: "PLAN", label: "Approve season plans (canon)", button: "Approve plans", noteRule: "optional", notePlaceholder: "Recorded with every approval" },
+  { value: "COMPLETE", label: "Approve as complete (not locked)", button: "Approve as complete", noteRule: "optional", notePlaceholder: "Recorded with every approval" },
+];
+
 const n = (v: number) => v.toLocaleString("en-US");
 
-export default async function CanonDashboard({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; stage?: string; entity?: string }> }) {
+export default async function CanonDashboard({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; stage?: string; entity?: string; bulk?: string }> }) {
   const sp = await searchParams;
   const u = await getUniverse();
   const last = u.lastCompletedYear;
@@ -150,10 +157,17 @@ export default async function CanonDashboard({ searchParams }: { searchParams: P
 
       <h2 className="display text-xl font-bold mt-8 mb-2 border-b-2 border-ink">Seasons</h2>
       <StepLegend />
+      {sp.bulk && <div role="status" className="mt-2 border-l-4 border-ok bg-ok/10 px-3 py-2 text-sm">{sp.bulk}</div>}
+      <p className="text-xs text-ink-3 mt-2 max-w-3xl">
+        Tick seasons to approve several at once. Each season is checked exactly as on its own page (a plan needs a champion and no conflict with the records; a season
+        must have every step done) and gets its own entry in the change history. Bulk approval never locks a season.
+      </p>
+      <BulkDecide action={bulkApproveSeasonsAction} actions={BULK} noun={["season", "seasons"]} selectable={years.filter((y) => progress.facts.get(y)!.plan && progress.progress.get(y)!.stage !== "COMPLETE").length}>
       <div className="overflow-x-auto mt-2">
         <table className="agate" aria-label="Season population status">
           <thead>
             <tr>
+              <th className="w-8"><span className="sr-only">Select</span></th>
               <th>Year</th>
               <th>Stage</th>
               {["Canon", "Pts", "Sched", "Reg", "Res", "Qual", "Day", "Stand", "Champ", "Edit", "Cont", "Appr"].map((h, i) => (
@@ -165,13 +179,14 @@ export default async function CanonDashboard({ searchParams }: { searchParams: P
             </tr>
           </thead>
           <tbody>
-            {years.length === 0 && <tr><td colSpan={17} className="text-ink-3 italic">No seasons match.</td></tr>}
+            {years.length === 0 && <tr><td colSpan={18} className="text-ink-3 italic">No seasons match.</td></tr>}
             {years.map((y) => {
               const p = progress.progress.get(y)!;
               const f = progress.facts.get(y)!;
               const expected = f.plan?.plannedRaceCount ?? f.season?.scheduledRaceCount ?? null;
               return (
                 <tr key={y}>
+                  <td>{f.plan && p.stage !== "COMPLETE" && <input type="checkbox" name="ids" value={y} aria-label={`Select ${y}`} />}</td>
                   <td className="num"><Link className="link font-semibold" href={`/admin/canon/${y}`}>{y}</Link></td>
                   <td><StagePill stage={p.stage} /></td>
                   {p.steps.map((s) => <td key={s.key} className="c"><StepMark state={s.state} title={`${s.label} — ${s.detail}`} /></td>)}
@@ -184,6 +199,7 @@ export default async function CanonDashboard({ searchParams }: { searchParams: P
           </tbody>
         </table>
       </div>
+      </BulkDecide>
     </>
   );
 }

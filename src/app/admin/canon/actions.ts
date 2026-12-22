@@ -4,6 +4,7 @@ import {
   addPlanItem,
   approveException,
   approveSeasonPlan,
+  approveSeasons,
   completeSeason,
   deletePlanItem,
   reopenSeasonCompletion,
@@ -13,9 +14,11 @@ import {
   saveSeasonPlan,
   setPlanStandings,
 } from "@/domain/canon";
+import { revalidatePath } from "next/cache";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
+import { requireAdmin } from "@/lib/auth/guard";
 import { completeSeasonSchema, exceptionSchema, planItemSchema, planStandingsSchema, reasonSchema, seasonPlanSchema } from "@/lib/validation/canon";
-import type { ActionState } from "@/lib/validation/form";
+import { DomainError, type ActionState } from "@/lib/validation/form";
 
 /** A fresh query each time, so a redirect to the page already open always re-renders (a hash-only change would not). */
 const ws = (year: number, hash = "") => `/admin/canon/${year}?saved=${Date.now().toString(36)}${hash}`;
@@ -76,6 +79,25 @@ export async function completeSeasonAction(year: number, _p: ActionState, fd: Fo
   return handleForm(fd, completeSeasonSchema, async (d, actor) => {
     await completeSeason(actor, year, d);
     return ws(year);
+  });
+}
+
+/** Approve the seasons ticked on Archive Completion: plans, or seasons as complete (no lock). */
+export async function bulkApproveSeasonsAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const years = fd.getAll("ids").map(Number).filter((y) => Number.isInteger(y));
+  const what = fd.get("action");
+  if (what !== "PLAN" && what !== "COMPLETE") return { ok: false, message: "Choose what to approve." };
+  const note = String(fd.get("note") ?? "").trim().slice(0, 2000) || null;
+  return handleCommand(async (actor) => {
+    const { done, failed } = await approveSeasons(actor, years, what, note);
+    revalidatePath("/admin/canon");
+    const verb = what === "PLAN" ? "Approved the plans of" : "Approved as complete:";
+    const list = (ys: number[]) => (ys.length === 1 ? `${ys[0]}` : `${ys.length} seasons (${ys.join(", ")})`);
+    if (failed.length) {
+      throw new DomainError(`${done.length ? `${verb} ${list(done)}. ` : ""}${failed.length === 1 ? "1 season" : `${failed.length} seasons`} could not be approved:\n${failed.map((f) => `• ${f.year}: ${f.message}`).join("\n")}`);
+    }
+    return `/admin/canon?bulk=${encodeURIComponent(`${verb} ${list(done)}.`)}`;
   });
 }
 

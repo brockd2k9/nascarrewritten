@@ -9,6 +9,8 @@ export interface BulkAction {
   /** Shown in the note box; whether the note is required for this action. */
   notePlaceholder: string;
   noteRule: "optional" | "required" | string;
+  /** Submit button text; defaults to "<label> selected". */
+  button?: string;
 }
 
 /**
@@ -103,7 +105,7 @@ export function BulkDecide({
             <input name="note" className="field-input w-full" placeholder={current.notePlaceholder} />
           </label>
           <button className="btn btn-sm" type="submit" disabled={!count || pending}>
-            {pending ? "Working…" : `${current.label} selected`}
+            {pending ? "Working…" : current.button ?? `${current.label} selected`}
           </button>
         </div>
       )}
