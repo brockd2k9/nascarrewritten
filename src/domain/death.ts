@@ -31,7 +31,7 @@ export async function removeFromLaterSeasons(tx: Tx, log: ChangeLog, personId: s
   const person = await tx.person.findUniqueOrThrow({ where: { id: personId }, select: { deathDate: true, deathDatePrecision: true } });
   if (!person.deathDate) return { withdrawn: 0, published: [] };
   const death = person.deathDate;
-  const r = await withdrawLater(tx, log, personId, laterRaces(death), `Withdrawn: the driver died on ${formatPartialDate(death, person.deathDatePrecision)}.`);
+  const r = await withdrawLater(tx, log, { driverId: personId }, laterRaces(death), `Withdrawn: the driver died on ${formatPartialDate(death, person.deathDatePrecision)}.`);
   await endRelationships(tx, log, personId, death.getUTCFullYear());
   return r;
 }
@@ -47,14 +47,15 @@ export async function retireDriver(tx: Tx, log: ChangeLog, personId: string, aft
   if (before.retiredAfterYear != null && before.retiredAfterYear <= afterYear) throw new DomainError(`${before.firstName} ${before.lastName} already retired after ${before.retiredAfterYear}.`);
   const after = await tx.person.update({ where: { id: personId }, data: { retiredAfterYear: afterYear } });
   await log.updated("Person", before, after);
-  const r = await withdrawLater(tx, log, personId, { season: { year: { gt: afterYear } } }, `Withdrawn: the driver retired after the ${afterYear} season.`);
+  const r = await withdrawLater(tx, log, { driverId: personId }, { season: { year: { gt: afterYear } } }, `Withdrawn: the driver retired after the ${afterYear} season.`);
   await endRelationships(tx, log, personId, afterYear);
   return r;
 }
 
-async function withdrawLater(tx: Tx, log: ChangeLog, personId: string, races: Prisma.RaceWhereInput, note: string): Promise<Removal> {
+/** Withdraw the matching entries of later races whose results are not published; published ones are returned. */
+export async function withdrawLater(tx: Tx, log: ChangeLog, who: Prisma.RaceEntryWhereInput, races: Prisma.RaceWhereInput, note: string): Promise<Removal> {
   const entries = await tx.raceEntry.findMany({
-    where: { driverId: personId, race: races },
+    where: { ...who, race: races },
     include: { race: { select: { id: true, name: true, resultsState: true, season: { select: { year: true, isLocked: true } } } } },
   });
   let withdrawn = 0;
@@ -66,7 +67,7 @@ async function withdrawLater(tx: Tx, log: ChangeLog, personId: string, races: Pr
       continue;
     }
     if (before.entryOutcome === "WITHDRAWN") continue;
-    if (race.season.isLocked) throw new DomainError(`The ${race.season.year} season is locked, and it still lists the driver for ${race.name}. Unlock it (with a reason) first.`);
+    if (race.season.isLocked) throw new DomainError(`The ${race.season.year} season is locked, and it still has this entry in ${race.name}. Unlock it (with a reason) first.`);
     const after = await tx.raceEntry.update({
       where: { id: before.id },
       data: {

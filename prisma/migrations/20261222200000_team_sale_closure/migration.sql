@@ -1,0 +1,2 @@
+ALTER TYPE "ConsequenceKind" ADD VALUE 'TEAM_SALE' BEFORE 'OTHER';
+ALTER TABLE "Team" ADD COLUMN "closedAfterYear" INTEGER;

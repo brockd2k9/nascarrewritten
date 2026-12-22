@@ -1,5 +1,6 @@
 import "server-only";
 import { assertAliveFor, retireDriver } from "./death";
+import { assertTeamOpen, closeTeam, sellTeam } from "./team-changes";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
@@ -31,8 +32,10 @@ export const lineupChangeSchema = z.discriminatedUnion("lineup", [
   z.object({ lineup: z.literal("SIT_OUT"), season, driverId: z.string() }),
   z.object({ lineup: z.literal("WITHDRAW_TEAM"), season, teamId: z.string(), carNumber: car }),
   z.object({ lineup: z.literal("RETIRE"), season, driverId: z.string() }),
+  z.object({ lineup: z.literal("SELL"), season, teamId: z.string(), buyerId: z.string() }),
+  z.object({ lineup: z.literal("CLOSE"), season, teamId: z.string() }),
 ]);
-export const LINEUP_KINDS = new Set(["DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE"]);
+export const LINEUP_KINDS = new Set(["DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "TEAM_SALE"]);
 
 /** Races whose entry list may still change: scheduled, with no results. */
 const openRaces = (year: number): Prisma.RaceWhereInput => ({
@@ -114,7 +117,16 @@ export async function buildSillyInput(client: Client, year: number, seed: string
   );
   const teams = await client.team.findMany({
     where: { id: { in: [...new Set([...ran, ...next].map((e) => e.teamId).filter((x): x is string => !!x))] } },
-    select: { id: true, slug: true, name: true, ownerships: { select: { personId: true } } },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      // Principal owners at the end of the season.
+      ownerships: {
+        where: { role: { in: ["PRINCIPAL", "CO_OWNER"] }, AND: [{ OR: [{ startDate: null }, { startDate: { lte: new Date(Date.UTC(year, 11, 31)) } }] }, { OR: [{ endDate: null }, { endDate: { gte: new Date(Date.UTC(year, 11, 31)) } }] }] },
+        select: { personId: true, person: { select: { firstName: true, lastName: true, suffix: true, birthDate: true, birthDatePrecision: true, deathDate: true } } },
+      },
+    },
   });
   const field = new Map<string, number>();
   for (const e of ran) field.set(e.raceId, Math.max(field.get(e.raceId) ?? 0, e.finishPosition!));
@@ -133,7 +145,7 @@ export async function buildSillyInput(client: Client, year: number, seed: string
     const c = lineupChangeSchema.safeParse(p.payload);
     if (!c.success) continue;
     if (c.data.season === year && p.status === "APPROVED") for (const id of [p.personId, p.person2Id]) if (id) changed.add(id);
-    if (c.data.season === year + 1) for (const id of [p.personId, p.person2Id, p.kind === "TEAM_CLOSURE" ? p.teamId : null]) if (id) settled.add(id);
+    if (c.data.season === year + 1) for (const id of [p.personId, p.person2Id, p.kind === "TEAM_CLOSURE" || p.kind === "TEAM_SALE" ? p.teamId : null]) if (id) settled.add(id);
   }
   const ref = real[year];
   return {
@@ -155,6 +167,12 @@ export async function buildSillyInput(client: Client, year: number, seed: string
       id: t.id,
       name: t.name,
       ownerIds: t.ownerships.map((o) => o.personId),
+      owners: t.ownerships.map((o) => ({
+        id: o.personId,
+        name: displayName(o.person),
+        age: o.person.birthDate && o.person.birthDatePrecision !== "UNKNOWN" ? year - o.person.birthDate.getUTCFullYear() : null,
+        dead: !!o.person.deathDate && o.person.deathDate <= new Date(Date.UTC(year, 11, 31)),
+      })),
       universe: form(ranTeam.get(t.id)),
       real: toForm(ref?.teams[t.slug]),
       nextCars: [...group(nextTeam.get(t.id) ?? [], (e) => e.carNumber ?? "?")].map(([n, rows]) => ({ carNumber: n === "?" ? null : n, races: rows.length })),
@@ -206,6 +224,15 @@ export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange)
     await retireDriver(tx, log, c.driverId, c.season - 1);
     return;
   }
+  // A team sold (its entries stay) or closed for good (out of every later race still to be run).
+  if (c.lineup === "SELL") {
+    await sellTeam(tx, log, c.teamId, c.buyerId, c.season);
+    return;
+  }
+  if (c.lineup === "CLOSE") {
+    await closeTeam(tx, log, c.teamId, c.season);
+    return;
+  }
   const races = await tx.race.findMany({ where: openRaces(c.season), select: { id: true, entries: true }, orderBy: { sequence: "asc" } });
   if (!races.length) throw new DomainError(`${c.season} has no races still to be run.`);
   const altered = { canonStatus: "ALTERED" as const };
@@ -237,6 +264,7 @@ export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange)
     }
   } else if (c.lineup === "SEAT") {
     for (const r of races) {
+      await assertTeamOpen(tx, r.id, c.teamId);
       const seat = r.entries.find((e) => e.teamId === c.teamId && (c.carNumber == null || e.carNumber === c.carNumber));
       if (!seat || seat.driverId === c.driverId) continue;
       for (const e of r.entries) if (e.driverId === c.driverId) await remove(e);
@@ -249,6 +277,7 @@ export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange)
     for (const r of chosen) {
       if (r.entries.some((e) => e.driverId === c.driverId)) continue;
       await assertAliveFor(tx, r.id, [c.driverId]);
+      await assertTeamOpen(tx, r.id, c.teamId);
       const taken = c.carNumber != null && r.entries.some((e) => e.carNumber === c.carNumber);
       const row = await tx.raceEntry.create({
         data: { raceId: r.id, driverId: c.driverId, teamId: c.teamId, carNumber: taken ? null : c.carNumber, manufacturerId: c.manufacturerId, sortOrder: Math.max(-1, ...r.entries.map((e) => e.sortOrder)) + 1, ...altered },
@@ -279,7 +308,7 @@ export async function lineup(client: Client, year: number) {
     .sort((a, b) => b.races - a.races || a.name.localeCompare(b.name));
 }
 
-export interface OwnMove { season: number; move: "SWAP" | "SEAT" | "ADD" | "SIT_OUT" | "RETIRE" | "WITHDRAW_TEAM"; driverId: string | null; otherDriverId: string | null; teamId: string | null; carNumber: string | null; reason: string }
+export interface OwnMove { season: number; move: "SWAP" | "SEAT" | "ADD" | "SIT_OUT" | "RETIRE" | "WITHDRAW_TEAM" | "SELL" | "CLOSE"; driverId: string | null; otherDriverId: string | null; teamId: string | null; carNumber: string | null; reason: string }
 
 /** A move the administrator writes; it waits for approval like any other. */
 export async function proposeOwnMove(actor: Actor, m: OwnMove) {
@@ -291,10 +320,21 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
     const person = async (id: string) => displayName(await tx.person.findUniqueOrThrow({ where: { id }, select: { firstName: true, lastName: true, suffix: true } }));
     const teamName = async (id: string) => (await tx.team.findUniqueOrThrow({ where: { id }, select: { name: true } })).name;
     const s = m.season;
-    let kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" = "DRIVER_TEAM_CHANGE";
+    let kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" = "DRIVER_TEAM_CHANGE";
     let title: string;
     let change: LineupChange;
-    if (m.move === "WITHDRAW_TEAM") {
+    if (m.move === "SELL") {
+      const teamId = need(m.teamId, "the team");
+      const buyerId = need(m.driverId, "the buyer (in the Driver field)");
+      kind = "TEAM_SALE";
+      title = `${await person(buyerId)} buys ${await teamName(teamId)} for ${s}`;
+      change = { lineup: "SELL", season: s, teamId, buyerId };
+    } else if (m.move === "CLOSE") {
+      const teamId = need(m.teamId, "the team");
+      kind = "TEAM_CLOSURE";
+      title = `${await teamName(teamId)} closes after the ${s - 1} season`;
+      change = { lineup: "CLOSE", season: s, teamId };
+    } else if (m.move === "WITHDRAW_TEAM") {
       const teamId = need(m.teamId, "the team");
       kind = "TEAM_CLOSURE";
       title = `${await teamName(teamId)} ${m.carNumber ? `drops its No. ${m.carNumber} car` : "does not run"} in ${s}`;
@@ -328,7 +368,7 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
     const row = await tx.consequenceProposal.create({
       data: {
         kind, title, whatHappened: m.reason, rationale: "Written by an administrator.", seasonYear: s, affectedYears: [s],
-        personId: m.move === "WITHDRAW_TEAM" ? null : m.driverId, person2Id: m.move === "SWAP" ? m.otherDriverId : null, teamId: m.teamId, payload: { ...change },
+        personId: m.move === "WITHDRAW_TEAM" || m.move === "CLOSE" ? null : m.driverId, person2Id: m.move === "SWAP" ? m.otherDriverId : null, teamId: m.teamId, payload: { ...change },
       },
     });
     await log.created("ConsequenceProposal", row);
