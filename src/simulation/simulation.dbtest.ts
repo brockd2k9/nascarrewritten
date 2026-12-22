@@ -1050,3 +1050,52 @@ describe("sponsors in a simulation", () => {
     await db.sponsor.delete({ where: { id: sp.id } });
   });
 });
+
+describe("factory programs", () => {
+  it("a make entering signs a team (its later cars switch), is news, and changes the make's ratings; a withdrawal too", async () => {
+    const { proposeOwnMove } = await import("@/domain/silly-season");
+    const { loadRun } = await import("@/simulation/load");
+    const teamId = ids.team!;
+    const make = await db.manufacturer.create({ data: { slug: "factory-test", name: "Factorytest", firstYear: 1980 } });
+    const season87 = await db.season.findUniqueOrThrow({ where: { id: ids.season! } });
+    const race87 = await db.race.findUniqueOrThrow({ where: { id: ids.race1! } });
+    const season88 = (await db.season.findFirst({ where: { year: 1988, seriesId: season87.seriesId } })) ?? (await db.season.create({ data: { seriesId: season87.seriesId, year: 1988 } }));
+    const race = await db.race.create({ data: { seasonId: season88.id, sequence: 96, slug: "factory-88", name: "Factory Test 88", trackId: race87.trackId, layoutId: race87.layoutId, date: new Date("1988-05-01"), scheduledLaps: 300, round: 1 } });
+    const entry = await db.raceEntry.create({ data: { raceId: race.id, driverId: ids.lyle!, teamId, carNumber: "55", sortOrder: 0 } });
+    const published87 = await db.raceEntry.findFirstOrThrow({ where: { raceId: ids.race1!, teamId } });
+
+    const enter = await proposeOwnMove(actor, { season: 1988, move: "MAKE_ENTER", driverId: null, otherDriverId: null, teamId, carNumber: null, manufacturerId: make.id, reason: "Test" });
+    expect(enter.kind).toBe("MANUFACTURER_CHANGE");
+    expect(enter.title).toBe("Factorytest enters with Brisco Brothers Racing for 1988");
+    await decideConsequence(actor, enter.id, "APPROVE", null);
+    expect(await db.manufacturerChange.findFirstOrThrow({ where: { manufacturerId: make.id } })).toMatchObject({ year: 1988, move: "ENTER", teamId, proposalId: enter.id });
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } })).manufacturerId).toBe(make.id);
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: published87.id } })).manufacturerId).toBe(published87.manufacturerId);
+    const news = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `factory:${make.id}:1988:enter` } }, include: { document: true } });
+    expect(news?.status, JSON.stringify(news?.checks)).toBe("PUBLISHED");
+    expect(news!.document.title).toBe("Factorytest Enters With Brisco Brothers Racing");
+
+    // Twice in the same season is refused.
+    const again = await proposeOwnMove(actor, { season: 1988, move: "MAKE_ENTER", driverId: null, otherDriverId: null, teamId: null, carNumber: null, manufacturerId: make.id, reason: "Test" });
+    await expect(decideConsequence(actor, again.id, "APPROVE", null)).rejects.toThrow(/already approved/);
+
+    // The 1987 race's cars with an entered make are faster in a simulation; here the make backs 1988, so 1987 is unchanged.
+    const universe = { currentDate: new Date("2026-01-01"), currentYear: 2026 };
+    const before = await loadRun(db, raceConfig(), "FX", universe);
+    expect((before.snapshot.notes ?? []).join("\n")).not.toMatch(/Factorytest/);
+    const anyMake = published87.manufacturerId!;
+    const base = before.snapshot.races[0]!.cars.find((c) => c.manufacturerId === anyMake)!.make;
+    const w = await db.manufacturerChange.create({ data: { manufacturerId: anyMake, year: 1987, move: "WITHDRAW" } });
+    const after = await loadRun(db, raceConfig(), "FX", universe);
+    const m = after.snapshot.races[0]!.cars.find((c) => c.manufacturerId === anyMake)!.make;
+    expect(m.strength!.value).toBe((base.strength?.value ?? 50) - 4);
+    expect(m.reliability!.value).toBe((base.reliability?.value ?? 50) - 3);
+    expect((after.snapshot.notes ?? []).join("\n")).toMatch(/without factory support/);
+
+    await db.manufacturerChange.delete({ where: { id: w.id } });
+    await db.consequenceProposal.deleteMany({ where: { kind: "MANUFACTURER_CHANGE" } });
+    await db.raceEntry.delete({ where: { id: entry.id } });
+    await db.race.delete({ where: { id: race.id } });
+    await db.manufacturerChange.deleteMany({ where: { manufacturerId: make.id } });
+  });
+});

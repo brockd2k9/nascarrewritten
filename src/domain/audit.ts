@@ -60,6 +60,7 @@ export type EntityType =
   | "SafetyMeasure"
   | "Sponsor"
   | "TeamSponsorship"
+  | "ManufacturerChange"
   | "SimRating"
   | "SimEra"
   | "DriverRelationship"

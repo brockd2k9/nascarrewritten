@@ -42,6 +42,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
     }),
     db.team.findMany({ where: { entries: { some: { race: { season: { year: { in: [year, next] } } } } } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
+  const makes = await db.manufacturer.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const sponsors = await db.sponsor.findMany({ where: { status: "APPROVED" }, select: { id: true, name: true, firstYear: true }, orderBy: { name: "asc" } });
   const inLineup = new Set(cars.map((c) => c.driverId));
   const everyone = people.map((p) => ({ value: p.id, label: sortName(p) }));
@@ -126,6 +127,8 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
                 { value: "CLOSE", label: `A team closes after ${year} (out of every later season)` },
                 { value: "SPONSOR_JOIN", label: "A sponsor joins a team" },
                 { value: "SPONSOR_LEAVE", label: `A sponsor leaves a team after ${year}` },
+                { value: "MAKE_ENTER", label: "A manufacturer's factory enters (with the Team: its cars switch to the make)" },
+                { value: "MAKE_WITHDRAW", label: `A manufacturer's factory withdraws after ${year}` },
               ]}
             />
             <FieldRow>
@@ -137,6 +140,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
               <TextField name="carNumber" label="Car number" hint="Blank = any of the team's cars (dropping a team: all of them)." />
             </FieldRow>
             <Select name="sponsorId" label="Sponsor" placeholder="—" options={sponsors.map((s) => ({ value: s.id, label: `${s.name} (from ${s.firstYear})` }))} hint="Only for sponsor moves. Approved sponsors from the sponsor register (Simulation Center → Sponsors)." />
+            <Select name="manufacturerId" label="Manufacturer" placeholder="—" options={makes.map((m) => ({ value: m.id, label: m.name }))} hint="Only for manufacturer moves." />
             <TextArea name="reason" label="Why" required rows={2} />
           </AdminForm>
         </section>
