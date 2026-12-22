@@ -107,6 +107,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
                 { value: "SEAT", label: "A driver takes a team's car (its driver loses it)" },
                 { value: "ADD", label: "A driver is added to every race" },
                 { value: "SIT_OUT", label: "A driver does not race" },
+                { value: "RETIRE", label: `A driver retires after ${year} (out of every later season)` },
                 { value: "WITHDRAW_TEAM", label: "A team drops a car or does not run" },
               ]}
             />

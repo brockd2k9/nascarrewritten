@@ -720,7 +720,9 @@ describe("a fatal accident in an approved run", () => {
     const laterEntry = await db.raceEntry.create({ data: { raceId: race88.id, driverId: victim.personId!, carNumber: "77", sortOrder: 0 } });
     const rv = await db.driverRelationship.create({ data: { driverAId: victim.personId!, driverBId: victim.personId === ids.alton ? ids.dewey! : ids.alton!, type: "RIVALRY", startYear: 1985, status: "ACTIVE", decision: "APPROVED" } });
     await submitForReview(actor, run!.id);
-    await decideRun(actor, run!.id, "APPROVED", "Canon");
+    // A death is approved only explicitly.
+    await expect(decideRun(actor, run!.id, "APPROVED", "Canon")).rejects.toThrow(/I approve the death/);
+    await decideRun(actor, run!.id, "APPROVED", "Canon", { confirmDeaths: true });
 
     const person = await db.person.findUniqueOrThrow({ where: { id: victim.personId! } });
     const races = await db.race.findMany({ where: { seasonId: ids.season! }, orderBy: { sequence: "asc" }, include: { track: true } });
@@ -845,5 +847,69 @@ describe("storylines formed by approved simulations", () => {
     // What the first run formed and nobody acted on is replaced by the later result.
     const left = await db.storyline.findMany({ where: { sourceRunId: run.id, decision: "PROPOSED" } });
     expect(left).toEqual([]);
+  });
+});
+
+describe("safety measures", () => {
+  it("are adopted only when approved, make later simulations safer, and are news", async () => {
+    const { proposeSafetyMeasure } = await import("@/domain/safety");
+    await expect(proposeSafetyMeasure(actor, "head-and-neck", 1988, "Test")).rejects.toThrow(/not available before 2000/);
+    const p = await proposeSafetyMeasure(actor, "roll-bars", 1988, "After a run of fatal accidents");
+    await expect(proposeSafetyMeasure(actor, "roll-bars", 1988, "Again")).rejects.toThrow(/already proposed/);
+    // Proposed: not in force.
+    let run = await runToCompletion(seasonConfig({ seed: "SAFE-0", raceLimit: 1 }));
+    expect((run.inputSnapshot as unknown as SimulationSnapshot).safety).toEqual([]);
+    expect((run.inputSnapshot as unknown as SimulationSnapshot).safetyPending).toEqual(["roll-bars"]);
+
+    await decideConsequence(actor, p.id, "APPROVE", null);
+    const m = await db.safetyMeasure.findUniqueOrThrow({ where: { key: "roll-bars" } });
+    expect(m).toMatchObject({ year: 1988, factor: 0.78, proposalId: p.id });
+    const article = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: "rule:roll-bars" } }, include: { document: true } });
+    expect(article?.status, JSON.stringify(article?.checks)).toBe("PUBLISHED");
+    expect(article!.document.category).toBe("RULE_CHANGE");
+    expect(article!.body).toContain("from the start of the 1988 season");
+    await expect(proposeSafetyMeasure(actor, "roll-bars", 1989, "Again")).rejects.toThrow(/already been adopted/);
+
+    // In force from 1988: the 1987 season is simulated without it.
+    run = await runToCompletion(seasonConfig({ seed: "SAFE-1", raceLimit: 1 }));
+    const snap = run.inputSnapshot as unknown as SimulationSnapshot;
+    expect(snap.safety?.map((x) => x.key)).toEqual(["roll-bars"]);
+    const { safetyFactor } = await import("./safety");
+    expect(safetyFactor(snap.safety, 1987)).toBe(1);
+    expect(safetyFactor(snap.safety, 1988)).toBe(0.78);
+    await db.safetyMeasure.delete({ where: { id: m.id } });
+  });
+});
+
+describe("retirement", () => {
+  it("is proposed, and once approved takes the driver out of every later season and is news", async () => {
+    const { proposeOwnMove, applyLineupChange } = await import("@/domain/silly-season");
+    const season87 = await db.season.findUniqueOrThrow({ where: { id: ids.season! } });
+    const race87 = await db.race.findUniqueOrThrow({ where: { id: ids.race1! } });
+    const season88 = (await db.season.findFirst({ where: { year: 1988, seriesId: season87.seriesId } })) ?? (await db.season.create({ data: { seriesId: season87.seriesId, year: 1988 } }));
+    const race88 = await db.race.create({ data: { seasonId: season88.id, sequence: 98, slug: "retire-test-88", name: "Retire Test 300", trackId: race87.trackId, layoutId: race87.layoutId, date: new Date("1988-04-01"), scheduledLaps: 300, round: 1 } });
+    const driver = ids.dewey!;
+    const entry = await db.raceEntry.create({ data: { raceId: race88.id, driverId: driver, carNumber: "88", sortOrder: 0 } });
+    const p = await proposeOwnMove(actor, { season: 1988, move: "RETIRE", driverId: driver, otherDriverId: null, teamId: null, carNumber: null, reason: "Test retirement" });
+    expect(p.kind).toBe("DRIVER_RETIREMENT");
+    // Nothing happens before approval.
+    expect((await db.person.findUniqueOrThrow({ where: { id: driver } })).retiredAfterYear).toBeNull();
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } })).entryOutcome).not.toBe("WITHDRAWN");
+
+    await decideConsequence(actor, p.id, "APPROVE", null);
+    expect((await db.person.findUniqueOrThrow({ where: { id: driver } })).retiredAfterYear).toBe(1987);
+    const after = await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } });
+    expect(after.entryOutcome).toBe("WITHDRAWN");
+    expect(after.notes).toMatch(/retired after the 1987 season/);
+    const { assertAliveFor } = await import("@/domain/death");
+    await expect(db.$transaction((tx) => assertAliveFor(tx, race88.id, [driver]))).rejects.toThrow(/retired after the 1987 season/);
+    await expect(db.$transaction((tx, ) => applyLineupChange(tx, { created: async () => {}, updated: async () => {}, deleted: async () => {} } as never, { lineup: "RETIRE", season: 1988, driverId: driver }))).rejects.toThrow(/already retired/);
+    const article = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `retire:${driver}` } }, include: { document: true } });
+    expect(article?.status).toBe("PUBLISHED");
+    expect(article!.document.title).toMatch(/Retires$/);
+
+    await db.person.update({ where: { id: driver }, data: { retiredAfterYear: null } });
+    await db.raceEntry.delete({ where: { id: entry.id } });
+    await db.race.delete({ where: { id: race88.id } });
   });
 });

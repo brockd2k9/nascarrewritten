@@ -60,3 +60,23 @@ describe("silly season", () => {
     expect(found[0]!.change).toEqual({ lineup: "WITHDRAW_TEAM", season: 1956, teamId: "t", carNumber: "2" });
   });
 });
+
+describe("retirements", () => {
+  const ride = { teamId: "t1", carNumber: "9", manufacturerId: null, races: 20 };
+  it("are proposed for older drivers still in the real lineup, as a proposal to retire from every later season", () => {
+    const old = Array.from({ length: 30 }, (_, i) => driver(`o${i}`, { age: 52, seasons: 15, universe: form(20, 0, 500), ride, next: ride }));
+    const young = Array.from({ length: 30 }, (_, i) => driver(`y${i}`, { age: 28, seasons: 3, universe: form(20, 0, 500), ride, next: ride }));
+    const out = proposeSillySeason(input({ drivers: [...old, ...young], seed: "RET" })).filter((p) => p.change.lineup === "RETIRE");
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.length).toBeLessThanOrEqual(6);
+    for (const p of out) {
+      expect(p.kind).toBe("DRIVER_RETIREMENT");
+      expect(p.personId).toMatch(/^o/);
+      expect(p.change).toEqual({ lineup: "RETIRE", season: 1956, driverId: p.personId });
+      expect(p.title).toMatch(/retires after the 1955 season$/);
+      expect(p.whatHappened).toContain("was 52 at the end of 1955");
+    }
+    // Not for a driver the real lineup already leaves out.
+    expect(proposeSillySeason(input({ drivers: old.map((d) => ({ ...d, next: null, nextRaces: 0 })), seed: "RET" })).filter((p) => p.change.lineup === "RETIRE")).toEqual([]);
+  });
+});

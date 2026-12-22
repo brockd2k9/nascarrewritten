@@ -23,7 +23,9 @@ export type LineupChange =
   /** The driver's entries are removed. */
   | { lineup: "SIT_OUT"; season: number; driverId: string }
   /** The team's entries (or one car's) are removed. */
-  | { lineup: "WITHDRAW_TEAM"; season: number; teamId: string; carNumber: string | null };
+  | { lineup: "WITHDRAW_TEAM"; season: number; teamId: string; carNumber: string | null }
+  /** The driver retires after the season before `season`: out of this and every later season. */
+  | { lineup: "RETIRE"; season: number; driverId: string };
 
 /** Starts, wins and the sum of finish scores (see finishScore). */
 export interface Form { starts: number; wins: number; score: number }
@@ -40,6 +42,10 @@ export interface SillyDriver {
   next: Ride | null;
   /** Races entered next season with any team. */
   nextRaces: number;
+  /** Age at the end of the season (null = birth year unknown). */
+  age?: number | null;
+  /** Premier-series seasons with a start, this one included. */
+  seasons?: number;
 }
 export interface SillyTeam { id: string; name: string; ownerIds: string[]; universe: Form; real: Form | null; nextCars: { carNumber: string | null; races: number }[] }
 export interface SillyInput {
@@ -227,5 +233,48 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
       t.id, ...losing.map((d) => d.id),
     );
   }
+  // 5. Retirements: older drivers, and long careers fading, may call it a day.
+  // Only drivers the real lineup still has racing (the others leave anyway).
+  // A proposal only: the owner approves every retirement.
+  let retirements = 0;
+  for (const d of drivers) {
+    if (retirements >= MAX_RETIREMENTS) break;
+    if (used.has(d.id) || !d.next || d.universe.starts < 1) continue;
+    const p = retirementChance(d);
+    if (p <= 0 || !rng.chance(p)) continue;
+    const why = [
+      d.age != null ? `${d.name} was ${d.age} at the end of ${year}` : null,
+      d.seasons ? `${plural(d.seasons, "season")} in the premier series` : null,
+      `${year} in this universe: ${line(d.universe)}`,
+    ].filter(Boolean);
+    add(
+      {
+        kind: "DRIVER_RETIREMENT",
+        title: `${d.name} retires after the ${year} season`,
+        whatHappened: `${why.join("; ")}.`,
+        rationale: `${d.age != null && d.age >= 45 ? "Age" : "A fading season late in a career"} makes retirement plausible (chance ${Math.round(p * 100)}% this offseason). The real ${season} lineup still has ${d.name} racing, so this is a difference from reality: check the history before approving.`,
+        immediateEffects: `${d.name} is withdrawn from every ${season} race and every later race still to be run, and cannot be entered again.`,
+        futureEffects: `${d.name}'s rides go to whoever the lineup has next; later offseasons leave ${d.name} out. A retirement article is published when it is approved.`,
+        personId: d.id, person2Id: null, teamId: d.next.teamId,
+        influences: evidence(d),
+        change: { lineup: "RETIRE", season, driverId: d.id },
+      },
+      d.id,
+    );
+    retirements++;
+  }
   return out;
+}
+
+const MAX_RETIREMENTS = 6;
+
+/** The chance a driver retires this offseason: by age, then form and wins. */
+export function retirementChance(d: Pick<SillyDriver, "age" | "seasons" | "universe">): number {
+  const age = d.age ?? null;
+  let p = age == null ? ((d.seasons ?? 0) >= 12 ? 0.04 : 0) : age < 36 ? 0 : age < 40 ? 0.03 : age < 45 ? 0.07 : age < 50 ? 0.16 : age < 55 ? 0.32 : 0.55;
+  if (p === 0) return 0;
+  const form = formOf(d.universe);
+  p *= form < 30 ? 1.8 : form < 45 ? 1.2 : form > 60 ? 0.5 : 1;
+  if (d.universe.wins > 0) p *= 0.5;
+  return Math.min(0.8, p);
 }

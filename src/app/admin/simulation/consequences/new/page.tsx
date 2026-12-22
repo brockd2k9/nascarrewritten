@@ -8,7 +8,7 @@ import { ConsequenceFields } from "../../ConsequenceFields";
 
 export const metadata = { title: "Record a Consequence" };
 
-const KINDS = ["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "OTHER"];
+const KINDS = ["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "OTHER"];
 
 export default async function NewConsequencePage() {
   const people = (await personOptions()).map((p) => ({ value: p.id, label: p.label }));

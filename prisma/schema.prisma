@@ -722,6 +722,9 @@ model Person {
   deathDate          DateTime?             @db.Date
   deathDatePrecision DatePrecision         @default(UNKNOWN)
   deathPlace         String?
+  /// In this universe, the driver retired after this season (an approved
+  /// proposal; real retirements are research only). Not entered again after it.
+  retiredAfterYear   Int?
   hometown           String?
   nationality        String?
   notes              String?
@@ -2037,6 +2040,7 @@ enum ConsequenceKind {
   DISCIPLINARY
   /// A development in an approved storyline (adds a beat).
   STORYLINE_BEAT
+  SAFETY_MEASURE
   OTHER
 }
 
@@ -2333,4 +2337,22 @@ model ConsequenceProposal {
 
   @@index([status, createdAt])
   @@index([runId])
+}
+
+/// A safety rule adopted in this universe (an approved SAFETY_MEASURE
+/// proposal). From `year` on, simulated crashes are less often fatal by
+/// `factor` (src/simulation/safety.ts). The catalog key adopts once.
+model SafetyMeasure {
+  id          String               @id @default(cuid())
+  key         String               @unique
+  name        String
+  description String
+  year        Int
+  factor      Float
+  /// What prompted it, as the proposal put it (e.g. a fatal accident).
+  reason      String?
+  personId    String?
+  raceId      String?
+  proposalId  String?              @unique
+  createdAt   DateTime             @default(now())
 }

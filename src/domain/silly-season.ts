@@ -1,5 +1,5 @@
 import "server-only";
-import { assertAliveFor } from "./death";
+import { assertAliveFor, retireDriver } from "./death";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
@@ -30,6 +30,7 @@ export const lineupChangeSchema = z.discriminatedUnion("lineup", [
   z.object({ lineup: z.literal("ADD"), season, driverId: z.string(), teamId: z.string().nullable(), carNumber: car, manufacturerId: z.string().nullable(), races: z.number().int().min(1).nullable() }),
   z.object({ lineup: z.literal("SIT_OUT"), season, driverId: z.string() }),
   z.object({ lineup: z.literal("WITHDRAW_TEAM"), season, teamId: z.string(), carNumber: car }),
+  z.object({ lineup: z.literal("RETIRE"), season, driverId: z.string() }),
 ]);
 export const LINEUP_KINDS = new Set(["DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE"]);
 
@@ -99,9 +100,18 @@ export async function buildSillyInput(client: Client, year: number, seed: string
   ]);
   // A driver who has died by the end of the season takes no part in the offseason.
   const people = await client.person.findMany({
-    where: { id: { in: [...new Set([...ran, ...next].map((e) => e.driverId!))] }, OR: [{ deathDate: null }, { deathDate: { gte: new Date(Date.UTC(year + 1, 0, 1)) } }] },
-    select: { id: true, slug: true, firstName: true, lastName: true, suffix: true },
+    where: {
+      id: { in: [...new Set([...ran, ...next].map((e) => e.driverId!))] },
+      OR: [{ deathDate: null }, { deathDate: { gte: new Date(Date.UTC(year + 1, 0, 1)) } }],
+      // ...nor does one who has retired.
+      AND: [{ OR: [{ retiredAfterYear: null }, { retiredAfterYear: { gt: year } }] }],
+    },
+    select: { id: true, slug: true, firstName: true, lastName: true, suffix: true, birthDate: true, birthDatePrecision: true },
   });
+  const seasonsBy = new Map(
+    (await client.entryStat.groupBy({ by: ["driverId", "seasonId"], where: { isStart: true, driverId: { in: people.map((p) => p.id) }, seasonId: { in: (await client.season.findMany({ where: { year: { lte: year } }, select: { id: true } })).map((x) => x.id) } } }))
+      .reduce((m, r) => m.set(r.driverId!, (m.get(r.driverId!) ?? 0) + 1), new Map<string, number>()),
+  );
   const teams = await client.team.findMany({
     where: { id: { in: [...new Set([...ran, ...next].map((e) => e.teamId).filter((x): x is string => !!x))] } },
     select: { id: true, slug: true, name: true, ownerships: { select: { personId: true } } },
@@ -138,6 +148,8 @@ export async function buildSillyInput(client: Client, year: number, seed: string
       ride: mainRide(ranBy.get(p.id) ?? []),
       next: mainRide(nextBy.get(p.id) ?? []),
       nextRaces: nextBy.get(p.id)?.length ?? 0,
+      age: p.birthDate && p.birthDatePrecision !== "UNKNOWN" ? year - p.birthDate.getUTCFullYear() : null,
+      seasons: seasonsBy.get(p.id) ?? 0,
     })),
     teams: teams.map((t) => ({
       id: t.id,
@@ -189,6 +201,11 @@ export async function runSillySeason(actor: Actor, year: number, seedInput: stri
 
 /** Apply an approved lineup change to every race of its season still to be run. */
 export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange): Promise<void> {
+  // A retirement: out of this season and every later one (the races still to be run).
+  if (c.lineup === "RETIRE") {
+    await retireDriver(tx, log, c.driverId, c.season - 1);
+    return;
+  }
   const races = await tx.race.findMany({ where: openRaces(c.season), select: { id: true, entries: true }, orderBy: { sequence: "asc" } });
   if (!races.length) throw new DomainError(`${c.season} has no races still to be run.`);
   const altered = { canonStatus: "ALTERED" as const };
@@ -239,7 +256,7 @@ export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange)
       await log.created("RaceEntry", row);
       changes++;
     }
-  } else {
+  } else if (c.lineup === "SIT_OUT" || c.lineup === "WITHDRAW_TEAM") {
     for (const e of races.flatMap((r) => r.entries)) {
       if (c.lineup === "SIT_OUT" ? e.driverId === c.driverId : e.teamId === c.teamId && (c.carNumber == null || e.carNumber === c.carNumber)) await remove(e);
     }
@@ -262,7 +279,7 @@ export async function lineup(client: Client, year: number) {
     .sort((a, b) => b.races - a.races || a.name.localeCompare(b.name));
 }
 
-export interface OwnMove { season: number; move: "SWAP" | "SEAT" | "ADD" | "SIT_OUT" | "WITHDRAW_TEAM"; driverId: string | null; otherDriverId: string | null; teamId: string | null; carNumber: string | null; reason: string }
+export interface OwnMove { season: number; move: "SWAP" | "SEAT" | "ADD" | "SIT_OUT" | "RETIRE" | "WITHDRAW_TEAM"; driverId: string | null; otherDriverId: string | null; teamId: string | null; carNumber: string | null; reason: string }
 
 /** A move the administrator writes; it waits for approval like any other. */
 export async function proposeOwnMove(actor: Actor, m: OwnMove) {
@@ -298,6 +315,10 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
         title = `${name} joins the ${s} field`;
         const last = await tx.raceEntry.findFirst({ where: { driverId, manufacturerId: { not: null } }, orderBy: { race: { date: "desc" } }, select: { manufacturerId: true } });
         change = { lineup: "ADD", season: s, driverId, teamId: m.teamId, carNumber: m.carNumber, manufacturerId: last?.manufacturerId ?? null, races: null };
+      } else if (m.move === "RETIRE") {
+        kind = "DRIVER_RETIREMENT";
+        title = `${name} retires after the ${s - 1} season`;
+        change = { lineup: "RETIRE", season: s, driverId };
       } else {
         kind = "DRIVER_RETIREMENT";
         title = `${name} does not race in ${s}`;

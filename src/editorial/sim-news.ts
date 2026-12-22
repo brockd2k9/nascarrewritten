@@ -120,7 +120,7 @@ export interface GeneratedDoc {
   kind: "RACE_RECAP" | "SEASON_SUMMARY" | "ARTICLE";
   title: string;
   subtitle: string | null;
-  category: "RACE_REPORT" | "DRIVER_NEWS" | "CHAMPIONSHIP_UPDATE" | "FEATURE" | null;
+  category: "RACE_REPORT" | "DRIVER_NEWS" | "CHAMPIONSHIP_UPDATE" | "FEATURE" | "RULE_CHANGE" | null;
   tags: string[];
   date: string | null;
   slugHint: string | null;

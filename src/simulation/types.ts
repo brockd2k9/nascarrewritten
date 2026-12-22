@@ -8,7 +8,7 @@ import type { EffectiveRelationship } from "./relationships";
  */
 
 /** Bump whenever a change would make the same seed and inputs give a different result. */
-export const MODEL_VERSION = "sim-1.3.0";
+export const MODEL_VERSION = "sim-1.4.0";
 
 export type Surface = "DIRT" | "PAVED" | "ROAD" | "SAND" | "MIXED" | "UNKNOWN";
 export type Precipitation = "NONE" | "LIGHT" | "HEAVY";
@@ -87,6 +87,8 @@ export interface RaceSimInput {
   cars: SimCar[];
   relationships: EffectiveRelationship[];
   carry?: CarryState;
+  /** Safety measures in force: multiplies the chance a crash is fatal (1 = none; see safety.ts). */
+  safetyFactor?: number;
 }
 
 export type EventClass = "MECHANICAL_FAILURE" | "DRIVER_ERROR" | "RACING_INCIDENT" | "CONTACT" | "CAUTION" | "RESTART" | "WEATHER" | "PIT" | "SAFETY";

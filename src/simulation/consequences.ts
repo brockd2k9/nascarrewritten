@@ -1,5 +1,6 @@
 import { fromStoryline, RELATIONSHIP_LABEL, type EffectiveRelationship, type SnapStoryline } from "./relationships";
 import type { RaceSimResult } from "./types";
+import { nextMeasure, safetyFactor, type AdoptedMeasure } from "./safety";
 
 /**
  * Consequence proposals derived from a simulation. Pure. These are only
@@ -8,7 +9,7 @@ import type { RaceSimResult } from "./types";
  * intentional. An approved proposal is applied (audited) by the domain layer.
  */
 
-export type ProposalKind = "RELATIONSHIP_CHANGE" | "NEW_RELATIONSHIP" | "CHAMPIONSHIP_IMPACT" | "STORYLINE_BEAT";
+export type ProposalKind = "RELATIONSHIP_CHANGE" | "NEW_RELATIONSHIP" | "CHAMPIONSHIP_IMPACT" | "STORYLINE_BEAT" | "SAFETY_MEASURE";
 
 export interface ProposalDraft {
   kind: ProposalKind;
@@ -110,6 +111,8 @@ export function deriveProposals(args: {
   storylines?: SnapStoryline[];
   /** Race key → archive race (null for a custom race). */
   archiveRaceIds?: Record<string, string | null>;
+  /** Safety measures adopted, and those already proposed and awaiting a decision (catalog keys). */
+  safety?: { adopted: AdoptedMeasure[]; pending: string[] };
 }): ProposalDraft[] {
   const { year, races, names, slugs } = args;
   const out: ProposalDraft[] = [];
@@ -238,6 +241,37 @@ export function deriveProposals(args: {
       person2Id: args.plannedChampionId,
       sourceEventSeq: null,
     });
+  }
+
+  // ── A fatal accident → the sport may answer it with a safety measure.
+  // The next measure the technology of the time allows; adopted only if approved.
+  const taken = [...(args.safety?.adopted ?? []).map((m) => m.key), ...(args.safety?.pending ?? [])];
+  for (const race of races) {
+    for (const ev of race.events.filter((e) => e.type === "FATALITY")) {
+      const car = race.results.find((c) => c.key === ev.carKeys[0]);
+      const who = car?.driverName ?? "a driver";
+      const m = nextMeasure(taken, year + 1);
+      if (!m) continue;
+      taken.push(m.key);
+      const now = safetyFactor(args.safety?.adopted, year + 1);
+      out.push({
+        kind: "SAFETY_MEASURE",
+        title: `${m.name} from ${year + 1} (after the death of ${who})`,
+        whatHappened: `${who} was fatally injured in a crash on lap ${ev.lap} of ${race.name} (simulated).`,
+        rationale: `In this universe the sport's safety rules change in answer to its own accidents. This is the next measure the technology of ${year + 1} allows that has not been adopted: ${m.description}`,
+        influences: { race: race.name, lap: ev.lap, driver: who, chanceOfTheFatalCrash: ev.context.chance ?? null, measure: m.key, adoptedBefore: (args.safety?.adopted ?? []).map((a) => `${a.name} (${a.year})`) },
+        immediateEffects: `None to any record. From ${year + 1} on, simulated crashes are ${Math.round((1 - m.factor) * 100)}% less likely to be fatal (all measures in force together: ${Math.round((1 - now * m.factor) * 100)}% less than with none).`,
+        futureEffects: "Every later season is simulated with the measure in force. A rule change article is published when it is approved.",
+        affectedYears: [year + 1],
+        affectedRecords: car?.personId ? [ref(car.personId)] : [],
+        editorialNotes: "A rule change article is written on approval.",
+        payload: { key: m.key, name: m.name, description: m.description, year: year + 1, factor: m.factor, personId: car?.personId ?? null, raceId: args.archiveRaceIds?.[race.key] ?? null, reason: `After the death of ${who} in ${race.name}, ${year}.` },
+        seasonYear: year + 1,
+        personId: car?.personId ?? null,
+        person2Id: null,
+        sourceEventSeq: { raceKey: race.key, seq: ev.seq },
+      });
+    }
   }
   return out;
 }

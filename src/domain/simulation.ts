@@ -364,8 +364,14 @@ async function transition(
 
 export const submitForReview = (actor: Actor, id: string) => transition(actor, id, ["COMPLETED"], "AWAITING_REVIEW", "Simulation submitted for review", null);
 
-export async function decideRun(actor: Actor, id: string, decision: "APPROVED" | "REJECTED", note: string | null) {
+export async function decideRun(actor: Actor, id: string, decision: "APPROVED" | "REJECTED", note: string | null, opts: { confirmDeaths?: boolean } = {}) {
   if (decision === "REJECTED" && !note) throw new DomainError("Give a reason for rejecting the simulation.");
+  // A death is never approved in passing: the owner confirms it explicitly.
+  if (decision === "APPROVED" && !opts.confirmDeaths) {
+    const rep = (await db.simulationRun.findUniqueOrThrow({ where: { id }, select: { report: true } })).report as unknown as SimulationReport | null;
+    const deaths = (rep?.races ?? []).flatMap((r) => r.events.filter((e) => e.type === "FATALITY").map((e) => r.results.find((c) => c.key === e.carKeys[0])?.driverName ?? "a driver"));
+    if (deaths.length) throw new DomainError(`This run includes a fatal accident (${deaths.join(", ")}). Tick "I approve the death" to approve it, or reject it and simulate again.`);
+  }
   // Approved simulations become canon: approval enters an archive race's
   // simulated results in the archive in the same transaction, so a run is
   // never approved but half-entered. A custom race (or a run with its own

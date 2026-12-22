@@ -408,6 +408,12 @@ async function assemble(
     points = { driver: toRules(plan.pointsSystem), owner: toRules(plan.pointsSystem), systemName: plan.pointsSystem.name };
   }
 
+  // Safety: the measures this universe has adopted, and those awaiting a decision.
+  const measures = await client.safetyMeasure.findMany({ orderBy: [{ year: "asc" }, { key: "asc" }], select: { key: true, name: true, year: true, factor: true } });
+  const pendingSafety = await client.consequenceProposal.findMany({ where: { kind: "SAFETY_MEASURE", status: { in: ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"] } }, select: { payload: true } });
+  const inForce = measures.filter((m) => m.year <= a.year);
+  if (inForce.length) a.notes.push(`Safety measures in force: ${inForce.map((m) => `${m.name} (${m.year})`).join("; ")}.`);
+
   const people: SimulationSnapshot["people"] = {};
   const ps = await client.person.findMany({ where: { id: { in: personIds } }, select: { id: true, slug: true, firstName: true, lastName: true, suffix: true } });
   for (const p of ps) people[p.id] = { name: displayName(p), slug: p.slug };
@@ -426,5 +432,7 @@ async function assemble(
     universeDate: a.universe.currentDate.toISOString().slice(0, 10),
     notes: a.notes,
     storylines,
+    safety: measures,
+    safetyPending: pendingSafety.map((p) => (p.payload as { key?: string } | null)?.key).filter((k): k is string => !!k),
   };
 }

@@ -80,7 +80,7 @@ export const eraFormSchema = z
     return { name: v.name, startYear: v.startYear, endYear: v.endYear, notes: v.notes, settings };
   });
 
-const CONSEQUENCE_KINDS = ["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "OTHER"] as const;
+const CONSEQUENCE_KINDS = ["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "OTHER"] as const;
 
 const yearsList = z.preprocess(
   (v) =>
@@ -126,6 +126,8 @@ export const consequenceDecisionSchema = z.object({
 export const runDecisionSchema = z.object({
   decision: enumField(["APPROVED", "REJECTED"] as const),
   note: optText(4000),
+  /** Approving a run with a fatal accident needs this ticked. */
+  confirmDeaths: z.preprocess((v) => v === "on" || v === true || v === "true", z.boolean()).default(false),
 });
 
 export const noteSchema = z.object({ note: optText(4000) });
@@ -133,7 +135,7 @@ export const noteSchema = z.object({ note: optText(4000) });
 export const sillySeasonRunSchema = z.object({ seed: optText(60) });
 
 export const ownMoveSchema = z.object({
-  move: enumField(["SWAP", "SEAT", "ADD", "SIT_OUT", "WITHDRAW_TEAM"] as const),
+  move: enumField(["SWAP", "SEAT", "ADD", "SIT_OUT", "RETIRE", "WITHDRAW_TEAM"] as const),
   driverId: optId(),
   otherDriverId: optId(),
   teamId: optId(),

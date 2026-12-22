@@ -971,6 +971,34 @@ entry lists (the results editor and lineup changes) refuse the driver for a
 race after the death. Later races whose results are already published are
 not changed: the run page names them, to be simulated again.
 
+### 13.2a-i-b Safety evolves through the universe's own accidents; retirements
+
+The owner asked (2026-12-22) for more deaths in the 1950s, for safety to
+evolve through the sport and its deaths, for drivers to retire, and to
+approve all of it.
+
+- **Rate** (`fatalAccidentChance`, model sim-1.4.0): the era's base with no
+  safety measures (1950s: about one fatal accident in 16 races on the real
+  1949 entry lists) times the product of the **adopted** measures in force.
+- **Measures** (`src/simulation/safety.ts`): the kinds the sport really
+  adopted (roll bars, belts, helmets, guardrails, harness, roll cages, fire
+  suits, fuel cells, window nets, extinguishers, full-face helmets, roof
+  flaps, head-and-neck restraints, energy-absorbing barriers), each with the
+  first season the technology allows and its effect. A fatal accident in a
+  run proposes the next measure not adopted or pending (SAFETY_MEASURE, from
+  the next season). Approving it records a `SafetyMeasure` and publishes a
+  RULE_CHANGE article; later snapshots carry the adopted measures. The
+  Safety page lists them and lets the owner propose one by hand.
+- **Deaths are approved explicitly**: approving a run with a fatal accident
+  needs "I approve the death of …" ticked.
+- **Retirements**: the silly season proposes them (DRIVER_RETIREMENT,
+  lineup RETIRE) for drivers the real lineup still has racing, by age (none
+  under 36), form and wins, at most six an offseason; the owner can also
+  propose one. Approval sets `Person.retiredAfterYear`, withdraws the driver
+  from every later race still to be run, ends the driver's relationships,
+  refuses new entries, and publishes a retirement article. Nothing happens
+  before approval.
+
 ### 13.2a-ii Storylines and rivalries in the simulator
 
 The owner asked (2026-12-22) for the Storylines & Rivalries editor and the
