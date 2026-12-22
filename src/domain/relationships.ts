@@ -139,6 +139,34 @@ export async function decideRelationship(actor: Actor, id: string, decision: "AP
   );
 }
 
+/**
+ * Decide several proposed relationships at once. Each goes through
+ * decideRelationship on its own (its own checks and ChangeSet); ones that
+ * cannot be decided are reported and the rest stay decided.
+ */
+export async function decideRelationships(actor: Actor, ids: string[], decision: "APPROVED" | "REJECTED", note: string | null) {
+  const unique = [...new Set(ids)];
+  if (!unique.length) throw new DomainError("Select at least one relationship.");
+  if (unique.length > 300) throw new DomainError("Select at most 300 relationships at a time.");
+  if (decision === "REJECTED" && !note) throw new DomainError("Give a reason for rejecting them.");
+  if (decision === "APPROVED" && !note && (await db.driverRelationship.count({ where: { id: { in: unique }, basis: "ALTERNATE_HISTORY" } }))) {
+    throw new DomainError("Add an approval note: alternate-history relationships need one saying why they belong in the universe. Nothing was changed.");
+  }
+  const done: string[] = [];
+  const failed: { id: string; title: string; message: string }[] = [];
+  for (const id of unique) {
+    try {
+      await decideRelationship(actor, id, decision, note);
+      done.push(id);
+    } catch (e) {
+      if (!(e instanceof DomainError)) throw e;
+      const r = await db.driverRelationship.findUnique({ where: { id }, select: { driverA: { select: { firstName: true, lastName: true, suffix: true } }, driverB: { select: { firstName: true, lastName: true, suffix: true } } } });
+      failed.push({ id, title: r ? `${displayName(r.driverA)} – ${displayName(r.driverB)}` : id, message: e.message });
+    }
+  }
+  return { done, failed };
+}
+
 /** Active, dormant or resolved — only for an approved relationship, with a reason. */
 export async function setRelationshipStatus(actor: Actor, id: string, status: "ACTIVE" | "DORMANT" | "RESOLVED", reason: string | null) {
   if (!reason) throw new DomainError("Give a reason for the change of status.");

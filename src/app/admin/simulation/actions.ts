@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createConsequence, decideConsequence, decideConsequences, modifyConsequence } from "@/domain/consequences";
 import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
-import { addRelationshipEvent, createRelationship, decideRelationship, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
+import { addRelationshipEvent, createRelationship, decideRelationship, decideRelationships, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
 import { addRating, createEra, deleteEra, deleteRating, updateEra, updateRating } from "@/domain/sim-config";
 import { applyApprovedRun, archiveRun, writeRunArticles, formRunStorylines, cancelRun, createRun, decideRun, drainQueue, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
@@ -206,6 +206,23 @@ export async function decideRelationshipAction(id: string, _p: ActionState, fd: 
   return handleForm(fd, relationshipDecisionSchema, async (d, actor) => {
     await decideRelationship(actor, id, d.decision, d.note);
     return relPage(id);
+  });
+}
+/** Decide the relationships ticked on the list. */
+export async function bulkDecideRelationshipsAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const ids = fd.getAll("ids").map(String).filter(Boolean);
+  const parsed = relationshipDecisionSchema.safeParse({ decision: fd.get("action"), note: fd.get("note") ?? "" });
+  if (!parsed.success) return zodErrorState(parsed.error, fd);
+  return handleCommand(async (actor) => {
+    const { done, failed } = await decideRelationships(actor, ids, parsed.data.decision, parsed.data.note);
+    revalidatePath("/admin/simulation/relationships");
+    const verb = parsed.data.decision === "APPROVED" ? "Approved" : "Rejected";
+    const n = (k: number) => `${k} relationship${k === 1 ? "" : "s"}`;
+    if (failed.length) {
+      throw new DomainError(`${done.length ? `${verb} ${n(done.length)}. ` : ""}${n(failed.length)} could not be decided:\n${failed.map((f) => `• ${f.title}: ${f.message}`).join("\n")}`);
+    }
+    return `/admin/simulation/relationships?decision=PROPOSED&bulk=${encodeURIComponent(`${verb} ${n(done.length)}.`)}`;
   });
 }
 export async function setRelationshipStatusAction(id: string, _p: ActionState, fd: FormData) {

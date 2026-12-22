@@ -5,10 +5,16 @@ import { EmptyRow, Notice, PageHeader } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { bulkDecideConsequencesAction } from "../actions";
-import { BulkDecide } from "./BulkDecide";
+import { BulkDecide, type BulkAction } from "@/components/admin/BulkDecide";
 
 export const metadata = { title: "Consequence Review" };
 
+const BULK: BulkAction[] = [
+  { value: "APPROVE", label: "Approve", noteRule: "optional", notePlaceholder: "Recorded with every decision" },
+  { value: "REJECT", label: "Reject", noteRule: "required", notePlaceholder: "Why they are rejected" },
+  { value: "DEFER", label: "Defer", noteRule: "required", notePlaceholder: "Why, and until when" },
+  { value: "REQUEST_RESEARCH", label: "Request research", noteRule: "required", notePlaceholder: "What research is needed" },
+];
 const OPEN = ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"];
 const STATUSES = ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED", "APPROVED", "REJECTED"] as const;
 
@@ -48,7 +54,7 @@ export default async function ConsequencesPage({ searchParams }: { searchParams:
         <button className="btn btn-sm" type="submit">Filter</button>
       </form>
       {sp.bulk && <div role="status" className="mb-3 border-l-4 border-ok bg-ok/10 px-3 py-2 text-sm">{sp.bulk}</div>}
-      <BulkDecide action={bulkDecideConsequencesAction} selectable={selectable}>
+      <BulkDecide action={bulkDecideConsequencesAction} actions={BULK} noun={["proposal", "proposals"]} selectable={selectable}>
       <table className="agate" aria-label="Consequence proposals">
         <thead><tr><th className="w-8"><span className="sr-only">Select</span></th><th>Seasons</th><th>Proposal</th><th>Kind</th><th>Involves</th><th>From</th><th>Status</th></tr></thead>
         <tbody>
