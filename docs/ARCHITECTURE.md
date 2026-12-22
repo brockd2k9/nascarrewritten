@@ -1075,6 +1075,35 @@ published, and in later simulations (`factoryDeltas` in `loadRun`) the make's
 engine performance and strength move ±4 and reliability ±3. Admin page:
 Simulation Center → Factory Programs.
 
+### 13.2a-i-f Ripple effects of a death
+
+The owner asked (2026-12-22) that a death carry its butterfly effect to the
+people connected to the driver; their example was Lee Petty dying in 1956,
+and what that means for Richard and Maurice Petty and Petty Enterprises.
+
+- **Family register** (`PersonLink`: PARENT_OF / SIBLING_OF / SPOUSE_OF,
+  PROPOSED / APPROVED / REJECTED): documented connections between real
+  people. "Add documented racing families" adds `STARTER_FAMILY_LINKS` (where
+  both people are in the register) as PROPOSED; a link the owner adds is
+  APPROVED. Only approved links are followed.
+- **Questions** (`RippleQuestion`): when an approved run records a death
+  (`applyRunInTx`), `raiseDeathRipples` asks one question for each team the
+  driver owned that season, and one for each living relative (`deathRipples`):
+  - a team, for the next season: a relative takes it over (SELL), it closes
+    (CLOSE), or nothing here (left to the Silly Season);
+  - a relative already racing, for the next season: as in history, steps away
+    for that season (SIT_OUT, if entered), or retires (RETIRE);
+  - a relative not yet racing, for the season of their first entry (or the
+    next season if none): as in history, debut delayed (SIT_OUT), or never
+    races (RETIRE).
+- **Deciding** (`decideRipple`, Simulation Center → Ripple Effects): the
+  chosen option's change is created as a proposal and approved at once (so
+  its news is published); "as in history" changes nothing. A run cannot be
+  approved into the archive while a question for one of its seasons is
+  open, and the Silly Season page lists those for the next season.
+  "Look for ripple effects of deaths" raises any missing questions for deaths
+  already in the archive (for links added after the death).
+
 ### 13.2a-ii Storylines and rivalries in the simulator
 
 The owner asked (2026-12-22) for the Storylines & Rivalries editor and the

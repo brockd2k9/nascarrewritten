@@ -42,6 +42,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
     }),
     db.team.findMany({ where: { entries: { some: { race: { season: { year: { in: [year, next] } } } } } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
+  const ripples = await db.rippleQuestion.findMany({ where: { status: "OPEN", year: next }, select: { id: true, title: true } });
   const makes = await db.manufacturer.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const sponsors = await db.sponsor.findMany({ where: { status: "APPROVED" }, select: { id: true, name: true, firstYear: true }, orderBy: { name: "asc" } });
   const inLineup = new Set(cars.map((c) => c.driverId));
@@ -55,6 +56,14 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
       <SavedNotice saved={sp.saved} />
       <SimulatedBanner>Suggestions only. A move changes the {next} entry lists when you approve it, and not before.</SimulatedBanner>
 
+      {ripples.length > 0 && (
+        <div className="mb-4">
+          <Notice>
+            {ripples.length === 1 ? "One ripple effect bears" : `${ripples.length} ripple effects bear`} on {next} and must be decided before a {next} simulation can be approved:{" "}
+            {ripples.map((q) => q.title).join("; ")}. <Link className="link" href="/admin/simulation/ripples">Decide them</Link>.
+          </Notice>
+        </div>
+      )}
       <form className="flex flex-wrap items-end gap-3 mb-4 text-sm" method="get">
         <label>
           <span className="display text-xs font-semibold tracking-wider text-ink-2 block">Season just finished</span>

@@ -8,6 +8,7 @@ import type { CarResult, RaceSimResult } from "@/simulation/types";
 import { analyzeOneRace } from "@/stats/db";
 import type { ChangeLog } from "./audit";
 import { removeFromLaterSeasons } from "./death";
+import { raiseDeathRipples } from "./ripples";
 import { assertSeasonWritable } from "./seasons";
 import { missingSeconds } from "./sim-intervals";
 
@@ -237,6 +238,9 @@ export async function applyRunInTx(tx: Tx, log: ChangeLog, actorId: string, runI
       await recordDeath(tx, log, r.personId!, raceId);
       // ...and the driver is taken out of every later race still to be run.
       await removeFromLaterSeasons(tx, log, r.personId!);
+      // ...and what it means for the family and teams connected to the driver is asked, not decided.
+      const year = (await tx.race.findUniqueOrThrow({ where: { id: raceId }, select: { season: { select: { year: true } } } })).season.year;
+      await raiseDeathRipples(tx, log, r.personId!, year);
     }
   }
   // A season whose every race now has its results is complete: its champion
