@@ -187,6 +187,58 @@
     border-color: var(--color-red);
   }
 
+  /* Searchable drop-downs (SearchableSelects): the original select is hidden, a search box stands in. */
+  select[data-ss] {
+    display: none;
+  }
+  .ss-wrap {
+    position: relative;
+  }
+  .ss-input {
+    padding-right: 1.8rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-ink-2) 50%), linear-gradient(135deg, var(--color-ink-2) 50%, transparent 50%);
+    background-position: calc(100% - 0.95rem) 55%, calc(100% - 0.6rem) 55%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  .ss-list {
+    position: absolute;
+    z-index: 40;
+    left: 0;
+    right: 0;
+    top: calc(100% + 2px);
+    max-height: 18rem;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid var(--color-ink);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+    font-size: 0.9rem;
+  }
+  .ss-item {
+    padding: 0.35rem 0.55rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .ss-item[aria-selected="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .ss-item[aria-disabled="true"] {
+    color: var(--color-ink-3);
+    cursor: default;
+  }
+  .ss-group {
+    font-size: 0.75rem;
+    opacity: 0.65;
+  }
+  .ss-empty {
+    padding: 0.35rem 0.55rem;
+    color: var(--color-ink-3);
+    font-style: italic;
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
