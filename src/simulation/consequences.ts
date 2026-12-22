@@ -30,6 +30,47 @@ export interface ProposalDraft {
 
 const NOT_INTENT = "The simulation records a racing incident only; it does not establish intent, a personal feud or any real person's feelings.";
 
+type PairEvent = { race: RaceSimResult; seq: number; lap: number; type: string; description: string; context: Record<string, unknown>; effects: Record<string, unknown> };
+
+/** The most a season's incidents can add to a pair's tension (so a new relationship starts at 51–80). */
+export const MAX_TENSION_BUMP = 30;
+
+/**
+ * How much one simulated incident between two drivers adds to their tension,
+ * from what happened on track only (never from intent, which the simulator
+ * does not infer):
+ *   - a touch where both continued: 1, or 2 if it cost real time
+ *   - contact that spun a car: 3, plus up to 3 more for the time lost
+ *   - a collision that put a car out: 8, or 12 if both cars were out
+ *   - ×1.5 when they were racing for the lead, ×1.25 for 2nd–5th, ×1.1 for 6th–10th
+ *   - +2 (+1 for a touch) in the last fifth of the race
+ */
+export function incidentTension(e: PairEvent): { points: number; why: string } {
+  const lost = Number(e.effects.timeLostLaps ?? 0);
+  const retired = Array.isArray(e.effects.retired) ? e.effects.retired.length : 0;
+  let base: number;
+  let what: string;
+  if (e.type === "COLLISION") {
+    base = retired >= 2 ? 12 : 8;
+    what = retired >= 2 ? "both cars out" : "one car out";
+  } else if (e.type === "CONTACT_SPIN") {
+    base = 3 + Math.min(3, Math.round(lost * 3));
+    what = `a car spun (${lost.toFixed(1)} laps lost)`;
+  } else {
+    base = lost >= 0.08 ? 2 : 1;
+    what = "touched, both continued";
+  }
+  const pos = typeof e.context.position === "number" ? e.context.position : null;
+  const factor = pos === 1 ? 1.5 : pos != null && pos <= 5 ? 1.25 : pos != null && pos <= 10 ? 1.1 : 1;
+  const laps = e.race.actualLaps || e.race.scheduledLaps;
+  const late = laps > 0 && e.lap > 0.8 * laps;
+  const points = Math.max(1, Math.round(base * factor + (late ? (e.type === "CONTACT" ? 1 : 2) : 0)));
+  const where = pos === 1 ? "racing for the lead" : pos != null ? `racing for ${ordinal(pos)}` : null;
+  return { points, why: `+${points}: ${e.race.name}, lap ${e.lap}: ${[what, where, late ? "late in the race" : null].filter(Boolean).join(", ")}` };
+}
+
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+
 export function deriveProposals(args: {
   year: number;
   races: RaceSimResult[];
@@ -51,15 +92,15 @@ export function deriveProposals(args: {
   const relBetween = (a: string, b: string) => args.relationships.find((r) => (r.fromId === a && r.toId === b) || (r.fromId === b && r.toId === a));
 
   // ── Contact between two identified drivers → tension may change.
-  const pairs = new Map<string, { a: string; b: string; events: { race: RaceSimResult; seq: number; lap: number; type: string; description: string }[] }>();
+  const pairs = new Map<string, { a: string; b: string; events: PairEvent[] }>();
   for (const race of races) {
     for (const ev of race.events) {
       if (ev.classification !== "CONTACT" && ev.classification !== "RACING_INCIDENT") continue;
       if (ev.personIds.length !== 2) continue;
       const [a, b] = [...ev.personIds].sort() as [string, string];
       const k = `${a}|${b}`;
-      const p = pairs.get(k) ?? { a, b, events: [] as { race: RaceSimResult; seq: number; lap: number; type: string; description: string }[] };
-      p.events.push({ race, seq: ev.seq, lap: ev.lap, type: ev.type, description: ev.description });
+      const p = pairs.get(k) ?? { a, b, events: [] as PairEvent[] };
+      p.events.push({ race, seq: ev.seq, lap: ev.lap, type: ev.type, description: ev.description, context: ev.context ?? {}, effects: ev.effects ?? {} });
       pairs.set(k, p);
     }
   }
@@ -69,7 +110,9 @@ export function deriveProposals(args: {
     const rel = relBetween(p.a, p.b);
     const list = p.events.map((e) => `${e.race.name}, lap ${e.lap}: ${e.description}`).join("\n");
     const first = p.events[0]!;
-    const delta = Math.min(15, 4 * serious.length + 2 * (p.events.length - serious.length));
+    const scored = p.events.map(incidentTension);
+    const delta = Math.min(MAX_TENSION_BUMP, scored.reduce((t, x) => t + x.points, 0));
+    const breakdown = `Tension +${delta}${scored.reduce((t, x) => t + x.points, 0) > MAX_TENSION_BUMP ? ` (capped at ${MAX_TENSION_BUMP})` : ""}, from what happened:\n${scored.map((x) => x.why).join("\n")}`;
     if (rel && fromStoryline(rel)) {
       const story = args.storylines?.find((s) => s.id === rel.storylineId);
       out.push({
@@ -78,7 +121,7 @@ export function deriveProposals(args: {
         whatHappened: list,
         rationale: `${p.events.length} simulated incident(s) between two drivers of the approved rivalry storyline "${story?.title ?? "—"}", which has no relationship record for them. Approving this creates that record, linked to the storyline, so later simulations use the raised tension. ${NOT_INTENT}`,
         influences: { storyline: { id: rel.storylineId, title: story?.title ?? null }, incidents: p.events.length, serious: serious.length },
-        immediateEffects: `Creates an approved, active rivalry from ${year}, linked to the storyline, with tension ${50 + delta}.`,
+        immediateEffects: `Creates an approved, active rivalry from ${year}, linked to the storyline, with tension ${50 + delta}.\n\n${breakdown.replace(`Tension +${delta}`, `Starting tension 50 + ${delta}`)}`,
         futureEffects: "Higher tension makes close battles between these drivers somewhat more likely to produce contact in later simulations (never certain).",
         affectedYears: [year],
         affectedRecords: [ref(p.a), ref(p.b)],
@@ -95,8 +138,8 @@ export function deriveProposals(args: {
         title: `${name(p.a)} – ${name(p.b)}: tension may rise (+${delta})`,
         whatHappened: list,
         rationale: `${p.events.length} simulated incident(s) between two drivers who already have an approved ${RELATIONSHIP_LABEL[rel.type].toLowerCase()}. ${NOT_INTENT}`,
-        influences: { relationship: { id: rel.id, type: rel.type, tension: rel.tension, respect: rel.respect }, incidents: p.events.length, serious: serious.length },
-        immediateEffects: `Adds a relationship event in ${year} with tension +${delta}.`,
+        influences: { relationship: { id: rel.id, type: rel.type, tension: rel.tension, respect: rel.respect }, incidents: p.events.length, serious: serious.length, tension: scored },
+        immediateEffects: `Adds a relationship event in ${year} with tension +${delta}.\n\n${breakdown}`,
         futureEffects: "Higher tension makes close battles between these drivers somewhat more likely to produce contact in later simulations (never certain).",
         affectedYears: [year],
         affectedRecords: [ref(p.a), ref(p.b)],
@@ -113,13 +156,13 @@ export function deriveProposals(args: {
         title: `${name(p.a)} – ${name(p.b)}: competitive tension (alternate history)`,
         whatHappened: list,
         rationale: `${p.events.length} simulated incident(s) between drivers with no recorded relationship. Approving this creates an alternate-history competitive tension; it is not supported by research. ${NOT_INTENT}`,
-        influences: { incidents: p.events.length, serious: serious.length },
-        immediateEffects: `Creates an approved, active "competitive tension" relationship from ${year}, basis alternate history.`,
+        influences: { incidents: p.events.length, serious: serious.length, tension: scored },
+        immediateEffects: `Creates an approved, active "competitive tension" relationship from ${year}, basis alternate history, starting at tension ${50 + delta}.\n\n${breakdown.replace(`Tension +${delta}`, `Starting tension 50 + ${delta}`)}`,
         futureEffects: "The relationship would influence later simulations until it is resolved or made dormant.",
         affectedYears: [year],
         affectedRecords: [ref(p.a), ref(p.b)],
         editorialNotes: "Biographies' rivalry sections may need review once later seasons reflect it.",
-        payload: { type: "COMPETITIVE_TENSION", driverAId: p.a, driverBId: p.b, mutual: true, intensity: 35 + delta, tension: 50 + delta, respect: null, startYear: year },
+        payload: { type: "COMPETITIVE_TENSION", driverAId: p.a, driverBId: p.b, mutual: true, intensity: Math.min(100, 35 + delta), tension: 50 + delta, respect: null, startYear: year },
         seasonYear: year,
         personId: p.a,
         person2Id: p.b,

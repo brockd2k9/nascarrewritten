@@ -1275,6 +1275,15 @@ repeated contact, respectful rivalries after repeated close duels, and a
 championship-impact note when the simulated champion differs from the approved
 plan. Administrators can record any kind by hand.
 
+Tension from contact (`incidentTension` in `src/simulation/consequences.ts`)
+comes only from what happened on track: a touch 1–2, contact that spun a car
+3–6 (by time lost), a collision 8 (one car out) or 12 (both out); ×1.5 when
+racing for the lead, ×1.25 for 2nd–5th, ×1.1 for 6th–10th; +2 (+1 for a
+touch) in the last fifth of the race. A season's incidents between a pair add
+up to at most 30, so a new relationship starts at tension 51–80; the same
+bump is the proposed increase for a pair that already has one. Each proposal
+lists the incidents and the points each added. Intent is never inferred.
+
 ### 13.12 Not built yet (planned)
 
 - Between seasons: manufacturer changes, sponsors and rule changes (driver and
