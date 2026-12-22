@@ -58,6 +58,8 @@ export type EntityType =
   | "StorylineLink"
   | "StorylineBeat"
   | "SafetyMeasure"
+  | "Sponsor"
+  | "TeamSponsorship"
   | "SimRating"
   | "SimEra"
   | "DriverRelationship"

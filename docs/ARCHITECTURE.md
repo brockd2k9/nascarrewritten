@@ -1030,6 +1030,29 @@ an owner aged 65 or more. At most four an offseason.
 Both can also be proposed by hand on the Silly Season page, and an approved
 one publishes a TEAM_NEWS article.
 
+### 13.2a-i-d Sponsors
+
+The owner asked (2026-12-22) for sponsors leaving or joining teams, with
+sponsors from a register and a small effect on performance.
+
+- **Register** (`Sponsor`, admin page Simulation Center → Sponsors): real
+  companies only, each with a first (and optional last) year as a team
+  sponsor. "Add the starter list" adds ten commonly documented sponsors
+  (`STARTER_SPONSORS`, 1972–1988) as PROPOSED; one the owner adds is
+  APPROVED. The simulator only uses APPROVED sponsors within their years.
+- **Silly season** (step 7, `sponsorLeaveChance`): a sponsor leaves a
+  struggling team, a long deal, or when its years end; an approved sponsor
+  backing no team joins a team that did well. At most four an offseason.
+  Kind SPONSORSHIP, lineup SPONSOR_JOIN / SPONSOR_LEAVE; also as an own move.
+- **Approved** (`joinSponsor` / `leaveSponsor`): a `TeamSponsorship` row
+  starts or ends (one team per sponsor at a time); the sponsor's name goes on,
+  or comes off, the team's entries in later races whose results are not
+  published; a TEAM_NEWS article is published.
+- **Effect** (`sponsorEquipmentDelta`, applied in `loadRun`): +3 team
+  equipment per sponsor joined in this universe while it stays; −3 for two
+  seasons after one left in this universe, unless another is active; capped
+  at ±5. Recorded in the snapshot notes.
+
 ### 13.2a-ii Storylines and rivalries in the simulator
 
 The owner asked (2026-12-22) for the Storylines & Rivalries editor and the
