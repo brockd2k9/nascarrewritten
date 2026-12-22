@@ -3,11 +3,18 @@ import { DecisionPill } from "@/components/admin/canon";
 import { CanonPill, EmptyRow, Notice, PageHeader } from "@/components/admin/ui";
 import { formatYearList } from "@/lib/validation/entities";
 import { db } from "@/lib/db";
+import { BulkDecide, type BulkAction } from "@/components/admin/BulkDecide";
+import { bulkDecideDivergencesAction } from "./actions";
+
+const BULK: BulkAction[] = [
+  { value: "APPROVED", label: "Approve", noteRule: "optional", notePlaceholder: "Recorded with every decision" },
+  { value: "REJECTED", label: "Reject", noteRule: "required", notePlaceholder: "Why they are rejected" },
+];
 
 export const metadata = { title: "Divergence Ledger" };
 
-export default async function DivergenceList({ searchParams }: { searchParams: Promise<{ decision?: string }> }) {
-  const { decision } = await searchParams;
+export default async function DivergenceList({ searchParams }: { searchParams: Promise<{ decision?: string; bulk?: string }> }) {
+  const { decision, bulk } = await searchParams;
   const filter = decision === "PROPOSED" || decision === "APPROVED" || decision === "REJECTED" ? decision : null;
   const notes = await db.divergenceNote.findMany({ where: filter ? { decision: filter } : {}, orderBy: [{ year: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }] });
   return (
@@ -25,12 +32,15 @@ export default async function DivergenceList({ searchParams }: { searchParams: P
           <span key={v}>{i > 0 && " · "}{(filter ?? "") === v ? <strong>{l}</strong> : <Link className="link" href={v ? `/admin/divergence?decision=${v}` : "/admin/divergence"}>{l}</Link>}</span>
         ))}
       </p>
-      <table className="agate">
-        <thead><tr><th>Year</th><th>Divergence</th><th>Also affects</th><th>Class</th><th>Decision</th></tr></thead>
+      {bulk && <div role="status" className="mb-3 border-l-4 border-ok bg-ok/10 px-3 py-2 text-sm">{bulk}</div>}
+      <BulkDecide action={bulkDecideDivergencesAction} actions={BULK} noun={["entry", "entries"]} selectable={notes.filter((n) => n.decision === "PROPOSED").length}>
+      <table className="agate" aria-label="Divergence ledger">
+        <thead><tr><th className="w-8"><span className="sr-only">Select</span></th><th>Year</th><th>Divergence</th><th>Also affects</th><th>Class</th><th>Decision</th></tr></thead>
         <tbody>
-          {notes.length === 0 && <EmptyRow cols={5}>No divergences recorded{filter ? " with this decision" : " yet"}.</EmptyRow>}
+          {notes.length === 0 && <EmptyRow cols={6}>No divergences recorded{filter ? " with this decision" : " yet"}.</EmptyRow>}
           {notes.map((n) => (
             <tr key={n.id}>
+              <td>{n.decision === "PROPOSED" && <input type="checkbox" name="ids" value={n.id} aria-label={`Select: ${n.title}`} />}</td>
               <td className="num">{n.year ?? "—"}</td>
               <td>
                 <Link className="link font-semibold" href={`/admin/divergence/${n.id}`}>{n.title}</Link>
@@ -43,6 +53,7 @@ export default async function DivergenceList({ searchParams }: { searchParams: P
           ))}
         </tbody>
       </table>
+      </BulkDecide>
     </>
   );
 }

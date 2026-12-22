@@ -278,6 +278,31 @@ export async function decideDivergence(actor: Actor, id: string, input: z.infer<
   );
 }
 
+/**
+ * Decide several divergence entries at once. Each goes through
+ * decideDivergence on its own (its own checks and ChangeSet); ones that cannot
+ * be decided are reported and the rest stay decided.
+ */
+export async function decideDivergences(actor: Actor, ids: string[], input: z.infer<typeof decisionSchema>) {
+  const unique = [...new Set(ids)];
+  if (!unique.length) throw new DomainError("Select at least one entry.");
+  if (unique.length > 300) throw new DomainError("Select at most 300 entries at a time.");
+  if (input.decision !== "APPROVED" && !input.decisionNote) throw new DomainError("Give a reason when rejecting entries. Nothing was changed.");
+  const done: string[] = [];
+  const failed: { id: string; title: string; message: string }[] = [];
+  for (const id of unique) {
+    try {
+      await decideDivergence(actor, id, input);
+      done.push(id);
+    } catch (e) {
+      if (!(e instanceof DomainError)) throw e;
+      const r = await db.divergenceNote.findUnique({ where: { id }, select: { title: true } });
+      failed.push({ id, title: r?.title ?? id, message: e.message });
+    }
+  }
+  return { done, failed };
+}
+
 const LINK_FIELDS = new Set(["personId", "teamId", "trackId", "manufacturerId", "seasonId", "raceId"]);
 
 export async function addDivergenceLink(actor: Actor, noteId: string, ref: string) {

@@ -11,6 +11,7 @@ import {
   completeSeason,
   createResearch,
   decideDivergence,
+  decideDivergences,
   divergenceImpact,
   flagDivergenceImpact,
   previewContinuity,
@@ -179,6 +180,18 @@ describe("alternate-history decisions", () => {
     await expect(decideDivergence(actor, ids.note!, { decision: "REJECTED", decisionNote: null })).rejects.toThrow(/reason/);
     await decideDivergence(actor, ids.note!, { decision: "APPROVED", decisionNote: null });
     expect(await codesFor(1987)).not.toContain("PROPOSED_DIVERGENCE");
+  });
+
+  it("decides several entries at once, each on its own", async () => {
+    const mk = (title: string) => db.divergenceNote.create({ data: { title, alternateOutcome: "Test outcome", year: 1987 } });
+    const [a, b] = [await mk("Bulk divergence A"), await mk("Bulk divergence B")];
+    await expect(decideDivergences(actor, [a.id, b.id], { decision: "REJECTED", decisionNote: null })).rejects.toThrow(/reason/);
+    const { done, failed } = await decideDivergences(actor, [a.id, ids.note!, b.id], { decision: "APPROVED", decisionNote: null });
+    expect(done).toEqual([a.id, b.id]);
+    expect(failed.map((f) => f.id)).toEqual([ids.note]); // already approved
+    expect(await db.divergenceNote.count({ where: { id: { in: [a.id, b.id] }, decision: "APPROVED" } })).toBe(2);
+    expect(await db.changeSet.count({ where: { summary: "Approved alternate-history decision" } })).toBeGreaterThanOrEqual(3);
+    await db.divergenceNote.deleteMany({ where: { id: { in: [a.id, b.id] } } });
   });
 
   it("traces what a decision touches and flags published texts for review without editing them", async () => {
