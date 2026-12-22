@@ -6,7 +6,7 @@ import { analyzeBatch, approveBatch, createBatch } from "@/import/service";
 import { verifyStats } from "@/stats/db";
 import { addRating, createEra, deleteRating, updateRating } from "@/domain/sim-config";
 import { addRelationshipEvent, createRelationship, decideRelationship, setRelationshipStatus, type RelationshipInput } from "@/domain/relationships";
-import { createConsequence, decideConsequence, modifyConsequence } from "@/domain/consequences";
+import { createConsequence, decideConsequence, decideConsequences, modifyConsequence } from "@/domain/consequences";
 import { applyApprovedRun, archiveRun, cancelRun, claimNextJob, createRun, decideRun, drainQueue, executeJob, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
 import { missingSeconds } from "@/domain/sim-intervals";
 import { createResearch } from "@/domain/canon";
@@ -537,6 +537,31 @@ describe("consequences", () => {
     expect(note.decision).toBe("PROPOSED");
     expect(note.links[0]!.personId).toBe(ids.lyle);
     expect(await archiveFingerprint()).toBe(before);
+  });
+
+  it("decides several proposals at once, each on its own, reporting the ones that cannot be", async () => {
+    const make = (title: string) =>
+      createConsequence(actor, {
+        kind: "DRIVER_TEAM_CHANGE", title, whatHappened: "Bulk test", rationale: "Manual test", immediateEffects: null, futureEffects: null, editorialNotes: null,
+        affectedYears: [1988], payload: null, personId: ids.lyle!, person2Id: null,
+      });
+    const [a, b, c] = [await make("Bulk A"), await make("Bulk B"), await make("Bulk C")];
+    await decideConsequence(actor, b.id, "REJECT", "Decided earlier");
+    await expect(decideConsequences(actor, [a.id], "REJECT", null)).rejects.toThrow(/reason/);
+    const { done, failed } = await decideConsequences(actor, [a.id, b.id, c.id], "APPROVE", "Bulk approval");
+    expect(done).toEqual([a.id, c.id]);
+    expect(failed).toHaveLength(1);
+    expect(failed[0]!.title).toBe("Bulk B");
+    expect(failed[0]!.message).toMatch(/already been rejected/);
+    for (const id of [a.id, c.id]) {
+      const p = await db.consequenceProposal.findUniqueOrThrow({ where: { id } });
+      expect(p.status).toBe("APPROVED");
+      expect(p.decisionNote).toBe("Bulk approval");
+      expect(p.appliedChangeSetId).toBeTruthy();
+    }
+    // One ChangeSet per proposal, as when deciding them one by one.
+    const sets = await db.consequenceProposal.findMany({ where: { id: { in: [a.id, c.id] } }, select: { appliedChangeSetId: true } });
+    expect(new Set(sets.map((x) => x.appliedChangeSetId)).size).toBe(2);
   });
 
   it("rejecting a simulation rejects its pending proposals", async () => {

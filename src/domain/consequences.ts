@@ -162,6 +162,31 @@ export async function decideConsequence(actor: Actor, id: string, action: Conseq
   );
 }
 
+/**
+ * Decide several proposals at once. Each one goes through decideConsequence
+ * on its own (its own checks and its own ChangeSet), in the order given, so
+ * one that cannot be decided leaves the others decided and is reported.
+ */
+export async function decideConsequences(actor: Actor, ids: string[], action: ConsequenceAction, note: string | null) {
+  if (!ids.length) throw new DomainError("Select at least one proposal.");
+  if (ids.length > 300) throw new DomainError("Select at most 300 proposals at a time.");
+  const done: string[] = [];
+  const failed: { id: string; title: string; message: string }[] = [];
+  for (const id of [...new Set(ids)]) {
+    try {
+      await decideConsequence(actor, id, action, note);
+      done.push(id);
+    } catch (e) {
+      if (!(e instanceof DomainError)) throw e;
+      // An action that needs a note fails the same way for every proposal: report it once.
+      if (!done.length && !note && action !== "APPROVE") throw e;
+      const row = await db.consequenceProposal.findUnique({ where: { id }, select: { title: true } });
+      failed.push({ id, title: row?.title ?? id, message: e.message });
+    }
+  }
+  return { done, failed };
+}
+
 type ProposalRow = Awaited<ReturnType<typeof db.consequenceProposal.findUniqueOrThrow>>;
 
 /** Apply an approved proposal. Returns the proposed decision created for archive-level kinds. */

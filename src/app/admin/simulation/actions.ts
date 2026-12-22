@@ -1,7 +1,8 @@
 "use server";
 
 import { after } from "next/server";
-import { createConsequence, decideConsequence, modifyConsequence } from "@/domain/consequences";
+import { revalidatePath } from "next/cache";
+import { createConsequence, decideConsequence, decideConsequences, modifyConsequence } from "@/domain/consequences";
 import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
 import { addRelationshipEvent, createRelationship, decideRelationship, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
 import { addRating, createEra, deleteEra, deleteRating, updateEra, updateRating } from "@/domain/sim-config";
@@ -234,6 +235,25 @@ export async function decideConsequenceAction(id: string, _p: ActionState, fd: F
   });
 }
 
+const BULK_DONE: Record<string, string> = { APPROVE: "Approved", REJECT: "Rejected", DEFER: "Deferred", REQUEST_RESEARCH: "Research requested for" };
+
+/** Decide the proposals ticked on the review list. */
+export async function bulkDecideConsequencesAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const ids = fd.getAll("ids").map(String).filter(Boolean);
+  const parsed = consequenceDecisionSchema.safeParse({ action: fd.get("action"), note: fd.get("note") ?? "" });
+  if (!parsed.success) return zodErrorState(parsed.error, fd);
+  return handleCommand(async (actor) => {
+    const { done, failed } = await decideConsequences(actor, ids, parsed.data.action, parsed.data.note);
+    revalidatePath("/admin/simulation/consequences");
+    const n = (k: number) => `${k} proposal${k === 1 ? "" : "s"}`;
+    if (failed.length) {
+      const lines = failed.map((f) => `• ${f.title}: ${f.message}`).join("\n");
+      throw new DomainError(`${done.length ? `${BULK_DONE[parsed.data.action]} ${n(done.length)}. ` : ""}${n(failed.length)} could not be ${done.length ? "decided" : "decided; nothing was changed for them"}:\n${lines}`);
+    }
+    return `/admin/simulation/consequences?bulk=${encodeURIComponent(`${BULK_DONE[parsed.data.action]} ${n(done.length)}.`)}`;
+  });
+}
 
 // ───────────── Silly season ─────────────
 
