@@ -80,7 +80,7 @@ export const eraFormSchema = z
     return { name: v.name, startYear: v.startYear, endYear: v.endYear, notes: v.notes, settings };
   });
 
-const CONSEQUENCE_KINDS = ["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "TEAM_SALE", "SPONSORSHIP", "OTHER"] as const;
+const CONSEQUENCE_KINDS = ["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "TEAM_SALE", "SPONSORSHIP", "RULE_CHANGE", "TRACK_CHANGE", "OTHER"] as const;
 
 const yearsList = z.preprocess(
   (v) =>
@@ -135,13 +135,18 @@ export const noteSchema = z.object({ note: optText(4000) });
 export const sillySeasonRunSchema = z.object({ seed: optText(60) });
 
 export const ownMoveSchema = z.object({
-  move: enumField(["SWAP", "SEAT", "ADD", "SIT_OUT", "RETIRE", "WITHDRAW_TEAM", "SELL", "CLOSE", "SPONSOR_JOIN", "SPONSOR_LEAVE", "MAKE_ENTER", "MAKE_WITHDRAW"] as const),
+  move: enumField(["SWAP", "SEAT", "ADD", "SIT_OUT", "RETIRE", "WITHDRAW_TEAM", "SELL", "CLOSE", "SPONSOR_JOIN", "SPONSOR_LEAVE", "MAKE_ENTER", "MAKE_WITHDRAW", "RULE_MAKE_LIMIT", "RULE_PARITY", "RULE_POINTS", "TRACK_JOIN", "TRACK_LEAVE"] as const),
   driverId: optId(),
   otherDriverId: optId(),
   teamId: optId(),
   carNumber: optText(10),
   sponsorId: optId(),
   manufacturerId: optId(),
+  pointsSystemId: optId(),
+  trackId: optId(),
+  raceDate: optText(10),
+  laps: optInt(1, 2000),
+  raceName: optText(200),
   reason: reqText(8000),
 });
 

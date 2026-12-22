@@ -6,6 +6,7 @@ import { normalizeRules, type PointsRules } from "@/stats/rules";
 import { NEUTRAL, ratingsForYear, type RatingRow, type ResolvedRating } from "./attributes";
 import { sponsorEquipmentDelta } from "./sponsors";
 import { factoryDeltas } from "./factories";
+import { makeLimitDeltas, parityWeight } from "./rules";
 import { parseParticipants, type RaceRunConfig, type RunConfig, type SeasonRunConfig } from "./config";
 import { eraForYear, eraSettingsSchema, resolveEra, type EraRow } from "./era";
 import { estimatedSpeedMph } from "./lap-time";
@@ -410,6 +411,22 @@ async function assemble(
       c.make = make;
     }
   }
+  // Rules in force: engine limits on makes.
+  const ruleRows = await client.ruleChange.findMany({ where: { year: { lte: a.year }, OR: [{ endYear: null }, { endYear: { gte: a.year } }] }, select: { kind: true, year: true, endYear: true, manufacturerId: true, title: true } });
+  const limited = new Set<string>();
+  for (const r of a.races) {
+    for (const c of r.cars) {
+      if (!c.manufacturerId) continue;
+      const d = makeLimitDeltas(ruleRows, c.manufacturerId, a.year);
+      if (!Object.keys(d).length) continue;
+      const make = { ...c.make };
+      for (const [k, v] of Object.entries(d)) make[k] = { value: Math.max(1, Math.min(100, (make[k]?.value ?? NEUTRAL) + v)), basis: "ALTERNATE_HISTORY", seasonFrom: a.year };
+      c.make = make;
+      limited.add(c.manufacturerId);
+    }
+  }
+  const ruleNotes = ruleRows.filter((r) => r.kind !== "MAKE_LIMIT" || (r.manufacturerId && limited.has(r.manufacturerId))).map((r) => r.title);
+  if (ruleNotes.length) a.notes.push(`Rule changes in force in this universe: ${ruleNotes.join("; ")}.`);
   if (makeDelta.size) {
     const names = new Map(a.races.flatMap((r) => r.cars).filter((c) => c.manufacturerId).map((c) => [c.manufacturerId!, c.manufacturerName ?? "a make"]));
     a.notes.push(`Factory programs in this universe: ${[...makeDelta].map(([id, d]) => `${names.get(id)} ${d.strength! > 0 ? "backed by its factory" : "without factory support"}`).join("; ")}.`);
@@ -422,6 +439,9 @@ async function assemble(
   const eraRows = await client.simEra.findMany();
   const eras: EraRow[] = eraRows.map((e) => ({ id: e.id, name: e.name, startYear: e.startYear, endYear: e.endYear, settings: eraSettingsSchema.parse(e.settings) }));
   const era = resolveEra(eraForYear(eras, a.year));
+  // Parity rules in this universe make equipment count for less.
+  const parity = await client.ruleChange.findMany({ where: { kind: "PARITY", year: { lte: a.year } }, select: { kind: true, year: true, endYear: true, manufacturerId: true } });
+  if (parity.length) era.equipmentWeight = parityWeight(era.equipmentWeight, parity, a.year);
 
   const relRows = await client.driverRelationship.findMany({
     where: { decision: "APPROVED", driverAId: { in: personIds }, driverBId: { in: personIds } },

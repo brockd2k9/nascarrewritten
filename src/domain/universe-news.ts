@@ -91,6 +91,48 @@ export async function proposalArticle(proposalId: string): Promise<GeneratedDoc 
       },
     };
   }
+  if (p.kind === "RULE_CHANGE" && typeof payload.lineup === "string" && payload.lineup.startsWith("RULE_")) {
+    const season = Number(payload.season);
+    if (!Number.isInteger(season)) return null;
+    const seasonRow = await db.season.findFirst({ where: { year: season, series: { isPremier: true } }, select: { id: true } });
+    const base = { kind: "ARTICLE" as const, subtitle: `For the ${season} season`, category: "RULE_CHANGE" as const, date: `${season}-01-01`, raceId: null, seasonId: null, tags: ["rules"] };
+    if (payload.lineup === "RULE_MAKE_LIMIT") {
+      const make = await db.manufacturer.findUnique({ where: { id: String(payload.manufacturerId) }, select: { id: true, slug: true, name: true } });
+      if (!make) return null;
+      return { ...base, key: `rule:limit:${make.id}:${season}`, title: `New Engine Rules Rein In ${make.name}`, slugHint: `${season}-engine-rules-${make.slug}`, relations: [{ manufacturerId: make.id }, ...(seasonRow ? [{ seasonId: seasonRow.id }] : [])], sections: { body: ((won) => `New engine rules for the ${season} season limit ${make.name}'s cars${won ? ` after the make won ${won} in ${season - 1}` : ""}.`)(p.whatHappened.match(/won (\d+ of \d+ races)/)?.[1]) } };
+    }
+    if (payload.lineup === "RULE_PARITY") {
+      return { ...base, key: `rule:parity:${season}`, title: "New Rules Aim To Close The Field", slugHint: `${season}-parity-rules`, relations: seasonRow ? [{ seasonId: seasonRow.id }] : [], sections: { body: `New rules from the ${season} season limit what teams may change on their cars, to bring the field closer together.` } };
+    }
+    const ps = await db.pointsSystem.findUnique({ where: { id: String(payload.pointsSystemId) }, select: { name: true } });
+    if (!ps) return null;
+    return { ...base, key: `rule:points:${season}`, title: "A New Points System", slugHint: `${season}-points-system`, relations: seasonRow ? [{ seasonId: seasonRow.id }] : [], sections: { body: `From the ${season} season, the championship is scored under the ${ps.name}.` } };
+  }
+  if (p.kind === "TRACK_CHANGE" && (payload.lineup === "TRACK_JOIN" || payload.lineup === "TRACK_LEAVE")) {
+    const season = Number(payload.season);
+    const track = await db.track.findUnique({ where: { id: String(payload.trackId) }, select: { id: true, slug: true, name: true } });
+    if (!track || !Number.isInteger(season)) return null;
+    const seasonRow = await db.season.findFirst({ where: { year: season, series: { isPremier: true } }, select: { id: true } });
+    const joins = payload.lineup === "TRACK_JOIN";
+    return {
+      kind: "ARTICLE" as const,
+      subtitle: `The ${season} schedule`,
+      category: "TRACK_NEWS" as const,
+      date: `${season}-01-01`,
+      raceId: null,
+      seasonId: null,
+      key: `track:${track.id}:${season}:${joins ? "join" : "leave"}`,
+      title: joins ? `${track.name} Joins The Schedule` : `${track.name} Off The Schedule`,
+      tags: ["schedule"],
+      slugHint: `${season}-${track.slug}-${joins ? "joins" : "leaves"}`,
+      relations: [{ trackId: track.id }, ...(seasonRow ? [{ seasonId: seasonRow.id }] : [])],
+      sections: {
+        body: joins
+          ? `${track.name} will hold a race in the ${season} season: the ${String(payload.name)}${payload.laps ? `, ${payload.laps} laps` : ""}.`
+          : `${track.name} will not hold a race in the ${season} season.`,
+      },
+    };
+  }
   if (p.kind === "MANUFACTURER_CHANGE" && (payload.lineup === "MAKE_ENTER" || payload.lineup === "MAKE_WITHDRAW")) {
     const season = Number(payload.season);
     const make = await db.manufacturer.findUnique({ where: { id: String(payload.manufacturerId) }, select: { id: true, slug: true, name: true } });

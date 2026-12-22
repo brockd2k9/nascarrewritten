@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminForm } from "@/components/admin/AdminForm";
-import { FieldRow, Select, TextArea, TextField } from "@/components/admin/fields";
+import { FieldRow, NumberField, Select, TextArea, TextField } from "@/components/admin/fields";
 import { SimulatedBanner, StatusPill } from "@/components/admin/simulation";
 import { EmptyRow, Notice, PageHeader, SavedNotice } from "@/components/admin/ui";
 import { LINEUP_KINDS, lineup, offseasonState } from "@/domain/silly-season";
@@ -44,6 +44,10 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
   ]);
   const ripples = await db.rippleQuestion.findMany({ where: { status: "OPEN", year: next }, select: { id: true, title: true } });
   const makes = await db.manufacturer.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
+  const [pointsSystems, tracks] = await Promise.all([
+    db.pointsSystem.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    db.track.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
+  ]);
   const sponsors = await db.sponsor.findMany({ where: { status: "APPROVED" }, select: { id: true, name: true, firstYear: true }, orderBy: { name: "asc" } });
   const inLineup = new Set(cars.map((c) => c.driverId));
   const everyone = people.map((p) => ({ value: p.id, label: sortName(p) }));
@@ -138,6 +142,11 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
                 { value: "SPONSOR_LEAVE", label: `A sponsor leaves a team after ${year}` },
                 { value: "MAKE_ENTER", label: "A manufacturer's factory enters (with the Team: its cars switch to the make)" },
                 { value: "MAKE_WITHDRAW", label: `A manufacturer's factory withdraws after ${year}` },
+                { value: "RULE_MAKE_LIMIT", label: `Engine rules limit a manufacturer for ${next}` },
+                { value: "RULE_PARITY", label: `New rules close the gap between the cars from ${next}` },
+                { value: "RULE_POINTS", label: `A new points system from ${next}` },
+                { value: "TRACK_JOIN", label: `A track joins the ${next} schedule` },
+                { value: "TRACK_LEAVE", label: `A track leaves the ${next} schedule` },
               ]}
             />
             <FieldRow>
@@ -149,7 +158,18 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
               <TextField name="carNumber" label="Car number" hint="Blank = any of the team's cars (dropping a team: all of them)." />
             </FieldRow>
             <Select name="sponsorId" label="Sponsor" placeholder="—" options={sponsors.map((s) => ({ value: s.id, label: `${s.name} (from ${s.firstYear})` }))} hint="Only for sponsor moves. Approved sponsors from the sponsor register (Simulation Center → Sponsors)." />
-            <Select name="manufacturerId" label="Manufacturer" placeholder="—" options={makes.map((m) => ({ value: m.id, label: m.name }))} hint="Only for manufacturer moves." />
+            <FieldRow>
+              <Select name="manufacturerId" label="Manufacturer" placeholder="—" options={makes.map((m) => ({ value: m.id, label: m.name }))} hint="Only for manufacturer moves and engine limits." />
+              <Select name="pointsSystemId" label="Points system" placeholder="—" options={pointsSystems.map((p) => ({ value: p.id, label: p.name }))} hint="Only for a points change." />
+            </FieldRow>
+            <FieldRow>
+              <Select name="trackId" label="Track" placeholder="—" options={tracks.map((t) => ({ value: t.id, label: t.name }))} hint="Only for track moves." />
+              <TextField name="raceDate" label="Race date" hint={`A track joining: YYYY-MM-DD in ${next}.`} />
+            </FieldRow>
+            <FieldRow>
+              <TextField name="raceName" label="Race name" hint="A track joining." />
+              <NumberField name="laps" label="Laps" hint="A track joining." />
+            </FieldRow>
             <TextArea name="reason" label="Why" required rows={2} />
           </AdminForm>
         </section>
