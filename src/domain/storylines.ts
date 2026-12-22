@@ -9,12 +9,15 @@ import { universeOf } from "@/editorial/analyze";
 import { resolveRef } from "@/editorial/refs";
 import { audited, type Actor } from "./audit";
 import { deleteRow } from "./crud";
+import { refreshStorylineArticleSafely } from "./storyline-news";
 
 /**
  * Storylines: rivalries, career/team threads and news developments that run
  * across seasons. They are how canon carries forward from one season to the
- * next. Admin-only. Nothing here writes a consequence: every beat is entered
- * by an administrator, and the tools only point out what needs attention.
+ * next. Nothing here writes a consequence: every beat is entered by an
+ * administrator (or approved from a simulation's proposal), and the tools only
+ * point out what needs attention. An approved storyline has a news article on
+ * the public site, rewritten after each change here (storyline-news.ts).
  */
 
 async function checkYears(startYear: number, endYear: number | null) {
@@ -35,7 +38,7 @@ export async function createStoryline(actor: Actor, input: z.infer<typeof storyl
 
 export async function updateStoryline(actor: Actor, id: string, input: z.infer<typeof storylineSchema>, reason?: string | null) {
   await checkYears(input.startYear, input.endYear);
-  return audited(
+  const result = await audited(
     actor,
     `Updated storyline: ${input.title}`,
     async (tx, log) => {
@@ -50,11 +53,13 @@ export async function updateStoryline(actor: Actor, id: string, input: z.infer<t
     },
     { reason },
   );
+  await refreshStorylineArticleSafely(actor, id);
+  return result;
 }
 
 export async function decideStoryline(actor: Actor, id: string, input: z.infer<typeof decisionSchema>) {
   if (input.decision !== "APPROVED" && !input.decisionNote) throw new DomainError("Give a reason when rejecting a storyline or returning it to proposed.");
-  return audited(
+  const result = await audited(
     actor,
     `${input.decision === "APPROVED" ? "Approved" : input.decision === "REJECTED" ? "Rejected" : "Reopened"} storyline`,
     async (tx, log) => {
@@ -69,32 +74,45 @@ export async function decideStoryline(actor: Actor, id: string, input: z.infer<t
     },
     { reason: input.decisionNote },
   );
+  await refreshStorylineArticleSafely(actor, id);
+  return result;
 }
 
-export const deleteStoryline = (actor: Actor, id: string) => deleteRow(actor, "Storyline", "storyline", id, "Deleted storyline");
+export async function deleteStoryline(actor: Actor, id: string) {
+  await deleteRow(actor, "Storyline", "storyline", id, "Deleted storyline");
+  await refreshStorylineArticleSafely(actor, id);
+}
 
 export async function addStorylineLink(actor: Actor, storylineId: string, ref: string, role: string | null) {
   const r = await resolveRef(ref);
-  return audited(actor, `Linked ${r.label} to a storyline`, async (tx, log) => {
+  const result = await audited(actor, `Linked ${r.label} to a storyline`, async (tx, log) => {
     const dup = await tx.storylineLink.findFirst({ where: { storylineId, [r.field]: r.id } });
     if (dup) throw new DomainError(`${r.label} is already linked.`);
     const row = await tx.storylineLink.create({ data: { storylineId, role, [r.field]: r.id } });
     await log.created("StorylineLink", row);
     return row;
   });
+  await refreshStorylineArticleSafely(actor, storylineId);
+  return result;
 }
 
 export async function linkStorylineDecision(actor: Actor, storylineId: string, divergenceNoteId: string) {
-  return audited(actor, "Linked a decision to a storyline", async (tx, log) => {
+  const result = await audited(actor, "Linked a decision to a storyline", async (tx, log) => {
     const dup = await tx.storylineLink.findFirst({ where: { storylineId, divergenceNoteId } });
     if (dup) throw new DomainError("That decision is already linked.");
     const row = await tx.storylineLink.create({ data: { storylineId, divergenceNoteId, role: "decision" } });
     await log.created("StorylineLink", row);
     return row;
   });
+  await refreshStorylineArticleSafely(actor, storylineId);
+  return result;
 }
 
-export const removeStorylineLink = (actor: Actor, id: string) => deleteRow(actor, "StorylineLink", "storylineLink", id, "Removed a storyline link");
+export async function removeStorylineLink(actor: Actor, id: string) {
+  const row = await db.storylineLink.findUnique({ where: { id }, select: { storylineId: true } });
+  await deleteRow(actor, "StorylineLink", "storylineLink", id, "Removed a storyline link");
+  await refreshStorylineArticleSafely(actor, row?.storylineId);
+}
 
 export async function addStorylineBeat(actor: Actor, storylineId: string, input: z.infer<typeof storylineBeatSchema>) {
   const s = await db.storyline.findUniqueOrThrow({ where: { id: storylineId }, select: { title: true, startYear: true, endYear: true } });
@@ -110,7 +128,7 @@ export async function addStorylineBeat(actor: Actor, storylineId: string, input:
     else if (r.field === "documentId") documentId = r.id;
     else throw new DomainError("A beat is documented by a race (race:YEAR/slug) or a text (document:slug).");
   }
-  return audited(actor, `Storyline beat ${input.year}: ${input.title}`, async (tx, log) => {
+  const result = await audited(actor, `Storyline beat ${input.year}: ${input.title}`, async (tx, log) => {
     const max = await tx.storylineBeat.aggregate({ where: { storylineId, year: input.year }, _max: { sortOrder: true } });
     const row = await tx.storylineBeat.create({
       data: {
@@ -128,9 +146,15 @@ export async function addStorylineBeat(actor: Actor, storylineId: string, input:
     await log.created("StorylineBeat", row);
     return row;
   });
+  await refreshStorylineArticleSafely(actor, storylineId);
+  return result;
 }
 
-export const deleteStorylineBeat = (actor: Actor, id: string) => deleteRow(actor, "StorylineBeat", "storylineBeat", id, "Removed a storyline beat");
+export async function deleteStorylineBeat(actor: Actor, id: string) {
+  const row = await db.storylineBeat.findUnique({ where: { id }, select: { storylineId: true } });
+  await deleteRow(actor, "StorylineBeat", "storylineBeat", id, "Removed a storyline beat");
+  await refreshStorylineArticleSafely(actor, row?.storylineId);
+}
 
 // ───────────── carry-forward ─────────────
 

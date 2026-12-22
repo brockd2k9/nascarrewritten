@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ActionButton } from "@/components/admin/ActionButton";
+import { writeAllStorylineArticlesAction } from "./actions";
 import type { Prisma } from "@/generated/prisma/client";
 import { DecisionPill, STORYLINE_KIND_LABEL } from "@/components/admin/canon";
 import { EmptyRow, Notice, PageHeader } from "@/components/admin/ui";
@@ -29,11 +31,11 @@ export default async function StorylineList({ searchParams }: { searchParams: Pr
   });
   return (
     <>
-      <PageHeader title="Storylines & Rivalries" kicker="Canon across seasons · admin only" actions={<Link href="/admin/storylines/new" className="btn">New storyline</Link>} />
+      <PageHeader title="Storylines & Rivalries" kicker="Canon across seasons · admin only" actions={<div className="flex gap-2"><ActionButton action={writeAllStorylineArticlesAction} label="Write news for approved storylines" variant="secondary" /><Link href="/admin/storylines/new" className="btn">New storyline</Link></div>} />
       <div className="mb-4 max-w-3xl">
         <Notice>
           Threads that run from one season into the next: rivalries, careers and team fortunes, and news developments such as ownership, sponsorship and entries
-          or exits. Each development is a beat tied to the race or text that documents it. Approved simulations also form storylines (first wins, titles, close title fights, dominant seasons, on-track rivals) and propose beats for existing ones. A proposal is not canon. The
+          or exits. Each development is a beat tied to the race or text that documents it. Approved simulations also form storylines (first wins, titles, close title fights, dominant seasons, on-track rivals) and propose beats for existing ones. A proposal is not canon. An approved storyline appears in the public news as a feature article. The
           continuity checker points out an open thread that the next season&apos;s plan does not address; it never writes the next chapter.
         </Notice>
       </div>

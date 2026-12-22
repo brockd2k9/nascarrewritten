@@ -193,17 +193,26 @@ test("storylines: a rivalry carried from one season into the next", async () => 
   await submitAndWait(page, "Record decision");
   await page.goto(url);
   await expect(page.locator("main").getByText("approved", { exact: true }).first()).toBeVisible();
+  // Approved: it appears in the public news as a feature, with its beat.
+  await expect(page.locator("main").getByText("published", { exact: true }).first()).toBeVisible();
+  const href = await page.getByRole("link", { name: "public page" }).getAttribute("href");
+  const visitor = await (await page.context().browser()!.newContext()).newPage();
+  await visitor.goto(`${new URL(page.url()).origin}${href}`);
+  await expect(visitor.getByRole("heading", { name: `Pinecrest feud ${RUN}` })).toBeVisible();
+  await expect(visitor.locator("main").getByText(/Words after the Pinecrest finish/)).toBeVisible();
+  expect(await visitor.content()).not.toContain(`Possible feud ${RUN}`);
+  await visitor.close();
 
   await page.goto("/admin/canon/1987");
   await expect(page.getByRole("table", { name: "Carried forward" }).getByRole("link", { name: `Pinecrest feud ${RUN}` })).toBeVisible();
 });
 
-test("public pages show none of the canon machinery and do not present the season as complete", async () => {
+test("public pages show none of the canon machinery (an approved storyline appears only as its news article) and do not present the season as complete", async () => {
   const pub = await page.context().newPage();
   await pub.goto("/seasons/1987");
   await expect(pub.getByTestId("season-compiling")).toBeVisible();
   const html = await pub.content();
-  for (const hidden of [`Pinecrest program ${RUN}`, "The invented 1987 test season", "Test data for the import system", "Champion and runner-up were entered", `Intended for the test season ${RUN}`, `Pinecrest feud ${RUN}`, `Possible feud ${RUN}`]) {
+  for (const hidden of [`Pinecrest program ${RUN}`, "The invented 1987 test season", "Test data for the import system", "Champion and runner-up were entered", `Intended for the test season ${RUN}`, `Possible feud ${RUN}`]) {
     expect(html).not.toContain(hidden);
   }
   await pub.goto(`/drivers/alton-brisco`);

@@ -6,6 +6,7 @@ import { displayName } from "@/lib/format";
 import { DomainError } from "@/lib/validation/form";
 import { universeOf } from "@/editorial/analyze";
 import { ATTRIBUTE_BY_KEY, periodsOverlap } from "@/simulation/attributes";
+import { refreshStorylineArticleSafely } from "./storyline-news";
 import { audited, type Actor } from "./audit";
 import { applyLineupChange, LINEUP_KINDS, lineupChangeSchema } from "./silly-season";
 
@@ -139,7 +140,7 @@ export async function decideConsequence(actor: Actor, id: string, action: Conseq
     throw new DomainError(action === "REQUEST_RESEARCH" ? "Say what research is needed." : action === "DEFER" ? "Say why it is deferred and until when." : "Give a reason for rejecting it.");
   }
   const status = action === "APPROVE" ? "APPROVED" : action === "REJECT" ? "REJECTED" : action === "DEFER" ? "DEFERRED" : "RESEARCH_REQUESTED";
-  return audited(
+  const result = await audited(
     actor,
     `Consequence ${status.toLowerCase().replace("_", " ")}`,
     async (tx, log) => {
@@ -168,6 +169,11 @@ export async function decideConsequence(actor: Actor, id: string, action: Conseq
     // Lineup changes touch a whole season's entries but no results: no rebuild, only the longer time limit.
     { reason: note, rebuildStats: async () => false },
   );
+  // A beat added to an approved storyline: its news article is rewritten.
+  if (result.kind === "STORYLINE_BEAT" && result.status === "APPROVED") {
+    await refreshStorylineArticleSafely(actor, (result.payload as { storylineId?: string } | null)?.storylineId);
+  }
+  return result;
 }
 
 /**

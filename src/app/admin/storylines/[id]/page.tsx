@@ -17,6 +17,7 @@ import {
   linkStorylineDecisionAction,
   removeStorylineLinkAction,
   updateStorylineAction,
+  writeStorylineArticleAction,
 } from "../actions";
 import { StorylineForm } from "../StorylineForm";
 
@@ -53,6 +54,8 @@ export default async function StorylinePage({ params, searchParams }: { params: 
     },
   });
   if (!st) notFound();
+  const articleRev = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `storyline:${id}` } }, orderBy: { createdAt: "desc" }, select: { document: { select: { id: true, slug: true, publishedRevisionId: true } } } });
+  const article = articleRev?.document ?? null;
   const u = await getUniverse();
   // The simulator's side: relationship records of this storyline, and what simulations proposed for it.
   const rels = await db.driverRelationship.findMany({
@@ -182,6 +185,25 @@ export default async function StorylinePage({ params, searchParams }: { params: 
                 <TextArea name="decisionNote" label="Note (required to reject or reopen)" rows={2} />
               </AdminForm>
             </div>
+          </Card>
+
+          <Card title="News Article">
+            {article ? (
+              <p className="text-sm">
+                <Link className="link" href={`/admin/content/${article.id}`}>The storyline&apos;s article</Link>{" "}
+                <Pill tone={article.publishedRevisionId ? "ok" : "warn"}>{article.publishedRevisionId ? "published" : "not published"}</Pill>
+                {article.publishedRevisionId && article.slug && <> · <Link className="link" href={`/news/${article.slug}`}>public page</Link></>}
+              </p>
+            ) : (
+              <p className="text-sm text-ink-2">{st.decision === "APPROVED" ? "Not written yet." : "Written once the storyline is approved."}</p>
+            )}
+            {st.decision === "APPROVED" && (
+              <div className="mt-2"><ActionButton action={writeStorylineArticleAction.bind(null, id)} label={article ? "Write the article again" : "Write the article"} variant="secondary" /></div>
+            )}
+            <p className="text-xs text-ink-3 mt-1">
+              An approved storyline appears in the public news as a feature: its summary and its beats, in order. It is rewritten after every change here (a beat, a link, an edit),
+              published when it passes the fact check (else kept as a draft), and taken off the site if the storyline is rejected, reopened or deleted. The notes are never used.
+            </p>
           </Card>
 
           <Card title="Involves">
