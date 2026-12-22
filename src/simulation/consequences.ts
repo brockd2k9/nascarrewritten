@@ -71,6 +71,32 @@ export function incidentTension(e: PairEvent): { points: number; why: string } {
 
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 
+/** Contact between two identified drivers, by pair ("a|b", ids sorted), in race order. */
+export function contactPairs(races: RaceSimResult[]) {
+  const pairs = new Map<string, { a: string; b: string; events: PairEvent[] }>();
+  for (const race of races) {
+    for (const ev of race.events) {
+      if (ev.classification !== "CONTACT" && ev.classification !== "RACING_INCIDENT") continue;
+      if (ev.personIds.length !== 2) continue;
+      const [a, b] = [...ev.personIds].sort() as [string, string];
+      const k = `${a}|${b}`;
+      const p = pairs.get(k) ?? { a, b, events: [] as PairEvent[] };
+      p.events.push({ race, seq: ev.seq, lap: ev.lap, type: ev.type, description: ev.description, context: ev.context ?? {}, effects: ev.effects ?? {} });
+      pairs.set(k, p);
+    }
+  }
+  return pairs;
+}
+
+/** What a pair's incidents in one simulation add to their tension, with the reasons. */
+export function pairTension(events: PairEvent[]) {
+  const scored = events.map(incidentTension);
+  const total = scored.reduce((t, x) => t + x.points, 0);
+  const delta = Math.min(MAX_TENSION_BUMP, total);
+  const breakdown = `Tension +${delta}${total > MAX_TENSION_BUMP ? ` (capped at ${MAX_TENSION_BUMP})` : ""}, from what happened:\n${scored.map((x) => x.why).join("\n")}`;
+  return { scored, delta, breakdown };
+}
+
 export function deriveProposals(args: {
   year: number;
   races: RaceSimResult[];
@@ -92,27 +118,14 @@ export function deriveProposals(args: {
   const relBetween = (a: string, b: string) => args.relationships.find((r) => (r.fromId === a && r.toId === b) || (r.fromId === b && r.toId === a));
 
   // ── Contact between two identified drivers → tension may change.
-  const pairs = new Map<string, { a: string; b: string; events: PairEvent[] }>();
-  for (const race of races) {
-    for (const ev of race.events) {
-      if (ev.classification !== "CONTACT" && ev.classification !== "RACING_INCIDENT") continue;
-      if (ev.personIds.length !== 2) continue;
-      const [a, b] = [...ev.personIds].sort() as [string, string];
-      const k = `${a}|${b}`;
-      const p = pairs.get(k) ?? { a, b, events: [] as PairEvent[] };
-      p.events.push({ race, seq: ev.seq, lap: ev.lap, type: ev.type, description: ev.description, context: ev.context ?? {}, effects: ev.effects ?? {} });
-      pairs.set(k, p);
-    }
-  }
+  const pairs = contactPairs(races);
   for (const p of pairs.values()) {
     const serious = p.events.filter((e) => e.type !== "CONTACT");
     if (!serious.length && p.events.length < 2) continue; // a single light touch is not a development
     const rel = relBetween(p.a, p.b);
     const list = p.events.map((e) => `${e.race.name}, lap ${e.lap}: ${e.description}`).join("\n");
     const first = p.events[0]!;
-    const scored = p.events.map(incidentTension);
-    const delta = Math.min(MAX_TENSION_BUMP, scored.reduce((t, x) => t + x.points, 0));
-    const breakdown = `Tension +${delta}${scored.reduce((t, x) => t + x.points, 0) > MAX_TENSION_BUMP ? ` (capped at ${MAX_TENSION_BUMP})` : ""}, from what happened:\n${scored.map((x) => x.why).join("\n")}`;
+    const { scored, delta, breakdown } = pairTension(p.events);
     if (rel && fromStoryline(rel)) {
       const story = args.storylines?.find((s) => s.id === rel.storylineId);
       out.push({

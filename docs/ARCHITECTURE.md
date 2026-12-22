@@ -1283,6 +1283,10 @@ touch) in the last fifth of the race. A season's incidents between a pair add
 up to at most 30, so a new relationship starts at tension 51–80; the same
 bump is the proposed increase for a pair that already has one. Each proposal
 lists the incidents and the points each added. Intent is never inferred.
+Relationships approved before this scoring (a flat +4 per serious incident,
++2 per touch) are recalculated from their simulation's stored incidents by
+`scripts/sim-tension-recalc.ts` (on deploy, audited, at the administrator's
+request of December 22, 2026); a value an administrator edited is left alone.
 
 ### 13.12 Not built yet (planned)
 
