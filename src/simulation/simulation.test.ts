@@ -138,6 +138,8 @@ describe("historical eras", () => {
     expect(eraSettingsSchema.safeParse({ fieldSpread: { value: 70, basis: "ESTIMATED", note: "Wide range of equipment" } }).success).toBe(true);
     expect(eraSettingsSchema.safeParse({ fieldSpread: { value: 70, basis: "ESTIMATED", note: null } }).success).toBe(false);
     expect(eraSettingsSchema.safeParse({ fieldSpread: { value: 170, basis: "DOCUMENTED" } }).success).toBe(false);
+    expect(eraSettingsSchema.safeParse({ mechanicalFailureRate: { value: 210, basis: "ESTIMATED", note: "Real breakdowns" } }).success).toBe(true);
+    expect(eraSettingsSchema.safeParse({ mechanicalFailureRate: { value: 500, basis: "DOCUMENTED" } }).success).toBe(false);
     expect(eraSettingsSchema.safeParse({ qualifyingFormat: { value: "SHOOTOUT", basis: "DOCUMENTED" } }).success).toBe(false);
     expect(eraSettingsSchema.safeParse({ warpDrive: { value: 1, basis: "DOCUMENTED" } }).success).toBe(false);
   });

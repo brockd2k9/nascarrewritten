@@ -32,7 +32,7 @@ export const ERA_SETTINGS: readonly EraSettingDef[] = [
   { key: "cautionLaps", label: "Typical caution length (laps)", kind: "number", min: 1, max: 30, default: 4, used: true, help: "Laps run behind the pace car for an ordinary incident." },
   { key: "equipmentWeight", label: "Weight of equipment", kind: "scale", default: 50, used: true, help: "How much the car and team decide the result compared with the driver (50 = even)." },
   { key: "fieldSpread", label: "Field spread", kind: "scale", default: 50, used: true, help: "How far apart the fastest and slowest cars were." },
-  { key: "mechanicalFailureRate", label: "Mechanical failure rate", kind: "scale", default: 50, used: true, help: "How often cars broke (50 = the model's ordinary rate)." },
+  { key: "mechanicalFailureRate", label: "Mechanical failure rate", kind: "number", min: 1, max: 400, default: 50, used: true, help: "How often cars broke per mile (50 = the model's ordinary rate, 100 = twice as often, 200 = four times)." },
   { key: "tireWear", label: "Tire wear", kind: "scale", default: 50, used: true, help: "How quickly tires lost grip over a run." },
   { key: "pitStopLapFraction", label: "Pit stop time (laps lost)", kind: "number", min: 0, max: 10, default: 1, used: true, help: "Laps lost to an ordinary green-flag stop." },
   { key: "crashSeverity", label: "Accident severity", kind: "scale", default: 50, used: true, help: "How often an accident ended a car's day." },
