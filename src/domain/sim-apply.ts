@@ -7,6 +7,7 @@ import type { SimulationReport, SimulationSnapshot } from "@/simulation/run";
 import type { CarResult, RaceSimResult } from "@/simulation/types";
 import { analyzeOneRace } from "@/stats/db";
 import type { ChangeLog } from "./audit";
+import { removeFromLaterSeasons } from "./death";
 import { assertSeasonWritable } from "./seasons";
 import { missingSeconds } from "./sim-intervals";
 
@@ -234,6 +235,8 @@ export async function applyRunInTx(tx: Tx, log: ChangeLog, actorId: string, runI
     for (const r of sim.results.filter((c) => c.fatal && c.personId)) {
       const raceId = snap.races.find((x) => x.config.key === sim.key)!.config.archiveRaceId!;
       await recordDeath(tx, log, r.personId!, raceId);
+      // ...and the driver is taken out of every later race still to be run.
+      await removeFromLaterSeasons(tx, log, r.personId!);
     }
   }
   // A season whose every race now has its results is complete: its champion

@@ -961,8 +961,15 @@ race's date and track) go on the person record (replacing any date on file,
 which stays in the change history), the later entries become did not start,
 and the newsroom reports it plainly (no tributes, no feelings, no pronouns): a
 line in the race report and recap, and a Driver News notice with career
-figures as live tokens. Later seasons' entries for the driver are flagged by
-the continuity checker, never changed automatically.
+figures as live tokens.
+
+The driver is then out of later seasons too (the owner's rule, 2026-12-22;
+`src/domain/death.ts`): every entry in a later race whose results are not
+published is withdrawn, with a note, in the same transaction; the driver's
+relationships end with that season; the silly season skips the driver; and
+entry lists (the results editor and lineup changes) refuse the driver for a
+race after the death. Later races whose results are already published are
+not changed: the run page names them, to be simulated again.
 
 ### 13.2a-ii Storylines and rivalries in the simulator
 

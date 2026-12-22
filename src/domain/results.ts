@@ -1,4 +1,5 @@
 import "server-only";
+import { assertAliveFor } from "./death";
 import type { z } from "zod";
 import type { Tx } from "@/lib/db";
 import { displayName } from "@/lib/format";
@@ -66,6 +67,9 @@ export async function saveResults(actor: Actor, raceId: string, rows: ResultRow[
       const existing = await tx.raceEntry.findMany({ where: { raceId } });
       const byId = new Map(existing.map((e) => [e.id, e]));
       for (const r of rows) if (r.id && !byId.has(r.id)) throw new DomainError("A row belongs to another race or was deleted. Reload the page.");
+
+      // Nobody is entered in a race after the driver's recorded death.
+      await assertAliveFor(tx, raceId, rows.filter((r) => !r.id || byId.get(r.id)!.driverId !== r.driverId).map((r) => r.driverId));
 
       // Car models must belong to the chosen manufacturer.
       const modelIds = [...new Set(rows.map((r) => r.carModelId).filter((x): x is string => !!x))];
