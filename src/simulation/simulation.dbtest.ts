@@ -349,6 +349,30 @@ describe("approval enters the archive as canon", () => {
     await expect(applyApprovedRun(actor, run.id)).rejects.toThrow(/already in the archive/);
   });
 
+  it("gives a season without a points system the one the approved simulation was scored with", async () => {
+    const system = await db.pointsSystem.findFirstOrThrow();
+    const enter = async (seed: string, pointsSystemId: string | null) => {
+      const run = await runToCompletion(raceConfig({ seed, pointsSystemId }));
+      await db.simulationRun.update({ where: { id: run.id }, data: { status: "APPROVED" } });
+      await applyApprovedRun(actor, run.id);
+      return db.season.findUniqueOrThrow({ where: { id: run.seasonId! } });
+    };
+    const original = await enter("POINTS-0", null);
+    await db.season.update({ where: { id: original.id }, data: { driverPointsSystemId: null, ownerPointsSystemId: null } });
+    // Not scored: nothing to adopt.
+    expect((await enter("POINTS-1", null)).driverPointsSystemId).toBeNull();
+    const after = await enter("POINTS-2", system.id);
+    expect(after.driverPointsSystemId).toBe(system.id);
+    expect(after.ownerPointsSystemId).toBe(system.id);
+    expect(await db.standingsRow.count({ where: { seasonId: after.id, points: { gt: 0 } } })).toBeGreaterThan(0);
+    // A system the season already has is kept.
+    const other = await db.pointsSystem.create({ data: { slug: "other-points", name: "Other Points", kind: system.kind, rules: system.rules as object } });
+    expect((await enter("POINTS-3", other.id)).driverPointsSystemId).toBe(system.id);
+    await db.pointsSystem.delete({ where: { id: other.id } });
+    expect((await verifyStats(db)).ok).toBe(true);
+    await db.season.update({ where: { id: original.id }, data: { driverPointsSystemId: original.driverPointsSystemId, ownerPointsSystemId: original.ownerPointsSystemId } });
+  });
+
   it("enters a run that was approved before approval entered results, once", async () => {
     const run = await runToCompletion(raceConfig({ seed: "CANON-2" }));
     await db.simulationRun.update({ where: { id: run.id }, data: { status: "APPROVED" } });

@@ -181,6 +181,28 @@ export async function withLeadLapSeconds(snap: SimulationSnapshot, report: Simul
   return { ...report, races: report.races.map((r) => ({ ...r, results: r.results.map((c) => (lacking(c) ? { ...c, behindSeconds: seconds[`${r.key}|${c.key}`] ?? null } : c)) })) };
 }
 
+/**
+ * Approved results are scored the way they were approved: seasons in the run
+ * without a points system take the one the simulation was scored with, so the
+ * public standings match. A system the season already has is kept. Returns the
+ * system's name when one was set.
+ */
+export async function adoptPointsSystem(tx: Tx, log: ChangeLog, runId: string): Promise<string | null> {
+  const run = await tx.simulationRun.findUniqueOrThrow({ where: { id: runId }, select: { config: true, inputSnapshot: true } });
+  const snap = run.inputSnapshot as unknown as SimulationSnapshot;
+  if (!snap.points.systemName) return null;
+  const chosen = (run.config as RunConfig).pointsSystemId;
+  const system = await tx.pointsSystem.findFirst({ where: chosen ? { id: chosen } : { name: snap.points.systemName }, select: { id: true, name: true } });
+  if (!system) return null;
+  const raceIds = snap.races.map((r) => r.config.archiveRaceId).filter((x): x is string => !!x);
+  const seasons = await tx.season.findMany({ where: { driverPointsSystemId: null, races: { some: { id: { in: raceIds } } } } });
+  for (const before of seasons) {
+    const after = await tx.season.update({ where: { id: before.id }, data: { driverPointsSystemId: system.id, ownerPointsSystemId: before.ownerPointsSystemId ?? system.id } });
+    await log.updated("Season", before, after);
+  }
+  return seasons.length ? system.name : null;
+}
+
 /** Enter an approved run in the archive (inside an audited transaction with rebuildStats). */
 export async function applyRunInTx(tx: Tx, log: ChangeLog, actorId: string, runId: string) {
   const run = await tx.simulationRun.findUniqueOrThrow({ where: { id: runId }, select: { id: true, status: true, appliedAt: true, config: true, inputSnapshot: true, report: true, validation: true } });
@@ -194,6 +216,7 @@ export async function applyRunInTx(tx: Tx, log: ChangeLog, actorId: string, runI
     const cfg = snap.races.find((r) => r.config.key === sim.key)?.config;
     await applyRace(tx, log, cfg!.archiveRaceId!, sim);
   }
+  await adoptPointsSystem(tx, log, runId);
   const n = await tx.simulationRun.updateMany({ where: { id: runId, appliedAt: null }, data: { appliedAt: new Date(), appliedById: actorId } });
   if (n.count !== 1) throw new DomainError("This simulation was entered a moment ago by someone else. Reload the page.");
   await log.updated("SimulationRun", { id: runId, appliedAt: null } as { id: string }, { id: runId, appliedAt: new Date().toISOString() } as unknown as { id: string });
