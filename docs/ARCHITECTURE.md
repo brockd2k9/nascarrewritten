@@ -1035,17 +1035,17 @@ the archive plus their ratings. Race conditions (temperature, rain, track
 condition, visibility, wind) are taken from the configuration or the archive's
 documented weather; unknown ones are assumed neutral and listed.
 
-The bootstrap enters four *Estimated* eras (`scripts/eras-enter.ts`) that set
+The bootstrap enters eight *Estimated* eras (`scripts/eras-enter.ts`) that set
 two things. First the mechanical failure rate, because the default broke far too few cars
-before the 1980s: 1949–1959 (210), 1960–1963 (170), 1964–1971 (180) and
-1972–1979 (95). Each value was found by simulating the real schedules and
+before the late 1980s: 1949–1959 (210), 1960–1963 (170), 1964–1971 (180),
+1972–1979 (95), 1980–1982 (78), 1983–1985 (75), 1986–1988 (68) and 1989–1991 (45). Each value was found by simulating the real schedules and
 lineups until about as many cars broke down as in the real results. That
-setting runs 1–400; the others marked as scales run 1–100. From 1980 the
-default stays in force.
+setting runs 1–400; the others marked as scales run 1–100.
 
-Second, *falling off the lead lap* (`fieldGaps`): 9, 8, 8 and 6. In real results about
-2 cars finished on the lead lap in 1950–1976 and 3 in the late 1970s, while the
-default model left about 14. With the setting on, each car draws a day's form:
+Second, *falling off the lead lap* (`fieldGaps`): 9, 8, 8, 6, 4.5, 4.2, 2.6
+and 2. In real results about
+2 cars finished on the lead lap in 1950–1976 and 3 in the late 1970s, rising to 8 or
+9 by 1990, while the default model left 14 to 24. With the setting on, each car draws a day's form:
 a mid-field car loses that % of a lap every lap, the best much less and the
 worst much more (at most 40%), decided by rated pace and luck together. It has
 its own random stream and is off by default, so runs made without it are

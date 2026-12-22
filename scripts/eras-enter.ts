@@ -1,5 +1,5 @@
 /**
- * Enter the 1949–1979 simulation eras: how often cars broke down and how far
+ * Enter the 1949–1991 simulation eras: how often cars broke down and how far
  * they fell off the lead lap, estimated from real results. Everything else about each era stays unknown.
  *
  *   npx tsx --conditions=react-server scripts/eras-enter.ts            # say what would be entered
@@ -24,6 +24,10 @@ const ERAS = [
   [1960, 1963, 170, "about 1 in 3", 8, "about 2 cars finished on the lead lap, with 5th place typically 4 or 5 laps down"],
   [1964, 1971, 180, "about 4 in 10", 8, "about 2 cars finished on the lead lap, with 5th place typically 5 to 9 laps down"],
   [1972, 1979, 95, "about 3 to 4 in 10", 6, "2 or 3 cars finished on the lead lap, with 5th place typically 2 to 8 laps down"],
+  [1980, 1982, 78, "about 1 in 3", 4.5, "3 or 4 cars finished on the lead lap, with 5th place typically 1 lap down"],
+  [1983, 1985, 75, "about 3 in 10", 4.2, "4 or 5 cars finished on the lead lap, with 5th place typically 1 lap down"],
+  [1986, 1988, 68, "about 1 in 4", 2.6, "6 to 8 cars finished on the lead lap"],
+  [1989, 1991, 45, "about 1 in 5", 2, "8 to 10 cars finished on the lead lap"],
 ] as const;
 
 const OLD_NOTES = "Only the breakdown rate is set. Other settings are unknown and use the model's defaults.";
