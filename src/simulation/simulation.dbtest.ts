@@ -719,6 +719,15 @@ describe("a fatal accident in an approved run", () => {
     const race88 = await db.race.create({ data: { seasonId: season88.id, sequence: 99, slug: "fatal-test-88", name: "Fatal Test 300", trackId: race87.trackId, layoutId: race87.layoutId, date: new Date("1988-03-01"), scheduledLaps: 300, round: 1 } });
     const laterEntry = await db.raceEntry.create({ data: { raceId: race88.id, driverId: victim.personId!, carNumber: "77", sortOrder: 0 } });
     const rv = await db.driverRelationship.create({ data: { driverAId: victim.personId!, driverBId: victim.personId === ids.alton ? ids.dewey! : ids.alton!, type: "RIVALRY", startYear: 1985, status: "ACTIVE", decision: "APPROVED" } });
+    // Ripple effects: the driver owns a team and has a child (approved family link) entered in 1989.
+    const kid = await db.person.create({ data: { slug: "ripple-kid", firstName: "Rookie", lastName: "Ripplekid", roles: ["DRIVER"] } });
+    await db.personLink.create({ data: { personAId: victim.personId!, personBId: kid.id, type: "PARENT_OF", status: "APPROVED", source: "Test" } });
+    const rippleTeam = await db.team.create({ data: { slug: "ripple-racing", name: "Ripple Racing" } });
+    ids.rippleTeam = rippleTeam.id;
+    const owned = await db.teamOwnership.create({ data: { teamId: rippleTeam.id, personId: victim.personId!, startDate: new Date("1980-01-01") } });
+    ids.victim = victim.personId!;
+    ids.kid = kid.id;
+    ids.ownership = owned.id;
     await submitForReview(actor, run!.id);
     // A death is approved only explicitly.
     await expect(decideRun(actor, run!.id, "APPROVED", "Canon")).rejects.toThrow(/I approve the death/);
@@ -752,6 +761,34 @@ describe("a fatal accident in an approved run", () => {
     expect(notice?.status).toBe("PUBLISHED");
     expect(notice!.document.title).toContain("Dies After Accident");
     expect((await verifyStats(db)).ok).toBe(true);
+  });
+
+  it("raises ripple effects for the driver's team and family, decided by the owner", async () => {
+    const { decideRipple, openRipples, scanDeathRipples } = await import("@/domain/ripples");
+    const qs = await db.rippleQuestion.findMany({ where: { causePersonId: ids.victim! }, orderBy: { year: "asc" } });
+    expect(qs.map((q) => [q.year, q.subjectTeamId ? "team" : "person"])).toEqual([[1988, "team"], [1988, "person"]]);
+    expect(await scanDeathRipples(actor)).toBe(0);
+    expect((await openRipples(db, [1988])).length).toBe(2);
+    const teamQ = qs.find((q) => q.subjectTeamId)!;
+    const kidQ = qs.find((q) => q.subjectPersonId === ids.kid)!;
+    expect(kidQ.title).toMatch(/^Does Rookie Ripplekid still race after .+'s death\?$/);
+
+    // The child takes over the team.
+    await expect(decideRipple(actor, teamQ.id, "nope", null)).rejects.toThrow(/Choose one of the options/);
+    await decideRipple(actor, teamQ.id, `family:${ids.kid}`, "The family keeps it");
+    const resolved = await db.rippleQuestion.findUniqueOrThrow({ where: { id: teamQ.id } });
+    expect(resolved).toMatchObject({ status: "RESOLVED", chosenKey: `family:${ids.kid}` });
+    expect((await db.consequenceProposal.findUniqueOrThrow({ where: { id: resolved.resultProposalId! } })).status).toBe("APPROVED");
+    expect((await db.teamOwnership.findFirstOrThrow({ where: { teamId: ids.rippleTeam!, personId: ids.kid! } })).startDate?.getUTCFullYear()).toBe(1988);
+    expect((await db.teamOwnership.findUniqueOrThrow({ where: { id: ids.ownership! } })).endDate?.toISOString().slice(0, 10)).toBe("1987-12-31");
+    await expect(decideRipple(actor, teamQ.id, "close", null)).rejects.toThrow(/already decided/);
+
+    // The child's career as in history: nothing changes.
+    await decideRipple(actor, kidQ.id, "as-history", null);
+    expect((await db.rippleQuestion.findUniqueOrThrow({ where: { id: kidQ.id } })).resultProposalId).toBeNull();
+    expect(await openRipples(db, [1988])).toEqual([]);
+
+    await db.teamOwnership.deleteMany({ where: { OR: [{ id: ids.ownership! }, { personId: ids.kid! }] } });
   });
 });
 

@@ -767,6 +767,10 @@ model Person {
   simResults       SimulationResult[]
   consequences     ConsequenceProposal[] @relation("ConsequencePerson")
   consequences2    ConsequenceProposal[] @relation("ConsequencePerson2")
+  linksFrom        PersonLink[]          @relation("LinkA")
+  linksTo          PersonLink[]          @relation("LinkB")
+  ripplesCaused    RippleQuestion[]      @relation("RippleCause")
+  ripplesAbout     RippleQuestion[]      @relation("RippleSubject")
 
   @@index([lastName, firstName])
 }
@@ -830,6 +834,7 @@ model Team {
   simRatings        SimRating[]
   sponsorships      TeamSponsorship[]
   factoryDeals      ManufacturerChange[]
+  ripples           RippleQuestion[]
 }
 
 model TeamName {
@@ -2438,4 +2443,69 @@ model ManufacturerChange {
   createdAt      DateTime     @default(now())
 
   @@index([manufacturerId])
+}
+
+enum PersonLinkType {
+  /// A is the parent of B.
+  PARENT_OF
+  SIBLING_OF
+  SPOUSE_OF
+}
+
+enum LinkStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+}
+
+/// A documented family connection between two real people (never invented).
+/// Only APPROVED links are followed for ripple effects.
+model PersonLink {
+  id        String         @id @default(cuid())
+  personAId String
+  personA   Person         @relation("LinkA", fields: [personAId], references: [id], onDelete: Cascade)
+  personBId String
+  personB   Person         @relation("LinkB", fields: [personBId], references: [id], onDelete: Cascade)
+  type      PersonLinkType
+  status    LinkStatus     @default(PROPOSED)
+  source    String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([personAId, personBId, type])
+  @@index([personBId])
+}
+
+enum RippleStatus {
+  OPEN
+  RESOLVED
+}
+
+/// A knock-on question raised by an approved event (a death) for a person or
+/// team connected to it. The owner chooses one of the options; nothing is
+/// decided automatically. `year` is the season it bears on: a season cannot
+/// be approved while its questions are open.
+model RippleQuestion {
+  id               String       @id @default(cuid())
+  autoKey          String       @unique
+  causeKind        String
+  causePersonId    String?
+  causePerson      Person?      @relation("RippleCause", fields: [causePersonId], references: [id], onDelete: SetNull)
+  causeYear        Int
+  subjectPersonId  String?
+  subjectPerson    Person?      @relation("RippleSubject", fields: [subjectPersonId], references: [id], onDelete: Cascade)
+  subjectTeamId    String?
+  subjectTeam      Team?        @relation(fields: [subjectTeamId], references: [id], onDelete: Cascade)
+  year             Int
+  title            String
+  connection       String
+  options          Json
+  status           RippleStatus @default(OPEN)
+  chosenKey        String?
+  note             String?
+  resultProposalId String?
+  createdAt        DateTime     @default(now())
+  decidedAt        DateTime?
+
+  @@index([year, status])
 }

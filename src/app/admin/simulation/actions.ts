@@ -6,6 +6,7 @@ import { createConsequence, decideConsequence, decideConsequences, modifyConsequ
 import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
 import { proposeSafetyMeasure } from "@/domain/safety";
 import { addStarterSponsors, createSponsor, decideSponsor, deleteSponsor } from "@/domain/sponsors";
+import { addStarterLinks, createPersonLink, decidePersonLink, decideRipple, deletePersonLink, scanDeathRipples } from "@/domain/ripples";
 import { z } from "zod";
 import { addRelationshipEvent, createRelationship, decideRelationship, decideRelationships, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
 import { addRating, createEra, deleteEra, deleteRating, updateEra, updateRating } from "@/domain/sim-config";
@@ -28,6 +29,8 @@ import {
   runDecisionSchema,
   sillySeasonRunSchema,
   sponsorSchema,
+  rippleDecisionSchema,
+  personLinkSchema,
 } from "@/lib/validation/simulation";
 import type { SubjectType } from "@/simulation/attributes";
 import { runConfigSchema } from "@/simulation/config";
@@ -358,5 +361,43 @@ export async function deleteSponsorAction(id: string, _p: ActionState, _fd: Form
   return handleCommand(async (actor) => {
     await deleteSponsor(actor, id);
     return SPONSORS;
+  });
+}
+
+const RIPPLES = "/admin/simulation/ripples";
+export async function decideRippleAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, rippleDecisionSchema, async (d, actor) => {
+    await decideRipple(actor, id, d.option, d.note);
+    return `${RIPPLES}?saved=1`;
+  });
+}
+export async function scanRipplesAction(_p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await scanDeathRipples(actor);
+    return RIPPLES;
+  });
+}
+export async function addStarterLinksAction(_p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await addStarterLinks(actor);
+    return `${RIPPLES}#family`;
+  });
+}
+export async function createPersonLinkAction(_p: ActionState, fd: FormData) {
+  return handleForm(fd, personLinkSchema, async (d, actor) => {
+    await createPersonLink(actor, d);
+    return `${RIPPLES}?saved=1#family`;
+  });
+}
+export async function decidePersonLinkAction(id: string, status: "APPROVED" | "REJECTED", _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await decidePersonLink(actor, id, status);
+    return `${RIPPLES}#family`;
+  });
+}
+export async function deletePersonLinkAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await deletePersonLink(actor, id);
+    return `${RIPPLES}#family`;
   });
 }

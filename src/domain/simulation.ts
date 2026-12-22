@@ -13,6 +13,7 @@ import { audited, type Actor, type ChangeLog } from "./audit";
 import { applyRunInTx, whyNotApplicable } from "./sim-apply";
 import { publishRunNews, publishRunNewsSafely } from "./sim-news";
 import { formRunStorylinesSafely } from "./sim-storylines";
+import { openRipples } from "./ripples";
 
 /**
  * Simulation runs and their background jobs.
@@ -378,6 +379,12 @@ export async function decideRun(actor: Actor, id: string, decision: "APPROVED" |
   // participant list) has no archive record to enter; it is approved only.
   const run = await db.simulationRun.findUniqueOrThrow({ where: { id }, select: { config: true, inputSnapshot: true, report: true, validation: true } });
   const enter = decision === "APPROVED" && whyNotApplicable(run) === null;
+  // Ripple effects bearing on the season are settled before it becomes canon.
+  if (enter) {
+    const years = [...new Set(((run.inputSnapshot as unknown as SimulationSnapshot | null)?.races ?? []).map((r) => r.config.year))];
+    const open = await openRipples(db, years);
+    if (open.length) throw new DomainError(`Settle the ripple effects for ${[...new Set(open.map((q) => q.year))].join(", ")} first (Simulation Center → Ripple Effects): ${open.map((q) => q.title).join("; ")}`);
+  }
   const result = await transition(
     actor,
     id,

@@ -61,6 +61,8 @@ export type EntityType =
   | "Sponsor"
   | "TeamSponsorship"
   | "ManufacturerChange"
+  | "PersonLink"
+  | "RippleQuestion"
   | "SimRating"
   | "SimEra"
   | "DriverRelationship"

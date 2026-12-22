@@ -153,3 +153,15 @@ export const sponsorSchema = z.object({
   source: optText(2000),
   notes: optText(4000),
 });
+
+export const rippleDecisionSchema = z.object({
+  option: reqText(200),
+  note: optText(4000),
+});
+
+export const personLinkSchema = z.object({
+  personAId: z.string().min(1, "Choose the first person."),
+  type: enumField(["PARENT_OF", "SIBLING_OF", "SPOUSE_OF"] as const),
+  personBId: z.string().min(1, "Choose the second person."),
+  source: optText(2000),
+});
