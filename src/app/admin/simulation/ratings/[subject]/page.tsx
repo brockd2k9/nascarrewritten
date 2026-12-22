@@ -37,6 +37,7 @@ export default async function RatingSubjects({ params, searchParams }: { params:
         <button className="btn btn-sm" type="submit">Search</button>
         {q && <Link className="link text-xs" href={`/admin/simulation/ratings/${subject}`}>Show rated only</Link>}
       </form>
+      {rows.length === 100 && <p className="text-xs text-ink-3 mb-2">Showing the first 100. Search to find others.</p>}
       <table className="agate" aria-label={t.plural}>
         <thead><tr><th>{t.singular}</th><th></th><th>Ratings</th><th>Seasons rated from</th></tr></thead>
         <tbody>

@@ -974,7 +974,22 @@ lists the attribute as an assumption on the car. No rating may begin after the
 universe's current year, and the loader ignores ratings that begin after the
 simulated season, so later knowledge cannot leak backwards. Ratings change
 only by an administrator or by an approved consequence (which ends the previous
-period and adds a new one) — never at random.
+period and adds a new one, lasting until the next rating already on file) —
+never at random.
+
+**Starting ratings** (`docs/canon/schedules/ratings.json`, all *Estimated*) come
+from real results, 1949–1991. For each season a ridge regression over that
+season and the four before it (each year back counts half) splits finishing and
+starting positions into a driver part and a team part; races where the car broke
+or crashed count only through the starting position. Little evidence pulls a
+value toward others with as few starts. Nothing from later seasons is used. Raw speed and
+equipment are 50 + 12 × the effect in standard deviations of field position. The 12 was chosen by
+simulating ten seasons from 1952 to 1991 and comparing the number of winners and the
+top drivers' share of wins with the real ones; larger values let one car win
+almost everything. So a champion rates about 60, not 95. Qualifying compares
+starts with pace; reliability compares mechanical failures with the average
+car. A new value is stored only when it moves by 2 or more. Personality
+and other attributes stay unknown: results do not show them.
 
 The catalog (`src/simulation/attributes.ts`, shown on Simulation Settings):
 driver ability (raw speed, qualifying, racecraft, passing, defense,

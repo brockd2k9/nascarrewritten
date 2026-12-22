@@ -205,15 +205,23 @@ async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], 
     const d = checkPayload(p.kind, p.payload) as z.infer<typeof ratingPayload>;
     if (!ATTRIBUTE_BY_KEY.has(`${d.subjectType}:${d.attribute}`)) throw new DomainError(`"${d.attribute}" is not a rating for this kind of record.`);
     const rows = await tx.simRating.findMany({ where: { subjectType: d.subjectType, subjectId: d.subjectId, attribute: d.attribute } });
+    // It holds until the next rating already on file: later seasons are never changed by approving this one.
+    const later = rows.filter((r) => r.seasonFrom > d.seasonFrom).map((r) => r.seasonFrom);
+    const seasonTo = later.length ? Math.min(...later) - 1 : null;
     for (const r of rows) {
-      if (!periodsOverlap(r, { seasonFrom: d.seasonFrom, seasonTo: null })) continue;
-      if (r.seasonFrom >= d.seasonFrom) throw new DomainError(`A value from ${r.seasonFrom} already exists for this attribute; edit that rating instead.`);
+      if (r.seasonFrom > d.seasonFrom || !periodsOverlap(r, { seasonFrom: d.seasonFrom, seasonTo })) continue;
+      if (r.seasonFrom === d.seasonFrom) {
+        if (r.basis !== "ESTIMATED") throw new DomainError(`A value from ${r.seasonFrom} already exists for this attribute; edit that rating instead.`);
+        await tx.simRating.delete({ where: { id: r.id } });
+        await log.deleted("SimRating", r);
+        continue;
+      }
       const upd = await tx.simRating.update({ where: { id: r.id }, data: { seasonTo: d.seasonFrom - 1 } });
       await log.updated("SimRating", r, upd);
     }
     const field = d.subjectType === "DRIVER" ? "personId" : d.subjectType === "TEAM" ? "teamId" : d.subjectType === "MANUFACTURER" ? "manufacturerId" : "layoutId";
     const row = await tx.simRating.create({
-      data: { subjectType: d.subjectType, subjectId: d.subjectId, [field]: d.subjectId, attribute: d.attribute, value: d.value, seasonFrom: d.seasonFrom, basis: "ALTERNATE_HISTORY", explanation: `Approved consequence: ${p.title}`, consequenceId: p.id, createdById: actor.id },
+      data: { subjectType: d.subjectType, subjectId: d.subjectId, [field]: d.subjectId, attribute: d.attribute, value: d.value, seasonFrom: d.seasonFrom, seasonTo, basis: "ALTERNATE_HISTORY", explanation: `Approved consequence: ${p.title}`, consequenceId: p.id, createdById: actor.id },
     });
     await log.created("SimRating", row);
     return null;

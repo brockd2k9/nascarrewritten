@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { resetDatabase } from "@/test/db-helpers";
 import { analyzeBatch, approveBatch, createBatch } from "@/import/service";
 import { verifyStats } from "@/stats/db";
-import { decideConsequence } from "./consequences";
+import { createConsequence, decideConsequence } from "./consequences";
 import { lineup, offseasonState, proposeOwnMove, runSillySeason, type OwnMove } from "./silly-season";
 
 const SEASON = readFileSync("e2e/fixtures/import/test-season-1987.json", "utf8");
@@ -94,5 +94,24 @@ describe("silly season on the archive", () => {
   });
   it("will not run before the season is finished", async () => {
     await expect(runSillySeason(actor, 1988, null)).rejects.toThrow(/not finished/);
+  });
+});
+
+describe("an approved rating change over estimated ratings", () => {
+  const change = (seasonFrom: number, value: number) =>
+    createConsequence(actor, {
+      kind: "RATING_CHANGE", title: "Confidence from the title", whatHappened: "Won the title", rationale: "Test", immediateEffects: null, futureEffects: null, editorialNotes: null,
+      affectedYears: [seasonFrom], personId: drivers[0]!, person2Id: null, payload: { subjectType: "DRIVER", subjectId: drivers[0]!, attribute: "rawSpeed", value, seasonFrom },
+    });
+  const periods = async () => (await db.simRating.findMany({ orderBy: { seasonFrom: "asc" } })).map((r) => [r.seasonFrom, r.seasonTo, r.value, r.basis]);
+
+  it("lasts until the next rating on file, replacing only an estimate for the same season", async () => {
+    const base = { subjectType: "DRIVER" as const, subjectId: drivers[0]!, personId: drivers[0]!, attribute: "rawSpeed", basis: "ESTIMATED" as const, explanation: "Test" };
+    await db.simRating.createMany({ data: [{ ...base, value: 50, seasonFrom: 1985, seasonTo: 1989 }, { ...base, value: 52, seasonFrom: 1990 }] });
+    await decideConsequence(actor, (await change(1988, 60)).id, "APPROVE", null);
+    expect(await periods()).toEqual([[1985, 1987, 50, "ESTIMATED"], [1988, 1989, 60, "ALTERNATE_HISTORY"], [1990, null, 52, "ESTIMATED"]]);
+    await decideConsequence(actor, (await change(1990, 61)).id, "APPROVE", null);
+    expect((await periods()).at(-1)).toEqual([1990, null, 61, "ALTERNATE_HISTORY"]);
+    await expect(decideConsequence(actor, (await change(1988, 70)).id, "APPROVE", null)).rejects.toThrow(/edit that rating instead/);
   });
 });

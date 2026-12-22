@@ -358,6 +358,10 @@ estimates, and those races say so in their notes. Only 1949 is given a points
 system. The lineups are starting points: **Simulation Center → Silly Season**
 proposes changes to the next one after each finished season.
 
+`ratings.json` in the same folder holds starting ratings for drivers (raw speed,
+qualifying) and teams (equipment, reliability), entered once by
+`scripts/ratings-enter.ts`. See `docs/ARCHITECTURE.md` §13.5.
+
 ## Populating a season (canon management)
 
 Admin → **Canon** holds the private tools for filling the archive one season at

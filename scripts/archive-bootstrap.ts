@@ -34,6 +34,7 @@ async function main() {
   }
   await approved1949();
   run("scripts/schedules-enter.ts", "--commit");
+  run("scripts/ratings-enter.ts", "--commit");
 }
 
 async function approved1949() {

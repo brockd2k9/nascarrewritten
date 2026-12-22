@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { slugify } from "@/lib/slug";
+import { isAttribute, ratingValue } from "./attributes";
 
 /** The committed schedules and lineups that scripts/schedules-enter.ts loads. */
 type Race = { name: string; date: string; track: string; layout: string; laps: number; purse: number | null; exhibition?: boolean; entries: (string | null)[][] };
@@ -35,6 +37,35 @@ describe("real schedules, 1949-1991", () => {
       expect(names.includes("The Winston"), `Winston ${y}`).toBe(y >= 1985);
       if (y >= 1972) expect(names.filter((n) => n.startsWith("Daytona Twin 125")).length, `Twins ${y}`).toBe(2);
       for (const r of races.get(y)!) expect(!!r.exhibition, `${y} ${r.name}`).toBe(isExhibition(r));
+    }
+  });
+});
+
+describe("starting ratings", () => {
+  const ratings = read("ratings") as Record<"drivers" | "teams", Record<string, Record<string, [number, number][]>>>;
+  const rated = (group: "drivers" | "teams", name: string, attribute: string, year: number) => (ratings[group][slugify(name)]?.[attribute]?.[0]?.[0] ?? Infinity) <= year;
+
+  it("are whole numbers from 1 to 100 for known attributes, in season order", () => {
+    for (const [group, subject] of [["drivers", "DRIVER"], ["teams", "TEAM"]] as const) {
+      for (const [slug, attributes] of Object.entries(ratings[group])) {
+        for (const [attribute, periods] of Object.entries(attributes)) {
+          expect(isAttribute(subject, attribute), `${slug} ${attribute}`).toBe(true);
+          periods.forEach(([from, value], i) => {
+            expect(ratingValue.safeParse(value).success, `${slug} ${attribute} ${from}`).toBe(true);
+            if (i) expect(from, `${slug} ${attribute}`).toBeGreaterThan(periods[i - 1]![0]);
+          });
+        }
+      }
+    }
+  });
+
+  // 1949 entries come from the approved archive, which names a few cars the results source does not.
+  it.each(years.slice(1))("%i: every entrant is rated by the season they race", (year) => {
+    for (const r of races.get(year)!) {
+      for (const [driver, team] of r.entries) {
+        expect(rated("drivers", driver!, "rawSpeed", year), `${r.name}: ${driver}`).toBe(true);
+        if (team) expect(rated("teams", team, "equipment", year), `${r.name}: ${team}`).toBe(true);
+      }
     }
   });
 });
