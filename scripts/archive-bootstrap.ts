@@ -37,6 +37,7 @@ async function main() {
   run("scripts/ratings-enter.ts", "--commit");
   run("scripts/eras-enter.ts", "--commit");
   run("scripts/sim-intervals-enter.ts", "--commit");
+  run("scripts/sim-points-enter.ts", "--commit");
 }
 
 async function approved1949() {
