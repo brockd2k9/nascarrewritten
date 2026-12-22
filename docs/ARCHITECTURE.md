@@ -1053,6 +1053,28 @@ sponsors from a register and a small effect on performance.
   seasons after one left in this universe, unless another is active; capped
   at ±5. Recorded in the snapshot notes.
 
+### 13.2a-i-e Manufacturers entering or leaving (factory programs)
+
+The owner asked (2026-12-22) for manufacturers entering or leaving the sport.
+In this universe a make enters or leaves through its factory program
+(`ManufacturerChange`, ENTER / WITHDRAW from a season; the latest change up to
+a season is the make's state, none = as in history). From 1951 (`FACTORY_ERA`)
+the silly season (step 8, at most two an offseason) proposes:
+
+- **Withdraw:** a make with a factory program in this universe after a poor
+  season, an established make with a winless, poor season, or a make whose
+  `lastYear` in the register has passed. Its teams keep their cars.
+- **Enter:** a make winning without a program, a withdrawn make returning
+  after two seasons, or a real make that did not race, only when its
+  register years (set on the manufacturer page) cover the season: it signs a
+  team that did well, whose cars in later unpublished races switch to the make.
+
+Kind MANUFACTURER_CHANGE, lineup MAKE_ENTER / MAKE_WITHDRAW; also as own
+moves. Approved: the change is recorded, a MANUFACTURER_NEWS article is
+published, and in later simulations (`factoryDeltas` in `loadRun`) the make's
+engine performance and strength move ±4 and reliability ±3. Admin page:
+Simulation Center → Factory Programs.
+
 ### 13.2a-ii Storylines and rivalries in the simulator
 
 The owner asked (2026-12-22) for the Storylines & Rivalries editor and the

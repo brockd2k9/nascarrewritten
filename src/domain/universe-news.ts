@@ -91,6 +91,34 @@ export async function proposalArticle(proposalId: string): Promise<GeneratedDoc 
       },
     };
   }
+  if (p.kind === "MANUFACTURER_CHANGE" && (payload.lineup === "MAKE_ENTER" || payload.lineup === "MAKE_WITHDRAW")) {
+    const season = Number(payload.season);
+    const make = await db.manufacturer.findUnique({ where: { id: String(payload.manufacturerId) }, select: { id: true, slug: true, name: true } });
+    const team = payload.teamId ? await db.team.findUnique({ where: { id: String(payload.teamId) }, select: { id: true, name: true } }) : null;
+    if (!make || !Number.isInteger(season)) return null;
+    const seasonRow = await db.season.findFirst({ where: { year: season - 1, series: { isPremier: true } }, select: { id: true } });
+    const enters = payload.lineup === "MAKE_ENTER";
+    return {
+      kind: "ARTICLE" as const,
+      subtitle: `After the ${season - 1} season`,
+      category: "MANUFACTURER_NEWS" as const,
+      date: `${season}-01-01`,
+      raceId: null,
+      seasonId: null,
+      key: `factory:${make.id}:${season}:${enters ? "enter" : "withdraw"}`,
+      title: enters ? (team ? `${make.name} Enters With ${team.name}` : `${make.name} Backs Its Racers`) : `${make.name} Withdraws Factory Support`,
+      tags: ["manufacturers"],
+      slugHint: `${season}-${make.slug}-${enters ? "enters" : "withdraws"}`,
+      relations: [{ manufacturerId: make.id }, ...(team ? [{ teamId: team.id }] : []), ...(seasonRow ? [{ seasonId: seasonRow.id }] : [])],
+      sections: {
+        body: enters
+          ? team
+            ? `${make.name} will back ${team.name} from the ${season} season, and the team's cars will be ${make.name}s.`
+            : `${make.name} will give factory backing to its racers from the ${season} season.`
+          : `${make.name} has ended its factory support after the ${season - 1} season. Its cars may still be raced by their owners.`,
+      },
+    };
+  }
   if (p.kind === "SPONSORSHIP" && (payload.lineup === "SPONSOR_JOIN" || payload.lineup === "SPONSOR_LEAVE")) {
     const season = Number(payload.season);
     const [team, sp] = await Promise.all([

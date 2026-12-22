@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SPONSOR_GAIN, SPONSOR_LOSS, sponsorEquipmentDelta } from "./sponsors";
-import { finishScore, formOf, proposeSillySeason, sponsorLeaveChance, teamChangeChance, type SillyDriver, type SillyInput, type SillyTeam } from "./silly-season";
+import { enterChance, factoryDeltas, factoryState, withdrawChance } from "./factories";
+import { finishScore, formOf, proposeSillySeason, sponsorLeaveChance, teamChangeChance, type SillyDriver, type SillyInput, type SillyMake, type SillyTeam } from "./silly-season";
 
 const form = (starts: number, wins: number, avg: number) => ({ starts, wins, score: starts * avg });
 const ride = (teamId: string, carNumber: string, races = 20) => ({ teamId, carNumber, manufacturerId: null, races });
@@ -172,5 +173,51 @@ describe("sponsors", () => {
     expect(sponsorEquipmentDelta([lost], 1958)).toBe(0);
     expect(sponsorEquipmentDelta([lost, joined], 1956)).toBe(SPONSOR_GAIN);
     expect(sponsorEquipmentDelta([joined, { ...joined }], 1960)).toBe(5);
+  });
+});
+
+describe("manufacturers entering and leaving", () => {
+  const make = (id: string, over: Partial<SillyMake> = {}): SillyMake => ({ id, name: `Make ${id}`, universe: form(80, 0, 45), raced: true, firstYear: null, lastYear: null, state: null, ...over });
+  const all = (i: SillyInput, n = 30) => Array.from({ length: n }, (_, k) => proposeSillySeason({ ...i, seed: `MK${k}` })).flat().filter((p) => p.kind === "MANUFACTURER_CHANGE");
+
+  it("a winning make without a factory program may start one; a poor one with a program may withdraw", () => {
+    const enters = all(input({ makes: [make("m1", { universe: form(80, 8, 70) })] }));
+    expect(enters.length).toBeGreaterThan(0);
+    for (const p of enters) expect(p.change).toEqual({ lineup: "MAKE_ENTER", season: 1956, manufacturerId: "m1", teamId: null });
+    const leaves = all(input({ makes: [make("m2", { universe: form(80, 0, 20), state: { move: "ENTER", since: 1954 } })] }));
+    expect(leaves.length).toBeGreaterThan(0);
+    for (const p of leaves) expect(p.change).toEqual({ lineup: "MAKE_WITHDRAW", season: 1956, manufacturerId: "m2" });
+    // An average make: nothing.
+    expect(all(input({ makes: [make("m3")] }))).toEqual([]);
+  });
+
+  it("a make that did not race enters only within its register years, signing a team that did well", () => {
+    const strong = team("t1", { name: "Strong Team", universe: form(20, 5, 75), makeId: "other" });
+    const unknownYears = make("m1", { raced: false, universe: form(0, 0, 0) });
+    expect(all(input({ teams: [strong], makes: [unknownYears] }))).toEqual([]);
+    expect(all(input({ teams: [strong], makes: [make("m2", { raced: false, universe: form(0, 0, 0), firstYear: 1960 })] }))).toEqual([]);
+    const ok = all(input({ teams: [strong], makes: [make("m3", { name: "Real Make", raced: false, universe: form(0, 0, 0), firstYear: 1950 })] }), 40);
+    expect(ok.length).toBeGreaterThan(0);
+    for (const p of ok) {
+      expect(p.change).toEqual({ lineup: "MAKE_ENTER", season: 1956, manufacturerId: "m3", teamId: "t1" });
+      expect(p.title).toBe("Real Make enters with Strong Team for 1956");
+    }
+  });
+
+  it("a make whose years end withdraws; none before the factory era", () => {
+    expect(all(input({ makes: [make("m1", { lastYear: 1955 })] }), 3).map((p) => p.change.lineup)).toEqual(["MAKE_WITHDRAW", "MAKE_WITHDRAW", "MAKE_WITHDRAW"]);
+    expect(all(input({ year: 1949, makes: [make("m1", { universe: form(80, 8, 70), lastYear: 1949 })] }))).toEqual([]);
+  });
+
+  it("state and rating effect", () => {
+    expect(factoryState([], 1960)).toBeNull();
+    const rows = [{ year: 1955, move: "ENTER" as const }, { year: 1958, move: "WITHDRAW" as const }];
+    expect(factoryState(rows, 1954)).toBeNull();
+    expect(factoryState(rows, 1956)).toEqual({ move: "ENTER", since: 1955 });
+    expect(factoryState(rows, 1960)).toEqual({ move: "WITHDRAW", since: 1958 });
+    expect(factoryDeltas(rows, 1956)).toEqual({ enginePerformance: 4, strength: 4, reliability: 3 });
+    expect(factoryDeltas(rows, 1958)).toEqual({ enginePerformance: -4, strength: -4, reliability: -3 });
+    expect(withdrawChance({ endsBefore: true, inUniverseProgram: false, form: 90, starts: 1, regular: 10, wins: 9 })).toBe(1);
+    expect(enterChance({ raced: true, form: 70, wins: 0, starts: 80, regular: 10, withdrawnFor: 1 })).toBe(0);
   });
 });

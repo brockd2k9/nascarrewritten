@@ -801,8 +801,8 @@ model PersonTimelineEvent {
 // ───────────────────────────── Teams & manufacturers ─────────────────────────────
 
 model Team {
-  id                String              @id @default(cuid())
-  slug              String              @unique
+  id                String               @id @default(cuid())
+  slug              String               @unique
   name              String
   foundedYear       Int?
   closedYear        Int?
@@ -811,9 +811,9 @@ model Team {
   closedAfterYear   Int?
   baseLocation      String?
   notes             String?
-  canonStatus       CanonStatus         @default(UNREVIEWED)
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  canonStatus       CanonStatus          @default(UNREVIEWED)
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
   names             TeamName[]
   ownerships        TeamOwnership[]
   entries           RaceEntry[]
@@ -821,7 +821,7 @@ model Team {
   content           ContentDocument[]
   contentRelations  ContentRelation[]
   mediaLinks        MediaLink[]
-  timelineEvents    TimelineEvent[]     @relation("TimelineTeam")
+  timelineEvents    TimelineEvent[]      @relation("TimelineTeam")
   featureSlots      FeatureSlot[]
   planItems         SeasonPlanItem[]
   divergenceLinks   DivergenceLink[]
@@ -829,6 +829,7 @@ model Team {
   storylineLinks    StorylineLink[]
   simRatings        SimRating[]
   sponsorships      TeamSponsorship[]
+  factoryDeals      ManufacturerChange[]
 }
 
 model TeamName {
@@ -861,28 +862,29 @@ model TeamOwnership {
 }
 
 model Manufacturer {
-  id               String              @id @default(cuid())
-  slug             String              @unique
+  id               String               @id @default(cuid())
+  slug             String               @unique
   name             String
   country          String?
   /// Established span of premier-series participation (canon); blank = unknown.
   firstYear        Int?
   lastYear         Int?
   notes            String?
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
   models           CarModel[]
   entries          RaceEntry[]
   content          ContentDocument[]
   contentRelations ContentRelation[]
   mediaLinks       MediaLink[]
-  timelineEvents   TimelineEvent[]     @relation("TimelineManufacturer")
+  timelineEvents   TimelineEvent[]      @relation("TimelineManufacturer")
   featureSlots     FeatureSlot[]
   planItems        SeasonPlanItem[]
   divergenceLinks  DivergenceLink[]
   research         ResearchReference[]
   storylineLinks   StorylineLink[]
   simRatings       SimRating[]
+  factoryChanges   ManufacturerChange[]
 }
 
 model CarModel {
@@ -2412,4 +2414,28 @@ model TeamSponsorship {
 
   @@index([teamId])
   @@index([sponsorId])
+}
+
+enum FactoryMove {
+  ENTER
+  WITHDRAW
+}
+
+/// A manufacturer's factory program entering or withdrawing in this universe
+/// (an approved proposal), from `year` on. The latest change up to a season
+/// decides the make's state then; with none, the make is as in history.
+model ManufacturerChange {
+  id             String       @id @default(cuid())
+  manufacturerId String
+  manufacturer   Manufacturer @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  year           Int
+  move           FactoryMove
+  /// The team the factory signed when it entered (its cars switch to the make).
+  teamId         String?
+  team           Team?        @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  proposalId     String?      @unique
+  reason         String?
+  createdAt      DateTime     @default(now())
+
+  @@index([manufacturerId])
 }

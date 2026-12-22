@@ -5,6 +5,7 @@ import { DomainError } from "@/lib/validation/form";
 import { normalizeRules, type PointsRules } from "@/stats/rules";
 import { NEUTRAL, ratingsForYear, type RatingRow, type ResolvedRating } from "./attributes";
 import { sponsorEquipmentDelta } from "./sponsors";
+import { factoryDeltas } from "./factories";
 import { parseParticipants, type RaceRunConfig, type RunConfig, type SeasonRunConfig } from "./config";
 import { eraForYear, eraSettingsSchema, resolveEra, type EraRow } from "./era";
 import { estimatedSpeedMph } from "./lap-time";
@@ -391,6 +392,27 @@ async function assemble(
       const base = c.team.equipment?.value ?? NEUTRAL;
       c.team = { ...c.team, equipment: { value: Math.max(1, Math.min(100, base + d)), basis: "ALTERNATE_HISTORY", seasonFrom: a.year } };
     }
+  }
+  // Factory programs that entered or withdrew in this universe move the make's ratings.
+  const factoryMakes = [...new Set(a.races.flatMap((r) => r.cars.map((c) => c.manufacturerId)).filter((x): x is string => !!x))];
+  const factoryRows = factoryMakes.length ? await client.manufacturerChange.findMany({ where: { manufacturerId: { in: factoryMakes }, year: { lte: a.year } }, select: { manufacturerId: true, year: true, move: true } }) : [];
+  const makeDelta = new Map<string, Record<string, number>>();
+  for (const id of factoryMakes) {
+    const d = factoryDeltas(factoryRows.filter((x) => x.manufacturerId === id), a.year);
+    if (Object.keys(d).length) makeDelta.set(id, d);
+  }
+  for (const r of a.races) {
+    for (const c of r.cars) {
+      const d = c.manufacturerId ? makeDelta.get(c.manufacturerId) : undefined;
+      if (!d) continue;
+      const make = { ...c.make };
+      for (const [k, v] of Object.entries(d)) make[k] = { value: Math.max(1, Math.min(100, (make[k]?.value ?? NEUTRAL) + v)), basis: "ALTERNATE_HISTORY", seasonFrom: a.year };
+      c.make = make;
+    }
+  }
+  if (makeDelta.size) {
+    const names = new Map(a.races.flatMap((r) => r.cars).filter((c) => c.manufacturerId).map((c) => [c.manufacturerId!, c.manufacturerName ?? "a make"]));
+    a.notes.push(`Factory programs in this universe: ${[...makeDelta].map(([id, d]) => `${names.get(id)} ${d.strength! > 0 ? "backed by its factory" : "without factory support"}`).join("; ")}.`);
   }
   if (sponsorDelta.size) {
     const names = new Map(a.races.flatMap((r) => r.cars).filter((c) => c.teamId).map((c) => [c.teamId!, c.teamName ?? "a team"]));

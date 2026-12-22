@@ -1,3 +1,4 @@
+import { enterChance, FACTORY_EFFECT, FACTORY_ERA, withdrawChance } from "./factories";
 import { SPONSOR_GAIN, SPONSOR_LOSS } from "./sponsors";
 import { createRng } from "./rng";
 
@@ -34,7 +35,11 @@ export type LineupChange =
   /** A sponsor from the register backs the team from `season` on. */
   | { lineup: "SPONSOR_JOIN"; season: number; teamId: string; sponsorId: string }
   /** The sponsor's backing of the team ends with the season before `season`. */
-  | { lineup: "SPONSOR_LEAVE"; season: number; teamId: string; sponsorId: string };
+  | { lineup: "SPONSOR_LEAVE"; season: number; teamId: string; sponsorId: string }
+  /** A manufacturer's factory program enters from `season`, signing a team (its cars switch to the make) or backing those already running it. */
+  | { lineup: "MAKE_ENTER"; season: number; manufacturerId: string; teamId: string | null }
+  /** A manufacturer's factory program withdraws after the season before `season`. */
+  | { lineup: "MAKE_WITHDRAW"; season: number; manufacturerId: string };
 
 /** Starts, wins and the sum of finish scores (see finishScore). */
 export interface Form { starts: number; wins: number; score: number }
@@ -66,8 +71,22 @@ export interface SillyTeam {
   nextCars: { carNumber: string | null; races: number }[];
   /** Principal owners at the end of the season (null = not known). */
   owners?: SillyOwner[];
+  /** The make most of the team's next-season cars run (null = not known). */
+  makeId?: string | null;
   /** Sponsors backing the team at the end of the season. */
   sponsors?: { id: string; name: string; since: number; lastYear: number | null }[];
+}
+/** A manufacturer: its season in this universe and its factory state. */
+export interface SillyMake {
+  id: string;
+  name: string;
+  universe: Form;
+  /** Raced this season. A make that did not race enters only within the years the register gives it. */
+  raced: boolean;
+  firstYear: number | null;
+  lastYear: number | null;
+  /** The latest factory change in this universe (null = as in history). */
+  state: { move: "ENTER" | "WITHDRAW"; since: number } | null;
 }
 /** An approved sponsor in the register that backs no team. */
 export interface SillySponsor { id: string; name: string; firstYear: number; lastYear: number | null }
@@ -84,10 +103,12 @@ export interface SillyInput {
   settledIds: string[];
   /** Approved sponsors free to back a team. */
   sponsors?: SillySponsor[];
+  /** Manufacturers in the register. */
+  makes?: SillyMake[];
 }
 
 export interface SillyProposal {
-  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP";
+  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP" | "MANUFACTURER_CHANGE";
   title: string;
   whatHappened: string;
   rationale: string;
@@ -420,8 +441,77 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
     );
     sponsorChanges++;
   }
+
+  // 8. Manufacturers: a factory program withdraws (results poor, or the
+  // make's years in the register end) or enters (a make winning without
+  // one, a withdrawn make returning, or a make the register has in the sport
+  // that did not race, by signing a team that did well). Real makes only;
+  // proposals only.
+  if (season >= FACTORY_ERA) {
+    let makeChanges = 0;
+    const makes = [...(input.makes ?? [])].sort((a, b) => a.id.localeCompare(b.id));
+    const fmt = (m: SillyMake) => (m.raced ? line(m.universe) : "did not race");
+    for (const m of makes) {
+      if (makeChanges >= MAX_MAKE_CHANGES) break;
+      if (used.has(m.id)) continue;
+      const withdrawn = m.state?.move === "WITHDRAW";
+      if (!withdrawn && m.raced) {
+        const endsBefore = m.lastYear != null && m.lastYear < season;
+        const p = withdrawChance({ endsBefore, inUniverseProgram: m.state?.move === "ENTER", form: formOf(m.universe), starts: m.universe.starts, regular: regular * 2, wins: m.universe.wins });
+        if (p > 0 && rng.chance(p)) {
+          add(
+            {
+              kind: "MANUFACTURER_CHANGE",
+              title: `${m.name} withdraws its factory support after ${year}`,
+              whatHappened: endsBefore ? `${m.name}'s years in the sport end with ${m.lastYear} in the manufacturer register.` : `${m.name} had a poor ${year} in this universe (${fmt(m)}).`,
+              rationale: `${endsBefore ? "The make leaves the sport." : "A factory spends money on racing to win; a poor season is a reason to stop."} A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)`,
+              immediateEffects: `From ${season}, ${m.name} cars have no factory backing in simulations. Teams may still run the make as privateers; their entries are unchanged.`,
+              futureEffects: `In simulations from ${season}, ${m.name}'s engine performance and strength are ${FACTORY_EFFECT.strength} points lower and its reliability ${FACTORY_EFFECT.reliability} lower, until a factory return is approved. A news article is published when it is approved.`,
+              personId: null, person2Id: null, teamId: null,
+              influences: { [m.name]: { [`${year} in this universe`]: fmt(m), "factory in this universe": m.state ? `${m.state.move.toLowerCase()} from ${m.state.since}` : "as in history" } },
+              change: { lineup: "MAKE_WITHDRAW", season, manufacturerId: m.id },
+            },
+            m.id,
+          );
+          makeChanges++;
+          continue;
+        }
+      }
+      if (m.state?.move === "ENTER") continue;
+      // Entering: a make not racing needs years in the register that cover the season.
+      const inYears = m.firstYear != null && m.firstYear <= season && (m.lastYear == null || m.lastYear >= season);
+      if (!m.raced && !inYears) continue;
+      if (m.lastYear != null && m.lastYear < season) continue;
+      const p = enterChance({ raced: m.raced, form: formOf(m.universe), wins: m.universe.wins, starts: m.universe.starts, regular: regular * 2, withdrawnFor: withdrawn ? season - m.state!.since : null });
+      if (p <= 0 || !rng.chance(p)) continue;
+      // A make that did not race signs a team that did well and is not tied to a factory change.
+      let signed: SillyTeam | null = null;
+      if (!m.raced) {
+        const candidates = sorted.filter((t) => !used.has(t.id) && t.nextCars.length && t.universe.starts >= regular && formOf(t.universe) >= 50 && t.makeId !== m.id);
+        if (!candidates.length) continue;
+        signed = rng.weighted(candidates.map((t) => ({ item: t, weight: formOf(t.universe) - 45 })));
+      }
+      add(
+        {
+          kind: "MANUFACTURER_CHANGE",
+          title: signed ? `${m.name} enters with ${signed.name} for ${season}` : withdrawn ? `${m.name} returns with factory support for ${season}` : `${m.name} starts a factory program for ${season}`,
+          whatHappened: signed ? `${signed.name} did well in ${year} in this universe (${line(signed.universe)}); ${m.name} did not race.` : `${m.name} in ${year} in this universe: ${fmt(m)}.${withdrawn ? ` It withdrew after ${m.state!.since - 1}.` : ""}`,
+          rationale: `${signed ? `${m.name} is a real make in the register with years that cover ${season}.` : "A make that wins without factory money is a reason for the factory to invest."} A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)`,
+          immediateEffects: signed ? `${signed.name}'s cars run ${m.name}s from ${season} on (races still to be run).` : `${m.name}'s teams keep their cars; the factory backs the make from ${season}.`,
+          futureEffects: `In simulations from ${season}, ${m.name}'s engine performance and strength are ${FACTORY_EFFECT.strength} points higher and its reliability ${FACTORY_EFFECT.reliability} higher, until a withdrawal is approved. A news article is published when it is approved.`,
+          personId: null, person2Id: null, teamId: signed?.id ?? null,
+          influences: { [m.name]: { [`${year} in this universe`]: fmt(m), "factory in this universe": m.state ? `${m.state.move.toLowerCase()} from ${m.state.since}` : "as in history" }, ...(signed ? { [signed.name]: { [`${year} in this universe`]: line(signed.universe) } } : {}) },
+          change: { lineup: "MAKE_ENTER", season, manufacturerId: m.id, teamId: signed?.id ?? null },
+        },
+        m.id, signed?.id ?? null,
+      );
+      makeChanges++;
+    }
+  }
   return out;
 }
+
+const MAX_MAKE_CHANGES = 2;
 
 const MAX_SPONSOR_CHANGES = 4;
 const SPONSOR_GAIN_TEXT = `${SPONSOR_GAIN} points better (out of 100)`;
