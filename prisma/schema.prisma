@@ -1889,6 +1889,11 @@ model Storyline {
   beats         StorylineBeat[]
   planItems     SeasonPlanItem[]
   relationships DriverRelationship[]
+  /// Set when a simulation formed it: what it is about (so it forms only once,
+  /// and a rejected one is never proposed again) and the run it came from.
+  autoKey       String?              @unique
+  sourceRunId   String?
+  sourceRun     SimulationRun?       @relation(fields: [sourceRunId], references: [id], onDelete: SetNull)
 
   @@index([startYear])
 }
@@ -2198,6 +2203,8 @@ model SimulationRun {
   articlesAt       DateTime?
   /// Why writing the articles stopped, or which articles stayed drafts (null = all published).
   articlesNote     String?
+  /// Storylines this run formed (as proposals) when it entered the archive.
+  storylines       Storyline[]
   createdAt        DateTime              @default(now())
   startedAt        DateTime?
   completedAt      DateTime?

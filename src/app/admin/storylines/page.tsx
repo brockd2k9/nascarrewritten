@@ -33,7 +33,7 @@ export default async function StorylineList({ searchParams }: { searchParams: Pr
       <div className="mb-4 max-w-3xl">
         <Notice>
           Threads that run from one season into the next: rivalries, careers and team fortunes, and news developments such as ownership, sponsorship and entries
-          or exits. Each development is a beat entered by an administrator and tied to the race or text that documents it. A proposal is not canon. The
+          or exits. Each development is a beat tied to the race or text that documents it. Approved simulations also form storylines (first wins, titles, close title fights, dominant seasons, on-track rivals) and propose beats for existing ones. A proposal is not canon. The
           continuity checker points out an open thread that the next season&apos;s plan does not address; it never writes the next chapter.
         </Notice>
       </div>
@@ -56,7 +56,7 @@ export default async function StorylineList({ searchParams }: { searchParams: Pr
           {rows.map((r) => (
             <tr key={r.id}>
               <td className="num whitespace-nowrap">{r.startYear}–{r.endYear ?? "open"}</td>
-              <td><Link className="link font-semibold" href={`/admin/storylines/${r.id}`}>{r.title}</Link></td>
+              <td><Link className="link font-semibold" href={`/admin/storylines/${r.id}`}>{r.title}</Link>{r.sourceRunId && <span className="text-xs text-ink-3"> · formed by a simulation</span>}</td>
               <td className="text-xs">{STORYLINE_KIND_LABEL[r.kind]}</td>
               <td className="text-xs">{r.links.map((l) => (l.person ? displayName(l.person) : l.team?.name)).filter(Boolean).join(", ") || "—"}</td>
               <td className="text-xs">{r.beats[0] ? `${r.beats[0].year}: ${r.beats[0].title}` : "—"} {r._count.beats > 1 && <span className="text-ink-3">({r._count.beats} beats)</span>}</td>

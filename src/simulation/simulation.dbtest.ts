@@ -767,3 +767,45 @@ describe("storylines and the simulator", () => {
     expect(beats[0]!.document?.kind).toBe("SEASON_SUMMARY");
   });
 });
+
+describe("storylines formed by approved simulations", () => {
+  it("forms proposed storylines with their drivers and first beat, once, and never one that was rejected", async () => {
+    const run = await runToCompletion(seasonConfig({ seed: "FORM-1" }));
+    await submitForReview(actor, run.id);
+    await decideRun(actor, run.id, "APPROVED", "Canon");
+    const formed = await db.storyline.findMany({ where: { sourceRunId: run.id }, include: { links: true, beats: true } });
+    // The season is complete: its champion's thread (first title) or a title fight, at least, unless already formed by an earlier run.
+    const anyFormed = await db.storyline.count({ where: { autoKey: { not: null } } });
+    expect(anyFormed).toBeGreaterThan(0);
+    for (const s of formed) {
+      expect(s.decision).toBe("PROPOSED");
+      expect(s.autoKey).toBeTruthy();
+      expect(s.links.some((l) => l.personId)).toBe(true);
+      expect(s.links.some((l) => l.seasonId === ids.season)).toBe(true);
+      expect(s.beats).toHaveLength(1);
+      expect(s.beats[0]!.year).toBe(1987);
+      expect(s.notes).toContain("Formed automatically");
+    }
+    const run2 = await db.simulationRun.findUniqueOrThrow({ where: { id: run.id } });
+    expect(run2.articlesNote ?? "").not.toMatch(/Forming storylines stopped/);
+
+    // Looking again forms nothing new.
+    const { formRunStorylines } = await import("@/domain/sim-storylines");
+    const before = await db.storyline.count();
+    expect(await formRunStorylines(actor, run.id)).toBe(0);
+
+    // A rejected one stays rejected and is not formed again, even by a later run.
+    const any = await db.storyline.findFirstOrThrow({ where: { autoKey: { not: null } } });
+    const { decideStoryline } = await import("@/domain/storylines");
+    if (any.decision !== "REJECTED") await decideStoryline(actor, any.id, { decision: "REJECTED", decisionNote: "Not this thread" });
+    const run3 = await runToCompletion(seasonConfig({ seed: "FORM-2" }));
+    await submitForReview(actor, run3.id);
+    await decideRun(actor, run3.id, "APPROVED", "Canon");
+    expect(await db.storyline.count({ where: { autoKey: any.autoKey } })).toBe(1);
+    expect((await db.storyline.findUniqueOrThrow({ where: { id: any.id } })).decision).toBe("REJECTED");
+    expect(await db.storyline.count()).toBeGreaterThanOrEqual(before);
+    // What the first run formed and nobody acted on is replaced by the later result.
+    const left = await db.storyline.findMany({ where: { sourceRunId: run.id, decision: "PROPOSED" } });
+    expect(left).toEqual([]);
+  });
+});

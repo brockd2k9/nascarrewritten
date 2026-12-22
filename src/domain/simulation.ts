@@ -12,6 +12,7 @@ import { MODEL_VERSION } from "@/simulation/types";
 import { audited, type Actor, type ChangeLog } from "./audit";
 import { applyRunInTx, whyNotApplicable } from "./sim-apply";
 import { publishRunNews, publishRunNewsSafely } from "./sim-news";
+import { formRunStorylinesSafely } from "./sim-storylines";
 
 /**
  * Simulation runs and their background jobs.
@@ -382,7 +383,11 @@ export async function decideRun(actor: Actor, id: string, decision: "APPROVED" |
     enter ? async (tx, log) => (await applyRunInTx(tx, log, actor.id, id), true) : undefined,
   );
   // The results are in: the newsroom writes them up (its own ChangeSets; a problem never undoes the approval).
-  if (enter) await publishRunNewsSafely(actor, id);
+  // ...and the storylines it starts are proposed (after the news, so their beats can cite it).
+  if (enter) {
+    await publishRunNewsSafely(actor, id);
+    await formRunStorylinesSafely(actor, id);
+  }
   return result;
 }
 
@@ -390,11 +395,13 @@ export async function decideRun(actor: Actor, id: string, decision: "APPROVED" |
 export async function applyApprovedRun(actor: Actor, id: string) {
   const n = await audited(actor, "Approved simulation entered in the archive as canon", (tx, log) => applyRunInTx(tx, log, actor.id, id), { rebuildStats: true });
   await publishRunNewsSafely(actor, id);
+  await formRunStorylinesSafely(actor, id);
   return n;
 }
 
 /** Write (or rewrite) the articles for an approved run that is in the archive. */
 export const writeRunArticles = (actor: Actor, id: string) => publishRunNews(actor, id);
+export { formRunStorylines } from "./sim-storylines";
 
 export const archiveRun = (actor: Actor, id: string, note: string | null) =>
   transition(actor, id, ["COMPLETED", "FAILED", "AWAITING_REVIEW", "APPROVED", "REJECTED"], "ARCHIVED", "Simulation archived", note, { archivedAt: new Date() });
