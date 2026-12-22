@@ -1,6 +1,7 @@
 import "server-only";
 import { assertAliveFor, retireDriver } from "./death";
 import { assertTeamOpen, closeTeam, sellTeam } from "./team-changes";
+import { joinSponsor, leaveSponsor } from "./sponsors";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
@@ -34,8 +35,10 @@ export const lineupChangeSchema = z.discriminatedUnion("lineup", [
   z.object({ lineup: z.literal("RETIRE"), season, driverId: z.string() }),
   z.object({ lineup: z.literal("SELL"), season, teamId: z.string(), buyerId: z.string() }),
   z.object({ lineup: z.literal("CLOSE"), season, teamId: z.string() }),
+  z.object({ lineup: z.literal("SPONSOR_JOIN"), season, teamId: z.string(), sponsorId: z.string() }),
+  z.object({ lineup: z.literal("SPONSOR_LEAVE"), season, teamId: z.string(), sponsorId: z.string() }),
 ]);
-export const LINEUP_KINDS = new Set(["DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "TEAM_SALE"]);
+export const LINEUP_KINDS = new Set(["DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "TEAM_SALE", "SPONSORSHIP"]);
 
 /** Races whose entry list may still change: scheduled, with no results. */
 const openRaces = (year: number): Prisma.RaceWhereInput => ({
@@ -145,8 +148,18 @@ export async function buildSillyInput(client: Client, year: number, seed: string
     const c = lineupChangeSchema.safeParse(p.payload);
     if (!c.success) continue;
     if (c.data.season === year && p.status === "APPROVED") for (const id of [p.personId, p.person2Id]) if (id) changed.add(id);
-    if (c.data.season === year + 1) for (const id of [p.personId, p.person2Id, p.kind === "TEAM_CLOSURE" || p.kind === "TEAM_SALE" ? p.teamId : null]) if (id) settled.add(id);
+    if (c.data.season === year + 1) {
+      const sponsorId = "sponsorId" in c.data ? c.data.sponsorId : null;
+      for (const id of [p.personId, p.person2Id, p.kind === "TEAM_CLOSURE" || p.kind === "TEAM_SALE" ? p.teamId : null, sponsorId]) if (id) settled.add(id);
+    }
   }
+  // Sponsors: those backing each team at the end of the season, and the approved ones free to join.
+  const endOfYear = { startYear: { lte: year }, OR: [{ endYear: null }, { endYear: { gte: year } }] };
+  const [sponsorships, freeSponsors] = await Promise.all([
+    client.teamSponsorship.findMany({ where: endOfYear, select: { teamId: true, startYear: true, sponsor: { select: { id: true, name: true, lastYear: true } } } }),
+    client.sponsor.findMany({ where: { status: "APPROVED", sponsorships: { none: { startYear: { lte: year + 1 }, OR: [{ endYear: null }, { endYear: { gte: year + 1 } }] } } }, select: { id: true, name: true, firstYear: true, lastYear: true } }),
+  ]);
+  const sponsorsOf = group(sponsorships, (s) => s.teamId);
   const ref = real[year];
   return {
     year,
@@ -176,9 +189,11 @@ export async function buildSillyInput(client: Client, year: number, seed: string
       universe: form(ranTeam.get(t.id)),
       real: toForm(ref?.teams[t.slug]),
       nextCars: [...group(nextTeam.get(t.id) ?? [], (e) => e.carNumber ?? "?")].map(([n, rows]) => ({ carNumber: n === "?" ? null : n, races: rows.length })),
+      sponsors: (sponsorsOf.get(t.id) ?? []).map((s) => ({ id: s.sponsor.id, name: s.sponsor.name, since: s.startYear, lastYear: s.sponsor.lastYear })),
     })),
     changedDriverIds: [...changed],
     settledIds: [...settled],
+    sponsors: freeSponsors,
   };
 }
 
@@ -218,7 +233,16 @@ export async function runSillySeason(actor: Actor, year: number, seedInput: stri
 }
 
 /** Apply an approved lineup change to every race of its season still to be run. */
-export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange): Promise<void> {
+export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange, proposalId: string | null = null): Promise<void> {
+  // A sponsor joins or leaves a team (from the approved register only).
+  if (c.lineup === "SPONSOR_JOIN") {
+    await joinSponsor(tx, log, c.teamId, c.sponsorId, c.season, proposalId);
+    return;
+  }
+  if (c.lineup === "SPONSOR_LEAVE") {
+    await leaveSponsor(tx, log, c.teamId, c.sponsorId, c.season, proposalId);
+    return;
+  }
   // A retirement: out of this season and every later one (the races still to be run).
   if (c.lineup === "RETIRE") {
     await retireDriver(tx, log, c.driverId, c.season - 1);
@@ -308,7 +332,7 @@ export async function lineup(client: Client, year: number) {
     .sort((a, b) => b.races - a.races || a.name.localeCompare(b.name));
 }
 
-export interface OwnMove { season: number; move: "SWAP" | "SEAT" | "ADD" | "SIT_OUT" | "RETIRE" | "WITHDRAW_TEAM" | "SELL" | "CLOSE"; driverId: string | null; otherDriverId: string | null; teamId: string | null; carNumber: string | null; reason: string }
+export interface OwnMove { season: number; move: "SWAP" | "SEAT" | "ADD" | "SIT_OUT" | "RETIRE" | "WITHDRAW_TEAM" | "SELL" | "CLOSE" | "SPONSOR_JOIN" | "SPONSOR_LEAVE"; driverId: string | null; otherDriverId: string | null; teamId: string | null; carNumber: string | null; sponsorId?: string | null; reason: string }
 
 /** A move the administrator writes; it waits for approval like any other. */
 export async function proposeOwnMove(actor: Actor, m: OwnMove) {
@@ -320,10 +344,17 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
     const person = async (id: string) => displayName(await tx.person.findUniqueOrThrow({ where: { id }, select: { firstName: true, lastName: true, suffix: true } }));
     const teamName = async (id: string) => (await tx.team.findUniqueOrThrow({ where: { id }, select: { name: true } })).name;
     const s = m.season;
-    let kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" = "DRIVER_TEAM_CHANGE";
+    let kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP" = "DRIVER_TEAM_CHANGE";
     let title: string;
     let change: LineupChange;
-    if (m.move === "SELL") {
+    if (m.move === "SPONSOR_JOIN" || m.move === "SPONSOR_LEAVE") {
+      const teamId = need(m.teamId, "the team");
+      const sponsorId = need(m.sponsorId ?? null, "the sponsor");
+      const sp = await tx.sponsor.findUniqueOrThrow({ where: { id: sponsorId }, select: { name: true } });
+      kind = "SPONSORSHIP";
+      title = m.move === "SPONSOR_JOIN" ? `${sp.name} sponsors ${await teamName(teamId)} from ${s}` : `${sp.name} leaves ${await teamName(teamId)} after ${s - 1}`;
+      change = { lineup: m.move, season: s, teamId, sponsorId };
+    } else if (m.move === "SELL") {
       const teamId = need(m.teamId, "the team");
       const buyerId = need(m.driverId, "the buyer (in the Driver field)");
       kind = "TEAM_SALE";
@@ -368,7 +399,7 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
     const row = await tx.consequenceProposal.create({
       data: {
         kind, title, whatHappened: m.reason, rationale: "Written by an administrator.", seasonYear: s, affectedYears: [s],
-        personId: m.move === "WITHDRAW_TEAM" || m.move === "CLOSE" ? null : m.driverId, person2Id: m.move === "SWAP" ? m.otherDriverId : null, teamId: m.teamId, payload: { ...change },
+        personId: m.move === "WITHDRAW_TEAM" || m.move === "CLOSE" || m.move === "SPONSOR_JOIN" || m.move === "SPONSOR_LEAVE" ? null : m.driverId, person2Id: m.move === "SWAP" ? m.otherDriverId : null, teamId: m.teamId, payload: { ...change },
       },
     });
     await log.created("ConsequenceProposal", row);

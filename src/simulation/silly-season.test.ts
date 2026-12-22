@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { finishScore, formOf, proposeSillySeason, teamChangeChance, type SillyDriver, type SillyInput, type SillyTeam } from "./silly-season";
+import { SPONSOR_GAIN, SPONSOR_LOSS, sponsorEquipmentDelta } from "./sponsors";
+import { finishScore, formOf, proposeSillySeason, sponsorLeaveChance, teamChangeChance, type SillyDriver, type SillyInput, type SillyTeam } from "./silly-season";
 
 const form = (starts: number, wins: number, avg: number) => ({ starts, wins, score: starts * avg });
 const ride = (teamId: string, carNumber: string, races = 20) => ({ teamId, carNumber, manufacturerId: null, races });
@@ -125,5 +126,51 @@ describe("team sales and closures", () => {
     expect(teamChangeChance({ ownerDead: false, ownerAge: 45, form: 20, starts: 2, regular: 5 })).toBe(0);
     expect(teamChangeChance({ ownerDead: false, ownerAge: 78, form: 50, starts: 20, regular: 5 })).toBeGreaterThan(teamChangeChance({ ownerDead: false, ownerAge: 66, form: 50, starts: 20, regular: 5 }));
     expect(teamChangeChance({ ownerDead: false, ownerAge: 80, form: 10, starts: 20, regular: 5 })).toBeLessThanOrEqual(0.6);
+  });
+});
+
+describe("sponsors", () => {
+  const sponsor = (id: string, over: Partial<{ firstYear: number; lastYear: number | null }> = {}) => ({ id, name: `Sponsor ${id}`, firstYear: 1950, lastYear: null, ...over });
+  const all = (i: SillyInput, n = 20) => Array.from({ length: n }, (_, k) => proposeSillySeason({ ...i, seed: `SP${k}` })).flat().filter((p) => p.kind === "SPONSORSHIP");
+
+  it("an approved sponsor from the register joins a team that did well; never one not yet in racing", () => {
+    const strong = team("t1", { name: "Strong Team", universe: form(20, 6, 80) });
+    const joins = all(input({ teams: [strong], sponsors: [sponsor("s1"), sponsor("late", { firstYear: 1960 }), sponsor("gone", { lastYear: 1954 })] }));
+    expect(joins.length).toBeGreaterThan(0);
+    for (const p of joins) {
+      expect(p.change).toEqual({ lineup: "SPONSOR_JOIN", season: 1956, teamId: "t1", sponsorId: "s1" });
+      expect(p.title).toBe("Sponsor s1 sponsors Strong Team from 1956");
+    }
+    // A weak team, or one that already has a sponsor, gets none.
+    expect(all(input({ teams: [team("t2", { universe: form(20, 0, 40) })], sponsors: [sponsor("s1")] }))).toEqual([]);
+    expect(all(input({ teams: [team("t3", { universe: form(20, 6, 80), sponsors: [{ id: "s9", name: "Sponsor s9", since: 1954, lastYear: null }] })], sponsors: [sponsor("s1")] }))).toEqual([]);
+    // No sponsors in the register: nothing is invented.
+    expect(all(input({ teams: [strong] }))).toEqual([]);
+  });
+
+  it("a sponsor leaves a struggling team, or when its years end", () => {
+    const weak = team("t1", { name: "Weak Team", universe: form(20, 0, 20), sponsors: [{ id: "s1", name: "Sponsor s1", since: 1953, lastYear: null }] });
+    const leaves = all(input({ teams: [weak] }));
+    expect(leaves.length).toBeGreaterThan(0);
+    for (const p of leaves) expect(p.change).toEqual({ lineup: "SPONSOR_LEAVE", season: 1956, teamId: "t1", sponsorId: "s1" });
+    const ends = team("t2", { universe: form(20, 3, 70), sponsors: [{ id: "s2", name: "Sponsor s2", since: 1953, lastYear: 1955 }] });
+    expect(all(input({ teams: [ends] }), 3).map((p) => p.change.lineup)).toEqual(["SPONSOR_LEAVE", "SPONSOR_LEAVE", "SPONSOR_LEAVE"]);
+  });
+
+  it("odds and the equipment effect", () => {
+    expect(sponsorLeaveChance({ sponsorEnds: true, form: 80, starts: 20, regular: 5, seasons: 1 })).toBe(1);
+    expect(sponsorLeaveChance({ sponsorEnds: false, form: 60, starts: 20, regular: 5, seasons: 2 })).toBe(0);
+    expect(sponsorLeaveChance({ sponsorEnds: false, form: 20, starts: 20, regular: 5, seasons: 2 })).toBeGreaterThan(sponsorLeaveChance({ sponsorEnds: false, form: 30, starts: 20, regular: 5, seasons: 2 }));
+    const joined = { startYear: 1956, endYear: null, joinedInUniverse: true, endedInUniverse: false };
+    const real = { startYear: 1950, endYear: null, joinedInUniverse: false, endedInUniverse: false };
+    const lost = { startYear: 1950, endYear: 1955, joinedInUniverse: false, endedInUniverse: true };
+    expect(sponsorEquipmentDelta([joined], 1955)).toBe(0);
+    expect(sponsorEquipmentDelta([joined], 1956)).toBe(SPONSOR_GAIN);
+    expect(sponsorEquipmentDelta([real], 1956)).toBe(0);
+    expect(sponsorEquipmentDelta([lost], 1956)).toBe(-SPONSOR_LOSS);
+    expect(sponsorEquipmentDelta([lost], 1957)).toBe(-SPONSOR_LOSS);
+    expect(sponsorEquipmentDelta([lost], 1958)).toBe(0);
+    expect(sponsorEquipmentDelta([lost, joined], 1956)).toBe(SPONSOR_GAIN);
+    expect(sponsorEquipmentDelta([joined, { ...joined }], 1960)).toBe(5);
   });
 });

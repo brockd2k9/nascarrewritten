@@ -974,3 +974,79 @@ describe("team sales and closures", () => {
     await db.race.delete({ where: { id: race.id } });
   });
 });
+
+describe("sponsors", () => {
+  it("only approved register sponsors can join; joining and leaving change later entries, make news, and move equipment", async () => {
+    const { proposeOwnMove } = await import("@/domain/silly-season");
+    const { addStarterSponsors, decideSponsor } = await import("@/domain/sponsors");
+    const teamId = ids.team!;
+    expect(await addStarterSponsors(actor)).toBeGreaterThan(5);
+    expect(await addStarterSponsors(actor)).toBe(0);
+    const stp = await db.sponsor.findUniqueOrThrow({ where: { slug: "stp" } });
+    expect(stp.status).toBe("PROPOSED");
+
+    const season87 = await db.season.findUniqueOrThrow({ where: { id: ids.season! } });
+    const race87 = await db.race.findUniqueOrThrow({ where: { id: ids.race1! } });
+    const season88 = (await db.season.findFirst({ where: { year: 1988, seriesId: season87.seriesId } })) ?? (await db.season.create({ data: { seriesId: season87.seriesId, year: 1988 } }));
+    const race = await db.race.create({ data: { seasonId: season88.id, sequence: 98, slug: "sponsor-88", name: "Sponsor Test 88", trackId: race87.trackId, layoutId: race87.layoutId, date: new Date("1988-05-01"), scheduledLaps: 300, round: 1 } });
+    const entry = await db.raceEntry.create({ data: { raceId: race.id, driverId: ids.lyle!, teamId, carNumber: "55", sortOrder: 0 } });
+
+    // Not approved yet: the move is refused on approval.
+    const early = await proposeOwnMove(actor, { season: 1988, move: "SPONSOR_JOIN", driverId: null, otherDriverId: null, teamId, carNumber: null, sponsorId: stp.id, reason: "Test" });
+    expect(early.kind).toBe("SPONSORSHIP");
+    await expect(decideConsequence(actor, early.id, "APPROVE", null)).rejects.toThrow(/not approved in the sponsor register/);
+
+    await decideSponsor(actor, stp.id, "APPROVED");
+    await decideConsequence(actor, early.id, "APPROVE", null);
+    const deal = await db.teamSponsorship.findFirstOrThrow({ where: { teamId, sponsorId: stp.id } });
+    expect(deal).toMatchObject({ startYear: 1988, endYear: null, proposalId: early.id });
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } })).sponsor).toBe("STP");
+    const { sponsorEquipmentDelta } = await import("@/simulation/sponsors");
+    expect(sponsorEquipmentDelta([{ startYear: 1988, endYear: null, joinedInUniverse: true, endedInUniverse: false }], 1988)).toBeGreaterThan(0);
+    const joinNews = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `sponsor:${teamId}:stp:1988:join` } }, include: { document: true } });
+    expect(joinNews?.status, JSON.stringify(joinNews?.checks)).toBe("PUBLISHED");
+    expect(joinNews!.document.title).toBe("STP To Sponsor Brisco Brothers Racing");
+
+    // It cannot back a second team at the same time.
+    const other = await db.team.create({ data: { slug: "sponsor-other", name: "Other Racing" } });
+    const twice = await proposeOwnMove(actor, { season: 1988, move: "SPONSOR_JOIN", driverId: null, otherDriverId: null, teamId: other.id, carNumber: null, sponsorId: stp.id, reason: "Test" });
+    await expect(decideConsequence(actor, twice.id, "APPROVE", null)).rejects.toThrow(/already backs Brisco Brothers Racing/);
+
+    // Leaving after 1988: the 1989 entry loses the name.
+    const season89 = (await db.season.findFirst({ where: { year: 1989, seriesId: season87.seriesId } })) ?? (await db.season.create({ data: { seriesId: season87.seriesId, year: 1989 } }));
+    const race89 = await db.race.create({ data: { seasonId: season89.id, sequence: 99, slug: "sponsor-89", name: "Sponsor Test 89", trackId: race87.trackId, layoutId: race87.layoutId, date: new Date("1989-05-01"), scheduledLaps: 300, round: 1 } });
+    const entry89 = await db.raceEntry.create({ data: { raceId: race89.id, driverId: ids.lyle!, teamId, carNumber: "55", sortOrder: 0, sponsor: "STP" } });
+    const leave = await proposeOwnMove(actor, { season: 1989, move: "SPONSOR_LEAVE", driverId: null, otherDriverId: null, teamId, carNumber: null, sponsorId: stp.id, reason: "Test" });
+    await decideConsequence(actor, leave.id, "APPROVE", null);
+    expect(await db.teamSponsorship.findUniqueOrThrow({ where: { id: deal.id } })).toMatchObject({ endYear: 1988, endedByProposalId: leave.id });
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: entry89.id } })).sponsor).toBeNull();
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } })).sponsor).toBe("STP");
+    const leaveNews = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `sponsor:${teamId}:stp:1989:leave` } }, include: { document: true } });
+    expect(leaveNews?.status, JSON.stringify(leaveNews?.checks)).toBe("PUBLISHED");
+
+    await db.consequenceProposal.deleteMany({ where: { kind: "SPONSORSHIP" } });
+    await db.teamSponsorship.deleteMany({});
+    await db.raceEntry.deleteMany({ where: { id: { in: [entry.id, entry89.id] } } });
+    await db.race.deleteMany({ where: { id: { in: [race.id, race89.id] } } });
+    await db.team.delete({ where: { id: other.id } });
+  });
+});
+
+describe("sponsors in a simulation", () => {
+  it("a sponsor joined in this universe makes the team's equipment better in the snapshot", async () => {
+    const { loadRun } = await import("@/simulation/load");
+    const universe = { currentDate: new Date("2026-01-01"), currentYear: 2026 };
+    const before = await loadRun(db, raceConfig(), "SP", universe);
+    const car = (r: typeof before) => r.snapshot.races[0]!.cars.find((c) => c.teamId === ids.team)!;
+    const base = car(before).team.equipment?.value ?? 50;
+    const sp = await db.sponsor.create({ data: { slug: "snapshot-test", name: "Snapshot Test Co", firstYear: 1950, status: "APPROVED" } });
+    const proposal = await db.consequenceProposal.create({ data: { kind: "SPONSORSHIP", title: "t", whatHappened: "t", rationale: "t", seasonYear: 1987, affectedYears: [1987], status: "APPROVED" } });
+    await db.teamSponsorship.create({ data: { teamId: ids.team!, sponsorId: sp.id, startYear: 1987, proposalId: proposal.id } });
+    const after = await loadRun(db, raceConfig(), "SP", universe);
+    expect(car(after).team.equipment).toMatchObject({ value: base + 3, basis: "ALTERNATE_HISTORY" });
+    expect((after.snapshot.notes ?? []).join("\n")).toMatch(/Sponsor changes in this universe: Brisco Brothers Racing equipment \+3/);
+    await db.teamSponsorship.deleteMany({ where: { sponsorId: sp.id } });
+    await db.consequenceProposal.delete({ where: { id: proposal.id } });
+    await db.sponsor.delete({ where: { id: sp.id } });
+  });
+});

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createConsequence, decideConsequence, decideConsequences, modifyConsequence } from "@/domain/consequences";
 import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
 import { proposeSafetyMeasure } from "@/domain/safety";
+import { addStarterSponsors, createSponsor, decideSponsor, deleteSponsor } from "@/domain/sponsors";
 import { z } from "zod";
 import { addRelationshipEvent, createRelationship, decideRelationship, decideRelationships, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
 import { addRating, createEra, deleteEra, deleteRating, updateEra, updateRating } from "@/domain/sim-config";
@@ -26,6 +27,7 @@ import {
   relationshipStatusSchema,
   runDecisionSchema,
   sillySeasonRunSchema,
+  sponsorSchema,
 } from "@/lib/validation/simulation";
 import type { SubjectType } from "@/simulation/attributes";
 import { runConfigSchema } from "@/simulation/config";
@@ -311,5 +313,31 @@ export async function proposeSafetyAction(_p: ActionState, fd: FormData) {
   return handleForm(fd, safetyProposalSchema, async (d, actor) => {
     await proposeSafetyMeasure(actor, d.key, d.year, d.reason);
     return "/admin/simulation/safety?saved=1";
+  });
+}
+
+const SPONSORS = "/admin/simulation/sponsors";
+export async function createSponsorAction(_p: ActionState, fd: FormData) {
+  return handleForm(fd, sponsorSchema, async (d, actor) => {
+    await createSponsor(actor, d);
+    return `${SPONSORS}?saved=1`;
+  });
+}
+export async function addStarterSponsorsAction(_p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await addStarterSponsors(actor);
+    return SPONSORS;
+  });
+}
+export async function decideSponsorAction(id: string, status: "APPROVED" | "REJECTED" | "PROPOSED", _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await decideSponsor(actor, id, status);
+    return SPONSORS;
+  });
+}
+export async function deleteSponsorAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await deleteSponsor(actor, id);
+    return SPONSORS;
   });
 }

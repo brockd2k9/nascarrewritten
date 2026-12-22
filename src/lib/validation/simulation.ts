@@ -80,7 +80,7 @@ export const eraFormSchema = z
     return { name: v.name, startYear: v.startYear, endYear: v.endYear, notes: v.notes, settings };
   });
 
-const CONSEQUENCE_KINDS = ["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "TEAM_SALE", "OTHER"] as const;
+const CONSEQUENCE_KINDS = ["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "TEAM_SALE", "SPONSORSHIP", "OTHER"] as const;
 
 const yearsList = z.preprocess(
   (v) =>
@@ -135,10 +135,20 @@ export const noteSchema = z.object({ note: optText(4000) });
 export const sillySeasonRunSchema = z.object({ seed: optText(60) });
 
 export const ownMoveSchema = z.object({
-  move: enumField(["SWAP", "SEAT", "ADD", "SIT_OUT", "RETIRE", "WITHDRAW_TEAM", "SELL", "CLOSE"] as const),
+  move: enumField(["SWAP", "SEAT", "ADD", "SIT_OUT", "RETIRE", "WITHDRAW_TEAM", "SELL", "CLOSE", "SPONSOR_JOIN", "SPONSOR_LEAVE"] as const),
   driverId: optId(),
   otherDriverId: optId(),
   teamId: optId(),
   carNumber: optText(10),
+  sponsorId: optId(),
   reason: reqText(8000),
+});
+
+export const sponsorSchema = z.object({
+  name: reqText(120),
+  industry: optText(120),
+  firstYear: z.coerce.number().int().min(1900).max(2100),
+  lastYear: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(1900).max(2100).nullable()),
+  source: optText(2000),
+  notes: optText(4000),
 });
