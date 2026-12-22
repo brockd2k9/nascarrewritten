@@ -6,6 +6,7 @@ import { normalizeRules, type PointsRules } from "@/stats/rules";
 import { ratingsForYear, type RatingRow, type ResolvedRating } from "./attributes";
 import { parseParticipants, type RaceRunConfig, type RunConfig, type SeasonRunConfig } from "./config";
 import { eraForYear, eraSettingsSchema, resolveEra, type EraRow } from "./era";
+import { estimatedSpeedMph } from "./lap-time";
 import { effectiveRelationships, type RelationshipRow } from "./relationships";
 import type { SimulationSnapshot } from "./run";
 import { MODEL_VERSION, type RaceConditions, type SimCar, type SimRaceConfig, type Surface } from "./types";
@@ -197,6 +198,48 @@ async function referenceSpeed(
   return { mph: Number(Math.max(...speeds).toFixed(3)), source: `the fastest qualifying speed recorded at ${prev.name}${prev.date ? `, ${prev.date.toISOString().slice(0, 10)}` : ""}` };
 }
 
+/**
+ * Give every race without a known lap time (a length and a reference speed)
+ * an estimated one, so lead-lap gaps can be printed in seconds. A missing
+ * length comes from the race's recorded distance, else another layout of the
+ * same track, else half a mile; the archive's own records are not changed.
+ */
+export async function estimateLaps(client: Client, races: SimRaceConfig[]) {
+  const need = races.filter((r) => !(r.referenceSpeed && r.lengthMiles));
+  const ids = need.map((r) => r.archiveRaceId).filter((x): x is string => !!x);
+  const rows = ids.length
+    ? await client.race.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, scheduledLaps: true, scheduledDistanceMiles: true, layout: { select: { shape: true } }, track: { select: { layouts: { where: { lengthMiles: { not: null } }, orderBy: [{ validFrom: { sort: "asc", nulls: "last" } }, { id: "asc" }], select: { lengthMiles: true, validFrom: true } } } } },
+      })
+    : [];
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  for (const r of need) {
+    const row = r.archiveRaceId ? byId.get(r.archiveRaceId) : undefined;
+    let miles = r.lengthMiles;
+    let from = "";
+    if (!miles && row?.scheduledDistanceMiles && row.scheduledLaps) {
+      miles = Number(row.scheduledDistanceMiles) / row.scheduledLaps;
+      from = "from the race's recorded distance";
+    }
+    if (!miles && row) {
+      const far = (l: { validFrom: number | null }) => Math.abs((l.validFrom ?? r.year) - r.year);
+      const near = [...row.track.layouts].sort((a, b) => far(a) - far(b))[0];
+      if (near) miles = Number(near.lengthMiles);
+      from = "the track's length in another year; not recorded for this race";
+    }
+    if (!miles) {
+      miles = 0.5;
+      from = "assumed; the track's length is not recorded";
+    }
+    const mph = r.referenceSpeed?.mph ?? estimatedSpeedMph({ lengthMiles: miles, surface: r.surface, roadCourse: row?.layout?.shape === "ROAD_COURSE", year: r.year });
+    r.estimatedLap = {
+      seconds: Number(((miles / mph) * 3600).toFixed(3)),
+      basis: `${Number(miles.toFixed(3))} miles${from ? `, ${from}` : ""}, at ${mph} mph, ${r.referenceSpeed ? "the reference pole speed" : "a rough speed for this kind of track in this era"}`,
+    };
+  }
+}
+
 function surfaceOf(s: string | null | undefined): Surface {
   return s === "DIRT" || s === "PAVED" || s === "MIXED" || s === "SAND" ? s : "UNKNOWN";
 }
@@ -291,6 +334,7 @@ async function assemble(
     notes: string[];
   },
 ): Promise<SimulationSnapshot> {
+  await estimateLaps(client, a.races.map((r) => r.config));
   const personIds = [...new Set(a.races.flatMap((r) => r.cars.map((c) => c.personId)).filter((x): x is string => !!x))];
   const teamIds = [...new Set(a.races.flatMap((r) => r.cars.map((c) => c.teamId)).filter((x): x is string => !!x))];
   const makeIds = [...new Set(a.races.flatMap((r) => r.cars.map((c) => c.manufacturerId)).filter((x): x is string => !!x))];

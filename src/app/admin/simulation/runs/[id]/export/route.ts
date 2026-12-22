@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth/session";
+import { withSeconds } from "@/domain/sim-intervals";
 import { formatInterval } from "@/simulation/interval";
 import { db } from "@/lib/db";
 import { toCsv } from "@/import/csv";
@@ -41,7 +42,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     );
     return new Response(body, { headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="${base}.json"` } });
   }
-  const rows = report.races.flatMap((r) =>
+  const rows = (await withSeconds(run)).races.flatMap((r) =>
     r.results.map((c) => [
       "SIMULATED", r.key, r.name, String(c.finishPosition ?? ""), String(c.startPosition ?? ""), String(c.qualifyingPosition ?? ""), c.qualifyingSpeedMph != null ? c.qualifyingSpeedMph.toFixed(3) : "", c.carNumber ?? "", c.driverName, c.teamName ?? "", c.manufacturerName ?? "",
       String(c.lapsCompleted ?? ""), formatInterval(c), String(c.lapsLed), c.outcome, c.status, String(c.driverPoints ?? ""), String(c.ownerPoints ?? ""),

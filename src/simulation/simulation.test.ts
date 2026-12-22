@@ -11,6 +11,7 @@ import { checkRace, checksum, runSimulation } from "./run";
 import { MODEL_VERSION, type RaceSimInput } from "./types";
 import { describeRepeated, repeatedCarNumbers } from "./duplicates";
 import { formatInterval } from "./interval";
+import { estimatedSpeedMph } from "./lap-time";
 import { cautionRows } from "./cautions";
 
 const raceInput = (over: Partial<RaceSimInput> = {}): RaceSimInput => ({
@@ -511,6 +512,7 @@ describe("finishing intervals", () => {
     expect(formatInterval({ finishPosition: 1, behindLaps: 0, behindSeconds: 0 })).toBe("—");
     expect(formatInterval({ finishPosition: 2, behindLaps: 0, behindSeconds: 0.035 })).toBe("-.035");
     expect(formatInterval({ finishPosition: 3, behindLaps: 0, behindSeconds: 1.2 })).toBe("-1.200");
+    expect(formatInterval({ finishPosition: 2, behindLaps: 0, behindSeconds: 0.0002 })).toBe("-.001");
     expect(formatInterval({ finishPosition: 4, behindLaps: 0, behindSeconds: 12.3456 })).toBe("-12.346");
     expect(formatInterval({ finishPosition: 5, behindLaps: 1, behindSeconds: null })).toBe("-1 lap");
     expect(formatInterval({ finishPosition: 6, behindLaps: 3, behindSeconds: null })).toBe("-3 laps");
@@ -533,6 +535,27 @@ describe("finishing intervals", () => {
     }
     expect(fin.some((c) => c.behindLaps === 0 && (c.behindSeconds ?? 0) > 0)).toBe(true);
     expect(r.assumptions.some((a) => /ordinary lap of 30\.000 s/.test(a))).toBe(true);
+  });
+
+  it("uses an estimated lap for lead-lap seconds and changes nothing else", () => {
+    const est = simulateRace(raceInput({ race: raceConfig({ estimatedLap: { seconds: 40, basis: "1 miles, at 90 mph" } }) }));
+    const plain = simulateRace(raceInput());
+    const lead = est.results.filter((c) => c.behindLaps === 0);
+    expect(lead.length).toBeGreaterThan(1);
+    for (const c of lead.slice(1)) expect(formatInterval(c)).toMatch(/^-\d*\.\d{3}$/);
+    expect(est.assumptions.some((a) => /estimated lap of 40\.0 s/.test(a) && /Not a historical/.test(a))).toBe(true);
+    expect(est.results.every((c) => c.qualifyingSpeedMph === null)).toBe(true);
+    const strip = (r: typeof est) => JSON.stringify({ ...r, assumptions: [], results: r.results.map((c) => ({ ...c, behindSeconds: null })) });
+    expect(strip(est)).toBe(strip(plain));
+  });
+
+  it("estimates faster laps on longer, paved and later tracks", () => {
+    const mph = (lengthMiles: number, surface: "DIRT" | "PAVED", year: number, roadCourse = false) => estimatedSpeedMph({ lengthMiles, surface, year, roadCourse });
+    expect(mph(1, "DIRT", 1949)).toBe(82);
+    expect(mph(2.5, "PAVED", 1970)).toBe(190);
+    expect(mph(0.5, "PAVED", 1970)).toBeGreaterThan(mph(0.5, "DIRT", 1970));
+    expect(mph(1.5, "PAVED", 1985)).toBeGreaterThan(mph(1.5, "PAVED", 1965));
+    expect(mph(2.6, "PAVED", 1970, true)).toBeLessThan(mph(2.6, "PAVED", 1970));
   });
 
   it("leaves lead-lap seconds blank without a lap time, and says so", () => {
