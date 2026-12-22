@@ -5,6 +5,7 @@ import { EditorialDoc, PhotoGallery } from "@/components/public/EditorialDoc";
 import { TimelineList } from "@/components/public/TimelineList";
 import { loadTimeline } from "@/editorial/timeline";
 import { photosFor } from "@/lib/queries/editorial";
+import { CrownJewelStatistics } from "@/components/public/CrownJewelStatistics";
 import { SubjectStatistics } from "@/components/public/SubjectStatistics";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Val } from "@/components/ui/Val";
@@ -55,6 +56,7 @@ export default async function ManufacturerPage({ params }: Props) {
         <div className="space-y-8 min-w-0">
           {history ? <EditorialDoc doc={history} /> : <EmptyState title="A manufacturer history has not been published yet." />}
           <SubjectStatistics subjectType="MANUFACTURER" subjectId={make.id} />
+          <CrownJewelStatistics subject="manufacturerId" id={make.id} />
           <section>
             <SectionHeading>Models</SectionHeading>
             {make.models.length === 0 ? (

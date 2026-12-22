@@ -1,3 +1,5 @@
+import { crownJewelRaces } from "@/lib/queries/crown-jewels";
+import { CROWN_JEWELS } from "@/stats/crown-jewels";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -92,6 +94,8 @@ export default async function RacePage({ params }: Props) {
   const nonStarters = entries.filter((e) => !es.get(e.id)?.isStart);
   const qualifiers = entries.filter((e) => e.qualifyingPosition !== null || e.qualifyingSpeedMph !== null).sort((a, b) => (a.qualifyingPosition ?? 999) - (b.qualifyingPosition ?? 999));
   const leaders = starters.filter((e) => (e.lapsLed ?? 0) > 0).sort((a, b) => (b.lapsLed ?? 0) - (a.lapsLed ?? 0));
+  const jewelKey = (await crownJewelRaces()).find((r) => r.id === race.id)?.jewel;
+  const jewel = CROWN_JEWELS.find((j) => j.key === jewelKey);
   const ledKnown = starters.every((e) => e.lapsLed !== null);
   const hasPoints = entryStats.some((s) => s.driverPoints !== null);
   const hasMoney = entries.some((e) => e.prizeMoney !== null);
@@ -132,6 +136,7 @@ export default async function RacePage({ params }: Props) {
       <p className="-mt-1 mb-6 display tracking-wider text-ink-2">
         <Link className="link" href={`/tracks/${race.track.slug}`}>{race.track.name}</Link>
         {location && <span className="text-ink-3"> · {location}</span>}
+        {jewel && <> · <Link className="font-semibold text-red hover:underline" href={`/crown-jewels/${jewel.slug}`}>Crown Jewel</Link></>}
       </p>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">

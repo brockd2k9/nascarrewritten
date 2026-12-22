@@ -7,6 +7,7 @@ import { EditorialDoc, PhotoGallery } from "@/components/public/EditorialDoc";
 import { TimelineList } from "@/components/public/TimelineList";
 import { loadTimeline } from "@/editorial/timeline";
 import { articlesAbout, photosFor, teamLineups } from "@/lib/queries/editorial";
+import { CrownJewelStatistics } from "@/components/public/CrownJewelStatistics";
 import { SubjectStatistics } from "@/components/public/SubjectStatistics";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { db } from "@/lib/db";
@@ -62,6 +63,7 @@ export default async function TeamPage({ params }: Props) {
         <div className="space-y-8 min-w-0">
           {history ? <EditorialDoc doc={history} /> : <EmptyState title="A team history has not been published yet." />}
           <SubjectStatistics subjectType="TEAM" subjectId={team.id} />
+          <CrownJewelStatistics subject="teamId" id={team.id} />
           {lineups.length > 0 && (
             <section>
               <SectionHeading>Season-by-Season Lineups</SectionHeading>
