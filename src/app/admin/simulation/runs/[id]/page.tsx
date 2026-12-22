@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DecisionPill } from "@/components/admin/canon";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminForm } from "@/components/admin/AdminForm";
@@ -22,7 +23,7 @@ import {
   rerunAction,
   retryRunAction,
   submitRunAction,
-  writeArticlesAction,
+  writeArticlesAction, formStorylinesAction,
 } from "../../actions";
 import { AutoRefresh } from "../../AutoRefresh";
 
@@ -193,6 +194,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
       })
     : [];
   const articles = [...new Map(articleRevs.map((r) => [r.documentId, r])).values()];
+  const formed = await db.storyline.findMany({ where: { sourceRunId: id }, select: { id: true, title: true, decision: true }, orderBy: { createdAt: "asc" } });
   const active = run.job && (run.job.status === "QUEUED" || run.job.status === "RUNNING");
   const races = report?.races ?? [];
   const oneRace = sp.race ? races.filter((r) => r.key === sp.race) : races;
@@ -436,6 +438,29 @@ export default async function RunPage({ params, searchParams }: { params: Promis
                 <ActionButton action={writeArticlesAction.bind(null, id)} label={run.articlesAt ? "Write the articles again" : "Write the articles"} variant="secondary" />
               </div>
               <p className="text-xs text-ink-3 mt-1">Race recaps, race reports, first wins, points-lead changes, approved rivalries that met on track, and the season recap once the season is complete. Written from the archive&apos;s facts, fact-checked, and published; one that fails the check stays a draft.</p>
+            </Card>
+          )}
+
+          {run.status === "APPROVED" && run.appliedAt && (
+            <Card title="Storylines Formed">
+              {formed.length ? (
+                <ul className="text-sm space-y-1">
+                  {formed.map((st) => (
+                    <li key={st.id}>
+                      <Link className="link" href={`/admin/storylines/${st.id}`}>{st.title}</Link> <DecisionPill decision={st.decision} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-ink-2">None formed.</p>
+              )}
+              <div className="mt-2">
+                <ActionButton action={formStorylinesAction.bind(null, id)} label="Look for storylines again" variant="secondary" />
+              </div>
+              <p className="text-xs text-ink-3 mt-1">
+                When the run entered the archive: a first career win, a first championship, a close title fight, a dominant season, and on-track rivals (repeated contact or
+                battles for the win) not yet on record. Each is a proposal with its first beat; approve, edit or reject it. One already formed, or rejected, is never formed again.
+              </p>
             </Card>
           )}
 

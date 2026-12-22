@@ -996,6 +996,32 @@ driver relationships to be connected to the simulations:
   their records, a link to add a record) and what simulations proposed; a run
   lists the storylines and relationships it used.
 
+### 13.2a-iii Storylines formed by simulations
+
+The owner asked (2026-12-22) for storylines to form automatically from
+season and race simulations. When an approved run enters the archive (after
+the newsroom), `src/domain/sim-storylines.ts` creates, from the archive's
+facts and the run's events (`src/simulation/storyline-form.ts` decides):
+
+- a driver's **breakthrough**: a first career win after 5+ earlier starts, or
+  the first of 2+ wins in the season (in the archive's first season every
+  win is a first, so one alone is not a thread);
+- a driver's **first championship** (complete season);
+- a **title fight** decided by ≤ 3% of the champion's points (or 5);
+- a **dominant season**: 3+ wins and at least 40% of the races;
+- **on-track rivals** not yet on record (rivalry storyline or relationship):
+  2+ hard contacts or 3+ first-and-second finishes with both leading laps in
+  a season; in a single race, a collision between two drivers in the top five.
+
+Each is a **PROPOSED** storyline (not canon until approved: rules 4 and 8),
+with its drivers, season and races linked and its first beat documented by
+the newsroom's race report or season recap, in one ChangeSet. `autoKey`
+keeps it from forming twice, and a rejected one never forms again. When a
+season (or race) is simulated again, proposals formed by an earlier run that
+nobody acted on (still proposed, not edited, no beats added) are withdrawn.
+Once approved, a storyline is followed by later simulations
+(§13.2a-ii). The run page lists what it formed and can look again.
+
 ### 13.2b The newsroom
 
 Once an approved run is in the archive, `src/domain/sim-news.ts` writes it up

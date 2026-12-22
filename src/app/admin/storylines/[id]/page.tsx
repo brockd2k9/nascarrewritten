@@ -49,6 +49,7 @@ export default async function StorylinePage({ params, searchParams }: { params: 
         },
       },
       planItems: { select: { plan: { select: { year: true, status: true } } } },
+      sourceRun: { select: { id: true, title: true } },
     },
   });
   if (!st) notFound();
@@ -103,6 +104,14 @@ export default async function StorylinePage({ params, searchParams }: { params: 
         actions={<ActionButton action={deleteStorylineAction.bind(null, id)} label="Delete" confirm="Delete this storyline, its links and beats?" />}
       />
       <SavedNotice saved={saved} />
+      {st.sourceRun && (
+        <div className="mb-4 max-w-3xl">
+          <Notice>
+            Formed automatically from the approved simulation <Link className="link" href={`/admin/simulation/runs/${st.sourceRun.id}`}>{st.sourceRun.title}</Link>.
+            {st.decision === "PROPOSED" ? " Approve it to make it canon (and have later simulations follow it), edit it, or reject it: a rejected storyline is not formed again." : ""}
+          </Notice>
+        </div>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
         <div className="max-w-3xl space-y-6">
