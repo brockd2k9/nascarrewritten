@@ -658,6 +658,9 @@ model RaceEntry {
   finishPosition       Int?
   lapsCompleted        Int?
   lapsLed              Int?
+  /// Seconds behind the winner at the finish, for a car on the lead lap.
+  /// Laps down are not stored: they come from the laps completed.
+  intervalSeconds      Decimal?              @db.Decimal(8, 3)
   /// Documented as having led at least one lap (true) or none (false) when the
   /// lap count is unknown. Null = not documented — never read as zero (S10).
   ledLap               Boolean?

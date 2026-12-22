@@ -15,6 +15,7 @@ import { findRedirect, publishedContent } from "@/lib/queries/public";
 import { RefCollector } from "@/lib/queries/stats";
 import { raceIsPast, visible } from "@/lib/queries/visibility";
 import { getUniverse } from "@/lib/universe";
+import { formatInterval } from "@/simulation/interval";
 import { DATA_CATEGORY_LABELS, STATUS_SHORT, WEATHER_LABELS, type ResultStatus } from "@/lib/validation/results";
 
 type Props = { params: Promise<{ year: string; slug: string }> };
@@ -97,6 +98,17 @@ export default async function RacePage({ params }: Props) {
   const winner = stat?.winnerEntryId ? entries.find((e) => e.id === stat.winnerEntryId) : null;
   const pole = stat?.poleEntryId ? entries.find((e) => e.id === stat.poleEntryId) : null;
   const fastest = race.fastestLapEntryId ? entries.find((e) => e.id === race.fastestLapEntryId) : null;
+  // Interval behind the winner: laps down from the laps completed; seconds for
+  // a lead-lap car when recorded (the runner-up's from the race's margin).
+  const winnerLaps = winner?.lapsCompleted ?? null;
+  const hasIntervals = winnerLaps !== null && starters.some((e) => e !== winner && e.lapsCompleted !== null);
+  const intervalOf = (e: (typeof entries)[number]): string | null => {
+    if (e === winner) return "Winner";
+    if (winnerLaps === null || e.lapsCompleted === null || e.finishPosition === null || e.lapsCompleted > winnerLaps) return null;
+    const down = winnerLaps - e.lapsCompleted;
+    const seconds = e.intervalSeconds ?? (e.finishPosition === 2 && race.marginLaps === 0 ? race.marginSeconds : null);
+    return formatInterval({ finishPosition: e.finishPosition, behindLaps: down, behindSeconds: seconds === null ? null : Number(seconds) });
+  };
   const completeness = (stat?.completeness ?? {}) as Completeness;
   const location = [race.track.city, race.track.state].filter(Boolean).join(", ");
   const statusText = (e: (typeof entries)[number]) => {
@@ -158,6 +170,7 @@ export default async function RacePage({ params }: Props) {
                       <th>Team</th>
                       <th>Make</th>
                       <th className="r">Laps</th>
+                      {hasIntervals && <th className="r" title="Behind the winner: seconds on the lead lap, otherwise laps">Interval</th>}
                       <th className="r">Led</th>
                       <th>Status</th>
                       {hasPoints && <th className="r">Pts</th>}
@@ -191,6 +204,11 @@ export default async function RacePage({ params }: Props) {
                             {e.carModel && <span className="text-ink-3"> {e.carModel.name}</span>}
                           </td>
                           <td className="r"><Val v={fmtInt(e.lapsCompleted)} /></td>
+                          {hasIntervals && (
+                            <td className={`r whitespace-nowrap${e === winner ? " text-ink-3 text-xs" : ""}`}>
+                              <Val v={intervalOf(e)} />
+                            </td>
+                          )}
                           <td className="r"><Val v={fmtInt(e.lapsLed)} /></td>
                           <td>{statusText(e)}</td>
                           {hasPoints && (
@@ -204,6 +222,11 @@ export default async function RacePage({ params }: Props) {
                     })}
                   </tbody>
                 </table>
+                {hasIntervals && (
+                  <p className="mt-2 text-xs text-ink-3">
+                    Interval: behind the winner at the finish, in seconds on the lead lap, otherwise in laps. &ldquo;Lead lap&rdquo; = finished on the lead lap; the gap is not recorded.
+                  </p>
+                )}
                 {nonStarters.length > 0 && (
                   <p className="mt-3 text-sm">
                     <span className="display font-semibold tracking-wider text-ink-2">Did not start: </span>

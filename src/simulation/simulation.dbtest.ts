@@ -326,6 +326,9 @@ describe("approval enters the archive as canon", () => {
       expect(e.lapsLed).toBe(r.lapsLed);
       expect(e.entryOutcome).toBe(r.outcome);
       expect(e.prizeMoney).toBeNull();
+      // The interval behind the winner: seconds for a lead-lap car, else nothing stored (laps down come from the laps).
+      if (r.finishPosition !== 1 && r.behindLaps === 0 && r.behindSeconds != null) expect(Number(e.intervalSeconds)).toBeCloseTo(Math.max(0.001, r.behindSeconds), 3);
+      else expect(e.intervalSeconds).toBeNull();
     }
     // The statistics count the simulated winner.
     const winner = sim.results.find((r) => r.finishPosition === 1)!;

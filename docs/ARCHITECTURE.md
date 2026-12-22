@@ -194,6 +194,13 @@ Three groups of tables.
   `temperatureF`, `originalDate`, `weatherDelayCount`, `weatherDelayMinutes`,
   `weatherNotes`, `shortenedReason`); pole (`poleEntryId`, `poleNotAwarded`);
   fastest race lap (`fastestLapEntryId`, time, speed, lap number).
+  Finishing intervals: `RaceEntry.intervalSeconds` holds the seconds behind the
+  winner for a lead-lap car (an approved simulation entered in the archive
+  stores its own; `scripts/sim-intervals-enter.ts` fills them, on deploy, for
+  simulations entered before the column existed). Laps down are never stored:
+  the race page works them out from the laps completed, and uses the race's
+  margin for the runner-up when no interval is recorded. A lead-lap car with
+  no recorded gap shows "Lead lap".
 - **WeatherDelay** (many per race: lap, minutes, stop/resume times, reason),
   **Caution** (number, start lap, green lap, laps, reason, involved drivers via
   **CautionDriver**), **RedFlag** (number, lap, minutes, times, reason; never

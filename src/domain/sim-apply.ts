@@ -8,6 +8,7 @@ import type { CarResult, RaceSimResult } from "@/simulation/types";
 import { analyzeOneRace } from "@/stats/db";
 import type { ChangeLog } from "./audit";
 import { assertSeasonWritable } from "./seasons";
+import { missingSeconds } from "./sim-intervals";
 
 /**
  * Entering an approved simulation in the archive as canon (the user's rule:
@@ -47,6 +48,12 @@ function margin(results: CarResult[]): { text: string | null; laps: number | nul
   if (second.behindLaps > 0) return { text: `${second.behindLaps} lap${second.behindLaps === 1 ? "" : "s"}`, laps: second.behindLaps, seconds: null };
   if (second.behindSeconds == null) return { text: null, laps: 0, seconds: null };
   return { text: `${second.behindSeconds.toFixed(3)} seconds`, laps: 0, seconds: second.behindSeconds };
+}
+
+/** Seconds behind the winner for a car on the lead lap; null for the winner and for cars laps down. */
+export function intervalOf(r: Pick<CarResult, "finishPosition" | "behindLaps" | "behindSeconds">): number | null {
+  if (r.finishPosition == null || r.finishPosition === 1 || r.behindLaps !== 0 || r.behindSeconds == null) return null;
+  return Math.max(0.001, Number(r.behindSeconds.toFixed(3)));
 }
 
 async function applyRace(tx: Tx, log: ChangeLog, raceId: string, sim: RaceSimResult) {
@@ -91,6 +98,7 @@ async function applyRace(tx: Tx, log: ChangeLog, raceId: string, sim: RaceSimRes
         finishPosition: started ? r.finishPosition : null,
         lapsCompleted: started ? r.lapsCompleted : null,
         lapsLed: started ? r.lapsLed : null,
+        intervalSeconds: started ? intervalOf(r) : null,
         ledLap: started ? r.lapsLed > 0 : null,
         finishStatusText: started ? r.status : null,
         finishStatusCategory: started ? (r.statusCategory ?? "UNKNOWN") : null,
@@ -161,6 +169,18 @@ async function applyRace(tx: Tx, log: ChangeLog, raceId: string, sim: RaceSimRes
   if (errors.length) throw new DomainError(`${sim.name}: the simulated result would leave the race invalid. Nothing was changed.\n• ${errors.join("\n• ")}`);
 }
 
+/**
+ * The report with seconds for every lead-lap car. Runs made before lap times
+ * were estimated stored none; they are worked out by replaying the run from
+ * its own snapshot and seed (used only where the replay finishes the same).
+ */
+export async function withLeadLapSeconds(snap: SimulationSnapshot, report: SimulationReport): Promise<SimulationReport> {
+  const lacking = (c: CarResult) => c.finishPosition !== 1 && c.behindLaps === 0 && c.behindSeconds == null;
+  if (!report.races.some((r) => r.results.some(lacking))) return report;
+  const seconds = await missingSeconds(snap, report);
+  return { ...report, races: report.races.map((r) => ({ ...r, results: r.results.map((c) => (lacking(c) ? { ...c, behindSeconds: seconds[`${r.key}|${c.key}`] ?? null } : c)) })) };
+}
+
 /** Enter an approved run in the archive (inside an audited transaction with rebuildStats). */
 export async function applyRunInTx(tx: Tx, log: ChangeLog, actorId: string, runId: string) {
   const run = await tx.simulationRun.findUniqueOrThrow({ where: { id: runId }, select: { id: true, status: true, appliedAt: true, config: true, inputSnapshot: true, report: true, validation: true } });
@@ -169,7 +189,7 @@ export async function applyRunInTx(tx: Tx, log: ChangeLog, actorId: string, runI
   const why = whyNotApplicable(run);
   if (why) throw new DomainError(`This simulation cannot be entered in the archive: ${why}`);
   const snap = run.inputSnapshot as unknown as SimulationSnapshot;
-  const report = run.report as unknown as SimulationReport;
+  const report = await withLeadLapSeconds(snap, run.report as unknown as SimulationReport);
   for (const sim of report.races) {
     const cfg = snap.races.find((r) => r.config.key === sim.key)?.config;
     await applyRace(tx, log, cfg!.archiveRaceId!, sim);
