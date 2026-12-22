@@ -30,7 +30,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
   ]);
   const [people, teams] = await Promise.all([
     db.person.findMany({
-      where: { OR: [{ id: { in: cars.map((c) => c.driverId) } }, { entriesAsDriver: { some: { race: { season: { year } } } } }] },
+      where: { OR: [{ id: { in: cars.map((c) => c.driverId) } }, { entriesAsDriver: { some: { race: { season: { year } } } } }, { roles: { has: "OWNER" }, ownerships: { some: { team: { entries: { some: { race: { season: { year: { in: [year, next] } } } } } } } } }] },
       select: { id: true, firstName: true, lastName: true, suffix: true },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     }),
@@ -109,10 +109,12 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
                 { value: "SIT_OUT", label: "A driver does not race" },
                 { value: "RETIRE", label: `A driver retires after ${year} (out of every later season)` },
                 { value: "WITHDRAW_TEAM", label: "A team drops a car or does not run" },
+                { value: "SELL", label: "A team is sold (the buyer in the Driver field)" },
+                { value: "CLOSE", label: `A team closes after ${year} (out of every later season)` },
               ]}
             />
             <FieldRow>
-              <Select name="driverId" label="Driver" placeholder="—" options={everyone} hint={`Everyone who raced in ${year} or is entered in ${next}.`} />
+              <Select name="driverId" label="Driver" placeholder="—" options={everyone} hint={`Everyone who raced in ${year} or is entered in ${next}, and the owners of its teams. For a sale: the buyer.`} />
               <Select name="otherDriverId" label="Trades with" placeholder="—" options={everyone.filter((p) => inLineup.has(p.value))} hint="Only for two drivers trading rides." />
             </FieldRow>
             <FieldRow>

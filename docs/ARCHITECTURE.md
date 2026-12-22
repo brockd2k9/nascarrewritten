@@ -1009,6 +1009,27 @@ approve all of it.
   refuses new entries, and publishes a retirement article. Nothing happens
   before approval.
 
+### 13.2a-i-c Team owners sell or close teams
+
+The owner asked (2026-12-22) for team owners selling or closing teams.
+The silly season (step 6, `teamChangeChance`) considers each team the real
+next lineup still has racing: one whose principal owners have all died
+(90%), a struggling team (form under 35 with a regular season's starts), or
+an owner aged 65 or more. At most four an offseason.
+
+- **Sale** (TEAM_SALE, lineup SELL): to a real person already in the sport,
+  never an invented one: the team's own driver in form (and not owning
+  another team) or an owner whose team did well. Approval ends the current
+  ownerships with the season, starts the buyer's with the next one, gives
+  the buyer the OWNER role, and keeps the team's entries.
+- **Closure** (TEAM_CLOSURE, lineup CLOSE), when there is no buyer or the
+  dice say so: approval sets `Team.closedAfterYear` (the real `closedYear`
+  stays research), ends the ownerships, withdraws the team from every later
+  race still to be run, and refuses new entries for it.
+
+Both can also be proposed by hand on the Silly Season page, and an approved
+one publishes a TEAM_NEWS article.
+
 ### 13.2a-ii Storylines and rivalries in the simulator
 
 The owner asked (2026-12-22) for the Storylines & Rivalries editor and the

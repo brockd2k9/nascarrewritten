@@ -913,3 +913,64 @@ describe("retirement", () => {
     await db.race.delete({ where: { id: race88.id } });
   });
 });
+
+describe("team sales and closures", () => {
+  const later = async (slug: string, teamId: string) => {
+    const season87 = await db.season.findUniqueOrThrow({ where: { id: ids.season! } });
+    const race87 = await db.race.findUniqueOrThrow({ where: { id: ids.race1! } });
+    const season88 = (await db.season.findFirst({ where: { year: 1988, seriesId: season87.seriesId } })) ?? (await db.season.create({ data: { seriesId: season87.seriesId, year: 1988 } }));
+    const race = await db.race.create({ data: { seasonId: season88.id, sequence: 97, slug, name: `Team Test ${slug}`, trackId: race87.trackId, layoutId: race87.layoutId, date: new Date("1988-05-01"), scheduledLaps: 300, round: 1 } });
+    const entry = await db.raceEntry.create({ data: { raceId: race.id, driverId: ids.lyle!, teamId, carNumber: "55", sortOrder: 0 } });
+    return { race, entry };
+  };
+
+  it("a sale moves the ownership to the buyer from the next season, keeps the entries, and is news", async () => {
+    const { proposeOwnMove } = await import("@/domain/silly-season");
+    const teamId = ids.team!;
+    const seller = await db.teamOwnership.create({ data: { teamId, personId: ids.alton!, role: "PRINCIPAL", startDate: new Date("1980-01-01") } });
+    const { race, entry } = await later("sale-88", teamId);
+    const p = await proposeOwnMove(actor, { season: 1988, move: "SELL", driverId: ids.dewey!, otherDriverId: null, teamId, carNumber: null, reason: "Test sale" });
+    expect(p.kind).toBe("TEAM_SALE");
+    expect((await db.teamOwnership.findUniqueOrThrow({ where: { id: seller.id } })).endDate).toBeNull();
+
+    await decideConsequence(actor, p.id, "APPROVE", null);
+    expect((await db.teamOwnership.findUniqueOrThrow({ where: { id: seller.id } })).endDate?.toISOString().slice(0, 10)).toBe("1987-12-31");
+    const bought = await db.teamOwnership.findFirstOrThrow({ where: { teamId, personId: ids.dewey! } });
+    expect(bought.startDate?.toISOString().slice(0, 10)).toBe("1988-01-01");
+    expect((await db.person.findUniqueOrThrow({ where: { id: ids.dewey! } })).roles).toContain("OWNER");
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } })).entryOutcome).not.toBe("WITHDRAWN");
+    const article = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `sale:${teamId}:1988` } }, include: { document: true } });
+    expect(article?.status, JSON.stringify(article?.checks)).toBe("PUBLISHED");
+    expect(article!.document.title).toMatch(/Buys Brisco Brothers Racing$/);
+    expect(article!.body).toContain("from Alton");
+
+    await db.teamOwnership.deleteMany({ where: { id: { in: [seller.id, bought.id] } } });
+    await db.raceEntry.delete({ where: { id: entry.id } });
+    await db.race.delete({ where: { id: race.id } });
+  });
+
+  it("a closure takes the team out of every later season, refuses new entries, and is news", async () => {
+    const { proposeOwnMove } = await import("@/domain/silly-season");
+    const teamId = ids.team!;
+    const { race, entry } = await later("close-88", teamId);
+    const p = await proposeOwnMove(actor, { season: 1988, move: "CLOSE", driverId: null, otherDriverId: null, teamId, carNumber: null, reason: "Test closure" });
+    expect(p.kind).toBe("TEAM_CLOSURE");
+    expect((await db.team.findUniqueOrThrow({ where: { id: teamId } })).closedAfterYear).toBeNull();
+
+    await decideConsequence(actor, p.id, "APPROVE", null);
+    expect((await db.team.findUniqueOrThrow({ where: { id: teamId } })).closedAfterYear).toBe(1987);
+    const after = await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } });
+    expect(after.entryOutcome).toBe("WITHDRAWN");
+    expect(after.notes).toMatch(/team closed after the 1987 season/);
+    const { assertTeamOpen } = await import("@/domain/team-changes");
+    await expect(db.$transaction((tx) => assertTeamOpen(tx, race.id, teamId))).rejects.toThrow(/closed after the 1987 season/);
+    await expect(db.$transaction((tx) => assertTeamOpen(tx, ids.race1!, teamId))).resolves.toBeUndefined();
+    const article = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `close:${teamId}:1988` } }, include: { document: true } });
+    expect(article?.status, JSON.stringify(article?.checks)).toBe("PUBLISHED");
+    expect(article!.document.title).toBe("Brisco Brothers Racing Closes");
+
+    await db.team.update({ where: { id: teamId }, data: { closedAfterYear: null } });
+    await db.raceEntry.delete({ where: { id: entry.id } });
+    await db.race.delete({ where: { id: race.id } });
+  });
+});

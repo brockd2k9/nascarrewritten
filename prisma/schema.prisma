@@ -806,6 +806,9 @@ model Team {
   name              String
   foundedYear       Int?
   closedYear        Int?
+  /// In this universe, the team closed after this season (an approved
+  /// proposal; the real closing year above is research). Not entered again.
+  closedAfterYear   Int?
   baseLocation      String?
   notes             String?
   canonStatus       CanonStatus         @default(UNREVIEWED)
@@ -2049,6 +2052,7 @@ enum ConsequenceKind {
   /// A development in an approved storyline (adds a beat).
   STORYLINE_BEAT
   SAFETY_MEASURE
+  TEAM_SALE
   OTHER
 }
 
