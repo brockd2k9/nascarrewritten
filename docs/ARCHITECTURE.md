@@ -1036,12 +1036,20 @@ condition, visibility, wind) are taken from the configuration or the archive's
 documented weather; unknown ones are assumed neutral and listed.
 
 The bootstrap enters four *Estimated* eras (`scripts/eras-enter.ts`) that set
-only the mechanical failure rate, because the default broke far too few cars
+two things. First the mechanical failure rate, because the default broke far too few cars
 before the 1980s: 1949–1959 (210), 1960–1963 (170), 1964–1971 (180) and
 1972–1979 (95). Each value was found by simulating the real schedules and
 lineups until about as many cars broke down as in the real results. That
 setting runs 1–400; the others marked as scales run 1–100. From 1980 the
 default stays in force.
+
+Second, *falling off the lead lap* (`fieldGaps`): 9, 8, 8 and 6. In real results about
+2 cars finished on the lead lap in 1950–1976 and 3 in the late 1970s, while the
+default model left about 14. With the setting on, each car draws a day's form:
+a mid-field car loses that % of a lap every lap, the best much less and the
+worst much more (at most 40%), decided by rated pace and luck together. It has
+its own random stream and is off by default, so runs made without it are
+unchanged and the model version stays the same.
 
 ### 13.8 Race engine (`sim-1`)
 

@@ -23,6 +23,13 @@ import type { CarResult, EventClass, RaceSimInput, RaceSimResult, SimCar, SimEve
 /** Qualifying speed lost per unit of qualifying score behind the fastest car (score ≈ −1…+1 around an average car). */
 const QUALIFYING_SPEED_SPREAD = 0.05;
 
+/** Day-form gaps (era.fieldGaps): weight of rated pace against luck, how unevenly cars fall back, and the most a car can lose per lap. */
+const GAP_PACE = 40;
+/** Most the rated pace may vary (standard deviation) against luck's 1, so widely spread ratings still leave gaps at the front. */
+const GAP_PACE_SD = 1.5;
+const GAP_CURVE = 0.6;
+const GAP_MAX = 0.4;
+
 /** Rating → −1…+1 around the neutral value. */
 const f = (v: number) => (v - NEUTRAL) / NEUTRAL;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -55,6 +62,8 @@ interface CarState {
   qualifyingPosition: number | null;
   qualifyingSpeedMph: number | null;
   damage: number;
+  /** Share of a lap lost every lap on the day (era.fieldGaps; 0 = off). */
+  dayLoss: number;
 }
 
 const MECHANICAL: readonly { item: { type: string; status: string }; weight: number }[] = [
@@ -177,6 +186,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
       qualifyingPosition: null,
       qualifyingSpeedMph: null,
       damage: 0,
+      dayLoss: 0,
     };
   });
   const totalUnknown = states.reduce((s, st) => s + st.unknown.length, 0);
@@ -234,6 +244,19 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
     s.gridIndex = i;
     s.T = i * 0.004;
   });
+
+  // ── How far off the pace each car is on the day ─────────────────────
+  // Handling, long stops and small troubles, on top of the ratings: a car in
+  // the middle of the field loses fieldGaps % of a lap every lap, the best
+  // much less, the worst much more. Its own random stream, so it changes
+  // nothing when the era does not set it.
+  if (era.fieldGaps) {
+    const grng = rng.fork("gaps");
+    const mean = starters.reduce((sum, s) => sum + s.pace, 0) / Math.max(1, starters.length);
+    const sd = Math.sqrt(starters.reduce((sum, s) => sum + (s.pace - mean) ** 2, 0) / Math.max(1, starters.length));
+    const weight = Math.min(GAP_PACE, GAP_PACE_SD / Math.max(sd, 1e-9));
+    for (const s of starters) s.dayLoss = Math.min(GAP_MAX, (era.fieldGaps / 100) * Math.exp(-GAP_CURVE * (weight * (s.pace - mean) + grng.normal())));
+  }
 
   // ── Race ────────────────────────────────────────────────────────────
   const lrng = rng.fork("race");
@@ -303,7 +326,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
       // Green-flag lap.
       for (const s of ord) {
         const wear = wearRate * s.tireLaps * (1.3 - 0.6 * s.conservation);
-        let t = 1 - spread * s.pace + wear + s.damage + lrng.normal() * s.sd;
+        let t = 1 - spread * s.pace + wear + s.damage + s.dayLoss + lrng.normal() * s.sd;
         if (restartLap) t += 0.002 * (prevPos.get(s) ?? 0);
         s.tireLaps++;
         if (s.tireLaps > pitThreshold && lap < stopLap - 5) {
