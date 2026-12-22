@@ -78,6 +78,31 @@ export async function decideStoryline(actor: Actor, id: string, input: z.infer<t
   return result;
 }
 
+/**
+ * Decide several storylines at once. Each goes through decideStoryline on its
+ * own (its own checks, ChangeSet and news refresh); ones that cannot be decided
+ * are reported and the rest stay decided.
+ */
+export async function decideStorylines(actor: Actor, ids: string[], input: z.infer<typeof decisionSchema>) {
+  const unique = [...new Set(ids)];
+  if (!unique.length) throw new DomainError("Select at least one storyline.");
+  if (unique.length > 300) throw new DomainError("Select at most 300 storylines at a time.");
+  if (input.decision !== "APPROVED" && !input.decisionNote) throw new DomainError("Give a reason when rejecting storylines. Nothing was changed.");
+  const done: string[] = [];
+  const failed: { id: string; title: string; message: string }[] = [];
+  for (const id of unique) {
+    try {
+      await decideStoryline(actor, id, input);
+      done.push(id);
+    } catch (e) {
+      if (!(e instanceof DomainError)) throw e;
+      const r = await db.storyline.findUnique({ where: { id }, select: { title: true } });
+      failed.push({ id, title: r?.title ?? id, message: e.message });
+    }
+  }
+  return { done, failed };
+}
+
 export async function deleteStoryline(actor: Actor, id: string) {
   await deleteRow(actor, "Storyline", "storyline", id, "Deleted storyline");
   await refreshStorylineArticleSafely(actor, id);

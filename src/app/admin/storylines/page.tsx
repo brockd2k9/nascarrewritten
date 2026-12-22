@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { ActionButton } from "@/components/admin/ActionButton";
-import { writeAllStorylineArticlesAction } from "./actions";
+import { bulkDecideStorylinesAction, writeAllStorylineArticlesAction } from "./actions";
+import { BulkDecide, type BulkAction } from "@/components/admin/BulkDecide";
+
+const BULK: BulkAction[] = [
+  { value: "APPROVED", label: "Approve", noteRule: "optional", notePlaceholder: "Recorded with every decision" },
+  { value: "REJECTED", label: "Reject", noteRule: "required", notePlaceholder: "Why they are rejected" },
+];
 import type { Prisma } from "@/generated/prisma/client";
 import { DecisionPill, STORYLINE_KIND_LABEL } from "@/components/admin/canon";
 import { EmptyRow, Notice, PageHeader } from "@/components/admin/ui";
@@ -10,7 +16,7 @@ import { CANON_ENUMS } from "@/lib/validation/canon";
 
 export const metadata = { title: "Storylines & Rivalries" };
 
-export default async function StorylineList({ searchParams }: { searchParams: Promise<{ kind?: string; decision?: string; year?: string }> }) {
+export default async function StorylineList({ searchParams }: { searchParams: Promise<{ kind?: string; decision?: string; year?: string; bulk?: string }> }) {
   const sp = await searchParams;
   const where: Prisma.StorylineWhereInput = {};
   if ((CANON_ENUMS.storylineKind as string[]).includes(sp.kind ?? "")) where.kind = sp.kind as never;
@@ -29,6 +35,7 @@ export default async function StorylineList({ searchParams }: { searchParams: Pr
       beats: { orderBy: [{ year: "desc" }, { sortOrder: "desc" }], take: 1, select: { year: true, title: true } },
     },
   });
+  const selectable = rows.filter((r) => r.decision === "PROPOSED").length;
   return (
     <>
       <PageHeader title="Storylines & Rivalries" kicker="Canon across seasons · admin only" actions={<div className="flex gap-2"><ActionButton action={writeAllStorylineArticlesAction} label="Write news for approved storylines" variant="secondary" /><Link href="/admin/storylines/new" className="btn">New storyline</Link></div>} />
@@ -51,12 +58,15 @@ export default async function StorylineList({ searchParams }: { searchParams: Pr
         </label>
         <button className="btn btn-sm" type="submit">Filter</button>
       </form>
+      {sp.bulk && <div role="status" className="mb-3 border-l-4 border-ok bg-ok/10 px-3 py-2 text-sm">{sp.bulk}</div>}
+      <BulkDecide action={bulkDecideStorylinesAction} actions={BULK} noun={["storyline", "storylines"]} selectable={selectable}>
       <table className="agate" aria-label="Storylines">
-        <thead><tr><th>Years</th><th>Storyline</th><th>Kind</th><th>Involves</th><th>Latest beat</th><th>Decision</th></tr></thead>
+        <thead><tr><th className="w-8"><span className="sr-only">Select</span></th><th>Years</th><th>Storyline</th><th>Kind</th><th>Involves</th><th>Latest beat</th><th>Decision</th></tr></thead>
         <tbody>
-          {rows.length === 0 && <EmptyRow cols={6}>No storylines{Object.keys(where).length ? " match" : " yet"}.</EmptyRow>}
+          {rows.length === 0 && <EmptyRow cols={7}>No storylines{Object.keys(where).length ? " match" : " yet"}.</EmptyRow>}
           {rows.map((r) => (
             <tr key={r.id}>
+              <td>{r.decision === "PROPOSED" && <input type="checkbox" name="ids" value={r.id} aria-label={`Select: ${r.title}`} />}</td>
               <td className="num whitespace-nowrap">{r.startYear}–{r.endYear ?? "open"}</td>
               <td><Link className="link font-semibold" href={`/admin/storylines/${r.id}`}>{r.title}</Link>{r.sourceRunId && <span className="text-xs text-ink-3"> · formed by a simulation</span>}</td>
               <td className="text-xs">{STORYLINE_KIND_LABEL[r.kind]}</td>
@@ -67,6 +77,7 @@ export default async function StorylineList({ searchParams }: { searchParams: Pr
           ))}
         </tbody>
       </table>
+      </BulkDecide>
     </>
   );
 }

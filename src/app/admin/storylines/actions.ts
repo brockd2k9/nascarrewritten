@@ -5,6 +5,7 @@ import {
   addStorylineLink,
   createStoryline,
   decideStoryline,
+  decideStorylines,
   deleteStoryline,
   deleteStorylineBeat,
   linkStorylineDecision,
@@ -15,7 +16,9 @@ import { handleCommand, handleForm } from "@/lib/admin-actions";
 import { db } from "@/lib/db";
 import { refreshStorylineArticle } from "@/domain/storyline-news";
 import { decisionSchema, storylineBeatSchema, storylineLinkSchema, storylineSchema } from "@/lib/validation/canon";
-import { optId } from "@/lib/validation/form";
+import { DomainError, optId, zodErrorState } from "@/lib/validation/form";
+import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth/guard";
 import type { ActionState } from "@/lib/validation/form";
 import { z } from "zod";
 
@@ -34,6 +37,23 @@ export async function decideStorylineAction(id: string, _p: ActionState, fd: For
   return handleForm(fd, decisionSchema, async (d, actor) => {
     await decideStoryline(actor, id, d);
     return back(id);
+  });
+}
+/** Decide the storylines ticked on the list. */
+export async function bulkDecideStorylinesAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const ids = fd.getAll("ids").map(String).filter(Boolean);
+  const parsed = decisionSchema.safeParse({ decision: fd.get("action"), decisionNote: fd.get("note") ?? "" });
+  if (!parsed.success) return zodErrorState(parsed.error, fd);
+  return handleCommand(async (actor) => {
+    const { done, failed } = await decideStorylines(actor, ids, parsed.data);
+    revalidatePath("/admin/storylines");
+    const verb = parsed.data.decision === "APPROVED" ? "Approved" : "Rejected";
+    const n = (k: number) => `${k} storyline${k === 1 ? "" : "s"}`;
+    if (failed.length) {
+      throw new DomainError(`${done.length ? `${verb} ${n(done.length)}. ` : ""}${n(failed.length)} could not be decided:\n${failed.map((f) => `• ${f.title}: ${f.message}`).join("\n")}`);
+    }
+    return `/admin/storylines?decision=PROPOSED&bulk=${encodeURIComponent(`${verb} ${n(done.length)}.`)}`;
   });
 }
 export async function writeStorylineArticleAction(id: string, _p: ActionState, _fd: FormData) {

@@ -22,7 +22,7 @@ import {
   setPlanStandings,
 } from "@/domain/canon";
 import { createDocument, publishRevision, saveDraft } from "@/domain/content";
-import { addStorylineBeat, addStorylineLink, carryForward, createStoryline, decideStoryline, linkStorylineDecision, updateStoryline } from "@/domain/storylines";
+import { addStorylineBeat, addStorylineLink, carryForward, createStoryline, decideStoryline, decideStorylines, linkStorylineDecision, updateStoryline } from "@/domain/storylines";
 import { deleteRace } from "@/domain/races";
 import { verifyStats } from "@/stats/db";
 import { loadArchiveProgress } from "./progress";
@@ -287,6 +287,17 @@ describe("storylines carry canon across seasons", () => {
     expect(await codesFor(1985)).not.toContain("PROPOSED_STORYLINE");
     const cs = await db.changeSet.findFirstOrThrow({ where: { summary: "Approved storyline" } });
     expect(cs).toBeTruthy();
+  });
+
+  it("decides several storylines at once, each on its own", async () => {
+    const mk = (title: string) => createStoryline(actor, { kind: "STORYLINE", title, summary: null, notes: null, startYear: 1988, endYear: null });
+    const [a, b] = [await mk("Bulk A"), await mk("Bulk B")];
+    await expect(decideStorylines(actor, [a.id, b.id], { decision: "REJECTED", decisionNote: null })).rejects.toThrow(/reason/);
+    const { done, failed } = await decideStorylines(actor, [a.id, b.id, stId], { decision: "APPROVED", decisionNote: null });
+    expect(done).toEqual([a.id, b.id]);
+    expect(failed.map((f) => f.id)).toEqual([stId]); // already approved
+    expect(await db.storyline.count({ where: { id: { in: [a.id, b.id] }, decision: "APPROVED" } })).toBe(2);
+    await db.storyline.deleteMany({ where: { id: { in: [a.id, b.id] } } });
   });
 
   it("asks the next season's plan to address an open storyline, and never writes it", async () => {
