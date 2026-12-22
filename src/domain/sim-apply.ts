@@ -194,6 +194,17 @@ export async function applyRunInTx(tx: Tx, log: ChangeLog, actorId: string, runI
     const cfg = snap.races.find((r) => r.config.key === sim.key)?.config;
     await applyRace(tx, log, cfg!.archiveRaceId!, sim);
   }
+  // A season whose every race now has its results is complete: its champion
+  // is decided by the standings (the season recap names the champion).
+  const seasonIds = await tx.race.findMany({ where: { id: { in: snap.races.map((r) => r.config.archiveRaceId!) } }, select: { seasonId: true }, distinct: ["seasonId"] });
+  for (const { seasonId } of seasonIds) {
+    const season = await tx.season.findUniqueOrThrow({ where: { id: seasonId } });
+    if (season.status === "COMPLETE") continue;
+    const races = await tx.race.findMany({ where: { seasonId }, select: { status: true, resultsState: true } });
+    if (!races.length || !races.every((r) => r.status === "CANCELLED" || (r.status === "COMPLETED" && r.resultsState === "PUBLISHED"))) continue;
+    const after = await tx.season.update({ where: { id: seasonId }, data: { status: "COMPLETE" } });
+    await log.updated("Season", season, after);
+  }
   const n = await tx.simulationRun.updateMany({ where: { id: runId, appliedAt: null }, data: { appliedAt: new Date(), appliedById: actorId } });
   if (n.count !== 1) throw new DomainError("This simulation was entered a moment ago by someone else. Reload the page.");
   await log.updated("SimulationRun", { id: runId, appliedAt: null } as { id: string }, { id: runId, appliedAt: new Date().toISOString() } as unknown as { id: string });

@@ -22,6 +22,7 @@ import {
   rerunAction,
   retryRunAction,
   submitRunAction,
+  writeArticlesAction,
 } from "../../actions";
 import { AutoRefresh } from "../../AutoRefresh";
 
@@ -164,6 +165,15 @@ export default async function RunPage({ params, searchParams }: { params: Promis
   const report = run.report ? await withSeconds(run) : null;
   const validation = run.validation as unknown as (SimulationReport["validation"] & { reproduction: { originalRunId: string; matches: boolean } | null }) | null;
   const notApplicable = report ? whyNotApplicable(run) : null;
+  // Articles written from this run (newest revision per document).
+  const articleRevs = run.appliedAt
+    ? await db.contentRevision.findMany({
+        where: { aiContext: { path: ["runId"], equals: id } },
+        orderBy: { createdAt: "desc" },
+        select: { documentId: true, status: true, document: { select: { title: true, kind: true, slug: true, publishedRevisionId: true } } },
+      })
+    : [];
+  const articles = [...new Map(articleRevs.map((r) => [r.documentId, r])).values()];
   const active = run.job && (run.job.status === "QUEUED" || run.job.status === "RUNNING");
   const races = report?.races ?? [];
   const oneRace = sp.race ? races.filter((r) => r.key === sp.race) : races;
@@ -332,6 +342,28 @@ export default async function RunPage({ params, searchParams }: { params: Promis
               </details>
             )}
           </Card>
+
+          {run.status === "APPROVED" && run.appliedAt && (
+            <Card title="Articles">
+              {articles.length ? (
+                <ul className="text-sm space-y-1">
+                  {articles.map((a) => (
+                    <li key={a.documentId}>
+                      <Link className="link" href={`/admin/content/${a.documentId}`}>{a.document.title}</Link>{" "}
+                      <Pill tone={a.document.publishedRevisionId ? "ok" : "warn"}>{a.document.publishedRevisionId ? "published" : "draft"}</Pill>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-ink-2">{run.articlesAt ? "No articles were written." : "The articles have not been written yet."}</p>
+              )}
+              {run.articlesNote && <p className="text-xs text-ink-2 mt-2 whitespace-pre-line">{run.articlesNote}</p>}
+              <div className="mt-2">
+                <ActionButton action={writeArticlesAction.bind(null, id)} label={run.articlesAt ? "Write the articles again" : "Write the articles"} variant="secondary" />
+              </div>
+              <p className="text-xs text-ink-3 mt-1">Race recaps, race reports, first wins, points-lead changes, approved rivalries that met on track, and the season recap once the season is complete. Written from the archive&apos;s facts, fact-checked, and published; one that fails the check stays a draft.</p>
+            </Card>
+          )}
 
           <Card title="Reproduce">
             <p className="text-xs text-ink-2 mb-2">

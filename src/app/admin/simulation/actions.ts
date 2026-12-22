@@ -5,7 +5,7 @@ import { createConsequence, decideConsequence, modifyConsequence } from "@/domai
 import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
 import { addRelationshipEvent, createRelationship, decideRelationship, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
 import { addRating, createEra, deleteEra, deleteRating, updateEra, updateRating } from "@/domain/sim-config";
-import { applyApprovedRun, archiveRun, cancelRun, createRun, decideRun, drainQueue, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
+import { applyApprovedRun, archiveRun, writeRunArticles, cancelRun, createRun, decideRun, drainQueue, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
 import { requireAdmin } from "@/lib/auth/guard";
 import { DomainError, errorState, formToObject, zodErrorState, type ActionState } from "@/lib/validation/form";
@@ -112,6 +112,12 @@ export async function decideRunAction(id: string, _p: ActionState, fd: FormData)
 export async function applyRunAction(id: string, _p: ActionState, _fd: FormData) {
   return handleCommand(async (actor) => {
     await applyApprovedRun(actor, id);
+    return runPage(id);
+  });
+}
+export async function writeArticlesAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await writeRunArticles(actor, id);
     return runPage(id);
   });
 }
