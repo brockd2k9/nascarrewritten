@@ -432,6 +432,16 @@ model TrackLayout {
 
 // ───────────────────────────── Races ─────────────────────────────
 
+enum CrownJewel {
+  DAYTONA_500
+  SOUTHERN_500
+  WORLD_600
+  TALLADEGA_500
+  BRICKYARD_400
+  /// Not a crown jewel, whatever its name says.
+  NONE
+}
+
 model Race {
   id                     String             @id @default(cuid())
   seasonId               String
@@ -449,6 +459,8 @@ model Race {
   layoutId               String?
   layout                 TrackLayout?       @relation(fields: [layoutId], references: [id], onDelete: SetNull)
   type                   RaceType           @default(POINTS)
+  /// Administrator's override. Null = recognised by name and track (src/stats/crown-jewels.ts).
+  crownJewel             CrownJewel?
   status                 RaceStatus         @default(SCHEDULED)
   countsForPoints        Boolean            @default(true)
   countsForWins          Boolean            @default(true)

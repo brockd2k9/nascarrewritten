@@ -17,6 +17,7 @@ import { getPremierSeries, publishedContent, seriesNameIn } from "@/lib/queries/
 import { RefCollector, standingsAfter, standingsSubject } from "@/lib/queries/stats";
 import { raceIsPast, visible } from "@/lib/queries/visibility";
 import { getUniverse } from "@/lib/universe";
+import { crownJewelRaces } from "@/lib/queries/crown-jewels";
 import { RECORD_DEFS } from "@/stats/records";
 
 type Props = { params: Promise<{ year: string }> };
@@ -105,6 +106,7 @@ export default async function SeasonPage({ params }: Props) {
     photosFor(u, { seasonId: season.id }),
   ]);
 
+  const jewels = new Set((await crownJewelRaces()).map((r) => r.id));
   return (
     <>
       <nav className="display text-sm tracking-wider flex justify-between mb-2 text-ink-3">
@@ -170,6 +172,7 @@ export default async function SeasonPage({ params }: Props) {
                           <td className="whitespace-nowrap"><Val v={formatPartialDate(r.date, r.datePrecision, "short")} /></td>
                           <td>
                             <Link className="link" href={`/seasons/${year}/races/${r.slug}`}>{r.name}</Link>
+                            {jewels.has(r.id) && <span className="ml-2 text-xs display text-red" title="Crown jewel race">CJ</span>}
                             {r.status !== "COMPLETED" && past && <span className="ml-2 text-xs display text-red">{humanize(r.status)}</span>}
                             {s?.isShortened && <span className="ml-2 text-xs display text-warn" title="Shortened">SH</span>}
                             {s?.isDelayed && <span className="ml-1 text-xs display text-warn" title="Delayed">DL</span>}
@@ -186,7 +189,7 @@ export default async function SeasonPage({ params }: Props) {
                 </table>
               </div>
             )}
-            <p className="mt-2 text-xs text-ink-3">NP = non-points event. SH = shortened. DL = delayed. — = not known. Winners and poles appear once a race&apos;s official results are published in the archive.</p>
+            <p className="mt-2 text-xs text-ink-3">NP = non-points event. CJ = crown jewel race. SH = shortened. DL = delayed. — = not known. Winners and poles appear once a race&apos;s official results are published in the archive.</p>
           </section>
 
           <section>

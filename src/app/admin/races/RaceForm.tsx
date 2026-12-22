@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { fmtDuration } from "@/lib/format";
 import { ENUMS } from "@/lib/validation/entities";
 import type { ActionState } from "@/lib/validation/form";
+import { CROWN_JEWELS } from "@/stats/crown-jewels";
 import { partialDateInput } from "@/lib/validation/partial-date";
 
 export async function RaceForm({
@@ -66,6 +67,14 @@ export async function RaceForm({
           <Checkbox name="countsForWins" label="Counts as an official win" defaultChecked={race ? race.countsForWins : true} />
           <Checkbox name="countsForStats" label="Counts toward career and season statistics" defaultChecked={race ? race.countsForStats : true} hint="Untick for exhibitions and other events kept on record but outside the statistics." />
         </div>
+        <Select
+          name="crownJewel"
+          label="Crown jewel"
+          options={[...CROWN_JEWELS.map((j) => ({ value: j.key, label: j.name })), { value: "NONE", label: "Not a crown jewel" }]}
+          placeholder="— Automatic (by name and track) —"
+          defaultValue={race?.crownJewel}
+          hint="Set it only if the race was renamed or moved, or should not count."
+        />
         <Select name="pointsSystemOverrideId" label="Points system override" options={points.map((p) => ({ value: p.id, label: p.name }))} placeholder="— Use the season's points system —" defaultValue={race?.pointsSystemOverrideId} />
       </Fieldset>
       <Fieldset legend="Venue">
