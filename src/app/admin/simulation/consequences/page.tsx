@@ -4,12 +4,15 @@ import { SimulatedBanner, StatusPill, label } from "@/components/admin/simulatio
 import { EmptyRow, Notice, PageHeader } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
+import { bulkDecideConsequencesAction } from "../actions";
+import { BulkDecide } from "./BulkDecide";
 
 export const metadata = { title: "Consequence Review" };
 
+const OPEN = ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"];
 const STATUSES = ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED", "APPROVED", "REJECTED"] as const;
 
-export default async function ConsequencesPage({ searchParams }: { searchParams: Promise<{ status?: string; year?: string }> }) {
+export default async function ConsequencesPage({ searchParams }: { searchParams: Promise<{ status?: string; year?: string; bulk?: string }> }) {
   const sp = await searchParams;
   const where: Prisma.ConsequenceProposalWhereInput = {};
   if ((STATUSES as readonly string[]).includes(sp.status ?? "")) where.status = sp.status as never;
@@ -25,6 +28,7 @@ export default async function ConsequencesPage({ searchParams }: { searchParams:
       person2: { select: { firstName: true, lastName: true, suffix: true } },
     },
   });
+  const selectable = rows.filter((r) => OPEN.includes(r.status)).length;
   return (
     <>
       <PageHeader title="Consequence Review" kicker="Simulation Center · admin only" back={{ href: "/admin/simulation", label: "Simulation Center" }} actions={<Link className="btn" href="/admin/simulation/consequences/new">Record a consequence</Link>} />
@@ -43,12 +47,15 @@ export default async function ConsequencesPage({ searchParams }: { searchParams:
         </label>
         <button className="btn btn-sm" type="submit">Filter</button>
       </form>
+      {sp.bulk && <div role="status" className="mb-3 border-l-4 border-ok bg-ok/10 px-3 py-2 text-sm">{sp.bulk}</div>}
+      <BulkDecide action={bulkDecideConsequencesAction} selectable={selectable}>
       <table className="agate" aria-label="Consequence proposals">
-        <thead><tr><th>Seasons</th><th>Proposal</th><th>Kind</th><th>Involves</th><th>From</th><th>Status</th></tr></thead>
+        <thead><tr><th className="w-8"><span className="sr-only">Select</span></th><th>Seasons</th><th>Proposal</th><th>Kind</th><th>Involves</th><th>From</th><th>Status</th></tr></thead>
         <tbody>
-          {rows.length === 0 && <EmptyRow cols={6}>Nothing to review.</EmptyRow>}
+          {rows.length === 0 && <EmptyRow cols={7}>Nothing to review.</EmptyRow>}
           {rows.map((r) => (
             <tr key={r.id}>
+              <td>{OPEN.includes(r.status) && <input type="checkbox" name="ids" value={r.id} aria-label={`Select: ${r.title}`} />}</td>
               <td className="num">{r.affectedYears.join(", ")}</td>
               <td><Link className="link font-semibold" href={`/admin/simulation/consequences/${r.id}`}>{r.title}</Link></td>
               <td className="text-xs">{label(r.kind)}</td>
@@ -59,6 +66,7 @@ export default async function ConsequencesPage({ searchParams }: { searchParams:
           ))}
         </tbody>
       </table>
+      </BulkDecide>
     </>
   );
 }

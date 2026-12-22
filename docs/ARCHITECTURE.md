@@ -928,6 +928,9 @@ list, cars keyed `e<entryId>`) is approved, the same audited transaction:
 - validates every race with `analyzeOneRace` (any error rolls everything back),
   rebuilds the statistics, and flags published writing that depended on the
   changed records for review (`flagStaleContent`) — nothing is rewritten;
+- gives a season without a points system the one the run was scored with, so
+  the public standings match the simulation (a system already set is kept;
+  `scripts/sim-points-enter.ts` caught up runs approved before this);
 - records `SimulationRun.appliedAt` / `appliedById`, so a run enters once.
 
 Every replaced value stays in the ChangeSet's history. Locked seasons refuse
