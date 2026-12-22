@@ -3,7 +3,8 @@ import type { Db, Tx } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { DomainError } from "@/lib/validation/form";
 import { normalizeRules, type PointsRules } from "@/stats/rules";
-import { ratingsForYear, type RatingRow, type ResolvedRating } from "./attributes";
+import { NEUTRAL, ratingsForYear, type RatingRow, type ResolvedRating } from "./attributes";
+import { sponsorEquipmentDelta } from "./sponsors";
 import { parseParticipants, type RaceRunConfig, type RunConfig, type SeasonRunConfig } from "./config";
 import { eraForYear, eraSettingsSchema, resolveEra, type EraRow } from "./era";
 import { estimatedSpeedMph } from "./lap-time";
@@ -369,6 +370,31 @@ async function assemble(
       c.team = resolved("TEAM", c.teamId);
       c.make = resolved("MANUFACTURER", c.manufacturerId);
     }
+  }
+
+  // Sponsors that joined or left a team in this universe move its equipment
+  // a little (real sponsorships are already in the ratings).
+  const sponsorTeams = [...new Set(a.races.flatMap((r) => r.cars.map((c) => c.teamId)).filter((x): x is string => !!x))];
+  const universeSponsors = sponsorTeams.length
+    ? await client.teamSponsorship.findMany({ where: { teamId: { in: sponsorTeams }, OR: [{ proposalId: { not: null } }, { endedByProposalId: { not: null } }, { endYear: null }, { endYear: { gte: a.year - 2 } }] }, select: { teamId: true, startYear: true, endYear: true, proposalId: true, endedByProposalId: true, sponsor: { select: { name: true } } } })
+    : [];
+  const sponsorDelta = new Map<string, number>();
+  for (const id of sponsorTeams) {
+    const rows = universeSponsors.filter((x) => x.teamId === id);
+    const d = sponsorEquipmentDelta(rows.map((x) => ({ startYear: x.startYear, endYear: x.endYear, joinedInUniverse: !!x.proposalId, endedInUniverse: !!x.endedByProposalId })), a.year);
+    if (d) sponsorDelta.set(id, d);
+  }
+  for (const r of a.races) {
+    for (const c of r.cars) {
+      const d = c.teamId ? sponsorDelta.get(c.teamId) : undefined;
+      if (!d) continue;
+      const base = c.team.equipment?.value ?? NEUTRAL;
+      c.team = { ...c.team, equipment: { value: Math.max(1, Math.min(100, base + d)), basis: "ALTERNATE_HISTORY", seasonFrom: a.year } };
+    }
+  }
+  if (sponsorDelta.size) {
+    const names = new Map(a.races.flatMap((r) => r.cars).filter((c) => c.teamId).map((c) => [c.teamId!, c.teamName ?? "a team"]));
+    a.notes.push(`Sponsor changes in this universe: ${[...sponsorDelta].map(([id, d]) => `${names.get(id)} equipment ${d > 0 ? "+" : ""}${d}`).join("; ")}.`);
   }
 
   const eraRows = await client.simEra.findMany();

@@ -98,7 +98,7 @@ export const consequenceEditSchema = z.object({
 export type ConsequenceEdit = z.infer<typeof consequenceEditSchema>;
 
 export const manualConsequenceSchema = consequenceEditSchema.extend({
-  kind: z.enum(["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "TEAM_SALE", "OTHER"]),
+  kind: z.enum(["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "SAFETY_MEASURE", "TEAM_SALE", "SPONSORSHIP", "OTHER"]),
   personId: z.string().nullable(),
   person2Id: z.string().nullable(),
 });
@@ -309,7 +309,7 @@ async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], 
     const change = checkPayload(p.kind, p.payload) as z.infer<typeof lineupChangeSchema>;
     // The season checked for conflicts must be the season that changes.
     if (!p.affectedYears.includes(change.season)) throw new DomainError(`The change applies to ${change.season}, which is not among the seasons affected. Modify the proposal so they agree.`);
-    await applyLineupChange(tx, log, change);
+    await applyLineupChange(tx, log, change, p.id);
     return null;
   }
   // Archive-level development: a proposed decision for the canon workflow. No archive record changes.

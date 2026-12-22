@@ -1,3 +1,4 @@
+import { SPONSOR_GAIN, SPONSOR_LOSS } from "./sponsors";
 import { createRng } from "./rng";
 
 /**
@@ -29,7 +30,11 @@ export type LineupChange =
   /** The team's owners sell it to `buyerId`, who owns it from `season` on. */
   | { lineup: "SELL"; season: number; teamId: string; buyerId: string }
   /** The team closes for good after the season before `season`. */
-  | { lineup: "CLOSE"; season: number; teamId: string };
+  | { lineup: "CLOSE"; season: number; teamId: string }
+  /** A sponsor from the register backs the team from `season` on. */
+  | { lineup: "SPONSOR_JOIN"; season: number; teamId: string; sponsorId: string }
+  /** The sponsor's backing of the team ends with the season before `season`. */
+  | { lineup: "SPONSOR_LEAVE"; season: number; teamId: string; sponsorId: string };
 
 /** Starts, wins and the sum of finish scores (see finishScore). */
 export interface Form { starts: number; wins: number; score: number }
@@ -61,7 +66,11 @@ export interface SillyTeam {
   nextCars: { carNumber: string | null; races: number }[];
   /** Principal owners at the end of the season (null = not known). */
   owners?: SillyOwner[];
+  /** Sponsors backing the team at the end of the season. */
+  sponsors?: { id: string; name: string; since: number; lastYear: number | null }[];
 }
+/** An approved sponsor in the register that backs no team. */
+export interface SillySponsor { id: string; name: string; firstYear: number; lastYear: number | null }
 export interface SillyInput {
   year: number;
   seed: string;
@@ -73,10 +82,12 @@ export interface SillyInput {
   changedDriverIds: string[];
   /** Drivers and teams already decided on this offseason: left alone. */
   settledIds: string[];
+  /** Approved sponsors free to back a team. */
+  sponsors?: SillySponsor[];
 }
 
 export interface SillyProposal {
-  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE";
+  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP";
   title: string;
   whatHappened: string;
   rationale: string;
@@ -345,7 +356,84 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
     }
     deals++;
   }
+
+  // 7. Sponsors: a sponsor leaves a struggling team (or racing, or after a
+  // long time), and an approved sponsor from the register joins a team that
+  // did well. Never an invented company. Proposals only.
+  let sponsorChanges = 0;
+  const leaving = new Set<string>();
+  const sorted = [...teams.values()].sort((a, b) => a.id.localeCompare(b.id));
+  for (const t of sorted) {
+    if (sponsorChanges >= MAX_SPONSOR_CHANGES) break;
+    if (used.has(t.id) || !t.nextCars.length) continue;
+    const form = formOf(t.universe);
+    for (const sp of t.sponsors ?? []) {
+      if (used.has(sp.id) || sponsorChanges >= MAX_SPONSOR_CHANGES) continue;
+      const p = sponsorLeaveChance({ sponsorEnds: sp.lastYear != null && sp.lastYear < season, form, starts: t.universe.starts, regular, seasons: season - sp.since });
+      if (p <= 0 || !rng.chance(p)) continue;
+      const why = sp.lastYear != null && sp.lastYear < season
+        ? `${sp.name}'s years as a team sponsor end with ${sp.lastYear} in the sponsor register`
+        : form < 35
+          ? `${t.name} had a poor ${year} in this universe (${line(t.universe)})`
+          : `${sp.name} had backed ${t.name} since ${sp.since}`;
+      add(
+        {
+          kind: "SPONSORSHIP",
+          title: `${sp.name} leaves ${t.name} after ${year}`,
+          whatHappened: `${why}.`,
+          rationale: `Sponsors pay for results and exposure; ${form < 35 ? "a poor season" : "a long deal ending"} is a reason to leave. A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)`,
+          immediateEffects: `${sp.name} no longer backs ${t.name} from ${season}; its name comes off the team's entries in races still to be run.`,
+          futureEffects: `Without a sponsor, the team's equipment is ${SPONSOR_LOSS_TEXT} for two seasons in simulations, unless another sponsor joins. A news article is published when it is approved.`,
+          personId: null, person2Id: null, teamId: t.id,
+          influences: { [t.name]: { [`${year} in this universe`]: line(t.universe), [`${year} in reality`]: line(t.real) }, sponsor: { name: sp.name, since: sp.since, lastYear: sp.lastYear } },
+          change: { lineup: "SPONSOR_LEAVE", season, teamId: t.id, sponsorId: sp.id },
+        },
+        sp.id,
+      );
+      leaving.add(t.id);
+      sponsorChanges++;
+    }
+  }
+  const free = (input.sponsors ?? []).filter((sp) => sp.firstYear <= season && (sp.lastYear == null || sp.lastYear >= season)).sort((a, b) => a.id.localeCompare(b.id));
+  for (const t of sorted) {
+    if (sponsorChanges >= MAX_SPONSOR_CHANGES) break;
+    if (used.has(t.id) || !t.nextCars.length) continue;
+    if ((t.sponsors?.length ?? 0) > 0 && !leaving.has(t.id)) continue;
+    const form = formOf(t.universe);
+    if (t.universe.starts < regular || form < 55 || !rng.chance(form >= 70 ? 0.5 : 0.3)) continue;
+    const options = free.filter((sp) => !used.has(sp.id));
+    if (!options.length) break;
+    const sp = rng.weighted(options.map((item) => ({ item, weight: 1 })));
+    add(
+      {
+        kind: "SPONSORSHIP",
+        title: `${sp.name} sponsors ${t.name} from ${season}`,
+        whatHappened: `${t.name} did well in ${year} in this universe (${line(t.universe)}).`,
+        rationale: `A successful team attracts sponsors. ${sp.name} is a real company from the sponsor register, approved for team sponsorship from ${sp.firstYear}; this deal itself is a difference from reality unless the history agrees.`,
+        immediateEffects: `${sp.name} backs ${t.name} from ${season}; its name goes on the team's entries in races still to be run.`,
+        futureEffects: `The team's equipment is ${SPONSOR_GAIN_TEXT} in simulations while the sponsor stays. A news article is published when it is approved.`,
+        personId: null, person2Id: null, teamId: t.id,
+        influences: { [t.name]: { [`${year} in this universe`]: line(t.universe), [`${year} in reality`]: line(t.real) }, sponsor: { name: sp.name, firstYear: sp.firstYear } },
+        change: { lineup: "SPONSOR_JOIN", season, teamId: t.id, sponsorId: sp.id },
+      },
+      sp.id,
+    );
+    sponsorChanges++;
+  }
   return out;
+}
+
+const MAX_SPONSOR_CHANGES = 4;
+const SPONSOR_GAIN_TEXT = `${SPONSOR_GAIN} points better (out of 100)`;
+const SPONSOR_LOSS_TEXT = `${SPONSOR_LOSS} points worse (out of 100)`;
+
+/** The chance a sponsor leaves a team this offseason. */
+export function sponsorLeaveChance(s: { sponsorEnds: boolean; form: number; starts: number; regular: number; seasons: number }): number {
+  if (s.sponsorEnds) return 1;
+  let p = 0;
+  if (s.starts >= s.regular && s.form < 35) p += s.form < 25 ? 0.4 : 0.25;
+  if (s.seasons >= 6) p += 0.1;
+  return Math.min(0.6, p);
 }
 
 const MAX_RETIREMENTS = 6;

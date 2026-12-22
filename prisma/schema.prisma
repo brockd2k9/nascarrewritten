@@ -828,6 +828,7 @@ model Team {
   research          ResearchReference[]
   storylineLinks    StorylineLink[]
   simRatings        SimRating[]
+  sponsorships      TeamSponsorship[]
 }
 
 model TeamName {
@@ -2053,6 +2054,7 @@ enum ConsequenceKind {
   STORYLINE_BEAT
   SAFETY_MEASURE
   TEAM_SALE
+  SPONSORSHIP
   OTHER
 }
 
@@ -2367,4 +2369,47 @@ model SafetyMeasure {
   raceId      String?
   proposalId  String?  @unique
   createdAt   DateTime @default(now())
+}
+
+enum SponsorStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+}
+
+/// A real company that sponsored racing teams. The simulator only uses
+/// APPROVED sponsors, and only from `firstYear` (its first documented year
+/// as a team sponsor) to `lastYear`. Never invented.
+model Sponsor {
+  id           String            @id @default(cuid())
+  slug         String            @unique
+  name         String
+  industry     String?
+  firstYear    Int
+  lastYear     Int?
+  status       SponsorStatus     @default(PROPOSED)
+  source       String?
+  notes        String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  sponsorships TeamSponsorship[]
+}
+
+/// A sponsor backing a team from `startYear` to `endYear` (null = still).
+/// `proposalId` marks one made in this universe by an approved proposal.
+model TeamSponsorship {
+  id                String   @id @default(cuid())
+  teamId            String
+  team              Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  sponsorId         String
+  sponsor           Sponsor  @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
+  startYear         Int
+  endYear           Int?
+  proposalId        String?  @unique
+  endedByProposalId String?  @unique
+  notes             String?
+  createdAt         DateTime @default(now())
+
+  @@index([teamId])
+  @@index([sponsorId])
 }

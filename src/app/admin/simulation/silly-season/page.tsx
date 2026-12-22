@@ -42,6 +42,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
     }),
     db.team.findMany({ where: { entries: { some: { race: { season: { year: { in: [year, next] } } } } } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
+  const sponsors = await db.sponsor.findMany({ where: { status: "APPROVED" }, select: { id: true, name: true, firstYear: true }, orderBy: { name: "asc" } });
   const inLineup = new Set(cars.map((c) => c.driverId));
   const everyone = people.map((p) => ({ value: p.id, label: sortName(p) }));
   const open = moves.filter((m) => OPEN.includes(m.status));
@@ -123,6 +124,8 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
                 { value: "WITHDRAW_TEAM", label: "A team drops a car or does not run" },
                 { value: "SELL", label: "A team is sold (the buyer in the Driver field)" },
                 { value: "CLOSE", label: `A team closes after ${year} (out of every later season)` },
+                { value: "SPONSOR_JOIN", label: "A sponsor joins a team" },
+                { value: "SPONSOR_LEAVE", label: `A sponsor leaves a team after ${year}` },
               ]}
             />
             <FieldRow>
@@ -133,6 +136,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
               <Select name="teamId" label="Team" placeholder="—" options={teams.map((t) => ({ value: t.id, label: t.name }))} />
               <TextField name="carNumber" label="Car number" hint="Blank = any of the team's cars (dropping a team: all of them)." />
             </FieldRow>
+            <Select name="sponsorId" label="Sponsor" placeholder="—" options={sponsors.map((s) => ({ value: s.id, label: `${s.name} (from ${s.firstYear})` }))} hint="Only for sponsor moves. Approved sponsors from the sponsor register (Simulation Center → Sponsors)." />
             <TextArea name="reason" label="Why" required rows={2} />
           </AdminForm>
         </section>

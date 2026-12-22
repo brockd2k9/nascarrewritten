@@ -91,6 +91,34 @@ export async function proposalArticle(proposalId: string): Promise<GeneratedDoc 
       },
     };
   }
+  if (p.kind === "SPONSORSHIP" && (payload.lineup === "SPONSOR_JOIN" || payload.lineup === "SPONSOR_LEAVE")) {
+    const season = Number(payload.season);
+    const [team, sp] = await Promise.all([
+      db.team.findUnique({ where: { id: String(payload.teamId) }, select: { id: true, name: true } }),
+      db.sponsor.findUnique({ where: { id: String(payload.sponsorId) }, select: { name: true, slug: true } }),
+    ]);
+    if (!team || !sp || !Number.isInteger(season)) return null;
+    const seasonRow = await db.season.findFirst({ where: { year: season - 1, series: { isPremier: true } }, select: { id: true } });
+    const joins = payload.lineup === "SPONSOR_JOIN";
+    return {
+      kind: "ARTICLE" as const,
+      subtitle: `After the ${season - 1} season`,
+      category: "TEAM_NEWS" as const,
+      date: `${season}-01-01`,
+      raceId: null,
+      seasonId: null,
+      key: `sponsor:${team.id}:${sp.slug}:${season}:${joins ? "join" : "leave"}`,
+      title: joins ? `${sp.name} To Sponsor ${team.name}` : `${sp.name} Leaves ${team.name}`,
+      tags: ["sponsorship"],
+      slugHint: `${season}-${sp.slug}-${joins ? "joins" : "leaves"}-${team.name}`,
+      relations: [{ teamId: team.id }, ...(seasonRow ? [{ seasonId: seasonRow.id }] : [])],
+      sections: {
+        body: joins
+          ? `${sp.name} will sponsor ${team.name} from the ${season} season.`
+          : `${sp.name} will no longer sponsor ${team.name}. Its backing of the team ended with the ${season - 1} season.`,
+      },
+    };
+  }
   if ((p.kind === "TEAM_SALE" && payload.lineup === "SELL") || (p.kind === "TEAM_CLOSURE" && payload.lineup === "CLOSE")) {
     const team = await db.team.findUnique({ where: { id: String(payload.teamId) }, select: { id: true, name: true, closedAfterYear: true } });
     const season = Number(payload.season);
