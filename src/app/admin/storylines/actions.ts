@@ -12,6 +12,8 @@ import {
   updateStoryline,
 } from "@/domain/storylines";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
+import { db } from "@/lib/db";
+import { refreshStorylineArticle } from "@/domain/storyline-news";
 import { decisionSchema, storylineBeatSchema, storylineLinkSchema, storylineSchema } from "@/lib/validation/canon";
 import { optId } from "@/lib/validation/form";
 import type { ActionState } from "@/lib/validation/form";
@@ -32,6 +34,19 @@ export async function decideStorylineAction(id: string, _p: ActionState, fd: For
   return handleForm(fd, decisionSchema, async (d, actor) => {
     await decideStoryline(actor, id, d);
     return back(id);
+  });
+}
+export async function writeStorylineArticleAction(id: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await refreshStorylineArticle(actor, id);
+    return back(id);
+  });
+}
+export async function writeAllStorylineArticlesAction(_p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    const rows = await db.storyline.findMany({ where: { decision: "APPROVED" }, select: { id: true } });
+    for (const r of rows) await refreshStorylineArticle(actor, r.id);
+    return "/admin/storylines";
   });
 }
 export async function deleteStorylineAction(id: string, _p: ActionState, _fd: FormData) {

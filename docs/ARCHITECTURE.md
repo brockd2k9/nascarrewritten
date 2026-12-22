@@ -1022,6 +1022,23 @@ nobody acted on (still proposed, not edited, no beats added) are withdrawn.
 Once approved, a storyline is followed by later simulations
 (§13.2a-ii). The run page lists what it formed and can look again.
 
+### 13.2a-iv Storylines in the public news
+
+The owner asked (2026-12-22) for storylines to appear in the news on the
+public site. An **approved** storyline has one feature article (key
+`storyline:<id>`, category FEATURE, tags `storyline` and `rivalry`), written
+by the built-in writer (`src/editorial/storyline-news.ts`) from its summary
+and its beats in order, linked to what the storyline links (drivers, teams,
+tracks, makes, races, seasons) and dated by its latest beat.
+`src/domain/storyline-news.ts` rewrites it after every change to the
+storyline (decision, edit, link, beat, an approved STORYLINE_BEAT proposal),
+publishes it when it passes the fact check (else keeps a draft), and
+unpublishes it when the storyline is rejected, reopened or deleted. Notes
+and decision notes are never used; wording meant for administrators ("an
+on-track rivalry only…", "a simulated racing incident") is left out. The
+storyline list has a button that writes the articles of storylines approved
+before this existed.
+
 ### 13.2b The newsroom
 
 Once an approved run is in the archive, `src/domain/sim-news.ts` writes it up

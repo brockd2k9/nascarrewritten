@@ -248,15 +248,19 @@ export async function newsFor(raceIds: string[], report: SimulationReport | null
 type Outcome = { key: string; title: string; documentId: string; published: boolean; problems: string[] };
 
 /** Find the document a generated key belongs to (or null: a new one). */
-async function existingDocument(tx: Tx, d: GeneratedDoc) {
+export async function existingDocument(tx: Tx, d: GeneratedDoc) {
   if (d.kind === "RACE_RECAP") return tx.contentDocument.findFirst({ where: { kind: "RACE_RECAP", raceId: d.raceId } });
   if (d.kind === "SEASON_SUMMARY") return tx.contentDocument.findFirst({ where: { kind: "SEASON_SUMMARY", seasonId: d.seasonId } });
   const rev = await tx.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: d.key } }, orderBy: { createdAt: "desc" }, select: { documentId: true } });
   return rev ? tx.contentDocument.findUnique({ where: { id: rev.documentId } }) : null;
 }
 
-async function writeDocument(actor: Actor, runId: string, d: GeneratedDoc, publish: boolean, checks: unknown, snapshot: unknown): Promise<string> {
-  return audited(actor, `${publish ? "Published" : "Drafted"} from the approved simulation: ${d.title}`, async (tx, log: ChangeLog) => {
+/** Where a generated article comes from: an approved simulation, or an approved storyline. */
+export type NewsSource = { runId: string } | { storylineId: string };
+
+export async function writeDocument(actor: Actor, source: NewsSource, d: GeneratedDoc, publish: boolean, checks: unknown, snapshot: unknown): Promise<string> {
+  const from = "runId" in source ? "the approved simulation" : "the approved storyline";
+  return audited(actor, `${publish ? "Published" : "Drafted"} from ${from}: ${d.title}`, async (tx, log: ChangeLog) => {
     let doc = await existingDocument(tx, d);
     const meta = {
       title: d.title,
@@ -297,13 +301,13 @@ async function writeDocument(actor: Actor, runId: string, d: GeneratedDoc, publi
         documentId: doc.id,
         body: composeBody(d.kind, d.sections),
         sections: d.sections,
-        summary: "Written from the approved simulation's results",
+        summary: "runId" in source ? "Written from the approved simulation's results" : "Written from the approved storyline and its beats",
         origin: "AI_ASSISTED",
         status: publish ? "PUBLISHED" : "DRAFT",
         authorId: actor.id,
         ...(publish ? { approvedById: actor.id, approvedAt: new Date() } : {}),
         checks: checks as Prisma.InputJsonValue,
-        aiContext: { mode: "simulation", provider: "newsroom", runId, articleKey: d.key, raceId: d.raceId, seasonId: d.seasonId, generatedAt: new Date().toISOString() },
+        aiContext: { mode: "runId" in source ? "simulation" : "storyline", provider: "newsroom", ...source, articleKey: d.key, raceId: d.raceId, seasonId: d.seasonId, generatedAt: new Date().toISOString() },
       },
     });
     await log.created("ContentRevision", rev);
@@ -319,7 +323,7 @@ async function writeDocument(actor: Actor, runId: string, d: GeneratedDoc, publi
       });
       await log.updated("ContentDocument", doc, after);
       for (const f of await tx.contentReviewFlag.findMany({ where: { documentId: doc.id, resolvedAt: null } })) {
-        const fa = await tx.contentReviewFlag.update({ where: { id: f.id }, data: { resolvedAt: new Date(), resolvedById: actor.id, resolution: "Rewritten from the approved simulation's results." } });
+        const fa = await tx.contentReviewFlag.update({ where: { id: f.id }, data: { resolvedAt: new Date(), resolvedById: actor.id, resolution: `Rewritten from ${from}.` } });
         await log.updated("ContentReviewFlag", f, fa);
       }
     }
@@ -327,7 +331,7 @@ async function writeDocument(actor: Actor, runId: string, d: GeneratedDoc, publi
   });
 }
 
-function docInput(d: GeneratedDoc, id?: string): DocInput {
+export function docInput(d: GeneratedDoc, id?: string): DocInput {
   return {
     id,
     kind: d.kind,
@@ -359,7 +363,7 @@ export async function publishRunNews(actor: Actor, runId: string): Promise<{ out
   for (const d of generated) {
     const a = await analyzeDocument(db, docInput(d));
     const problems = a.check.issues.filter((i) => i.level === "error").map((i) => i.message);
-    const id = await writeDocument(actor, runId, d, problems.length === 0, checksJson(a.check), a.snapshot);
+    const id = await writeDocument(actor, { runId }, d, problems.length === 0, checksJson(a.check), a.snapshot);
     outcomes.push({ key: d.key, title: d.title, documentId: id, published: problems.length === 0, problems });
   }
 

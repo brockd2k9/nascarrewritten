@@ -783,6 +783,26 @@ describe("storylines and the simulator", () => {
     expect(beats[0]!.year).toBe(1987);
     expect(beats[0]!.description).toContain("starts");
     expect(beats[0]!.document?.kind).toBe("SEASON_SUMMARY");
+
+    // The approved storyline is in the public news, with its beat; it passes the fact check.
+    const articleOf = async () => {
+      const rev = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `storyline:${st.id}` } }, orderBy: { createdAt: "desc" }, select: { documentId: true } });
+      return rev ? db.contentDocument.findUniqueOrThrow({ where: { id: rev.documentId }, include: { publishedRevision: true, relations: true } }) : null;
+    };
+    let article = await articleOf();
+    expect(article?.kind).toBe("ARTICLE");
+    expect(article?.category).toBe("FEATURE");
+    expect(article?.title).toBe("Lyle and Dewey");
+    expect(article?.publishedRevision?.body).toContain("**1987.** Lyle and Dewey: the 1987 season");
+    expect(article!.relations.map((r) => r.personId).filter(Boolean).sort()).toEqual([lyle!.id, dewey!.id].sort());
+
+    // Rejected: the article leaves the site (it stays in the history).
+    await decideStoryline(actor, st.id, { decision: "REJECTED", decisionNote: "Not canon after all" });
+    article = await articleOf();
+    expect(article?.publishedRevisionId).toBeNull();
+    // Approved again: back in the news.
+    await decideStoryline(actor, st.id, { decision: "APPROVED", decisionNote: null });
+    expect((await articleOf())?.publishedRevisionId).toBeTruthy();
   });
 });
 
