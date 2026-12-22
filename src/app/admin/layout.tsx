@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { SearchableSelects } from "@/components/admin/SearchableSelects";
 import { requireAdmin } from "@/lib/auth/guard";
 import { formatPartialDate } from "@/lib/dates";
 import { getUniverse } from "@/lib/universe";
@@ -38,6 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </header>
         <main className="px-6 py-6 max-w-6xl">{children}</main>
+        <SearchableSelects />
       </div>
     </div>
   );
