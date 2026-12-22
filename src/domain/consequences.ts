@@ -52,6 +52,14 @@ const newRelationshipPayload = z.object({
   tension: z.number().int().min(1).max(100).nullable(),
   respect: z.number().int().min(1).max(100).nullable(),
   startYear: z.number().int(),
+  storylineId: z.string().nullable().optional(),
+});
+const storylineBeatPayload = z.object({
+  storylineId: z.string(),
+  year: z.number().int(),
+  title: z.string().min(1).max(300),
+  description: z.string().max(4000).nullable().optional(),
+  raceId: z.string().nullable().optional(),
 });
 const ratingPayload = z.object({
   subjectType: z.enum(["DRIVER", "TEAM", "MANUFACTURER", "TRACK_LAYOUT"]),
@@ -61,7 +69,7 @@ const ratingPayload = z.object({
   seasonFrom: z.number().int(),
 });
 
-const PAYLOAD_SCHEMA = { RELATIONSHIP_CHANGE: relationshipChangePayload, NEW_RELATIONSHIP: newRelationshipPayload, RATING_CHANGE: ratingPayload } as const;
+const PAYLOAD_SCHEMA = { RELATIONSHIP_CHANGE: relationshipChangePayload, NEW_RELATIONSHIP: newRelationshipPayload, RATING_CHANGE: ratingPayload, STORYLINE_BEAT: storylineBeatPayload } as const;
 const SIM_LAYER = new Set(Object.keys(PAYLOAD_SCHEMA));
 
 export const consequenceEditSchema = z.object({
@@ -77,7 +85,7 @@ export const consequenceEditSchema = z.object({
 export type ConsequenceEdit = z.infer<typeof consequenceEditSchema>;
 
 export const manualConsequenceSchema = consequenceEditSchema.extend({
-  kind: z.enum(["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "OTHER"]),
+  kind: z.enum(["RELATIONSHIP_CHANGE", "NEW_RELATIONSHIP", "RATING_CHANGE", "DRIVER_TEAM_CHANGE", "DRIVER_RETIREMENT", "TEAM_ENTRY", "TEAM_CLOSURE", "MANUFACTURER_CHANGE", "CHAMPIONSHIP_IMPACT", "DISCIPLINARY", "STORYLINE_BEAT", "OTHER"]),
   personId: z.string().nullable(),
   person2Id: z.string().nullable(),
 });
@@ -211,6 +219,7 @@ async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], 
     if (existing) throw new DomainError("These drivers already have a relationship of this kind. Modify the proposal to change that one instead.");
     const people = await tx.person.findMany({ where: { id: { in: [d.driverAId, d.driverBId] } }, select: { id: true } });
     if (people.length !== 2) throw new DomainError("Both drivers must exist in the register.");
+    if (d.storylineId && !(await tx.storyline.findUnique({ where: { id: d.storylineId }, select: { id: true } }))) throw new DomainError("The storyline it belongs to no longer exists. Modify the proposal to remove it.");
     const rel = await tx.driverRelationship.create({
       data: {
         ...d,
@@ -224,6 +233,23 @@ async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], 
       },
     });
     await log.created("DriverRelationship", rel);
+    return null;
+  }
+  if (p.kind === "STORYLINE_BEAT") {
+    const d = checkPayload(p.kind, p.payload) as z.infer<typeof storylineBeatPayload>;
+    const story = await tx.storyline.findUnique({ where: { id: d.storylineId }, select: { id: true, decision: true } });
+    if (!story) throw new DomainError("The storyline no longer exists.");
+    if (story.decision === "REJECTED") throw new DomainError("The storyline has been rejected; a beat cannot be added to it.");
+    const race = d.raceId ? await tx.race.findUnique({ where: { id: d.raceId }, select: { id: true } }) : null;
+    // The newsroom's recap documents it: the race recap, or the season recap for a season beat.
+    const doc = race
+      ? await tx.contentDocument.findFirst({ where: { kind: "RACE_RECAP", raceId: race.id }, select: { id: true } })
+      : await tx.contentDocument.findFirst({ where: { kind: "SEASON_SUMMARY", season: { year: d.year, series: { isPremier: true } } }, select: { id: true } });
+    const last = await tx.storylineBeat.aggregate({ where: { storylineId: story.id, year: d.year }, _max: { sortOrder: true } });
+    const beat = await tx.storylineBeat.create({
+      data: { storylineId: story.id, year: d.year, title: d.title, description: d.description ?? null, raceId: race?.id ?? null, documentId: doc?.id ?? null, sortOrder: (last._max.sortOrder ?? -1) + 1 },
+    });
+    await log.created("StorylineBeat", beat);
     return null;
   }
   if (p.kind === "RATING_CHANGE") {

@@ -717,3 +717,36 @@ describe("a fatal accident in an approved run", () => {
     expect((await verifyStats(db)).ok).toBe(true);
   });
 });
+
+describe("storylines and the simulator", () => {
+  it("reads an approved storyline, proposes a beat, and the approved beat is documented by the season recap", async () => {
+    const { createStoryline, addStorylineLink, decideStoryline } = await import("@/domain/storylines");
+    const [lyle, dewey] = await db.person.findMany({ where: { id: { in: [ids.lyle!, ids.dewey!] } }, select: { id: true, slug: true } });
+    const st = await createStoryline(actor, { kind: "RIVALRY", title: "Lyle and Dewey", summary: null, notes: null, startYear: 1987, endYear: null } as never);
+    await addStorylineLink(actor, st.id, `driver:${lyle!.slug}`, "rival");
+    await addStorylineLink(actor, st.id, `driver:${dewey!.slug}`, "rival");
+
+    // A proposed storyline is not read.
+    let run = await runToCompletion(seasonConfig({ seed: "STORY-0" }));
+    expect((run.inputSnapshot as unknown as SimulationSnapshot).storylines ?? []).toEqual([]);
+
+    await decideStoryline(actor, st.id, { decision: "APPROVED", decisionNote: null });
+    run = await runToCompletion(seasonConfig({ seed: "STORY-1" }));
+    const snap = run.inputSnapshot as unknown as SimulationSnapshot;
+    expect(snap.storylines?.map((s) => s.id)).toContain(st.id);
+    expect(snap.storylines!.find((s) => s.id === st.id)!.personIds.sort()).toEqual([lyle!.id, dewey!.id].sort());
+    // Either a relationship record covers the pair, or the storyline makes them rivals.
+    expect(snap.relationships.some((r) => [r.fromId, r.toId].sort().join() === [lyle!.id, dewey!.id].sort().join())).toBe(true);
+
+    const beat = await db.consequenceProposal.findFirstOrThrow({ where: { runId: run.id, kind: "STORYLINE_BEAT", payload: { path: ["storylineId"], equals: st.id } } });
+    expect(beat.title).toBe("Lyle and Dewey: the 1987 season (simulated)");
+    await submitForReview(actor, run.id);
+    await decideRun(actor, run.id, "APPROVED", "Canon");
+    await decideConsequence(actor, beat.id, "APPROVE", null);
+    const beats = await db.storylineBeat.findMany({ where: { storylineId: st.id }, include: { document: true } });
+    expect(beats).toHaveLength(1);
+    expect(beats[0]!.year).toBe(1987);
+    expect(beats[0]!.description).toContain("starts");
+    expect(beats[0]!.document?.kind).toBe("SEASON_SUMMARY");
+  });
+});

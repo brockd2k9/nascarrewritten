@@ -291,6 +291,41 @@ export default async function RunPage({ params, searchParams }: { params: Promis
                 </section>
               )}
 
+              {(snap.storylines?.length || snap.relationships.length) ? (
+                <section>
+                  <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Storylines and Rivalries in This Run</h2>
+                  {(snap.storylines ?? []).length > 0 && (
+                    <ul className="text-sm space-y-0.5 mb-2">
+                      {snap.storylines!.map((st) => (
+                        <li key={st.id}>
+                          <Link className="link" href={`/admin/storylines/${st.id}#simulator`}>{st.title}</Link>
+                          <span className="text-xs text-ink-3"> · {st.kind.toLowerCase()} · {st.personIds.map((p) => snap.people[p]?.name ?? p).join(", ")}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {(() => {
+                    const pairs = snap.relationships.filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i);
+                    return pairs.length > 0 ? (
+                      <ul className="text-sm space-y-0.5">
+                        {pairs.map((r) => (
+                          <li key={r.id}>
+                            {snap.people[r.fromId]?.name ?? r.fromId} – {snap.people[r.toId]?.name ?? r.toId}:{" "}
+                            {r.id.startsWith("storyline:") ? (
+                              <span>rivalry from the storyline, values unknown</span>
+                            ) : (
+                              <Link className="link" href={`/admin/simulation/relationships/${r.id}`}>{r.type.toLowerCase().replace(/_/g, " ")}</Link>
+                            )}
+                            <span className="text-xs text-ink-3"> · tension {r.tension ?? "unknown"}, respect {r.respect ?? "unknown"}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null;
+                  })()}
+                  <p className="text-xs text-ink-3 mt-2">As they stood when the run was set up. Rivals race a little harder and close battles between them are somewhat more likely to end in contact; never certain, never intentional. What happened is proposed as storyline beats and relationship changes under Consequences.</p>
+                </section>
+              ) : null}
+
               {oneRace.map((r) => <RaceSection key={r.key} race={r} people={snap.people} showEvents={!many || !!sp.race || races.length <= 4} runRaceId={snap.races.find((x) => x.config.key === r.key)?.config.archiveRaceId ?? null} />)}
             </>
           )}

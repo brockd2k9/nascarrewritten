@@ -92,10 +92,12 @@ export default async function SimulationOverview() {
                 Not built: it needs the race and season engines to be calibrated and reviewed first. When built it will respect the universe date and only
                 produce proposals for the consequence queue.
               </Planned>
-              <Planned title="Storylines and Events">
-                Simulator-suggested storylines and news. Not built here: storylines remain in the existing <Link className="link" href="/admin/storylines">Storylines &amp; Rivalries</Link> editor,
-                and a run&apos;s observations appear in its report for an editor to use or ignore.
-              </Planned>
+              <p className="text-sm text-ink-2">
+                <strong>Storylines and rivalries.</strong> Approved <Link className="link" href="/admin/storylines">storylines</Link> and{" "}
+                <Link className="link" href="/admin/simulation/relationships">driver relationships</Link> feed the simulator: rival drivers race as rivals, and
+                each run proposes storyline beats and relationship changes for review under <Link className="link" href="/admin/simulation/consequences">Consequences</Link>.
+                Approved runs are written up by the newsroom, rivalry stories included.
+              </p>
             </div>
           </section>
         </div>

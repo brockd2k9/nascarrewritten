@@ -47,6 +47,8 @@ export interface RelationshipRow {
   endYear: number | null;
   status: "PROPOSED" | "ACTIVE" | "DORMANT" | "RESOLVED" | "REJECTED";
   decision: "PROPOSED" | "APPROVED" | "REJECTED";
+  /** The storyline this relationship belongs to, if any. */
+  storylineId?: string | null;
   events: { year: number; tensionDelta: number; respectDelta: number }[];
 }
 
@@ -59,6 +61,45 @@ export interface EffectiveRelationship {
   intensity: number | null;
   tension: number | null;
   respect: number | null;
+  /**
+   * The storyline it belongs to. A relationship read from a storyline alone
+   * (no relationship record) has the id "storyline:<id>".
+   */
+  storylineId?: string | null;
+}
+
+/** An approved storyline the simulator can see, with the drivers it links. */
+export interface SnapStoryline {
+  id: string;
+  title: string;
+  kind: "RIVALRY" | "STORYLINE" | "DEVELOPMENT";
+  startYear: number;
+  endYear: number | null;
+  personIds: string[];
+}
+
+export const fromStoryline = (r: Pick<EffectiveRelationship, "id">) => r.id.startsWith("storyline:");
+
+/**
+ * Approved rivalry storylines in force for the season, for pairs of their
+ * drivers with no relationship record in force: simulated as a rivalry whose
+ * intensity, tension and respect are unknown (the model's middle values).
+ */
+export function storylineRivalries(storylines: readonly SnapStoryline[], existing: readonly EffectiveRelationship[], year: number): EffectiveRelationship[] {
+  const out: EffectiveRelationship[] = [];
+  const has = (a: string, b: string) => [...existing, ...out].some((r) => r.fromId === a && r.toId === b);
+  for (const s of storylines) {
+    if (s.kind !== "RIVALRY" || s.startYear > year || (s.endYear != null && s.endYear < year)) continue;
+    for (let i = 0; i < s.personIds.length; i++) {
+      for (let j = i + 1; j < s.personIds.length; j++) {
+        const [a, b] = [s.personIds[i]!, s.personIds[j]!];
+        if (has(a, b) || has(b, a)) continue;
+        const base = { id: `storyline:${s.id}`, type: "RIVALRY" as const, intensity: null, tension: null, respect: null, storylineId: s.id };
+        out.push({ ...base, fromId: a, toId: b }, { ...base, fromId: b, toId: a });
+      }
+    }
+  }
+  return out;
 }
 
 const clamp = (v: number) => Math.max(1, Math.min(100, Math.round(v)));
@@ -78,7 +119,7 @@ export function effectiveRelationships(rows: readonly RelationshipRow[], year: n
     const ev = r.events.filter((e) => e.year <= year);
     const tension = r.tension == null && ev.every((e) => e.tensionDelta === 0) ? null : clamp((r.tension ?? 50) + ev.reduce((s, e) => s + e.tensionDelta, 0));
     const respect = r.respect == null && ev.every((e) => e.respectDelta === 0) ? null : clamp((r.respect ?? 50) + ev.reduce((s, e) => s + e.respectDelta, 0));
-    const base = { id: r.id, type: r.type, intensity: r.intensity, tension, respect };
+    const base = { id: r.id, type: r.type, intensity: r.intensity, tension, respect, storylineId: r.storylineId ?? null };
     out.push({ ...base, fromId: r.driverAId, toId: r.driverBId });
     if (r.mutual) out.push({ ...base, fromId: r.driverBId, toId: r.driverAId });
   }

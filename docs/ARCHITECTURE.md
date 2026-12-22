@@ -964,6 +964,31 @@ line in the race report and recap, and a Driver News notice with career
 figures as live tokens. Later seasons' entries for the driver are flagged by
 the continuity checker, never changed automatically.
 
+### 13.2a-ii Storylines and rivalries in the simulator
+
+The owner asked (2026-12-22) for the Storylines & Rivalries editor and the
+driver relationships to be connected to the simulations:
+
+- **Into a run.** The snapshot carries the approved storylines open in the
+  season that link drivers of the run (`SimulationSnapshot.storylines`). A
+  rivalry storyline makes its drivers rivals in the race model; where a
+  relationship record in force covers the pair, the record is used, otherwise
+  the pair races as a rivalry with unknown intensity, tension and respect
+  (`storylineRivalries`, id `storyline:<id>`), noted in the run's assumptions.
+  A relationship record's `storylineId` travels with it.
+- **Out of a run.** For each such storyline the run proposes one
+  `STORYLINE_BEAT` consequence: its drivers' results (a race, or the season's
+  starts, wins, top fives and final place), who finished ahead, and any
+  contact between them, never motives. Contact between the drivers of a
+  storyline rivalry with no record proposes creating that record (linked to
+  the storyline) with the tension raised, instead of a tension change.
+  Approving a beat (after the run is approved) adds it to the storyline,
+  documented by the race recap or the season recap.
+- **Newsroom.** Rivalry storylines count as rivalries for rivalry stories.
+- **Pages.** A storyline shows what the simulator does with it (pairs,
+  their records, a link to add a record) and what simulations proposed; a run
+  lists the storylines and relationships it used.
+
 ### 13.2b The newsroom
 
 Once an approved run is in the archive, `src/domain/sim-news.ts` writes it up

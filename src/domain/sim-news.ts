@@ -136,7 +136,19 @@ async function rivalriesIn(year: number): Promise<NRivalry[]> {
     select: { driverAId: true, driverBId: true, type: true, startYear: true },
     orderBy: { createdAt: "asc" },
   });
-  return rows.map((r) => ({ aId: r.driverAId, bId: r.driverBId, type: r.type, startYear: r.startYear }));
+  const out: NRivalry[] = rows.map((r) => ({ aId: r.driverAId, bId: r.driverBId, type: r.type, startYear: r.startYear }));
+  // Approved rivalry storylines count too, for pairs of their drivers with no relationship record.
+  const stories = await db.storyline.findMany({
+    where: { kind: "RIVALRY", decision: "APPROVED", startYear: { lte: year }, OR: [{ endYear: null }, { endYear: { gte: year } }] },
+    select: { startYear: true, links: { where: { personId: { not: null } }, select: { personId: true } } },
+    orderBy: { createdAt: "asc" },
+  });
+  const known = (a: string, b: string) => out.some((r) => (r.aId === a && r.bId === b) || (r.aId === b && r.bId === a));
+  for (const st of stories) {
+    const ids = [...new Set(st.links.map((l) => l.personId!))];
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) if (!known(ids[i]!, ids[j]!)) out.push({ aId: ids[i]!, bId: ids[j]!, type: "RIVALRY", startYear: st.startYear });
+  }
+  return out;
 }
 
 /** Everything the newsroom writes for these races (and their seasons, when complete). */

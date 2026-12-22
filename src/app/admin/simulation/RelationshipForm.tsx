@@ -15,17 +15,17 @@ export function RelationshipForm({
   rel?: DriverRelationship;
   people: { id: string; label: string }[];
   storylines: { id: string; title: string; startYear: number }[];
-  defaults?: { driverAId?: string };
+  defaults?: { driverAId?: string; driverBId?: string; storylineId?: string; type?: string; startYear?: number };
 }) {
   const opts = people.map((p) => ({ value: p.id, label: p.label }));
   return (
     <AdminForm action={action} submitLabel={rel ? "Save relationship" : "Propose relationship"} reasonField={rel?.decision === "APPROVED"}>
       <FieldRow>
         <Select name="driverAId" label="Driver A" required placeholder="—" options={opts} defaultValue={rel?.driverAId ?? defaults?.driverAId} />
-        <Select name="driverBId" label="Driver B" required placeholder="—" options={opts} defaultValue={rel?.driverBId} />
+        <Select name="driverBId" label="Driver B" required placeholder="—" options={opts} defaultValue={rel?.driverBId ?? defaults?.driverBId} />
       </FieldRow>
       <FieldRow cols={3}>
-        <Select name="type" label="Type" options={Object.entries(RELATIONSHIP_LABEL).map(([value, label]) => ({ value, label }))} defaultValue={rel?.type ?? "COMPETITIVE_TENSION"} />
+        <Select name="type" label="Type" options={Object.entries(RELATIONSHIP_LABEL).map(([value, label]) => ({ value, label }))} defaultValue={rel?.type ?? defaults?.type ?? "COMPETITIVE_TENSION"} />
         <TextField name="customType" label="Name (for Other)" defaultValue={rel?.customType} />
         <Select
           name="basis"
@@ -41,9 +41,9 @@ export function RelationshipForm({
         <NumberField name="tension" label="Tension (1–100)" defaultValue={rel?.tension} hint="Blank = unknown." />
       </FieldRow>
       <FieldRow cols={3}>
-        <NumberField name="startYear" label="Begins (season)" required defaultValue={rel?.startYear} />
+        <NumberField name="startYear" label="Begins (season)" required defaultValue={rel?.startYear ?? defaults?.startYear} />
         <NumberField name="endYear" label="Ends (season)" defaultValue={rel?.endYear} hint="Blank while it continues." />
-        <Select name="storylineId" label="Storyline" placeholder="—" options={storylines.map((s) => ({ value: s.id, label: `${s.startYear} ${s.title}` }))} defaultValue={rel?.storylineId} />
+        <Select name="storylineId" label="Storyline" placeholder="—" options={storylines.map((s) => ({ value: s.id, label: `${s.startYear} ${s.title}` }))} defaultValue={rel?.storylineId ?? defaults?.storylineId} />
       </FieldRow>
       <TextArea name="notes" label="Notes" rows={3} defaultValue={rel?.notes} hint="Record only what the sources support. Do not invent conversations, feelings or motives." />
     </AdminForm>
