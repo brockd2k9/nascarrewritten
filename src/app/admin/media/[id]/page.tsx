@@ -8,7 +8,7 @@ import { mediaUrl, photoCredit, UNKNOWN_CREDIT } from "@/editorial/media-format"
 import { REF_INCLUDE, refOf } from "@/editorial/refs";
 import { db } from "@/lib/db";
 import { toDateInput } from "@/lib/dates";
-import { deleteMediaAction, placeMediaAction, unplaceMediaAction, updateMediaAction } from "../actions";
+import { deleteMediaAction, placeMediaAction, setDefaultArticleMediaAction, unplaceMediaAction, updateMediaAction } from "../actions";
 import { MediaFields } from "../MediaFields";
 
 export default async function MediaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
@@ -19,6 +19,8 @@ export default async function MediaPage({ params, searchParams }: { params: Prom
     include: { links: { orderBy: { sortOrder: "asc" }, include: { ...REF_INCLUDE, document: { select: { id: true, title: true, slug: true } } } }, uploadedBy: { select: { name: true } } },
   });
   if (!m) notFound();
+  const setting = await db.universeSetting.findUnique({ where: { id: 1 }, select: { defaultArticleMediaId: true } });
+  const isDefault = setting?.defaultArticleMediaId === m.id;
   const inText = await db.contentRevision.findMany({
     where: { body: { contains: `media:${m.slug}` }, status: { in: ["DRAFT", "PENDING_REVIEW", "PUBLISHED"] } },
     select: { status: true, document: { select: { id: true, title: true } } },
@@ -65,7 +67,7 @@ export default async function MediaPage({ params, searchParams }: { params: Prom
                 return (
                   <li key={l.id} className="flex items-center justify-between gap-2">
                     <span>
-                      {r?.href ? <Link className="link" href={r.href}>{r.label}</Link> : r?.label} <span className="text-xs text-ink-3">{l.role === "PRIMARY" ? "lead" : "gallery"}</span>
+                      {r?.href ? <Link className="link" href={r.href}>{r.label}</Link> : r?.label} <span className="text-xs text-ink-3">{l.role === "PRIMARY" ? "lead" : l.role === "ARTICLE" ? "article picture" : "gallery"}</span>
                     </span>
                     <ActionButton action={unplaceMediaAction.bind(null, id, l.id)} label="Remove" variant="secondary" />
                   </li>
@@ -77,9 +79,29 @@ export default async function MediaPage({ params, searchParams }: { params: Prom
             </ul>
             <AdminForm action={placeMediaAction.bind(null, id)} submitLabel="Place" compact>
               <TextField name="ref" label="On the page of" placeholder="driver:slug · race:1987/slug · track:slug" />
-              <Select name="role" label="As" defaultValue="GALLERY" options={[{ value: "GALLERY", label: "Gallery photo" }, { value: "PRIMARY", label: "Lead photo" }]} />
+              <Select name="role" label="As" defaultValue="GALLERY" options={[{ value: "GALLERY", label: "Gallery photo" }, { value: "PRIMARY", label: "Lead photo" }, { value: "ARTICLE", label: "Driver's article picture (drivers only)" }]} />
               <TextField name="caption" label="Caption on that page" hint="Optional" />
             </AdminForm>
+            <p className="text-xs text-ink-3 mt-2">
+              A driver&apos;s article picture is the lead photo of any article about that driver that has no photo of its own. A driver has one; setting another moves the old one to their gallery.
+            </p>
+          </Card>
+          <Card title="Default article picture">
+            {isDefault ? (
+              <>
+                <p className="text-sm mb-2">This is the site&apos;s default article picture: articles with no photo, whose driver has no article picture, show it.</p>
+                <ActionButton action={setDefaultArticleMediaAction.bind(null, null, `/admin/media/${id}`)} label="Stop using as default" variant="secondary" />
+              </>
+            ) : (
+              <>
+                <p className="text-sm mb-2 text-ink-2">Articles with no photo, whose driver has no article picture, show the default picture{setting?.defaultArticleMediaId ? " chosen in the library" : " (now the built-in NASCAR Rewritten graphic)"}.</p>
+                {m.isPublic ? (
+                  <ActionButton action={setDefaultArticleMediaAction.bind(null, id, `/admin/media/${id}`)} label="Use as default article picture" variant="secondary" />
+                ) : (
+                  <p className="text-xs text-ink-3 italic">Make the image public to use it as the default.</p>
+                )}
+              </>
+            )}
           </Card>
         </div>
       </div>

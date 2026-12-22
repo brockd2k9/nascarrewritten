@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { parts } from "@/lib/dates";
 import { displayName } from "@/lib/format";
 import type { Universe } from "@/lib/universe";
-import { articleWhere, DOC_INCLUDE, mediaVisible, photosFor, renderDocuments, toPhoto, type Photo, type RenderedDocument } from "./editorial";
+import { articleWhere, DOC_INCLUDE, fillArticlePictures, mediaVisible, photosFor, renderDocuments, toPhoto, type Photo, type RenderedDocument } from "./editorial";
 import { visible } from "./visibility";
 
 /**
@@ -59,11 +59,12 @@ export async function linkedDocs(u: Universe, where: Prisma.ContentDocumentWhere
   if (opts.orderIds) rows.sort((a, b) => opts.orderIds!.indexOf(a.id) - opts.orderIds!.indexOf(b.id));
   const rendered = await renderDocuments(u, rows);
   const leads = await db.mediaLink.findMany({ where: { documentId: { in: rows.map((r) => r.id) }, role: "PRIMARY", media: mediaVisible(u) }, include: { media: true } });
-  return rendered.map((r) => {
+  const out = rendered.map((r) => {
     const row = rows.find((x) => x.id === r.id)!;
     const l = leads.find((x) => x.documentId === r.id);
     return { ...r, lead: l ? toPhoto(l.media, "PRIMARY", l.caption) : null, href: documentHref(row) };
   });
+  return fillArticlePictures(u, out);
 }
 
 const SLOT_INCLUDE = {

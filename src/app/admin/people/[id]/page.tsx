@@ -7,6 +7,7 @@ import { Checkbox, FieldRow, Hidden, PartialDateField, Select, TextArea, TextFie
 import { Card, EmptyRow, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
 import { enumOptions } from "@/lib/admin-actions";
 import { db } from "@/lib/db";
+import { mediaUrl } from "@/editorial/media-format";
 import { formatPartialDate } from "@/lib/dates";
 import { displayName, humanize } from "@/lib/format";
 import { ENUMS } from "@/lib/validation/entities";
@@ -26,6 +27,7 @@ export default async function EditPersonPage({ params, searchParams }: { params:
     },
   });
   if (!person) notFound();
+  const articlePicture = await db.mediaLink.findFirst({ where: { personId: id, role: "ARTICLE" }, include: { media: true } });
   const bio = await db.contentDocument.findFirst({ where: { kind: "BIOGRAPHY", personId: id }, select: { id: true, publishedRevisionId: true } });
 
   return (
@@ -54,6 +56,20 @@ export default async function EditPersonPage({ params, searchParams }: { params:
             ) : (
               <Link className="link text-sm" href={`/admin/content/new?kind=BIOGRAPHY&target=${id}`}>Start a biography</Link>
             )}
+          </Card>
+
+          <Card title="Article picture">
+            {articlePicture ? (
+              <Link href={`/admin/media/${articlePicture.media.id}`} className="flex gap-3 items-center text-sm">
+                <img src={mediaUrl(articlePicture.media)} alt="" className="w-24 aspect-[4/3] object-cover border border-rule bg-paper-2" />
+                <span className="link">{articlePicture.media.title}</span>
+              </Link>
+            ) : (
+              <p className="text-sm text-ink-3">None: articles about this driver with no photo show the site&apos;s default picture.</p>
+            )}
+            <p className="text-xs text-ink-3 mt-2">
+              Set it in the <Link className="link" href="/admin/media">Media Library</Link>: open an image and place it on <span className="font-mono">driver:{person.slug}</span> as the driver&apos;s article picture.
+            </p>
           </Card>
 
           <Card title="Record">

@@ -10,16 +10,18 @@ export function PhotoFigure({ p, size = "full" }: { p: Photo; size?: "full" | "t
     <figure className={size === "thumb" ? "" : "border-t-4 border-ink pt-1"}>
       <img
         src={p.url}
-        alt={p.caption ?? p.title}
+        alt={p.fallback === "builtin" ? "" : (p.caption ?? p.title)}
         loading="lazy"
         width={p.width ?? undefined}
         height={p.height ?? undefined}
         className={size === "thumb" ? "w-full aspect-[4/3] object-cover bg-paper-2" : "w-full h-auto bg-paper-2"}
       />
-      <figcaption className="photo-caption">
-        {p.caption ?? p.title}
-        {p.year && !p.caption?.includes(String(p.year)) ? ` (${p.year})` : ""} <span className="photo-credit">{p.credit ?? UNKNOWN_CREDIT}</span>
-      </figcaption>
+      {p.fallback !== "builtin" && (
+        <figcaption className="photo-caption">
+          {p.caption ?? p.title}
+          {p.year && !p.caption?.includes(String(p.year)) ? ` (${p.year})` : ""} <span className="photo-credit">{p.credit ?? UNKNOWN_CREDIT}</span>
+        </figcaption>
+      )}
     </figure>
   );
 }

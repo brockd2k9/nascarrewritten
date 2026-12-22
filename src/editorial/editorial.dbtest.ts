@@ -5,7 +5,7 @@ import { deflateSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { generateDraft } from "@/domain/ai-draft";
 import { createDocument, markReviewed, publishRevision, restoreRevisionAsDraft, saveDraft, setRelations, unpublishDocument, updateDocumentMeta } from "@/domain/content";
-import { deleteMedia, linkMedia, uploadMedia } from "@/domain/media";
+import { deleteMedia, linkMedia, setDefaultArticleMedia, unlinkMedia, uploadMedia } from "@/domain/media";
 import { publishResults, unpublishResults } from "@/domain/results";
 import { createTimelineEvent, eventFromDivergence, type TimelineEventInput } from "@/domain/timeline";
 import { approveBatch, analyzeBatch, createBatch } from "@/import/service";
@@ -228,6 +228,25 @@ describe("media library", () => {
     expect((await photosFor(u, { raceId: ids.brisco200 }))[0]!.caption).toBe("After the Brisco 200");
     await saveDraft(actor, ids.bio!, { body: "", summary: null, sections: { summary: `Champion. {{photo media:${ids.mediaSlug}}}` } });
     await expect(deleteMedia(actor, ids.media!)).rejects.toThrow(/placed in the text/);
+  });
+
+  it("gives an article without a photo its driver's article picture, else the site default, else the built-in graphic", async () => {
+    const u = await universeOf(db);
+    const lead = async () => (await articleBySlug(u, "brisco-clinches"))!.lead!;
+    expect(await lead()).toMatchObject({ fallback: "builtin", url: "/default-article-picture.png" });
+    const pic = await uploadMedia(actor, { name: "alton-article.png", bytes: png(5, 3, 11) }, { title: "Alton at speed", kind: "RACE_PHOTO" });
+    await expect(linkMedia(actor, pic.id, { raceId: ids.brisco200! }, { role: "ARTICLE" })).rejects.toThrow(/only be set on a driver/);
+    const link = await linkMedia(actor, pic.id, { personId: ids.alton! }, { role: "ARTICLE" });
+    expect(await lead()).toMatchObject({ fallback: "driver", id: pic.id });
+    expect((await listArticles(u, { personId: ids.alton })).articles[0]!.lead!.id).toBe(pic.id);
+    // Not part of the driver's own photos.
+    expect((await photosFor(u, { personId: ids.alton })).map((p) => p.id)).not.toContain(pic.id);
+    await unlinkMedia(actor, link.id);
+    await setDefaultArticleMedia(actor, ids.media!);
+    expect(await lead()).toMatchObject({ fallback: "site", id: ids.media });
+    await setDefaultArticleMedia(actor, null);
+    expect(await lead()).toMatchObject({ fallback: "builtin" });
+    await expect(setDefaultArticleMedia(actor, null)).rejects.toThrow(/No default/);
   });
 
   it("deletes an unused image together with its placements", async () => {

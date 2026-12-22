@@ -110,15 +110,23 @@ export async function deleteMedia(actor: Actor, id: string) {
 export type LinkTarget = { documentId?: string; personId?: string; teamId?: string; trackId?: string; manufacturerId?: string; raceId?: string; seasonId?: string };
 
 /** Place an image on a page (gallery or primary portrait/photo). One image can be used anywhere. */
-export async function linkMedia(actor: Actor, mediaId: string, target: LinkTarget, opts: { role?: "PRIMARY" | "GALLERY"; caption?: string | null } = {}) {
+export type MediaRoleInput = "PRIMARY" | "GALLERY" | "ARTICLE";
+
+/** An article picture belongs on a driver's page only. */
+function checkArticleRole(role: MediaRoleInput | undefined, target: { personId?: string | null }) {
+  if (role === "ARTICLE" && !target.personId) throw new DomainError("An article picture can only be set on a driver (driver:slug).");
+}
+
+export async function linkMedia(actor: Actor, mediaId: string, target: LinkTarget, opts: { role?: MediaRoleInput; caption?: string | null } = {}) {
   const keys = Object.entries(target).filter(([, v]) => v);
   if (keys.length !== 1) throw new DomainError("Choose exactly one page to place the image on.");
-  return audited(actor, "Placed image", async (tx, log) => {
+  checkArticleRole(opts.role, target);
+  return audited(actor, opts.role === "ARTICLE" ? "Set a driver's article picture" : "Placed image", async (tx, log) => {
     const where = { mediaId, ...target };
-    if (await tx.mediaLink.findFirst({ where })) throw new DomainError("The image is already on that page.");
-    // A page has at most one primary image.
-    if (opts.role === "PRIMARY") {
-      const prev = await tx.mediaLink.findFirst({ where: { ...target, role: "PRIMARY" } });
+    if (await tx.mediaLink.findFirst({ where })) throw new DomainError("The image is already on that page. Change how it is used there instead.");
+    // A page has at most one primary image, and a driver one article picture.
+    if (opts.role === "PRIMARY" || opts.role === "ARTICLE") {
+      const prev = await tx.mediaLink.findFirst({ where: { ...target, role: opts.role } });
       if (prev) {
         const after = await tx.mediaLink.update({ where: { id: prev.id }, data: { role: "GALLERY" } });
         await log.updated("MediaLink", prev, after);
@@ -131,12 +139,13 @@ export async function linkMedia(actor: Actor, mediaId: string, target: LinkTarge
   });
 }
 
-export async function updateMediaLink(actor: Actor, linkId: string, data: { role?: "PRIMARY" | "GALLERY"; caption?: string | null; move?: -1 | 1 }) {
+export async function updateMediaLink(actor: Actor, linkId: string, data: { role?: MediaRoleInput; caption?: string | null; move?: -1 | 1 }) {
   return audited(actor, "Updated image placement", async (tx, log) => {
     const before = await tx.mediaLink.findUniqueOrThrow({ where: { id: linkId } });
     const scope = { documentId: before.documentId, personId: before.personId, teamId: before.teamId, trackId: before.trackId, manufacturerId: before.manufacturerId, raceId: before.raceId, seasonId: before.seasonId };
-    if (data.role === "PRIMARY") {
-      const prev = await tx.mediaLink.findFirst({ where: { ...scope, role: "PRIMARY", NOT: { id: linkId } } });
+    checkArticleRole(data.role, before);
+    if (data.role === "PRIMARY" || data.role === "ARTICLE") {
+      const prev = await tx.mediaLink.findFirst({ where: { ...scope, role: data.role, NOT: { id: linkId } } });
       if (prev) await log.updated("MediaLink", prev, await tx.mediaLink.update({ where: { id: prev.id }, data: { role: "GALLERY" } }));
     }
     if (data.move) {
@@ -169,5 +178,24 @@ export async function unlinkMedia(actor: Actor, linkId: string) {
     const before = await tx.mediaLink.findUniqueOrThrow({ where: { id: linkId } });
     await tx.mediaLink.delete({ where: { id: linkId } });
     await log.deleted("MediaLink", before);
+  });
+}
+
+/**
+ * The picture an article shows when it has no photo of its own and its driver
+ * has no article picture. null goes back to the built-in default graphic.
+ */
+export async function setDefaultArticleMedia(actor: Actor, mediaId: string | null) {
+  return audited(actor, mediaId ? "Set the default article picture" : "Cleared the default article picture", async (tx, log) => {
+    if (mediaId) {
+      const m = await tx.mediaAsset.findUniqueOrThrow({ where: { id: mediaId }, select: { isPublic: true } });
+      if (!m.isPublic) throw new DomainError("This image is not public. Make it public first: the default picture is shown on the public site.");
+    }
+    const before = await tx.universeSetting.findUnique({ where: { id: 1 } });
+    if (!before) throw new DomainError("Set the universe date first (Universe settings).");
+    if (before.defaultArticleMediaId === mediaId) throw new DomainError(mediaId ? "This is already the default article picture." : "No default article picture is set.");
+    const after = await tx.universeSetting.update({ where: { id: 1 }, data: { defaultArticleMediaId: mediaId } });
+    await log.updated("UniverseSetting", before, after);
+    return after;
   });
 }

@@ -26,6 +26,8 @@ export interface Photo {
   height: number | null;
   year: number | null;
   role: "PRIMARY" | "GALLERY";
+  /** Set when an article has no photo of its own: whose picture stands in. */
+  fallback?: "driver" | "site" | "builtin";
 }
 
 export interface RenderedSection {
@@ -62,8 +64,54 @@ export function toPhoto(m: MediaRow, role: "PRIMARY" | "GALLERY", caption?: stri
 
 /** Photos placed on a page (a document, driver, race, team, track, manufacturer or season). */
 export async function photosFor(u: Universe, target: Prisma.MediaLinkWhereInput): Promise<Photo[]> {
-  const links = await db.mediaLink.findMany({ where: { ...target, media: mediaVisible(u) }, orderBy: [{ role: "asc" }, { sortOrder: "asc" }], include: { media: true } });
-  return links.map((l) => toPhoto(l.media, l.role, l.caption));
+  // A driver's article picture is for articles, not the driver's own page.
+  const links = await db.mediaLink.findMany({ where: { ...target, role: { in: ["PRIMARY", "GALLERY"] }, media: mediaVisible(u) }, orderBy: [{ role: "asc" }, { sortOrder: "asc" }], include: { media: true } });
+  return links.map((l) => toPhoto(l.media, l.role as "PRIMARY" | "GALLERY", l.caption));
+}
+
+/** The built-in picture for an article when nothing better is set. */
+export const BUILTIN_ARTICLE_PICTURE: Photo = {
+  id: "builtin-article-picture",
+  url: "/default-article-picture.png",
+  title: "NASCAR Rewritten",
+  caption: null,
+  credit: null,
+  width: 1600,
+  height: 900,
+  year: null,
+  role: "PRIMARY",
+  fallback: "builtin",
+};
+
+/**
+ * Give every article without a lead photo a picture: its driver's article
+ * picture (the driver the article is about, else the first driver linked to
+ * it), else the site's default article picture, else the built-in graphic.
+ * Only news articles: recaps and profiles on other pages are left as they are.
+ */
+export async function fillArticlePictures<T extends { id: string; kind: string; lead: Photo | null }>(u: Universe, docs: T[]): Promise<T[]> {
+  const missing = docs.filter((d) => !d.lead && d.kind === "ARTICLE");
+  if (!missing.length) return docs;
+  const rows = await db.contentDocument.findMany({
+    where: { id: { in: missing.map((d) => d.id) } },
+    select: { id: true, personId: true, relations: { where: { personId: { not: null } }, orderBy: { id: "asc" }, select: { personId: true } } },
+  });
+  const driverOf = new Map(rows.map((r) => [r.id, r.personId ?? r.relations[0]?.personId ?? null]));
+  const driverIds = [...new Set([...driverOf.values()].filter((x): x is string => !!x))];
+  const [pictures, setting] = await Promise.all([
+    driverIds.length
+      ? db.mediaLink.findMany({ where: { role: "ARTICLE", personId: { in: driverIds }, person: { isPublic: true }, media: mediaVisible(u) }, include: { media: true } })
+      : [],
+    db.universeSetting.findUnique({ where: { id: 1 }, select: { defaultArticleMedia: true } }),
+  ]);
+  const site = setting?.defaultArticleMedia;
+  const sitePhoto: Photo = site && site.isPublic && (site.year === null || site.year <= u.currentYear) ? { ...toPhoto(site, "PRIMARY"), fallback: "site" } : BUILTIN_ARTICLE_PICTURE;
+  for (const d of missing) {
+    const pid = driverOf.get(d.id);
+    const l = pid ? pictures.find((x) => x.personId === pid) : undefined;
+    d.lead = l ? { ...toPhoto(l.media, "PRIMARY", l.caption), fallback: "driver" } : sitePhoto;
+  }
+  return docs;
 }
 
 export const DOC_INCLUDE = { publishedRevision: { select: { body: true, sections: true, approvedAt: true } } } as const;
@@ -174,6 +222,7 @@ export async function listArticles(u: Universe, f: NewsFilter) {
     const l = leads.find((x) => x.documentId === r.id);
     if (l) r.lead = toPhoto(l.media, "PRIMARY", l.caption);
   }
+  await fillArticlePictures(u, rendered);
   return { total, page, pages: Math.max(1, Math.ceil(total / NEWS_PAGE_SIZE)), articles: rendered };
 }
 
@@ -207,6 +256,7 @@ export async function articleBySlug(u: Universe, slug: string) {
   });
   if (!doc) return null;
   const [rendered] = await renderDocuments(u, [doc], { photos: true });
+  if (rendered) await fillArticlePictures(u, [rendered]);
   return rendered ? { ...rendered, relations: doc.relations } : null;
 }
 

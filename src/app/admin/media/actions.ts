@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { deleteMedia, linkMedia, unlinkMedia, updateMedia, uploadMedia } from "@/domain/media";
+import { deleteMedia, linkMedia, setDefaultArticleMedia, unlinkMedia, updateMedia, uploadMedia } from "@/domain/media";
 import { resolveRef } from "@/editorial/refs";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
 import { checkbox, DomainError, enumField, optDate, optText, optYear, reqText, slugField, type ActionState } from "@/lib/validation/form";
@@ -47,7 +47,7 @@ export async function deleteMediaAction(id: string, _p: ActionState, _fd: FormDa
   });
 }
 
-const placeSchema = z.object({ ref: reqText(200), role: z.enum(["PRIMARY", "GALLERY"]).default("GALLERY"), caption: optText(1000) });
+const placeSchema = z.object({ ref: reqText(200), role: z.enum(["PRIMARY", "GALLERY", "ARTICLE"]).default("GALLERY"), caption: optText(1000) });
 export async function placeMediaAction(id: string, _p: ActionState, fd: FormData) {
   return handleForm(fd, placeSchema, async (d, actor) => {
     const r = await resolveRef(d.ref);
@@ -60,5 +60,13 @@ export async function unplaceMediaAction(id: string, linkId: string, _p: ActionS
   return handleCommand(async (actor) => {
     await unlinkMedia(actor, linkId);
     return `/admin/media/${id}`;
+  });
+}
+
+/** Make this image the picture articles show when nothing better is set (null: back to the built-in graphic). */
+export async function setDefaultArticleMediaAction(id: string | null, back: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await setDefaultArticleMedia(actor, id);
+    return `${back}?saved=1`;
   });
 }

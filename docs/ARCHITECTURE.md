@@ -618,6 +618,16 @@ number of documents, drivers, races, teams, tracks, makes and seasons
 (**MediaLink**, lead or gallery, per-page caption), or inline with a photo
 token. Deletion is refused while text places it.
 
+Article pictures. A news article with no lead photo of its own shows, in
+order: its driver's **article picture** (a MediaLink with role `ARTICLE`, one
+per driver, set on the image's page; the driver is the article's own subject,
+else the first driver linked to it), else the site's **default article
+picture** (`UniverseSetting.defaultArticleMediaId`, chosen on an image's page),
+else the built-in graphic `public/default-article-picture.png` (shown without
+a caption). An article picture is not shown on the driver's own page. Only news
+articles get a stand-in; recaps and profiles on other pages are unchanged.
+(`fillArticlePictures` in `src/lib/queries/editorial.ts`.)
+
 **Timeline** (`timeline.ts`). Merged at read time from the record — titles,
 first wins (driver, team, make), wins, debuts, team foundings and closures,
 track openings, reconfigurations and closures, points-system changes — plus

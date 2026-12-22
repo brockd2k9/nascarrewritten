@@ -254,11 +254,15 @@ enum ChangeOperation {
 /// Singleton (id = 1). The universe clock: the public site behaves as if
 /// today is `currentDate`.
 model UniverseSetting {
-  id          Int      @id @default(1)
-  currentDate DateTime @db.Date
-  siteTitle   String   @default("NASCAR Rewritten")
-  tagline     String?
-  updatedAt   DateTime @updatedAt
+  id                    Int         @id @default(1)
+  currentDate           DateTime    @db.Date
+  siteTitle             String      @default("NASCAR Rewritten")
+  tagline               String?
+  /// The picture an article shows when it has no photo of its own and its
+  /// driver has no article picture. Blank: the built-in default graphic.
+  defaultArticleMediaId String?
+  defaultArticleMedia   MediaAsset? @relation("DefaultArticleMedia", fields: [defaultArticleMediaId], references: [id], onDelete: SetNull)
+  updatedAt             DateTime    @updatedAt
 }
 
 // ───────────────────────────── Series & seasons ─────────────────────────────
@@ -1477,6 +1481,9 @@ enum MediaKind {
 enum MediaRole {
   PRIMARY
   GALLERY
+  /// A driver's default article picture: the lead photo of an article about
+  /// the driver that has no photo of its own. Only on a driver, one each.
+  ARTICLE
 }
 
 /// An image in the media library. Credits are only what the administrator
@@ -1490,37 +1497,38 @@ model MediaFile {
 }
 
 model MediaAsset {
-  id               String        @id @default(cuid())
-  slug             String        @unique
-  title            String
-  description      String?
-  caption          String?
-  kind             MediaKind     @default(OTHER)
-  year             Int?
-  date             DateTime?     @db.Date
-  datePrecision    DatePrecision @default(UNKNOWN)
-  photographer     String?
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  title             String
+  description       String?
+  caption           String?
+  kind              MediaKind         @default(OTHER)
+  year              Int?
+  date              DateTime?         @db.Date
+  datePrecision     DatePrecision     @default(UNKNOWN)
+  photographer      String?
   /// Collection, publication or archive the image came from.
-  source           String?
+  source            String?
   /// Copyright or ownership statement.
-  rights           String?
+  rights            String?
   /// Admin-only provenance notes.
-  notes            String?
-  isPublic         Boolean       @default(true)
-  featured         Boolean       @default(false)
-  originalFilename String
-  mimeType         String
-  bytes            Int
-  width            Int?
-  height           Int?
-  sha256           String        @unique
-  storageKey       String        @unique
-  uploadedById     String?
-  uploadedBy       AdminUser?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
-  links            MediaLink[]
-  featureSlots     FeatureSlot[]
+  notes             String?
+  isPublic          Boolean           @default(true)
+  featured          Boolean           @default(false)
+  originalFilename  String
+  mimeType          String
+  bytes             Int
+  width             Int?
+  height            Int?
+  sha256            String            @unique
+  storageKey        String            @unique
+  uploadedById      String?
+  uploadedBy        AdminUser?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  links             MediaLink[]
+  featureSlots      FeatureSlot[]
+  defaultArticleFor UniverseSetting[] @relation("DefaultArticleMedia")
 
   @@index([kind, year])
 }
@@ -2343,8 +2351,8 @@ model ConsequenceProposal {
 /// proposal). From `year` on, simulated crashes are less often fatal by
 /// `factor` (src/simulation/safety.ts). The catalog key adopts once.
 model SafetyMeasure {
-  id          String               @id @default(cuid())
-  key         String               @unique
+  id          String   @id @default(cuid())
+  key         String   @unique
   name        String
   description String
   year        Int
@@ -2353,6 +2361,6 @@ model SafetyMeasure {
   reason      String?
   personId    String?
   raceId      String?
-  proposalId  String?              @unique
-  createdAt   DateTime             @default(now())
+  proposalId  String?  @unique
+  createdAt   DateTime @default(now())
 }
