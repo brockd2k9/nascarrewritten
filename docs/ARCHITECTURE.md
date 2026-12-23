@@ -1481,6 +1481,11 @@ repeated numbers in each race (`src/simulation/duplicates.ts`).
 The model version is part of every random stream's seed, so moving to
 `sim-1.1.0` (qualifying speeds) and `sim-1.2.0` (intervals) each changed the race a given seed produces; runs
 made under an earlier version keep their results but cannot be reproduced exactly.
+`sim-1.4.1` (2026-12-23) caps a repair's lost laps at the laps the race has
+left and never classifies a car with fewer laps completed than laps led: a
+leader repaired near the end of a short race could otherwise finish with more
+laps led than completed, which the archive refuses, so the season could not be
+approved.
 
 Preliminary calibration on a 30-car, 200-lap field: about 15 ms per race; the
 strongest car wins roughly half the time; around 11% retirements, three

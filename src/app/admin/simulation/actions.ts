@@ -46,6 +46,16 @@ import { redirect } from "next/navigation";
 
 const runPage = (id: string) => `/admin/simulation/runs/${id}?saved=${Date.now().toString(36)}`;
 
+/** Run follow-up work (articles, storylines, the published-writing check) after the response is sent. */
+const inBackground = (task: () => Promise<void>) =>
+  after(async () => {
+    try {
+      await task();
+    } catch (e) {
+      console.error("Follow-up after a simulation was entered failed", e);
+    }
+  });
+
 /** Process queued simulations after the response is sent (server-side, never in the browser). */
 function kickQueue() {
   after(async () => {
@@ -115,13 +125,13 @@ export async function submitRunAction(id: string, _p: ActionState, _fd: FormData
 }
 export async function decideRunAction(id: string, _p: ActionState, fd: FormData) {
   return handleForm(fd, runDecisionSchema, async (d, actor) => {
-    await decideRun(actor, id, d.decision, d.note, { confirmDeaths: d.confirmDeaths });
+    await decideRun(actor, id, d.decision, d.note, { confirmDeaths: d.confirmDeaths, later: inBackground });
     return runPage(id);
   });
 }
 export async function applyRunAction(id: string, _p: ActionState, _fd: FormData) {
   return handleCommand(async (actor) => {
-    await applyApprovedRun(actor, id);
+    await applyApprovedRun(actor, id, inBackground);
     return runPage(id);
   });
 }

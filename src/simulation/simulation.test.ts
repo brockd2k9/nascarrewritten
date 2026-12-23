@@ -3,7 +3,7 @@ import { ATTRIBUTES, ratingInputSchema, ratingsForYear, periodsOverlap, type Rat
 import { parseParticipants, raceRunConfigSchema } from "./config";
 import { deriveProposals } from "./consequences";
 import { eraForYear, eraOverlap, eraSettingsSchema, resolveEra, type EraRow } from "./era";
-import { car, field, raceConfig, rated, snapshot } from "./fixtures";
+import { car, field, NO_ERA, raceConfig, rated, snapshot } from "./fixtures";
 import { simulateRace } from "./race";
 import { effectiveRelationships, relationshipFactor, type RelationshipRow } from "./relationships";
 import { createRng } from "./rng";
@@ -182,6 +182,15 @@ describe("historical eras", () => {
 });
 
 describe("race simulation", () => {
+  it("a car never leads more laps than it completes, even after a long repair late in a short race", async () => {
+    const era = { ...resolveEra(NO_ERA), mechanicalFailureRate: 400 };
+    for (let i = 0; i < 80; i++) {
+      const rep = await runSimulation(snapshot({ seed: `SHORT-${i}`, era, race: { scheduledLaps: 39, lengthMiles: 4.1 } }));
+      const r = rep.races[0]!;
+      expect(checkRace(r), `seed SHORT-${i}`).toEqual([]);
+    }
+  });
+
   it("produces a valid, complete race (positions, laps, leaders, statuses)", async () => {
     const rep = await runSimulation(snapshot({ seed: "VALID" }));
     const r = rep.races[0]!;
@@ -198,7 +207,7 @@ describe("race simulation", () => {
 
   it("is driven by performance, not random order: the strongest car wins far more often", async () => {
     const wins = new Map<string, number>();
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 80; i++) {
       const r = simulateRace(raceInput({ seed: `P${i}` }));
       wins.set(r.winnerKey!, (wins.get(r.winnerKey!) ?? 0) + 1);
     }

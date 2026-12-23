@@ -286,7 +286,8 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
 
   const retire = (s: CarState, lap: number, status: string, category: CarResult["statusCategory"]) => {
     const lead = posOrder()[0];
-    s.lapsAtRetirement = Math.max(0, lap - 1 - (lead ? lapsDown(s, lead.T) : 0));
+    // Never fewer laps than the car led (a long repair can put a leader many laps down).
+    s.lapsAtRetirement = Math.max(s.lapsLed, 0, lap - 1 - (lead ? lapsDown(s, lead.T) : 0));
     s.running = false;
     s.retiredLap = lap;
     s.status = status;
@@ -387,7 +388,8 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
           const repairable = lrng.chance(0.18);
           const pos = posOrder().indexOf(s) + 1;
           if (repairable) {
-            const lost = 2 + lrng.int(0, 12);
+            // No more laps in the pits than the race has left.
+            const lost = Math.min(2 + lrng.int(0, 12), Math.max(1, laps - lap));
             s.T += lost;
             addEvent(lap, m.type, "MECHANICAL_FAILURE", [s], `${s.car.driverName}: ${m.status.toLowerCase()} trouble, repaired in the pits.`, { position: pos }, { lapsLost: lost, retired: false });
           } else {
@@ -462,7 +464,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
   // Classified by laps completed (a car that retired late can rank ahead of a
   // running car many laps down); then running cars before retired ones, then
   // order on the road or the later retirement.
-  const lapsOf = (s: CarState) => (s.running ? actualLaps - lapsDown(s, leadT) : (s.lapsAtRetirement ?? 0));
+  const lapsOf = (s: CarState) => Math.max(s.lapsLed, s.running ? actualLaps - lapsDown(s, leadT) : (s.lapsAtRetirement ?? 0));
   const classified: CarState[] = [...starters].sort(
     (a, b) =>
       lapsOf(b) - lapsOf(a) ||

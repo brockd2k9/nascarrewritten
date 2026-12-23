@@ -258,6 +258,7 @@ export function checkRace(r: RaceSimResult): string[] {
   const led = starters.reduce((s, c) => s + c.lapsLed, 0);
   if (starters.length && led !== r.actualLaps) out.push(`laps led add up to ${led}, not ${r.actualLaps}`);
   if (starters.some((c) => (c.lapsCompleted ?? 0) > r.actualLaps)) out.push("a car completed more laps than the race");
+  if (starters.some((c) => c.lapsCompleted != null && c.lapsLed > c.lapsCompleted)) out.push("a car led more laps than it completed");
   if (starters.length && !r.winnerKey) out.push("no winner");
   if (r.events.some((e) => /intentional/i.test(e.classification))) out.push("an event is classified as intentional (never allowed)");
   return out;

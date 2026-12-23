@@ -8,7 +8,7 @@ import type { EffectiveRelationship } from "./relationships";
  */
 
 /** Bump whenever a change would make the same seed and inputs give a different result. */
-export const MODEL_VERSION = "sim-1.4.0";
+export const MODEL_VERSION = "sim-1.4.1";
 
 export type Surface = "DIRT" | "PAVED" | "ROAD" | "SAND" | "MIXED" | "UNKNOWN";
 export type Precipitation = "NONE" | "LIGHT" | "HEAVY";

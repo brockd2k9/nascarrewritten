@@ -2,7 +2,7 @@ import "server-only";
 import type { Db, Tx } from "@/lib/db";
 import { universeFromDate, DEFAULT_UNIVERSE_DATE, type Universe } from "@/lib/universe";
 import { checkContent, type CheckResult } from "./factcheck";
-import { loadFactContext, type DocInput } from "./fact-context";
+import { loadFactContext, type DocInput, type SharedFacts } from "./fact-context";
 import { resolveTokens } from "./token-resolve";
 import type { ResolvedToken } from "./tokens";
 
@@ -27,11 +27,12 @@ export async function universeOf(client: Client): Promise<Universe> {
 }
 
 /** Resolve tokens, load the facts and check the text: one call for drafts, publishing and staleness. */
-export async function analyzeDocument(client: Client, doc: DocInput, u?: Universe): Promise<Analysis> {
+/** `shared`: lookups loaded once for a batch of documents (loadSharedFacts). */
+export async function analyzeDocument(client: Client, doc: DocInput, u?: Universe, shared?: SharedFacts): Promise<Analysis> {
   const uni = u ?? (await universeOf(client));
   const texts = [doc.title, doc.subtitle ?? "", ...Object.values(doc.sections)];
   const tokens = await resolveTokens(client, uni, texts);
-  const { ctx, deps } = await loadFactContext(client, uni, doc);
+  const { ctx, deps } = await loadFactContext(client, uni, doc, shared);
   for (const r of tokens.values()) for (const d of r.deps) deps.add(d);
   const check = checkContent({ kind: doc.kind, title: doc.title, subtitle: doc.subtitle, sections: doc.sections, tokens }, ctx);
   return { check, tokens, snapshot: { at: new Date().toISOString(), facts: check.facts, deps: [...deps].sort() } };
