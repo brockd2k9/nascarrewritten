@@ -4,6 +4,7 @@ import { Hidden, Select } from "@/components/admin/fields";
 import { Planned, SimulatedBanner } from "@/components/admin/simulation";
 import { Notice, PageHeader } from "@/components/admin/ui";
 import { db } from "@/lib/db";
+import { seriesNameIn } from "@/lib/queries/public";
 import { getUniverse } from "@/lib/universe";
 import { startSimulationAction } from "../actions";
 import { ParticipantsField, PointsAndField, SeedAndKey } from "../RunFields";
@@ -17,7 +18,7 @@ export default async function SeasonSimulatorPage() {
     db.season.findMany({
       where: { year: { lte: u.currentYear } },
       orderBy: { year: "desc" },
-      select: { id: true, year: true, isLocked: true, series: { select: { name: true } }, _count: { select: { races: true } } },
+      select: { id: true, year: true, isLocked: true, series: { select: { name: true, names: { orderBy: { startYear: "asc" } } } }, _count: { select: { races: true } } },
     }),
     db.pointsSystem.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
@@ -41,7 +42,7 @@ export default async function SeasonSimulatorPage() {
             label="Season (its races form the schedule)"
             required
             placeholder="—"
-            options={seasons.map((s) => ({ value: s.id, label: `${s.year} ${s.series.name} · ${s._count.races} races${s.isLocked ? " · locked" : ""}` }))}
+            options={seasons.map((s) => ({ value: s.id, label: `${s.year} ${seriesNameIn(s.series, s.year)} · ${s._count.races} races${s.isLocked ? " · locked" : ""}` }))}
           />
           <RepeatedNumbersNotice races={repeated} />
           <ParticipantsField />

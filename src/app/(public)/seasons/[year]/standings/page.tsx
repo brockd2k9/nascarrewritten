@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Change, pts, Ref } from "@/components/ui/StatBits";
 import { db } from "@/lib/db";
+import { getPremierSeries, seriesNameIn } from "@/lib/queries/public";
 import { RefCollector, standingsAfter, standingsSubject } from "@/lib/queries/stats";
 import { visible } from "@/lib/queries/visibility";
 import { getUniverse } from "@/lib/universe";
@@ -21,6 +22,7 @@ export default async function StandingsPage({ params, searchParams }: Props) {
   const year = Number(yearParam);
   if (!Number.isInteger(year)) notFound();
   const u = await getUniverse();
+  const seriesName = seriesNameIn(await getPremierSeries(), Number((await params).year));
   const season = await db.season.findFirst({ where: { ...visible.season(u), year }, select: { id: true, status: true } });
   if (!season) notFound();
   const championship = sp.owners === "1" ? "OWNER" : "DRIVER";
@@ -62,7 +64,7 @@ export default async function StandingsPage({ params, searchParams }: Props) {
       <nav className="display text-sm tracking-wider mb-2 text-ink-3">
         <Link className="hover:text-red" href={`/seasons/${year}`}>← {year} Season</Link>
       </nav>
-      <SectionHeading as="h1" kicker={`${year} · ${championship === "DRIVER" ? "Drivers' championship" : "Owners' championship"}`}>
+      <SectionHeading as="h1" kicker={`${year}${seriesName ? ` ${seriesName}` : ""} · ${championship === "DRIVER" ? "Drivers' championship" : "Owners' championship"}`}>
         {final ? "Final Point Standings" : "Point Standings"}
       </SectionHeading>
 
