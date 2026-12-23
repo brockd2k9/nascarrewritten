@@ -5,12 +5,12 @@ import { deflateSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { generateDraft } from "@/domain/ai-draft";
 import { createDocument, markReviewed, publishRevision, restoreRevisionAsDraft, saveDraft, setRelations, unpublishDocument, updateDocumentMeta } from "@/domain/content";
-import { deleteMedia, linkMedia, setDefaultArticleMedia, unlinkMedia, uploadMedia } from "@/domain/media";
+import { deleteMedia, linkMedia, setDefaultArticleMedia, setProfilePicture, unlinkMedia, uploadMedia } from "@/domain/media";
 import { publishResults, unpublishResults } from "@/domain/results";
 import { createTimelineEvent, eventFromDivergence, type TimelineEventInput } from "@/domain/timeline";
 import { approveBatch, analyzeBatch, createBatch } from "@/import/service";
 import { db } from "@/lib/db";
-import { articleBySlug, listArticles, photosFor, publishedDocument } from "@/lib/queries/editorial";
+import { articleBySlug, listArticles, photosFor, profilePictures, publishedDocument } from "@/lib/queries/editorial";
 import { resetDatabase } from "@/test/db-helpers";
 import { universeOf } from "./analyze";
 import { loadTimeline } from "./timeline";
@@ -247,6 +247,25 @@ describe("media library", () => {
     await setDefaultArticleMedia(actor, null);
     expect(await lead()).toMatchObject({ fallback: "builtin" });
     await expect(setDefaultArticleMedia(actor, null)).rejects.toThrow(/No default/);
+  });
+
+  it("sets a team logo from the team's page: one per team, the old one kept in the gallery, a library image reused", async () => {
+    const u = await universeOf(db);
+    const first = await setProfilePicture(actor, { teamId: ids.team! }, { name: "logo1.png", bytes: png(6, 6, 21) }, { title: "Brisco Brothers Racing: logo", kind: "TEAM_PHOTO" });
+    const second = await setProfilePicture(actor, { teamId: ids.team! }, { name: "logo2.png", bytes: png(6, 6, 22) }, { title: "Brisco Brothers Racing: logo", kind: "TEAM_PHOTO", source: "Team archive" });
+    const links = await db.mediaLink.findMany({ where: { teamId: ids.team } });
+    expect(links.filter((l) => l.role === "PRIMARY").map((l) => l.id)).toEqual([second.id]);
+    expect(links.find((l) => l.id === first.id)!.role).toBe("GALLERY");
+    expect((await profilePictures(u, "teamId", [ids.team!, ids.track!])).get(ids.team!)!.credit).toBe("Team archive");
+    expect((await profilePictures(u, "teamId", [ids.track!])).size).toBe(0);
+    // The same file again (already in the library) is reused, not refused or stored twice.
+    const count = await db.mediaAsset.count();
+    const again = await setProfilePicture(actor, { teamId: ids.team! }, { name: "copy.png", bytes: png(6, 6, 21) }, { title: "Copy" });
+    expect(await db.mediaAsset.count()).toBe(count);
+    expect(again.id).toBe(first.id);
+    expect((await db.mediaLink.findUniqueOrThrow({ where: { id: first.id } })).role).toBe("PRIMARY");
+    expect((await db.mediaLink.findUniqueOrThrow({ where: { id: second.id } })).role).toBe("GALLERY");
+    await db.mediaLink.deleteMany({ where: { teamId: ids.team } });
   });
 
   it("deletes an unused image together with its placements", async () => {

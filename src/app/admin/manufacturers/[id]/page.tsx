@@ -1,4 +1,5 @@
 import { ResearchPanel } from "@/components/admin/ResearchPanel";
+import { ProfilePictureCard } from "@/components/admin/ProfilePictureCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
@@ -38,6 +39,8 @@ export default async function EditManufacturerPage({ params, searchParams }: { p
       <SavedNotice saved={saved} />
       <div className="grid gap-6 xl:grid-cols-2">
         <ManufacturerForm action={updateManufacturerAction.bind(null, id)} make={make} />
+        <div className="space-y-6">
+        <ProfilePictureCard field="manufacturerId" id={id} name={make.name} back={`/admin/manufacturers/${id}`} />
         <Card title="Models">
           <table className="agate mb-4">
             <thead><tr><th>Model</th><th>Years</th><th className="r">Entries</th><th></th></tr></thead>
@@ -62,6 +65,7 @@ export default async function EditManufacturerPage({ params, searchParams }: { p
             </FieldRow>
           </AdminForm>
         </Card>
+        </div>
       </div>
       <div className="mt-6 max-w-3xl">
         <ResearchPanel field="manufacturerId" id={id} />

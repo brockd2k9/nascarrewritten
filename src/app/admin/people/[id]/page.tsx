@@ -1,4 +1,5 @@
 import { ResearchPanel } from "@/components/admin/ResearchPanel";
+import { ProfilePictureCard } from "@/components/admin/ProfilePictureCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
@@ -57,6 +58,8 @@ export default async function EditPersonPage({ params, searchParams }: { params:
               <Link className="link text-sm" href={`/admin/content/new?kind=BIOGRAPHY&target=${id}`}>Start a biography</Link>
             )}
           </Card>
+
+          <ProfilePictureCard field="personId" id={id} name={displayName(person)} back={`/admin/people/${id}`} />
 
           <Card title="Article picture">
             {articlePicture ? (

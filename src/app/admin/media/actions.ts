@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { deleteMedia, linkMedia, setDefaultArticleMedia, unlinkMedia, updateMedia, uploadMedia } from "@/domain/media";
+import { deleteMedia, linkMedia, setDefaultArticleMedia, setProfilePicture, unlinkMedia, updateMedia, uploadMedia, type ProfileTarget } from "@/domain/media";
 import { resolveRef } from "@/editorial/refs";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
 import { checkbox, DomainError, enumField, optDate, optText, optYear, reqText, slugField, type ActionState } from "@/lib/validation/form";
@@ -68,5 +68,37 @@ export async function setDefaultArticleMediaAction(id: string | null, back: stri
   return handleCommand(async (actor) => {
     await setDefaultArticleMedia(actor, id);
     return `${back}?saved=1`;
+  });
+}
+
+const PROFILE_FIELDS = ["personId", "teamId", "trackId", "manufacturerId"] as const;
+type ProfileField = (typeof PROFILE_FIELDS)[number];
+const profileSchema = z.object({ year: optYear(), photographer: optText(200), source: optText(300), rights: optText(300) });
+const PROFILE_KIND: Record<ProfileField, (typeof KINDS)[number]> = { personId: "DRIVER_PORTRAIT", teamId: "TEAM_PHOTO", trackId: "TRACK_PHOTO", manufacturerId: "OTHER" };
+const PROFILE_NOUN: Record<ProfileField, string> = { personId: "portrait", teamId: "logo", trackId: "track picture", manufacturerId: "logo" };
+
+/** Upload an image straight from a driver, team, track or manufacturer page and make it that page's profile picture. */
+export async function setProfilePictureAction(field: ProfileField, id: string, name: string, back: string, _p: ActionState, fd: FormData) {
+  if (!PROFILE_FIELDS.includes(field)) throw new Error("Unknown page");
+  return handleForm(fd, profileSchema, async (d, actor) => {
+    const file = fd.get("file");
+    if (!(file instanceof File) || file.size === 0) throw new DomainError("Choose an image file.", { file: ["Required"] });
+    await setProfilePicture(actor, { [field]: id } as ProfileTarget, { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) }, {
+      title: `${name}: ${PROFILE_NOUN[field]}`,
+      kind: PROFILE_KIND[field],
+      year: d.year,
+      photographer: d.photographer,
+      source: d.source,
+      rights: d.rights,
+    });
+    return `${back}?saved=${Date.now().toString(36)}`;
+  });
+}
+
+/** Take the profile picture off the page (the image stays in the Media Library). */
+export async function removeProfilePictureAction(linkId: string, back: string, _p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await unlinkMedia(actor, linkId);
+    return `${back}?saved=${Date.now().toString(36)}`;
   });
 }

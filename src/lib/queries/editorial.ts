@@ -69,6 +69,16 @@ export async function photosFor(u: Universe, target: Prisma.MediaLinkWhereInput)
   return links.map((l) => toPhoto(l.media, l.role as "PRIMARY" | "GALLERY", l.caption));
 }
 
+/**
+ * Profile pictures (each page's PRIMARY image) for a list of drivers, teams,
+ * tracks or manufacturers, in one query. Pages without one are absent.
+ */
+export async function profilePictures(u: Universe, field: "personId" | "teamId" | "trackId" | "manufacturerId", ids: string[]): Promise<Map<string, Photo>> {
+  if (!ids.length) return new Map();
+  const links = await db.mediaLink.findMany({ where: { [field]: { in: ids }, role: "PRIMARY", media: mediaVisible(u) }, include: { media: true } });
+  return new Map(links.map((l) => [l[field]!, toPhoto(l.media, "PRIMARY", l.caption)]));
+}
+
 /** The built-in picture for an article when nothing better is set. */
 export const BUILTIN_ARTICLE_PICTURE: Photo = {
   id: "builtin-article-picture",

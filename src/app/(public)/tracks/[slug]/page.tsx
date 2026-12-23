@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
 import { ArticleHeadlines } from "@/components/public/ArticleHeadlines";
+import { ProfilePicture } from "@/components/public/ProfilePicture";
 import { EditorialDoc, PhotoGallery } from "@/components/public/EditorialDoc";
 import { TimelineList } from "@/components/public/TimelineList";
 import { loadTimeline } from "@/editorial/timeline";
@@ -232,9 +233,10 @@ export default async function TrackPage({ params, searchParams }: Props) {
               <ArticleHeadlines articles={articles} />
             </section>
           )}
-          <PhotoGallery photos={photos} />
+          <PhotoGallery photos={photos.filter((p) => p.role !== "PRIMARY")} />
         </div>
         <div className="space-y-6">
+        <ProfilePicture photo={photos.find((p) => p.role === "PRIMARY")} name={track.name} kind="track" size="lg" />
         <FactBox
           title="Track Facts"
           facts={[

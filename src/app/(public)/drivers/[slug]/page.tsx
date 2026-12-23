@@ -5,7 +5,8 @@ import { DriverStatistics } from "@/components/public/DriverStatistics";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
 import { ArticleHeadlines } from "@/components/public/ArticleHeadlines";
-import { EditorialDoc, PhotoFigure, PhotoGallery } from "@/components/public/EditorialDoc";
+import { ProfilePicture } from "@/components/public/ProfilePicture";
+import { EditorialDoc, PhotoGallery } from "@/components/public/EditorialDoc";
 import { TimelineList } from "@/components/public/TimelineList";
 import { loadTimeline } from "@/editorial/timeline";
 import { articlesAbout, photosFor } from "@/lib/queries/editorial";
@@ -97,7 +98,7 @@ export default async function DriverPage({ params }: Props) {
         </div>
 
         <div className="space-y-6">
-          {portrait && <PhotoFigure p={portrait} />}
+          <ProfilePicture photo={portrait} name={displayName(person)} kind="driver" size="lg" />
           <FactBox
             title="Vital Statistics"
             facts={[

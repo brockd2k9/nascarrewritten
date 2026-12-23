@@ -2,7 +2,9 @@ import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Val } from "@/components/ui/Val";
+import { ProfilePicture } from "@/components/public/ProfilePicture";
 import { db } from "@/lib/db";
+import { profilePictures } from "@/lib/queries/editorial";
 import { yearRange } from "@/lib/format";
 import { visible } from "@/lib/queries/visibility";
 import { getUniverse } from "@/lib/universe";
@@ -16,6 +18,7 @@ export default async function TracksPage() {
     orderBy: { name: "asc" },
     include: { _count: { select: { races: { where: visible.race(u) } } } },
   });
+  const pics = await profilePictures(u, "trackId", tracks.map((t) => t.id));
   return (
     <>
       <SectionHeading as="h1" kicker="Speedways, short tracks and road courses">Tracks</SectionHeading>
@@ -27,7 +30,7 @@ export default async function TracksPage() {
           <tbody>
             {tracks.map((t) => (
               <tr key={t.id}>
-                <td><Link className="link font-semibold" href={`/tracks/${t.slug}`}>{t.name}</Link></td>
+                <td><span className="flex items-center gap-2"><ProfilePicture photo={pics.get(t.id)} name={t.name} kind="track" size="xs" /><Link className="link font-semibold" href={`/tracks/${t.slug}`}>{t.name}</Link></span></td>
                 <td><Val v={[t.city, t.state].filter(Boolean).join(", ") || null} /></td>
                 <td className="num"><Val v={yearRange(t.openedYear, t.closedYear && t.closedYear <= u.currentYear ? t.closedYear : null)} /></td>
                 <td className="r">{t._count.races}</td>

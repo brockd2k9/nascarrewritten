@@ -199,3 +199,26 @@ export async function setDefaultArticleMedia(actor: Actor, mediaId: string | nul
     return after;
   });
 }
+
+/** The four kinds of page that have a profile picture (a driver's portrait, a team's or manufacturer's logo, a track's picture). */
+export type ProfileTarget = { personId: string } | { teamId: string } | { trackId: string } | { manufacturerId: string };
+
+/**
+ * Upload an image and make it the page's profile picture (its PRIMARY image;
+ * the previous one stays on the page as a gallery photo). An image already in
+ * the library is reused instead of being stored twice. Credits are stored as
+ * entered; blank stays blank.
+ */
+export async function setProfilePicture(actor: Actor, target: ProfileTarget, file: { name: string; bytes: Uint8Array }, meta: MediaMeta) {
+  const { db } = await import("@/lib/db");
+  if (file.bytes.length === 0) throw new DomainError("Choose an image file.", { file: ["Required"] });
+  const sha256 = createHash("sha256").update(file.bytes).digest("hex");
+  const existing = await db.mediaAsset.findUnique({ where: { sha256 }, select: { id: true } });
+  const mediaId = existing?.id ?? (await uploadMedia(actor, file, meta)).id;
+  const link = await db.mediaLink.findFirst({ where: { mediaId, ...target } });
+  if (link) {
+    if (link.role !== "PRIMARY") await updateMediaLink(actor, link.id, { role: "PRIMARY" });
+    return link;
+  }
+  return linkMedia(actor, mediaId, target, { role: "PRIMARY" });
+}

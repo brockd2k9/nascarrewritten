@@ -1,4 +1,5 @@
 import { ResearchPanel } from "@/components/admin/ResearchPanel";
+import { ProfilePictureCard } from "@/components/admin/ProfilePictureCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
@@ -52,6 +53,7 @@ export default async function EditTeamPage({ params, searchParams }: { params: P
       <div className="grid gap-6 xl:grid-cols-2">
         <TeamForm action={updateTeamAction.bind(null, id)} team={team} />
         <div className="space-y-6">
+          <ProfilePictureCard field="teamId" id={id} name={team.name} back={`/admin/teams/${id}`} />
           <Card title="Ownership">
             <table className="agate mb-4">
               <thead><tr><th>Owner</th><th>Role</th><th>From</th><th>To</th><th></th></tr></thead>

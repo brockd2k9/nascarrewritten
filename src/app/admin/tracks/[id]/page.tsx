@@ -1,4 +1,5 @@
 import { ResearchPanel } from "@/components/admin/ResearchPanel";
+import { ProfilePictureCard } from "@/components/admin/ProfilePictureCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
@@ -43,6 +44,7 @@ export default async function EditTrackPage({ params, searchParams }: { params: 
       <div className="grid gap-6 xl:grid-cols-2">
         <TrackForm action={updateTrackAction.bind(null, id)} track={track} />
         <div className="space-y-6">
+          <ProfilePictureCard field="trackId" id={id} name={track.name} back={`/admin/tracks/${id}`} />
           <Card title="Configurations">
             <table className="agate mb-4">
               <thead><tr><th>Layout</th><th className="r">Length</th><th>Surface</th><th>Years</th><th className="r">Races</th><th></th></tr></thead>

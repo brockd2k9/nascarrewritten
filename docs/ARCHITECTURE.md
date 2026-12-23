@@ -645,6 +645,17 @@ a caption). An article picture is not shown on the driver's own page. Only news
 articles get a stand-in; recaps and profiles on other pages are unchanged.
 (`fillArticlePictures` in `src/lib/queries/editorial.ts`.)
 
+Profile pictures. A driver's portrait, a team's or manufacturer's logo and a
+track's picture are the page's `PRIMARY` MediaLink (one per page; a new one
+moves the old one to the gallery). Each admin edit page has a card that
+uploads an image and sets it in one step (`setProfilePicture` in
+`src/domain/media.ts`; a file already in the library is reused). The public
+profile shows it at the top of the side column with its credit, and the
+driver, team, track and manufacturer lists show it beside each name
+(`profilePictures`, one query per list). Without one, a plain placeholder with
+initials is shown; no image is ever made up. (`ProfilePicture` in
+`src/components/public/ProfilePicture.tsx`.)
+
 **Timeline** (`timeline.ts`). Merged at read time from the record — titles,
 first wins (driver, team, make), wins, debuts, team foundings and closures,
 track openings, reconfigurations and closures, points-system changes — plus

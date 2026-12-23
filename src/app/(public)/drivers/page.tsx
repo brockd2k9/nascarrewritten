@@ -2,7 +2,9 @@ import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Val } from "@/components/ui/Val";
+import { ProfilePicture } from "@/components/public/ProfilePicture";
 import { db } from "@/lib/db";
+import { profilePictures } from "@/lib/queries/editorial";
 import { formatPartialDate } from "@/lib/dates";
 import { sortName } from "@/lib/format";
 import { visible } from "@/lib/queries/visibility";
@@ -25,6 +27,7 @@ export default async function DriversPage({ searchParams }: { searchParams: Prom
     }),
     db.person.findMany({ where: base, select: { lastName: true } }),
   ]);
+  const pics = await profilePictures(u, "personId", drivers.map((d) => d.id));
   const present = new Set(initials.map((p) => p.lastName.charAt(0).toUpperCase()));
 
   return (
@@ -57,8 +60,13 @@ export default async function DriversPage({ searchParams }: { searchParams: Prom
             {drivers.map((d) => (
               <tr key={d.id}>
                 <td>
-                  <Link href={`/drivers/${d.slug}`} className="link font-semibold">{sortName(d)}</Link>
-                  {d.nickname && <span className="text-ink-3"> “{d.nickname}”</span>}
+                  <span className="flex items-center gap-2">
+                    <ProfilePicture photo={pics.get(d.id)} name={`${d.firstName} ${d.lastName}`} kind="driver" size="xs" />
+                    <span>
+                      <Link href={`/drivers/${d.slug}`} className="link font-semibold">{sortName(d)}</Link>
+                      {d.nickname && <span className="text-ink-3"> “{d.nickname}”</span>}
+                    </span>
+                  </span>
                 </td>
                 <td className="whitespace-nowrap"><Val v={formatPartialDate(d.birthDate, d.birthDatePrecision, "short")} /></td>
                 <td><Val v={d.hometown} /></td>
