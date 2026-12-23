@@ -4,8 +4,8 @@ import { db, type Tx } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { displayName } from "@/lib/format";
 import { DomainError } from "@/lib/validation/form";
-import { analyzeDocument, checksJson } from "@/editorial/analyze";
-import type { DocInput } from "@/editorial/fact-context";
+import { analyzeDocument, checksJson, universeOf } from "@/editorial/analyze";
+import { loadSharedFacts, type DocInput } from "@/editorial/fact-context";
 import { composeBody } from "@/editorial/sections";
 import { raceDocs, RIVALRY_TYPES, seasonDocs, type GeneratedDoc, type NEvent, type NRace, type NRivalry, type NSeasonInput, type NStanding } from "@/editorial/sim-news";
 import type { SimulationReport, SimulationSnapshot } from "@/simulation/run";
@@ -360,8 +360,11 @@ export async function publishRunNews(actor: Actor, runId: string): Promise<{ out
   const generated = await newsFor(raceIds, report, keyOfRace);
 
   const outcomes: Outcome[] = [];
+  // Writing articles changes no season, team or champion: those lookups are read once for all of them.
+  const u = await universeOf(db);
+  const shared = await loadSharedFacts(db);
   for (const d of generated) {
-    const a = await analyzeDocument(db, docInput(d));
+    const a = await analyzeDocument(db, docInput(d), u, shared);
     const problems = a.check.issues.filter((i) => i.level === "error").map((i) => i.message);
     const id = await writeDocument(actor, { runId }, d, problems.length === 0, checksJson(a.check), a.snapshot);
     outcomes.push({ key: d.key, title: d.title, documentId: id, published: problems.length === 0, problems });

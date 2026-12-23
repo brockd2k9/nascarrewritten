@@ -163,9 +163,21 @@ interface Candidate {
   detail?: Record<string, unknown> | null;
 }
 
+/**
+ * Order of two ids. Ids are lowercase letters and digits, which sort the same
+ * by code unit as by locale, and far faster (records rank tens of thousands of
+ * candidates on every rebuild); anything else falls back to localeCompare.
+ */
+const PLAIN_ID = /^[a-z0-9]*$/;
+export function compareIds(a: string, b: string): number {
+  if (a === b) return 0;
+  if (PLAIN_ID.test(a) && PLAIN_ID.test(b)) return a < b ? -1 : 1;
+  return a.localeCompare(b);
+}
+
 /** Competition ranking; includes everyone tied at the cut-off. */
 export function rankCandidates(cands: Candidate[], lowerIsBetter: boolean, limit: number) {
-  const sorted = [...cands].sort((a, b) => (lowerIsBetter ? a.value - b.value : b.value - a.value) || a.subjectId.localeCompare(b.subjectId) || (a.raceId ?? "").localeCompare(b.raceId ?? ""));
+  const sorted = [...cands].sort((a, b) => (lowerIsBetter ? a.value - b.value : b.value - a.value) || compareIds(a.subjectId, b.subjectId) || compareIds(a.raceId ?? "", b.raceId ?? ""));
   const out: (Candidate & { rank: number })[] = [];
   sorted.forEach((c, i) => {
     const prev = out[i - 1];
@@ -277,12 +289,15 @@ export function computeRecords(inp: RecordInputs): RecordEntryOut[] {
   // ── Track and layout records, for all time and each decade
   const decadesOf = (years: number[]) => ["ALL", ...new Set(years.map(decadeOf))];
   const tracks = new Set(ran.map((r) => r.stat.trackId));
+  // Grouped once (in their original order) rather than scanned again for every track and decade.
+  const racesByTrack = group(ran, (r) => r.stat.trackId);
+  const factsByTrack = group(inp.facts, (f) => f.trackId);
   for (const trackId of tracks) {
-    const trackRaces = ran.filter((r) => r.stat.trackId === trackId);
+    const trackRaces = racesByTrack.get(trackId) ?? [];
     for (const period of decadesOf(trackRaces.map((r) => r.year))) {
       const inPeriod = (year: number) => period === "ALL" || decadeOf(year) === period;
       const rows = trackRaces.filter((r) => inPeriod(r.year));
-      const facts = inp.facts.filter((f) => f.trackId === trackId && inPeriod(f.year));
+      const facts = (factsByTrack.get(trackId) ?? []).filter((f) => inPeriod(f.year));
       const o = { trackId, period };
       singleRace(rows, facts, "track.race", o);
       push(
@@ -358,8 +373,11 @@ export function computeRecords(inp: RecordInputs): RecordEntryOut[] {
   // ── Layout (configuration) speed and time records
   const layouts = new Set(ran.map((r) => r.layoutId).filter((x): x is string => !!x));
   const factById = new Map(inp.facts.map((f) => [f.entryId, f]));
+  const racesByLayout = group(ran.filter((r) => r.layoutId), (r) => r.layoutId!);
+  const layoutOfRace = new Map(ran.filter((r) => r.layoutId).map((r) => [r.stat.raceId, r.layoutId!]));
+  const factsByLayout = group(inp.facts.filter((f) => layoutOfRace.has(f.raceId)), (f) => layoutOfRace.get(f.raceId)!);
   for (const layoutId of layouts) {
-    const lr = ran.filter((r) => r.layoutId === layoutId);
+    const lr = racesByLayout.get(layoutId) ?? [];
     const trackId = lr[0]!.stat.trackId;
     const raceIds = new Set(lr.map((r) => r.stat.raceId));
     for (const period of decadesOf(lr.map((r) => r.year))) {
@@ -368,7 +386,7 @@ export function computeRecords(inp: RecordInputs): RecordEntryOut[] {
       const o = { trackId, layoutId, period, digits: 3 };
       push(
         "layout.fastestQualifying",
-        inp.facts
+        (factsByLayout.get(layoutId) ?? [])
           .filter((f) => raceIds.has(f.raceId) && inPeriod(f.year) && f.qualifyingSpeedMph !== null && f.driverId)
           .map((f) => ({ value: f.qualifyingSpeedMph!, subjectType: "DRIVER", subjectId: f.driverId!, raceId: f.raceId, seasonId: f.seasonId })),
         o,

@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import type { Db, Tx } from "@/lib/db";
 import { analyzeDocument, diffFacts, universeOf, type FactSnapshot } from "./analyze";
-import type { DocInput } from "./fact-context";
+import { loadSharedFacts, type DocInput } from "./fact-context";
 import { sectionsOf } from "./sections";
 
 type Client = Db | Tx;
@@ -123,7 +123,7 @@ export interface StaleResult {
  * marked needsReview and gets a ContentReviewFlag listing each change. The
  * stored baseline is kept until an editor marks the document reviewed.
  */
-export async function flagStaleContent(client: Client, opts: { changeSetId?: string | null } = {}): Promise<StaleResult> {
+export async function flagStaleContent(client: Client, opts: { changeSetId?: string | null; /** Documents checked at once: only outside a transaction, which has a single connection. */ concurrency?: number } = {}): Promise<StaleResult> {
   const published = await client.contentDocument.findMany({
     where: { publishedRevisionId: { not: null }, factSnapshot: { not: Prisma.DbNull } },
     select: { id: true, factSnapshot: true },
@@ -136,22 +136,25 @@ export async function flagStaleContent(client: Client, opts: { changeSetId?: str
     candidates = published.filter((d) => ((d.factSnapshot as unknown as FactSnapshot).deps ?? []).some((k) => changed.has(k)));
   }
   const u = await universeOf(client);
+  const shared = await loadSharedFacts(client);
   const result: StaleResult = { checked: 0, flagged: [] };
-  for (const c of candidates) {
+  const check = async (c: (typeof candidates)[number]) => {
     const input = await loadDocInput(client, c.id);
-    if (!input) continue;
+    if (!input) return;
     result.checked++;
     const base = c.factSnapshot as unknown as FactSnapshot;
-    const now = await analyzeDocument(client, input, u);
+    const now = await analyzeDocument(client, input, u, shared);
     const changes = diffFacts(base.facts ?? {}, now.snapshot.facts);
-    if (!changes.length) continue;
+    if (!changes.length) return;
     const last = await client.contentReviewFlag.findFirst({ where: { documentId: c.id, resolvedAt: null }, orderBy: { createdAt: "desc" } });
-    if (last && JSON.stringify(last.details) === JSON.stringify(changes)) continue;
+    if (last && JSON.stringify(last.details) === JSON.stringify(changes)) return;
     const reason = changes.map((ch) => `${ch.label}: ${ch.before ?? "unknown"} → ${ch.after ?? "unknown"}`).join("; ");
     await client.contentReviewFlag.create({ data: { documentId: c.id, reason: reason.slice(0, 2000), details: changes as unknown as Prisma.InputJsonValue, changeSetId: opts.changeSetId ?? null } });
     await client.contentDocument.update({ where: { id: c.id }, data: { needsReview: true } });
     result.flagged.push({ documentId: c.id, title: input.title, changes });
-  }
+  };
+  const width = Math.max(1, opts.concurrency ?? 1);
+  for (let i = 0; i < candidates.length; i += width) await Promise.all(candidates.slice(i, i + width).map(check));
   return result;
 }
 

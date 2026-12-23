@@ -28,6 +28,8 @@ import {
 import { AutoRefresh } from "../../AutoRefresh";
 
 export const metadata = { title: "Simulation" };
+/** Approving a season enters it in the archive; the articles and the published-writing check then run after the response (Next `after`), within this limit. */
+export const maxDuration = 300;
 
 const CLASS_TONE: Record<string, "ok" | "warn" | "bad" | "muted" | "ink"> = {
   MECHANICAL_FAILURE: "muted",
@@ -432,7 +434,13 @@ export default async function RunPage({ params, searchParams }: { params: Promis
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-ink-2">{run.articlesAt ? "No articles were written." : "The articles have not been written yet."}</p>
+                <p className="text-sm text-ink-2">
+                  {run.articlesAt
+                    ? "No articles were written."
+                    : Date.now() - run.appliedAt.getTime() < 10 * 60_000
+                      ? "The newsroom is writing the articles now. Reload this page in a minute or two."
+                      : "The articles have not been written yet."}
+                </p>
               )}
               {run.articlesNote && <p className="text-xs text-ink-2 mt-2 whitespace-pre-line">{run.articlesNote}</p>}
               <div className="mt-2">

@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
 import { universeOf } from "@/editorial/analyze";
+import { flagStaleContent } from "@/editorial/stale";
 import type { RunConfig } from "@/simulation/config";
 import { loadRun } from "@/simulation/load";
 import { newSeed } from "@/simulation/rng";
@@ -334,6 +335,7 @@ async function transition(
   note: string | null,
   extra: Prisma.SimulationRunUncheckedUpdateManyInput = {},
   then?: (tx: Tx, log: ChangeLog) => Promise<boolean>,
+  auditOptions: { checkContentLater?: boolean } = {},
 ) {
   let rebuild = false;
   return audited(
@@ -359,13 +361,22 @@ async function transition(
       if (then) rebuild = await then(tx, log);
       return after;
     },
-    { reason: note, rebuildStats: async () => rebuild },
+    { reason: note, rebuildStats: async () => rebuild, ...auditOptions },
   );
 }
 
 export const submitForReview = (actor: Actor, id: string) => transition(actor, id, ["COMPLETED"], "AWAITING_REVIEW", "Simulation submitted for review", null);
 
-export async function decideRun(actor: Actor, id: string, decision: "APPROVED" | "REJECTED", note: string | null, opts: { confirmDeaths?: boolean } = {}) {
+/** Work that may finish after the owner's request has been answered (the web server passes Next's `after`); by default it runs at once. */
+export type Later = (task: () => Promise<void>) => void | Promise<void>;
+
+export async function decideRun(
+  actor: Actor,
+  id: string,
+  decision: "APPROVED" | "REJECTED",
+  note: string | null,
+  opts: { confirmDeaths?: boolean; later?: Later } = {},
+) {
   if (decision === "REJECTED" && !note) throw new DomainError("Give a reason for rejecting the simulation.");
   // A death is never approved in passing: the owner confirms it explicitly.
   if (decision === "APPROVED" && !opts.confirmDeaths) {
@@ -385,6 +396,7 @@ export async function decideRun(actor: Actor, id: string, decision: "APPROVED" |
     const open = await openRipples(db, years);
     if (open.length) throw new DomainError(`Settle the ripple effects for ${[...new Set(open.map((q) => q.year))].join(", ")} first (Simulation Center → Ripple Effects): ${open.map((q) => q.title).join("; ")}`);
   }
+  let changeSetId: string | null = null;
   const result = await transition(
     actor,
     id,
@@ -393,22 +405,46 @@ export async function decideRun(actor: Actor, id: string, decision: "APPROVED" |
     decision === "REJECTED" ? "Simulation rejected" : enter ? "Simulation approved and entered in the archive as canon" : "Simulation approved (custom race: nothing to enter in the archive)",
     note,
     { reviewedById: actor.id, reviewedAt: new Date(), reviewNote: note },
-    enter ? async (tx, log) => (await applyRunInTx(tx, log, actor.id, id), true) : undefined,
+    enter ? async (tx, log) => ((changeSetId = log.changeSetId), await applyRunInTx(tx, log, actor.id, id), true) : undefined,
+    // Published writing is checked once the approval is saved, not inside it:
+    // the check reads every article about the season's drivers, and it grew
+    // with the archive until approving a season took minutes.
+    { checkContentLater: true },
   );
-  // The results are in: the newsroom writes them up (its own ChangeSets; a problem never undoes the approval).
-  // ...and the storylines it starts are proposed (after the news, so their beats can cite it).
-  if (enter) {
-    await publishRunNewsSafely(actor, id);
-    await formRunStorylinesSafely(actor, id);
-  }
+  if (enter) await afterEntering(actor, id, changeSetId, opts.later);
   return result;
 }
 
+/**
+ * What follows a run's entry in the archive, each step in its own ChangeSets
+ * (a problem never undoes the approval): published writing that depended on
+ * the newsroom writes the results up; the storylines they start are proposed
+ * (after the news, so their beats can cite it); and published writing that
+ * depended on what changed is flagged for review.
+ */
+async function afterEntering(actor: Actor, id: string, changeSetId: string | null, later: Later = (task) => task()) {
+  const task = async () => {
+    await publishRunNewsSafely(actor, id);
+    await formRunStorylinesSafely(actor, id);
+    if (changeSetId) {
+      try {
+        await flagStaleContent(db, { changeSetId, concurrency: 6 });
+      } catch (e) {
+        console.error("Checking published writing after a simulation was entered failed:", e);
+      }
+    }
+  };
+  await later(task);
+}
+
 /** Enter an already-approved run in the archive (runs approved before approval entered them). */
-export async function applyApprovedRun(actor: Actor, id: string) {
-  const n = await audited(actor, "Approved simulation entered in the archive as canon", (tx, log) => applyRunInTx(tx, log, actor.id, id), { rebuildStats: true });
-  await publishRunNewsSafely(actor, id);
-  await formRunStorylinesSafely(actor, id);
+export async function applyApprovedRun(actor: Actor, id: string, later?: Later) {
+  let changeSetId: string | null = null;
+  const n = await audited(actor, "Approved simulation entered in the archive as canon", (tx, log) => ((changeSetId = log.changeSetId), applyRunInTx(tx, log, actor.id, id)), {
+    rebuildStats: true,
+    checkContentLater: true,
+  });
+  await afterEntering(actor, id, changeSetId, later);
   return n;
 }
 
