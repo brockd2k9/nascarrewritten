@@ -144,6 +144,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
                 { value: "SPONSOR_LEAVE", label: `A sponsor leaves a team after ${year}` },
                 { value: "MAKE_ENTER", label: "A manufacturer's factory enters (with the Team: its cars switch to the make)" },
                 { value: "MAKE_WITHDRAW", label: `A manufacturer's factory withdraws after ${year}` },
+                { value: "TEAM_MAKE_SWITCH", label: `A team switches its cars to another make for ${next} (Team and Manufacturer)` },
                 { value: "RULE_MAKE_LIMIT", label: `Engine rules limit a manufacturer for ${next}` },
                 { value: "RULE_PARITY", label: `New rules close the gap between the cars from ${next}` },
                 { value: "RULE_POINTS", label: `A new points system from ${next}` },
@@ -162,7 +163,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
             </FieldRow>
             <Select name="sponsorId" label="Sponsor" placeholder="—" options={sponsors.map((s) => ({ value: s.id, label: `${s.name} (from ${s.firstYear})` }))} hint="Only for sponsor moves. Approved sponsors from the sponsor register (Simulation Center → Sponsors)." />
             <FieldRow>
-              <Select name="manufacturerId" label="Manufacturer" placeholder="—" options={makes.map((m) => ({ value: m.id, label: m.name }))} hint="Only for manufacturer moves and engine limits." />
+              <Select name="manufacturerId" label="Manufacturer" placeholder="—" options={makes.map((m) => ({ value: m.id, label: m.name }))} hint="Only for manufacturer moves, a team switching make, and engine limits." />
               <Select name="pointsSystemId" label="Points system" placeholder="—" options={pointsSystems.map((p) => ({ value: p.id, label: p.name }))} hint="Only for a points change." />
             </FieldRow>
             <FieldRow>

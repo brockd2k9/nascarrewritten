@@ -52,6 +52,8 @@ export type LineupChange =
   | { lineup: "TRACK_JOIN"; season: number; trackId: string; date: string; laps: number | null; name: string }
   /** A track's races leave the `season` schedule. */
   | { lineup: "TRACK_LEAVE"; season: number; trackId: string }
+  /** A team's cars switch to another make from `season`. */
+  | { lineup: "TEAM_MAKE_SWITCH"; season: number; teamId: string; fromManufacturerId: string | null; toManufacturerId: string }
   /** A crew chief leaves `fromTeamId` after the season before `season` and/or joins `toTeamId` for `season`. */
   | { lineup: "CREW_CHIEF_MOVE"; season: number; personId: string; fromTeamId: string | null; toTeamId: string | null };
 
@@ -173,6 +175,7 @@ export const formOf = (f: Form): number => (f.score + 45 * 5) / (f.starts + 5);
 const MIN_STARTS = 5;
 const MAX_RIDE_CHANGES = 8;
 const MAX_CHIEF_CHANGES = 3;
+const MAX_MAKE_SWITCHES = 3;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const line = (f: Form | null) => (f && f.starts ? `${plural(f.starts, "start")}, ${plural(f.wins, "win")}, form ${Math.round(formOf(f))}` : "no starts on record");
 const lastName = (name: string) => name.replace(/,? (Jr|Sr|II|III|IV)\.?$/i, "").split(" ").at(-1)!.toLowerCase();
@@ -644,6 +647,43 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
       );
       joins++;
     }
+  }
+
+  // 12. Teams switching makes: a team whose make's factory withdrew in this
+  // universe, or a team that struggled while another make did clearly better,
+  // may switch to the make doing best. Real makes in the register's years
+  // only. Proposals only.
+  const raced = (input.makes ?? []).filter((m) => m.raced && (m.firstYear == null || m.firstYear <= season) && (m.lastYear == null || m.lastYear >= season) && m.state?.move !== "WITHDRAW");
+  const makeById = new Map((input.makes ?? []).map((m) => [m.id, m]));
+  let switches = 0;
+  for (const t of sorted) {
+    if (switches >= MAX_MAKE_SWITCHES) break;
+    if (used.has(t.id) || used.has(`switch:${t.id}`) || !t.nextCars.length || t.universe.starts < regular) continue;
+    const cur = t.makeId ? makeById.get(t.makeId) : undefined;
+    const best = raced.filter((m) => m.id !== t.makeId).sort((a, b) => formOf(b.universe) - formOf(a.universe) || a.id.localeCompare(b.id))[0];
+    if (!best) continue;
+    const withdrawn = cur?.state?.move === "WITHDRAW";
+    const gap = cur ? formOf(best.universe) - formOf(cur.universe) : 0;
+    const struggling = formOf(t.universe) < 40 && cur != null && cur.raced && gap >= 8;
+    const p = withdrawn ? 0.3 : struggling ? 0.12 : 0;
+    if (!p || !rng.chance(p)) continue;
+    add(
+      {
+        kind: "MANUFACTURER_CHANGE",
+        title: `${t.name} switches to ${best.name} for ${season}`,
+        whatHappened: withdrawn
+          ? `${cur!.name}'s factory program withdrew in this universe (from ${cur!.state!.since}).`
+          : `${t.name} had a poor ${year} in this universe (${line(t.universe)}); ${cur!.name} ran ${line(cur!.universe)}, ${best.name} ${line(best.universe)}.`,
+        rationale: `${withdrawn ? "Without factory support, a team looks for a make that has it" : "A struggling team may change to the make that is winning"}. A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)`,
+        immediateEffects: `${t.name}'s cars run as ${best.name}s in races still to be run from ${season}${cur ? ` (instead of ${cur.name}s)` : ""}.`,
+        futureEffects: `In simulations the team's cars use ${best.name}'s ratings. Later seasons whose entries are already in the archive switch too. A news article is published when it is approved.`,
+        personId: null, person2Id: null, teamId: t.id,
+        influences: { [t.name]: { [`${year} in this universe`]: line(t.universe) }, ...(cur ? { [cur.name]: { [`${year} in this universe`]: line(cur.universe), factory: cur.state?.move ?? "as in history" } } : {}), [best.name]: { [`${year} in this universe`]: line(best.universe) } },
+        change: { lineup: "TEAM_MAKE_SWITCH", season, teamId: t.id, fromManufacturerId: cur?.id ?? null, toManufacturerId: best.id },
+      },
+      `switch:${t.id}`,
+    );
+    switches++;
   }
 
   // 11. Crew chiefs: one may leave a team after a poor season (and may be

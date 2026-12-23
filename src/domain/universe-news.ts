@@ -163,6 +163,29 @@ export async function proposalArticle(proposalId: string): Promise<GeneratedDoc 
       },
     };
   }
+  if (p.kind === "MANUFACTURER_CHANGE" && payload.lineup === "TEAM_MAKE_SWITCH") {
+    const season = Number(payload.season);
+    const [team, to, from] = await Promise.all([
+      db.team.findUnique({ where: { id: String(payload.teamId) }, select: { id: true, slug: true, name: true } }),
+      db.manufacturer.findUnique({ where: { id: String(payload.toManufacturerId) }, select: { id: true, name: true } }),
+      payload.fromManufacturerId ? db.manufacturer.findUnique({ where: { id: String(payload.fromManufacturerId) }, select: { id: true, name: true } }) : null,
+    ]);
+    if (!team || !to || !Number.isInteger(season)) return null;
+    return {
+      kind: "ARTICLE" as const,
+      subtitle: `Makes for ${season}`,
+      category: "MANUFACTURER_NEWS" as const,
+      date: `${season}-01-01`,
+      raceId: null,
+      seasonId: null,
+      key: `switch:${team.id}:${season}`,
+      title: `${team.name} Switches To ${to.name}`,
+      tags: ["manufacturers"],
+      slugHint: `${season}-${team.slug}-switches-make`,
+      relations: [{ teamId: team.id }, { manufacturerId: to.id }, ...(from ? [{ manufacturerId: from.id }] : [])],
+      sections: { body: `${team.name} will run ${to.name}s in the ${season} season${from ? `, after racing ${from.name}s` : ""}.` },
+    };
+  }
   if (p.kind === "MANUFACTURER_CHANGE" && (payload.lineup === "MAKE_ENTER" || payload.lineup === "MAKE_WITHDRAW")) {
     const season = Number(payload.season);
     const make = await db.manufacturer.findUnique({ where: { id: String(payload.manufacturerId) }, select: { id: true, slug: true, name: true } });

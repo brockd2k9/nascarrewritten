@@ -1279,3 +1279,40 @@ describe("crew chiefs", () => {
     await db.crewChiefTenure.deleteMany({});
   });
 });
+
+describe("teams switching makes", () => {
+  it("a team's cars switch make in races still to be run, with the make's car model, a record and news", async () => {
+    const { proposeOwnMove } = await import("@/domain/silly-season");
+    const season87 = await db.season.findUniqueOrThrow({ where: { id: ids.season! } });
+    const race87 = await db.race.findUniqueOrThrow({ where: { id: ids.race1! } });
+    const from = (await db.raceEntry.findFirstOrThrow({ where: { raceId: race87.id, teamId: ids.team! } })).manufacturerId;
+    const to = await db.manufacturer.create({ data: { slug: "switch-motors", name: "Switch Motors", models: { create: { name: "Switcher" } } }, include: { models: true } });
+    const season88 = (await db.season.findFirst({ where: { year: 1988, seriesId: season87.seriesId } })) ?? (await db.season.create({ data: { seriesId: season87.seriesId, year: 1988 } }));
+    const race88 = await db.race.create({ data: { seasonId: season88.id, sequence: 1, slug: "switch-88", name: "Switch Test 200", trackId: race87.trackId, date: new Date("1988-04-01"), round: 1 } });
+    const mine = await db.raceEntry.create({ data: { raceId: race88.id, driverId: ids.lyle!, teamId: ids.team!, carNumber: "55", sortOrder: 0, manufacturerId: from } });
+    await db.raceEntry.create({ data: { raceId: race88.id, driverId: ids.dewey!, teamId: ids.team!, carNumber: "56", sortOrder: 1, manufacturerId: to.id, carModelId: to.models[0]!.id, entryOutcome: "WITHDRAWN" } });
+    const before87 = await db.raceEntry.findMany({ where: { raceId: race87.id, teamId: ids.team! }, select: { manufacturerId: true } });
+
+    const p = await proposeOwnMove(actor, { season: 1988, move: "TEAM_MAKE_SWITCH", teamId: ids.team!, manufacturerId: to.id, driverId: null, otherDriverId: null, carNumber: null, reason: "Test" });
+    expect(p.kind).toBe("MANUFACTURER_CHANGE");
+    expect(p.payload).toMatchObject({ lineup: "TEAM_MAKE_SWITCH", season: 1988, teamId: ids.team, fromManufacturerId: from, toManufacturerId: to.id });
+    // Before approval nothing changes.
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: mine.id } })).manufacturerId).toBe(from);
+    await decideConsequence(actor, p.id, "APPROVE", null);
+    expect(await db.raceEntry.findUniqueOrThrow({ where: { id: mine.id } })).toMatchObject({ manufacturerId: to.id, carModelId: to.models[0]!.id });
+    // Published 1987 results are not touched.
+    expect(await db.raceEntry.findMany({ where: { raceId: race87.id, teamId: ids.team! }, select: { manufacturerId: true } })).toEqual(before87);
+    expect(await db.teamMakeSwitch.findMany({ where: { teamId: ids.team! } })).toMatchObject([{ year: 1988, fromManufacturerId: from, toManufacturerId: to.id, proposalId: p.id }]);
+    const news = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `switch:${ids.team}:1988` } }, include: { document: true } });
+    expect(news?.status, JSON.stringify(news?.checks)).toBe("PUBLISHED");
+    expect(news!.document.title).toMatch(/Switches To Switch Motors$/);
+    // Only one switch per team and season.
+    const again = await proposeOwnMove(actor, { season: 1988, move: "TEAM_MAKE_SWITCH", teamId: ids.team!, manufacturerId: to.id, driverId: null, otherDriverId: null, carNumber: null, reason: "Test" });
+    await expect(decideConsequence(actor, again.id, "APPROVE", null)).rejects.toThrow(/already switches make for 1988/);
+
+    await db.teamMakeSwitch.deleteMany({});
+    await db.consequenceProposal.deleteMany({ where: { id: { in: [p.id, again.id] } } });
+    await db.raceEntry.deleteMany({ where: { raceId: race88.id } });
+    await db.race.delete({ where: { id: race88.id } });
+  });
+});
