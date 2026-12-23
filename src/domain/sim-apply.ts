@@ -44,6 +44,47 @@ export function whyNotApplicable(run: Pick<RunRow, "config" | "inputSnapshot" | 
 
 const entryIdOf = (key: string) => (key.startsWith("e") ? key.slice(1) : null);
 
+interface EntryUpdate {
+  id: string;
+  entryOutcome: string;
+  qualifyingPosition: number | null;
+  qualifyingSpeedMph: number | null;
+  startPosition: number | null;
+  finishPosition: number | null;
+  lapsCompleted: number | null;
+  lapsLed: number | null;
+  intervalSeconds: number | null;
+  ledLap: boolean | null;
+  finishStatusText: string | null;
+  finishStatusCategory: string | null;
+}
+
+/** Write a race's entry results in one statement (qualifying time and prize money are cleared: the simulator has none). */
+async function updateEntries(tx: Tx, rows: EntryUpdate[]) {
+  if (!rows.length) return;
+  const n = await tx.$executeRaw`
+    UPDATE "RaceEntry" AS e SET
+      "entryOutcome" = v."entryOutcome"::"EntryOutcome",
+      "qualifyingPosition" = v."qualifyingPosition",
+      "qualifyingSpeedMph" = v."qualifyingSpeedMph",
+      "qualifyingTimeSec" = NULL,
+      "startPosition" = v."startPosition",
+      "finishPosition" = v."finishPosition",
+      "lapsCompleted" = v."lapsCompleted",
+      "lapsLed" = v."lapsLed",
+      "intervalSeconds" = v."intervalSeconds",
+      "ledLap" = v."ledLap",
+      "finishStatusText" = v."finishStatusText",
+      "finishStatusCategory" = v."finishStatusCategory"::"FinishStatusCategory",
+      "prizeMoney" = NULL,
+      "updatedAt" = now()
+    FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS v(
+      id text, "entryOutcome" text, "qualifyingPosition" integer, "qualifyingSpeedMph" numeric, "startPosition" integer, "finishPosition" integer,
+      "lapsCompleted" integer, "lapsLed" integer, "intervalSeconds" numeric, "ledLap" boolean, "finishStatusText" text, "finishStatusCategory" text)
+    WHERE e.id = v.id`;
+  if (n !== rows.length) throw new DomainError("An entry changed while the simulation was being entered. Reload the page and try again.");
+}
+
 function margin(results: CarResult[]): { text: string | null; laps: number | null; seconds: number | null } {
   const second = results.find((r) => r.finishPosition === 2);
   if (!second || second.behindLaps == null) return { text: null, laps: null, seconds: null };
@@ -85,51 +126,48 @@ async function applyRace(tx: Tx, log: ChangeLog, raceId: string, sim: RaceSimRes
     await log.deleted("Caution", { ...row, involved: involved.map((d) => d.personId) } as { id: string });
   }
 
-  // 2. Entries: the simulated result replaces the recorded one.
+  // 2. Entries: the simulated result replaces the recorded one. An entry the
+  // simulation left out — the driver had died before the race — did not start.
+  // (Withdrawn and did-not-start entries were never simulated.) One statement
+  // for the race's whole field: one query each would mean thousands of round
+  // trips to the database for a season.
+  const updates: EntryUpdate[] = [];
   for (const [id, r] of resultFor) {
-    const before = byId.get(id)!;
     const started = r.outcome !== "DID_NOT_QUALIFY";
-    const after = await tx.raceEntry.update({
-      where: { id },
-      data: {
-        entryOutcome: r.outcome,
-        qualifyingPosition: r.qualifyingPosition,
-        qualifyingSpeedMph: r.qualifyingSpeedMph ?? null,
-        qualifyingTimeSec: null,
-        startPosition: started ? r.startPosition : null,
-        finishPosition: started ? r.finishPosition : null,
-        lapsCompleted: started ? r.lapsCompleted : null,
-        lapsLed: started ? r.lapsLed : null,
-        intervalSeconds: started ? intervalOf(r) : null,
-        ledLap: started ? r.lapsLed > 0 : null,
-        finishStatusText: started ? r.status : null,
-        finishStatusCategory: started ? (r.statusCategory ?? "UNKNOWN") : null,
-        prizeMoney: null,
-      },
+    updates.push({
+      id,
+      entryOutcome: r.outcome,
+      qualifyingPosition: r.qualifyingPosition,
+      qualifyingSpeedMph: r.qualifyingSpeedMph ?? null,
+      startPosition: started ? r.startPosition : null,
+      finishPosition: started ? r.finishPosition : null,
+      lapsCompleted: started ? r.lapsCompleted : null,
+      lapsLed: started ? r.lapsLed : null,
+      intervalSeconds: started ? intervalOf(r) : null,
+      ledLap: started ? r.lapsLed > 0 : null,
+      finishStatusText: started ? r.status : null,
+      finishStatusCategory: started ? (r.statusCategory ?? "UNKNOWN") : null,
     });
-    await log.updated("RaceEntry", before, after);
   }
-
-  // An entry the simulation left out — the driver had died before the race —
-  // did not start. (Withdrawn and did-not-start entries were never simulated.)
   for (const before of race.entries) {
     if (resultFor.has(before.id) || before.entryOutcome === "WITHDRAWN" || before.entryOutcome === "DID_NOT_START") continue;
-    const after = await tx.raceEntry.update({
-      where: { id: before.id },
-      data: { entryOutcome: "DID_NOT_START", qualifyingPosition: null, qualifyingSpeedMph: null, qualifyingTimeSec: null, startPosition: null, finishPosition: null, lapsCompleted: null, lapsLed: null, intervalSeconds: null, ledLap: null, finishStatusText: null, finishStatusCategory: null, prizeMoney: null },
-    });
-    await log.updated("RaceEntry", before, after);
+    updates.push({ id: before.id, entryOutcome: "DID_NOT_START", qualifyingPosition: null, qualifyingSpeedMph: null, startPosition: null, finishPosition: null, lapsCompleted: null, lapsLed: null, intervalSeconds: null, ledLap: null, finishStatusText: null, finishStatusCategory: null });
   }
+  await updateEntries(tx, updates);
+  const afters = new Map((await tx.raceEntry.findMany({ where: { id: { in: updates.map((u) => u.id) } } })).map((e) => [e.id, e]));
+  await log.updatedMany("RaceEntry", updates.map((u) => ({ before: byId.get(u.id)!, after: afters.get(u.id)! })));
 
   // 3. Lap leaders and cautions from the simulation.
-  for (const l of sim.lapLeaders) {
-    const seg = await tx.leadSegment.create({ data: { raceId, entryId: entryIdOf(l.key)!, fromLap: l.fromLap, toLap: l.toLap } });
-    await log.created("LeadSegment", seg);
+  if (sim.lapLeaders.length) {
+    const segs = await tx.leadSegment.createManyAndReturn({ data: sim.lapLeaders.map((l) => ({ raceId, entryId: entryIdOf(l.key)!, fromLap: l.fromLap, toLap: l.toLap })) });
+    await log.createdMany("LeadSegment", segs);
   }
-  for (const row of cautionRows(sim.events, sim.actualLaps)) {
+  const rows = cautionRows(sim.events, sim.actualLaps);
+  const mentioned = [...new Set(rows.flatMap((r) => r.personIds))];
+  const known = new Set(mentioned.length ? (await tx.person.findMany({ where: { id: { in: mentioned } }, select: { id: true } })).map((p) => p.id) : []);
+  for (const row of rows) {
     const { personIds, ...data } = row;
-    const known = personIds.length ? (await tx.person.findMany({ where: { id: { in: personIds } }, select: { id: true } })).map((p) => p.id) : [];
-    const c = await tx.caution.create({ data: { raceId, ...data, involved: { create: known.map((personId) => ({ personId })) } } });
+    const c = await tx.caution.create({ data: { raceId, ...data, involved: { create: personIds.filter((id) => known.has(id)).map((personId) => ({ personId })) } } });
     await log.created("Caution", c);
   }
 

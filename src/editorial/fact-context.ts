@@ -24,19 +24,51 @@ export interface DocInput {
   relations: { personId?: string | null; teamId?: string | null; trackId?: string | null; manufacturerId?: string | null; raceId?: string | null; seasonId?: string | null }[];
 }
 
+/** What every document's check reads the same: the premier series' seasons, the teams and the champions. */
+export interface SharedFacts {
+  seasons: { id: string; year: number; status: string }[];
+  teams: FactContext["teams"];
+  champions: FactContext["champions"];
+}
+
+/**
+ * Load them once for a batch of documents checked against the same archive
+ * (the staleness check reads hundreds); a single check loads its own.
+ */
+export async function loadSharedFacts(client: Client): Promise<SharedFacts> {
+  const series = await client.series.findFirst({ where: { isPremier: true }, select: { id: true } });
+  const seasons = await client.season.findMany({ where: { seriesId: series?.id ?? "-" }, select: { id: true, year: true, status: true } });
+  const yearOf = new Map(seasons.map((s) => [s.id, s.year]));
+  const teamsRows = await client.team.findMany({ select: { id: true, name: true, names: { select: { name: true } } } });
+  const teams = teamsRows.map((t) => ({ id: t.id, names: [...new Set([t.name, ...t.names.map((x) => x.name)])] }));
+  const champRows = await client.standingsRow.findMany({
+    where: { isFinal: true, position: 1, championship: "DRIVER", seasonId: { in: seasons.filter((s) => s.status === "COMPLETE").map((s) => s.id) } },
+    select: { seasonId: true, driverId: true, subjectKey: true },
+  });
+  const champPeople = new Map(
+    (await client.person.findMany({ where: { id: { in: champRows.map((c) => c.driverId).filter((x): x is string => !!x) } }, select: { id: true, firstName: true, lastName: true, suffix: true } })).map((p) => [p.id, p]),
+  );
+  const champions: FactContext["champions"] = {};
+  for (const c of champRows) {
+    const y = yearOf.get(c.seasonId)!;
+    const p = c.driverId ? champPeople.get(c.driverId) : null;
+    champions[y] = { driverId: c.driverId, name: p ? displayName(p) : null };
+  }
+  return { seasons, teams, champions };
+}
+
 /**
  * Everything the fact checker needs about one document, read from the
  * archive and the statistics engine's tables. People are found by the
  * capitalised words in the text (so any driver named can be checked), plus
  * the subject, related records and the race's entrants.
  */
-export async function loadFactContext(client: Client, u: Universe, doc: DocInput): Promise<{ ctx: FactContext; deps: Set<string> }> {
+export async function loadFactContext(client: Client, u: Universe, doc: DocInput, shared?: SharedFacts): Promise<{ ctx: FactContext; deps: Set<string> }> {
   const deps = new Set<string>();
   const text = [doc.title, doc.subtitle ?? "", ...Object.values(doc.sections)].join("\n");
   const words = [...new Set([...text.matchAll(/\b[A-Z][A-Za-z'’-]{2,}\b/g)].map((m) => m[0].replace(/['’]s$/, "")))];
   const relPeople = doc.relations.map((r) => r.personId).filter((x): x is string => !!x);
-  const series = await client.series.findFirst({ where: { isPremier: true }, select: { id: true } });
-  const seasons = await client.season.findMany({ where: { seriesId: series?.id ?? "-" }, select: { id: true, year: true, status: true } });
+  const { seasons, teams, champions } = shared ?? (await loadSharedFacts(client));
   const yearOf = new Map(seasons.map((s) => [s.id, s.year]));
 
   // The subject race and its entrants.
@@ -138,22 +170,6 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
   const ids = people.map((p) => p.id);
   if (doc.personId) deps.add(`person:${doc.personId}`);
 
-  const teamsRows = await client.team.findMany({ select: { id: true, name: true, names: { select: { name: true } } } });
-  const teams = teamsRows.map((t) => ({ id: t.id, names: [...new Set([t.name, ...t.names.map((x) => x.name)])] }));
-
-  const champRows = await client.standingsRow.findMany({
-    where: { isFinal: true, position: 1, championship: "DRIVER", seasonId: { in: seasons.filter((s) => s.status === "COMPLETE").map((s) => s.id) } },
-    select: { seasonId: true, driverId: true, subjectKey: true },
-  });
-  const champPeople = new Map(
-    (await client.person.findMany({ where: { id: { in: champRows.map((c) => c.driverId).filter((x): x is string => !!x) } }, select: { id: true, firstName: true, lastName: true, suffix: true } })).map((p) => [p.id, p]),
-  );
-  const champions: FactContext["champions"] = {};
-  for (const c of champRows) {
-    const y = yearOf.get(c.seasonId)!;
-    const p = c.driverId ? champPeople.get(c.driverId) : null;
-    champions[y] = { driverId: c.driverId, name: p ? displayName(p) : null };
-  }
 
   const lines = await client.statLine.findMany({
     where: { subjectType: "DRIVER", subjectId: { in: ids }, scope: { in: ["CAREER", "SEASON"] } },
@@ -166,7 +182,8 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
     if (l.scope === "CAREER") careers[l.subjectId] = line;
     else if (l.seasonId && yearOf.has(l.seasonId)) (seasonLines[l.subjectId] ??= {})[yearOf.get(l.seasonId)!] = line;
   }
-  const teamRows = await client.entryStat.findMany({ where: { driverId: { in: ids } }, select: { driverId: true, seasonId: true, teamId: true }, distinct: ["driverId", "seasonId", "teamId"] });
+  // Grouped in the database (Prisma's `distinct` reads every row and drops repeats in the app).
+  const teamRows = ids.length ? await client.entryStat.groupBy({ by: ["driverId", "seasonId", "teamId"], where: { driverId: { in: ids } } }) : [];
   const driverTeams: FactContext["driverTeams"] = {};
   for (const r of teamRows) {
     if (!r.driverId || !r.teamId) continue;

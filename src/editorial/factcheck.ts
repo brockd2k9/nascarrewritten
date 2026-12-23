@@ -171,7 +171,7 @@ interface Mention {
 }
 
 /** Builds name matchers for the people in context. Case-sensitive: names are capitalised. */
-function nameMatcher(ctx: FactContext) {
+function nameMatcher(ctx: FactContext, allText: string) {
   const forms: { re: RegExp; personId: string | null; len: number }[] = [];
   const byLast = new Map<string, FPerson[]>();
   for (const p of ctx.people) byLast.set(p.last, [...(byLast.get(p.last) ?? []), p]);
@@ -186,7 +186,8 @@ function nameMatcher(ctx: FactContext) {
     return subj ? subj.id : null;
   };
   const add = (form: string, personId: string | null) => {
-    if (form.trim().length < 3) return;
+    // A form the text never contains cannot match a sentence of it: skip its pattern.
+    if (form.trim().length < 3 || !allText.includes(form)) return;
     forms.push({ re: new RegExp(`(?<![\\w'’-])${esc(form)}(?![\\w-])`, "g"), personId, len: form.length });
   };
   for (const p of ctx.people) {
@@ -212,9 +213,9 @@ function nameMatcher(ctx: FactContext) {
   };
 }
 
-function teamMatcher(ctx: FactContext) {
+function teamMatcher(ctx: FactContext, allText: string) {
   const forms: { re: RegExp; teamId: string; len: number }[] = [];
-  for (const t of ctx.teams) for (const n of t.names) if (n.length >= 4) forms.push({ re: new RegExp(`(?<![\\w-])${esc(n)}(?![\\w-])`, "g"), teamId: t.id, len: n.length });
+  for (const t of ctx.teams) for (const n of t.names) if (n.length >= 4 && allText.includes(n)) forms.push({ re: new RegExp(`(?<![\\w-])${esc(n)}(?![\\w-])`, "g"), teamId: t.id, len: n.length });
   forms.sort((a, b) => b.len - a.len);
   return (s: string) => {
     const out: { teamId: string; index: number; end: number }[] = [];
@@ -236,14 +237,16 @@ export function checkContent(input: CheckInput, ctx: FactContext): CheckResult {
     if (!issues.some((i) => i.code === code && i.message === message && i.excerpt === excerpt)) issues.push({ level, code, message, excerpt, section });
   };
   const nameOf = (id: string | null) => ctx.people.find((p) => p.id === id)?.name ?? "another driver";
-  const mentionsIn = nameMatcher(ctx);
-  const teamsIn = teamMatcher(ctx);
+  const allText = [input.title, input.subtitle ?? "", ...Object.values(input.sections)].join("\n\n");
+  // Every text the matchers read is plain prose of the document with its spaces collapsed, so a name absent from this cannot match.
+  const haystack = prose(allText).replace(/\s+/g, " ");
+  const mentionsIn = nameMatcher(ctx, haystack);
+  const teamsIn = teamMatcher(ctx, haystack);
   const kind = input.kind;
   const docYear = ctx.doc.date ? Number(ctx.doc.date.slice(0, 4)) : kind === "RACE_RECAP" && ctx.race ? ctx.race.year : kind === "SEASON_SUMMARY" ? ctx.doc.seasonYear : null;
   const lastCompleted = ctx.currentYear - 1;
 
   // ── structure and references ──
-  const allText = [input.title, input.subtitle ?? "", ...Object.values(input.sections)].join("\n\n");
   if (!Object.values(input.sections).some((t) => t.trim())) push("error", "EMPTY", "There is no text yet.");
   if (kind === "ARTICLE") {
     if (!ctx.doc.date) push("error", "NO_DATELINE", "An article needs a publication date (its dateline in the universe).");

@@ -890,6 +890,8 @@ describe("storylines formed by approved simulations", () => {
 describe("safety measures", () => {
   it("are adopted only when approved, make later simulations safer, and are news", async () => {
     const { proposeSafetyMeasure } = await import("@/domain/safety");
+    // A fatal accident in an earlier test's simulated season may already have proposed a measure: start clean.
+    await db.consequenceProposal.updateMany({ where: { kind: "SAFETY_MEASURE", status: { in: ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"] } }, data: { status: "REJECTED", decisionNote: "Test: cleared" } });
     await expect(proposeSafetyMeasure(actor, "head-and-neck", 1988, "Test")).rejects.toThrow(/not available before 2000/);
     const p = await proposeSafetyMeasure(actor, "roll-bars", 1988, "After a run of fatal accidents");
     await expect(proposeSafetyMeasure(actor, "roll-bars", 1988, "Again")).rejects.toThrow(/already proposed/);
