@@ -135,11 +135,12 @@ export const noteSchema = z.object({ note: optText(4000) });
 export const sillySeasonRunSchema = z.object({ seed: optText(60) });
 
 export const ownMoveSchema = z.object({
-  move: enumField(["SWAP", "SEAT", "ADD", "SIT_OUT", "RETIRE", "WITHDRAW_TEAM", "SELL", "CLOSE", "SPONSOR_JOIN", "SPONSOR_LEAVE", "MAKE_ENTER", "MAKE_WITHDRAW", "RULE_MAKE_LIMIT", "RULE_PARITY", "RULE_POINTS", "TRACK_JOIN", "TRACK_LEAVE", "CREW_CHIEF_MOVE", "TEAM_MAKE_SWITCH"] as const),
+  move: enumField(["SWAP", "SEAT", "ADD", "RACES", "SIT_OUT", "RETIRE", "WITHDRAW_TEAM", "SELL", "CLOSE", "SPONSOR_JOIN", "SPONSOR_LEAVE", "MAKE_ENTER", "MAKE_WITHDRAW", "RULE_MAKE_LIMIT", "RULE_PARITY", "RULE_POINTS", "TRACK_JOIN", "TRACK_LEAVE", "CREW_CHIEF_MOVE", "TEAM_MAKE_SWITCH"] as const),
   driverId: optId(),
   otherDriverId: optId(),
   teamId: optId(),
   carNumber: optText(10),
+  races: optInt(1, 100),
   sponsorId: optId(),
   manufacturerId: optId(),
   pointsSystemId: optId(),
