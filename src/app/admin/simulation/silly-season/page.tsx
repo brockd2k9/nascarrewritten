@@ -22,7 +22,7 @@ export const maxDuration = 60;
 
 const OPEN = ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"];
 
-export default async function SillySeasonPage({ searchParams }: { searchParams: Promise<{ year?: string; saved?: string; suggested?: string; bulk?: string }> }) {
+export default async function SillySeasonPage({ searchParams }: { searchParams: Promise<{ year?: string; saved?: string; suggested?: string; bulk?: string; driver?: string }> }) {
   const sp = await searchParams;
   const u = await getUniverse();
   const seasons = await db.season.findMany({ where: { series: { isPremier: true }, year: { lt: u.currentYear } }, orderBy: { year: "asc" }, select: { year: true } });
@@ -43,6 +43,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
     }),
     db.team.findMany({ where: { entries: { some: { race: { season: { year: { in: [year, next] } } } } } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
+  const pointsRaces = await db.race.count({ where: { season: { year: next, series: { isPremier: true } }, countsForPoints: true, status: { not: "CANCELLED" } } });
   const ripples = await db.rippleQuestion.findMany({ where: { status: "OPEN", year: next }, select: { id: true, title: true } });
   const makes = await db.manufacturer.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const [pointsSystems, tracks, chiefs] = await Promise.all([
@@ -124,17 +125,19 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
           )}
         </section>
 
-        <section className="max-w-3xl">
+        <section className="max-w-3xl" id="own-move">
           <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Your own move</h2>
-          <AdminForm action={ownMoveAction.bind(null, year)} submitLabel="Add move">
+          <AdminForm key={sp.driver ?? ""} action={ownMoveAction.bind(null, year)} submitLabel="Add move">
             <Select
               name="move"
               label={`What changes in ${next}`}
               required
+              defaultValue={sp.driver ? "RACES" : undefined}
               options={[
                 { value: "SWAP", label: "Two drivers trade rides" },
                 { value: "SEAT", label: "A driver takes a team's car (its driver loses it)" },
                 { value: "ADD", label: "A driver is added to every race" },
+                { value: "RACES", label: `A driver runs more or fewer races in ${next} (Driver and Races)` },
                 { value: "SIT_OUT", label: "A driver does not race" },
                 { value: "RETIRE", label: `A driver retires after ${year} (out of every later season)` },
                 { value: "WITHDRAW_TEAM", label: "A team drops a car or does not run" },
@@ -154,13 +157,14 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
               ]}
             />
             <FieldRow>
-              <Select name="driverId" label="Driver" placeholder="—" options={everyone} hint={`Everyone who raced in ${year} or is entered in ${next}, and the owners of its teams. For a sale: the buyer.`} />
+              <Select name="driverId" label="Driver" placeholder="—" defaultValue={sp.driver} options={everyone} hint={`Everyone who raced in ${year} or is entered in ${next}, and the owners of its teams. For a sale: the buyer.`} />
               <Select name="otherDriverId" label="Trades with" placeholder="—" options={everyone.filter((p) => inLineup.has(p.value))} hint="Only for two drivers trading rides." />
             </FieldRow>
             <FieldRow>
               <Select name="teamId" label="Team" placeholder="—" options={teams.map((t) => ({ value: t.id, label: t.name }))} />
               <TextField name="carNumber" label="Car number" hint="Blank = any of the team's cars (dropping a team: all of them)." />
             </FieldRow>
+            <NumberField name="races" label="Races" placeholder="—" hint={`Only for changing how many races a driver runs: the total for ${next}, out of ${pointsRaces} points races. Added races use the usual ride unless you choose a team or number above.`} />
             <Select name="sponsorId" label="Sponsor" placeholder="—" options={sponsors.map((s) => ({ value: s.id, label: `${s.name} (from ${s.firstYear})` }))} hint="Only for sponsor moves. Approved sponsors from the sponsor register (Simulation Center → Sponsors)." />
             <FieldRow>
               <Select name="manufacturerId" label="Manufacturer" placeholder="—" options={makes.map((m) => ({ value: m.id, label: m.name }))} hint="Only for manufacturer moves, a team switching make, and engine limits." />
@@ -181,18 +185,20 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
 
         <section>
           <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">{next} lineup as it stands</h2>
+          <div className="overflow-x-auto">
           <table className="agate" aria-label={`${next} lineup`}>
             <thead><tr><th>Driver</th><th>Team</th><th>No.</th><th>Make</th><th>Races</th><th /></tr></thead>
             <tbody>
               {cars.length === 0 && <EmptyRow cols={6}>No entries in races still to be run.</EmptyRow>}
               {cars.map((c) => (
                 <tr key={c.driverId}>
-                  <td>{c.name}</td><td>{c.team ?? "—"}</td><td className="num">{c.carNumber ?? "—"}</td><td>{c.make ?? "—"}</td><td className="num">{c.races}</td>
+                  <td>{c.name}</td><td>{c.team ?? "—"}</td><td className="num">{c.carNumber ?? "—"}</td><td>{c.make ?? "—"}</td><td className="num">{c.races} <Link className="link text-xs" href={`/admin/simulation/silly-season?year=${year}&driver=${c.driverId}#own-move`} aria-label={`Change how many races ${c.name} runs`}>Change</Link></td>
                   <td className="text-xs">{c.changed ? "changed from reality" : ""}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </section>
       </div>
     </>
