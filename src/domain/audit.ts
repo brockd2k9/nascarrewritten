@@ -66,6 +66,7 @@ export type EntityType =
   | "RuleChange"
   | "ScheduleChange"
   | "CrewChiefTenure"
+  | "TeamMakeSwitch"
   | "SimRating"
   | "SimEra"
   | "DriverRelationship"

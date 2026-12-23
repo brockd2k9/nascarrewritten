@@ -11,7 +11,7 @@ const OPEN = ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"] as const;
 export default async function FactoriesPage() {
   const u = await getUniverse();
   const year = u.currentYear;
-  const [makes, proposals] = await Promise.all([
+  const [makes, proposals, switches] = await Promise.all([
     db.manufacturer.findMany({
       orderBy: { name: "asc" },
       include: {
@@ -20,6 +20,7 @@ export default async function FactoriesPage() {
       },
     }),
     db.consequenceProposal.findMany({ where: { kind: "MANUFACTURER_CHANGE", status: { in: [...OPEN] } }, orderBy: { createdAt: "desc" }, select: { id: true, title: true } }),
+    db.teamMakeSwitch.findMany({ orderBy: [{ year: "desc" }, { createdAt: "desc" }], include: { team: { select: { id: true, name: true } }, fromManufacturer: { select: { name: true } }, toManufacturer: { select: { name: true } } } }),
   ]);
   return (
     <>
@@ -30,7 +31,9 @@ export default async function FactoriesPage() {
           withdrawing after a poor season (or when the make&apos;s years in the sport end), and a factory entering: a make winning without one, a withdrawn make
           returning, or a make that did not race signing a team that did well. Each waits for your approval. A factory program makes the make&apos;s engine
           performance and strength {FACTORY_EFFECT.strength} points better (reliability {FACTORY_EFFECT.reliability}) in later simulations; a withdrawal makes them as
-          much worse. A make that did not race is only proposed when its years in the sport are set on its manufacturer page.
+          much worse. A make that did not race is only proposed when its years in the sport are set on its manufacturer page. Teams may also switch make: a team
+          whose make&apos;s factory withdrew in this universe, or a team that struggled while another make did clearly better, may move to the make doing best
+          (its cars in races still to be run switch, and simulations use that make&apos;s ratings).
         </Notice>
       </div>
       {proposals.length > 0 && (
@@ -66,6 +69,23 @@ export default async function FactoriesPage() {
           })}
         </tbody>
       </table>
+      <section className="max-w-3xl mt-8">
+        <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Teams switching make in this universe</h2>
+        <table className="agate" aria-label="Teams switching make">
+          <thead><tr><th>Season</th><th>Team</th><th>From</th><th>To</th></tr></thead>
+          <tbody>
+            {switches.length === 0 && <EmptyRow cols={4}>None yet.</EmptyRow>}
+            {switches.map((w) => (
+              <tr key={w.id}>
+                <td className="num">{w.year}</td>
+                <td><Link className="link" href={`/admin/teams/${w.team.id}`}>{w.team.name}</Link></td>
+                <td>{w.fromManufacturer?.name ?? "—"}</td>
+                <td>{w.proposalId ? <Link className="link" href={`/admin/simulation/consequences/${w.proposalId}`}>{w.toManufacturer.name}</Link> : w.toManufacturer.name}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </>
   );
 }

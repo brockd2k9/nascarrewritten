@@ -317,3 +317,26 @@ describe("crew chiefs", () => {
     expect(chiefPreparationDelta([{ ...left, realEndYear: null }], ratings, 1962)).toBe(0);
   });
 });
+
+describe("teams switching makes", () => {
+  const all = (i: SillyInput, n = 150) => Array.from({ length: n }, (_, k) => proposeSillySeason({ ...i, seed: `MS${k}` })).flat().filter((p) => p.change.lineup === "TEAM_MAKE_SWITCH");
+  const mk = (id: string, avg: number, over: Partial<SillyMake> = {}): SillyMake => ({ id, name: `Make ${id}`, universe: form(40, 2, avg), raced: true, firstYear: null, lastYear: null, state: null, ...over });
+
+  it("a struggling team may switch to the make doing clearly better", () => {
+    const makes = [mk("slow", 40), mk("fast", 70), mk("mid", 55)];
+    const p = all(input({ makes, teams: [team("t", { universe: form(20, 0, 20), makeId: "slow" })] }));
+    expect(p.length).toBeGreaterThan(0);
+    for (const x of p) expect(x.change).toEqual({ lineup: "TEAM_MAKE_SWITCH", season: 1956, teamId: "t", fromManufacturerId: "slow", toManufacturerId: "fast" });
+    expect(p[0]!.kind).toBe("MANUFACTURER_CHANGE");
+    // A team doing fine, or one already on the best make, stays.
+    expect(all(input({ makes, teams: [team("t", { makeId: "slow" })] }))).toEqual([]);
+    expect(all(input({ makes: [mk("slow", 40), mk("fast", 44)], teams: [team("t", { universe: form(20, 0, 20), makeId: "slow" })] }))).toEqual([]);
+  });
+
+  it("a team whose make's factory withdrew may switch, but never to a withdrawn make or one outside its years", () => {
+    const makes = [mk("gone", 60, { state: { move: "WITHDRAW", since: 1955 } }), mk("old", 90, { lastYear: 1955 }), mk("ok", 50)];
+    const p = all(input({ makes, teams: [team("t", { makeId: "gone" })] }));
+    expect(p.length).toBeGreaterThan(0);
+    for (const x of p) expect(x.change).toMatchObject({ fromManufacturerId: "gone", toManufacturerId: "ok" });
+  });
+});
