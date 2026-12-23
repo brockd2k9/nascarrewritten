@@ -820,6 +820,7 @@ model PersonTimelineEvent {
 // ───────────────────────────── Teams & manufacturers ─────────────────────────────
 
 model Team {
+  makeSwitches      TeamMakeSwitch[]
   crewChiefTenures  CrewChiefTenure[]
   id                String               @id @default(cuid())
   slug              String               @unique
@@ -883,6 +884,8 @@ model TeamOwnership {
 }
 
 model Manufacturer {
+  switchesFrom     TeamMakeSwitch[]     @relation("SwitchFrom")
+  switchesTo       TeamMakeSwitch[]     @relation("SwitchTo")
   id               String               @id @default(cuid())
   slug             String               @unique
   name             String
@@ -2612,4 +2615,23 @@ model CrewChiefTenure {
 
   @@index([personId])
   @@index([teamId])
+}
+
+/// A team switching its cars to another make from `year` in this universe
+/// (an approved proposal; the owner's request, 2026-12-23).
+model TeamMakeSwitch {
+  id                 String        @id @default(cuid())
+  teamId             String
+  team               Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  year               Int
+  fromManufacturerId String?
+  fromManufacturer   Manufacturer? @relation("SwitchFrom", fields: [fromManufacturerId], references: [id], onDelete: SetNull)
+  toManufacturerId   String
+  toManufacturer     Manufacturer  @relation("SwitchTo", fields: [toManufacturerId], references: [id], onDelete: Restrict)
+  proposalId         String?       @unique
+  reason             String?
+  createdAt          DateTime      @default(now())
+
+  @@unique([teamId, year])
+  @@index([year])
 }

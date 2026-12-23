@@ -1139,6 +1139,21 @@ RULE_CHANGE and TRACK_CHANGE; each approved one publishes a news article
 Schedule changes are only made to a season with no results and not locked;
 the season's races are renumbered by date.
 
+### 13.2a-i-i Teams switching makes
+
+The owner asked (2026-12-23) for teams switching manufacturers. Silly season
+step 12 (kind MANUFACTURER_CHANGE, lineup TEAM_MAKE_SWITCH; it runs before
+the crew chief step): a team whose make's factory withdrew in this universe
+(30%), or a team with form under 40 while another make's form was 8+ points
+better (12%), may switch to the make with the best form that raced, is in
+the register's years and has not withdrawn. At most three; a team a factory
+signs is left out. Also an own move (Team and Manufacturer).
+Approved: a `TeamMakeSwitch` row (one per team and season); the team's
+entries in races still to be run (not withdrawn) switch to the make, with
+the car model the make's other cars in that race run most (else none); a
+MANUFACTURER_NEWS article is published. Simulations use the new make's
+ratings through the entries. Listed on Simulation Center → Factory Programs.
+
 ### 13.2a-i-h Crew chiefs moving between teams
 
 The owner asked (2026-12-22) for crew chiefs moving between teams, with a
