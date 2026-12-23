@@ -33,6 +33,7 @@ async function main() {
     return;
   }
   await approved1949();
+  run("scripts/points-systems-enter.ts", "--commit");
   run("scripts/schedules-enter.ts", "--commit");
   run("scripts/ratings-enter.ts", "--commit");
   run("scripts/eras-enter.ts", "--commit");

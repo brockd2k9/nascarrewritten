@@ -37,3 +37,32 @@ export const NASCAR_REWRITTEN_POINTS: PointsRules = {
   minimumDistanceForPoints: 0.5,
   tiebreakers: ["MOST_WINS", "BEST_FINISH_COUNTBACK", "MOST_POLES"],
 };
+
+/**
+ * The Winston Cup points system (the 1975–2003 scale), with 190 points to the
+ * winner instead of 175 (the owner's request, 2026-12-23). Second place 170,
+ * then 5 fewer each place to 6th, 4 fewer to 11th and 3 fewer after that; +5
+ * for leading a lap and +5 for leading the most. The scale reaches 1 point at
+ * 54th; larger fields (the early years) get 1 point for every place below.
+ * Disqualification, shortened races, the zero floor and ties follow the
+ * universe's own rules (S1, S3, S5, S9).
+ */
+export const WINSTON_CUP_POINTS: PointsRules = {
+  components: [
+    {
+      type: "POSITION_TABLE",
+      positions: [190, ...Array.from({ length: 53 }, (_, i) => {
+        const place = i + 2;
+        return place <= 6 ? 180 - 5 * place : place <= 11 ? 174 - 4 * place : 163 - 3 * place;
+      })],
+      beyondTable: 1,
+    },
+    { type: "LED_LAP_BONUS", points: 5 },
+    { type: "MOST_LAPS_LED_BONUS", points: 5 },
+  ],
+  disqualifiedEarnPoints: false,
+  rounding: "NONE",
+  zeroFloor: "RUNNING",
+  minimumDistanceForPoints: 0.5,
+  tiebreakers: ["MOST_WINS", "BEST_FINISH_COUNTBACK", "MOST_POLES"],
+};
