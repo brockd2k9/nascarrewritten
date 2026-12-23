@@ -13,7 +13,7 @@ import { Val } from "@/components/ui/Val";
 import { db } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { fmtDecimal, fmtDuration, fmtInt, fmtMiles, fmtMoney, humanize } from "@/lib/format";
-import { findRedirect, publishedContent } from "@/lib/queries/public";
+import { findRedirect, getPremierSeries, publishedContent, seriesNameIn } from "@/lib/queries/public";
 import { RefCollector } from "@/lib/queries/stats";
 import { raceIsPast, visible } from "@/lib/queries/visibility";
 import { getUniverse } from "@/lib/universe";
@@ -58,6 +58,7 @@ export default async function RacePage({ params }: Props) {
 
   const past = raceIsPast(race.date, u);
   const showResults = past && race.resultsState === "PUBLISHED" && race.status === "COMPLETED";
+  const seriesName = seriesNameIn(await getPremierSeries(), Number(year));
   const [racePhotos, raceArticles] = await Promise.all([photosFor(u, { raceId: race.id }), articlesAbout(u, { raceId: race.id })]);
   const [recap, prev, next, stat, entries, entryStats, cautions, redFlags, delays] = await Promise.all([
     publishedContent(u, { kind: "RACE_RECAP", raceId: race.id }),
@@ -130,7 +131,7 @@ export default async function RacePage({ params }: Props) {
         <Link className="hover:text-red" href={`/seasons/${year}`}>{year} Season</Link>
         <span>{next && <Link className="hover:text-red" href={`/seasons/${year}/races/${next.slug}`}>{next.name} →</Link>}</span>
       </nav>
-      <SectionHeading as="h1" kicker={`${race.round ? `Round ${race.round}` : humanize(race.type)} · ${formatPartialDate(race.date, race.datePrecision) ?? "Date unknown"}`}>
+      <SectionHeading as="h1" kicker={`${seriesName ? `${seriesName} · ` : ""}${race.round ? `Round ${race.round}` : humanize(race.type)} · ${formatPartialDate(race.date, race.datePrecision) ?? "Date unknown"}`}>
         {race.name}
       </SectionHeading>
       <p className="-mt-1 mb-6 display tracking-wider text-ink-2">

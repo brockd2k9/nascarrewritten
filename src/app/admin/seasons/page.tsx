@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CanonPill, EmptyRow, PageHeader, Pill } from "@/components/admin/ui";
 import { db } from "@/lib/db";
+import { seriesNameIn } from "@/lib/queries/public";
 import { humanize } from "@/lib/format";
 
 export const metadata = { title: "Seasons" };
@@ -8,7 +9,7 @@ export const metadata = { title: "Seasons" };
 export default async function SeasonsAdmin() {
   const seasons = await db.season.findMany({
     orderBy: [{ year: "desc" }],
-    include: { series: { select: { name: true } }, driverPointsSystem: { select: { name: true } }, _count: { select: { races: true } } },
+    include: { series: { select: { name: true, names: { orderBy: { startYear: "asc" } } } }, driverPointsSystem: { select: { name: true } }, _count: { select: { races: true } } },
   });
   return (
     <>
@@ -20,7 +21,7 @@ export default async function SeasonsAdmin() {
           {seasons.map((s) => (
             <tr key={s.id}>
               <td><Link className="link font-semibold" href={`/admin/seasons/${s.id}`}>{s.year}</Link></td>
-              <td>{s.series.name}</td>
+              <td>{seriesNameIn(s.series, s.year)}</td>
               <td>{humanize(s.status)}</td>
               <td className="r"><Link className="link" href={`/admin/races?season=${s.id}`}>{s._count.races}</Link></td>
               <td>{s.driverPointsSystem?.name ?? <Pill tone="warn">not set</Pill>}</td>
