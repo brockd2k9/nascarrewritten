@@ -102,6 +102,8 @@ export interface AuditOptions {
    * when the race's results are published).
    */
   rebuildStats?: boolean | ((tx: Tx) => Promise<boolean>);
+  /** The caller checks published writing itself after the change is saved (flagStaleContent), so a large change saves quickly. */
+  checkContentLater?: boolean;
   /** Runs after the rebuild, still inside the transaction (e.g. verification). Throw to roll everything back. */
   afterRebuild?: (tx: Tx, changeSetId: string) => Promise<void>;
   /** Keep an empty ChangeSet instead of deleting it. */
@@ -170,7 +172,7 @@ export async function audited<T>(
       if (rebuild) {
         await rebuildStats(tx, `ChangeSet ${changeSet.id}: ${summary}`);
         // Published writing that depended on what changed is flagged for editorial review.
-        await flagStaleContent(tx, { changeSetId: changeSet.id });
+        if (!options.checkContentLater) await flagStaleContent(tx, { changeSetId: changeSet.id });
       }
       if (options.afterRebuild) await options.afterRebuild(tx, changeSet.id);
       return result;

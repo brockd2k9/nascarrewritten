@@ -1,6 +1,8 @@
 "use server";
 
 import { createAdjustment, deleteAdjustment } from "@/domain/adjustments";
+import { after } from "next/server";
+import { changeSeasonRide, followUpRideChange, seasonRideSchema } from "@/domain/season-rides";
 import { createSeason, deleteSeason, updateSeason } from "@/domain/seasons";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
 import { seasonSchema } from "@/lib/validation/entities";
@@ -33,5 +35,13 @@ export async function deleteAdjustmentAction(seasonId: string, id: string, _p: A
   return handleCommand(async (actor) => {
     await deleteAdjustment(actor, seasonId, id, String(fd.get("_reason") ?? "").trim() || null);
     return `/admin/seasons/${seasonId}?saved=1`;
+  });
+}
+
+export async function changeSeasonRideAction(seasonId: string, personId: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, seasonRideSchema, async (d, actor, reason) => {
+    const next = await changeSeasonRide(actor, seasonId, personId, d, reason);
+    after(() => followUpRideChange(actor, next).catch((e) => console.error("Articles after a ride change:", e)));
+    return `/admin/seasons/${seasonId}/drivers/${personId}?saved=1`;
   });
 }

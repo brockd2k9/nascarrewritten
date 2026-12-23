@@ -493,6 +493,15 @@ are sums of `EntryStat` flags and recorded laps and finishes, so they need no
 rebuild. A jewel appears once the visible schedule has one, so the Brickyard
 400 stays off the site until the universe reaches it.
 
+A driver's number, team and make can be changed for a whole season at once
+(`src/domain/season-rides.ts`, `/admin/seasons/[id]/drivers`), or only in the
+races with one of the driver's rides. A number another driver runs is refused
+unless the owner chooses to trade. A new team brings its sponsor and crew chief
+when it has another car in the race, otherwise both become unknown. Results are
+not touched; when any race is published a reason is required and the statistics
+are rebuilt. After the save, newsroom articles naming the old number, team or
+make are rewritten, and edited ones flagged. Other seasons are not changed.
+
 ## 9. Historical data import (Phase 3)
 
 All code is in `src/import/`. Every source is converted into one intermediate
