@@ -1212,3 +1212,70 @@ describe("rules and the schedule", () => {
     await db.race.deleteMany({ where: { id: { in: [raceA.id, added.id] } } });
   });
 });
+
+describe("crew chiefs", () => {
+  it("suggested pairings add the person only on approval; a move updates the register, later entries and the news", async () => {
+    const { addStarterCrewChiefs, decideTenure, chiefRatings, chiefsForOffseason } = await import("@/domain/crew-chiefs");
+    const { proposeOwnMove } = await import("@/domain/silly-season");
+    const { chiefRating } = await import("@/simulation/crew-chiefs");
+    const season87 = await db.season.findUniqueOrThrow({ where: { id: ids.season! } });
+    const race87 = await db.race.findUniqueOrThrow({ where: { id: ids.race1! } });
+    // Suggested pairings: only those whose team is in the register.
+    const petty = await db.team.create({ data: { slug: "petty-enterprises", name: "Petty Enterprises" } });
+    expect(await addStarterCrewChiefs(actor)).toBe(2);
+    const inman = await db.crewChiefTenure.findFirstOrThrow({ where: { teamId: petty.id, startYear: 1967 } });
+    expect(inman).toMatchObject({ status: "PROPOSED", personId: null, personSlug: "dale-inman" });
+    expect(await db.person.findUnique({ where: { slug: "dale-inman" } })).toBeNull();
+    await decideTenure(actor, inman.id, "APPROVED");
+    const dale = await db.person.findUniqueOrThrow({ where: { slug: "dale-inman" } });
+    expect(dale.roles).toEqual(["CREW_CHIEF"]);
+    expect((await db.crewChiefTenure.findUniqueOrThrow({ where: { id: inman.id } })).personId).toBe(dale.id);
+    expect(await addStarterCrewChiefs(actor)).toBe(0);
+
+    // A crew chief at the fixture team through 1987 and on; a second team in 1988.
+    const chief = await db.person.create({ data: { slug: "test-chief", firstName: "Test", lastName: "Chief", roles: ["CREW_CHIEF"] } });
+    await db.crewChiefTenure.create({ data: { personId: chief.id, teamId: ids.team!, startYear: 1985, endYear: 1990, status: "APPROVED" } });
+    const other = await db.team.create({ data: { slug: "chief-test-racing", name: "Chief Test Racing" } });
+    const season88 = (await db.season.findFirst({ where: { year: 1988, seriesId: season87.seriesId } })) ?? (await db.season.create({ data: { seriesId: season87.seriesId, year: 1988 } }));
+    const race88 = await db.race.create({ data: { seasonId: season88.id, sequence: 1, slug: "chief-88", name: "Chief Test 200", trackId: race87.trackId, date: new Date("1988-04-01"), round: 1 } });
+    const eOld = await db.raceEntry.create({ data: { raceId: race88.id, driverId: ids.lyle!, teamId: ids.team!, carNumber: "55", sortOrder: 0, crewChiefId: chief.id } });
+    const eNew = await db.raceEntry.create({ data: { raceId: race88.id, driverId: ids.dewey!, teamId: other.id, carNumber: "56", sortOrder: 1 } });
+
+    // The offseason after 1987 sees him at the fixture team, with a rating from 1987's results.
+    const offseason = await chiefsForOffseason(db, 1987);
+    const mine = offseason.find((c) => c.id === chief.id)!;
+    expect(mine).toMatchObject({ teamId: ids.team, since: 1985, laterTenure: null });
+    const rows = await db.raceEntry.findMany({ where: { teamId: ids.team!, finishPosition: { not: null }, race: { resultsState: "PUBLISHED", season: { year: 1987 } } } });
+    const expected = chiefRating({ starts: rows.length, top5: rows.filter((e) => e.finishPosition! <= 5).length, wins: rows.filter((e) => e.finishPosition === 1).length });
+    expect((await chiefRatings(db, [chief.id], 1988)).get(chief.id)).toBe(expected);
+    expect(mine.rating).toBe(expected);
+    expect(offseason.some((c) => c.id === dale.id)).toBe(false);
+
+    // He moves for 1988: the old pairing ends (its real end kept), a new one starts, and the 1988 entries follow.
+    const move = await proposeOwnMove(actor, { season: 1988, move: "CREW_CHIEF_MOVE", crewChiefId: chief.id, teamId: other.id, driverId: null, otherDriverId: null, carNumber: null, reason: "Test" });
+    expect(move).toMatchObject({ kind: "CREW_CHIEF_CHANGE", title: `Test Chief moves from ${(await db.team.findUniqueOrThrow({ where: { id: ids.team! } })).name} to Chief Test Racing for 1988`, personId: chief.id });
+    await decideConsequence(actor, move.id, "APPROVE", null);
+    const after = await db.crewChiefTenure.findMany({ where: { personId: chief.id }, orderBy: { startYear: "asc" } });
+    expect(after.map((t) => [t.teamId, t.startYear, t.endYear, t.realEndYear, !!t.endedByProposalId, !!t.proposalId])).toEqual([
+      [ids.team!, 1985, 1987, 1990, true, false],
+      [other.id, 1988, null, null, false, true],
+    ]);
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: eOld.id } })).crewChiefId).toBeNull();
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: eNew.id } })).crewChiefId).toBe(chief.id);
+    const news = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `chief:${chief.id}:1988` } }, include: { document: true } });
+    expect(news?.status, JSON.stringify(news?.checks)).toBe("PUBLISHED");
+    expect(news!.document.title).toBe("Test Chief Moves To Chief Test Racing");
+    // He cannot join a second team in the same season.
+    const again = await proposeOwnMove(actor, { season: 1988, move: "CREW_CHIEF_MOVE", crewChiefId: chief.id, teamId: petty.id, driverId: null, otherDriverId: null, carNumber: null, reason: "Test" });
+    await expect(decideConsequence(actor, again.id, "APPROVE", null)).rejects.toThrow(/is not with this team|Chief Test Racing's crew chief/);
+
+    // Simulations still load with the changes (the effect itself is unit-tested).
+    const universe = { currentDate: new Date("2026-01-01"), currentYear: 2026 };
+    await (await import("@/simulation/load")).loadRun(db, raceConfig(), "CC", universe);
+
+    await db.consequenceProposal.deleteMany({ where: { kind: "CREW_CHIEF_CHANGE" } });
+    await db.raceEntry.deleteMany({ where: { raceId: race88.id } });
+    await db.race.delete({ where: { id: race88.id } });
+    await db.crewChiefTenure.deleteMany({});
+  });
+});

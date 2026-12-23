@@ -743,6 +743,7 @@ model Person {
   /// In this universe, the driver retired after this season (an approved
   /// proposal; real retirements are research only). Not entered again after it.
   retiredAfterYear   Int?
+  crewChiefTenures   CrewChiefTenure[]
   hometown           String?
   nationality        String?
   notes              String?
@@ -819,6 +820,7 @@ model PersonTimelineEvent {
 // ───────────────────────────── Teams & manufacturers ─────────────────────────────
 
 model Team {
+  crewChiefTenures  CrewChiefTenure[]
   id                String               @id @default(cuid())
   slug              String               @unique
   name              String
@@ -2079,6 +2081,7 @@ enum ConsequenceKind {
   SPONSORSHIP
   RULE_CHANGE
   TRACK_CHANGE
+  CREW_CHIEF_CHANGE
   OTHER
 }
 
@@ -2574,4 +2577,39 @@ model ScheduleChange {
   createdAt  DateTime     @default(now())
 
   @@index([year])
+}
+
+enum TenureStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+}
+
+/// A crew chief with a team from `startYear` to `endYear` (null = still).
+/// PROPOSED rows are suggestions for the owner to check; a suggestion may
+/// name a person not yet in the register (firstName/lastName/personSlug),
+/// who is added only when the owner approves it. `proposalId` marks one made
+/// in this universe; `endedByProposalId` one ended in this universe, with
+/// `realEndYear` the year it ended in the register before that.
+model CrewChiefTenure {
+  id                String       @id @default(cuid())
+  personId          String?
+  person            Person?      @relation(fields: [personId], references: [id], onDelete: Restrict)
+  teamId            String
+  team              Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  startYear         Int
+  endYear           Int?
+  realEndYear       Int?
+  status            TenureStatus @default(APPROVED)
+  firstName         String?
+  lastName          String?
+  personSlug        String?
+  source            String?
+  notes             String?
+  proposalId        String?      @unique
+  endedByProposalId String?      @unique
+  createdAt         DateTime     @default(now())
+
+  @@index([personId])
+  @@index([teamId])
 }

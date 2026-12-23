@@ -108,6 +108,36 @@ export async function proposalArticle(proposalId: string): Promise<GeneratedDoc 
     if (!ps) return null;
     return { ...base, key: `rule:points:${season}`, title: "A New Points System", slugHint: `${season}-points-system`, relations: seasonRow ? [{ seasonId: seasonRow.id }] : [], sections: { body: `From the ${season} season, the championship is scored under the ${ps.name}.` } };
   }
+  if (p.kind === "CREW_CHIEF_CHANGE" && payload.lineup === "CREW_CHIEF_MOVE") {
+    const season = Number(payload.season);
+    const [person, from, to] = await Promise.all([
+      db.person.findUnique({ where: { id: String(payload.personId) }, select: { id: true, slug: true, firstName: true, lastName: true, suffix: true } }),
+      payload.fromTeamId ? db.team.findUnique({ where: { id: String(payload.fromTeamId) }, select: { id: true, name: true } }) : null,
+      payload.toTeamId ? db.team.findUnique({ where: { id: String(payload.toTeamId) }, select: { id: true, name: true } }) : null,
+    ]);
+    if (!person || !Number.isInteger(season) || (!from && !to)) return null;
+    const name = displayName(person);
+    const title = from && to ? `${name} Moves To ${to.name}` : to ? `${name} Joins ${to.name}` : `${name} Leaves ${from!.name}`;
+    const body = from && to
+      ? `${name} leaves ${from.name} after the ${season - 1} season and will be ${to.name}'s crew chief in ${season}.`
+      : to
+        ? `${name} will be ${to.name}'s crew chief in the ${season} season.`
+        : `${name} is no longer ${from!.name}'s crew chief after the ${season - 1} season.`;
+    return {
+      kind: "ARTICLE" as const,
+      subtitle: `Crew chiefs for ${season}`,
+      category: "TEAM_NEWS" as const,
+      date: `${season}-01-01`,
+      raceId: null,
+      seasonId: null,
+      key: `chief:${person.id}:${season}`,
+      title,
+      tags: ["crew-chief"],
+      slugHint: `${season}-${person.slug}-crew-chief`,
+      relations: [{ personId: person.id }, ...[from, to].filter((t): t is { id: string; name: string } => !!t).map((t) => ({ teamId: t.id }))],
+      sections: { body },
+    };
+  }
   if (p.kind === "TRACK_CHANGE" && (payload.lineup === "TRACK_JOIN" || payload.lineup === "TRACK_LEAVE")) {
     const season = Number(payload.season);
     const track = await db.track.findUnique({ where: { id: String(payload.trackId) }, select: { id: true, slug: true, name: true } });

@@ -1,3 +1,4 @@
+import { chiefLeaveChance } from "./crew-chiefs";
 import { MAKE_LIMIT_EFFECT, PARITY_FLOOR, PARITY_STEP, type RuleRow } from "./rules";
 import { enterChance, FACTORY_EFFECT, FACTORY_ERA, withdrawChance } from "./factories";
 import { SPONSOR_GAIN, SPONSOR_LOSS } from "./sponsors";
@@ -50,7 +51,9 @@ export type LineupChange =
   /** A track joins the `season` schedule with a race on `date`. */
   | { lineup: "TRACK_JOIN"; season: number; trackId: string; date: string; laps: number | null; name: string }
   /** A track's races leave the `season` schedule. */
-  | { lineup: "TRACK_LEAVE"; season: number; trackId: string };
+  | { lineup: "TRACK_LEAVE"; season: number; trackId: string }
+  /** A crew chief leaves `fromTeamId` after the season before `season` and/or joins `toTeamId` for `season`. */
+  | { lineup: "CREW_CHIEF_MOVE"; season: number; personId: string; fromTeamId: string | null; toTeamId: string | null };
 
 /** Starts, wins and the sum of finish scores (see finishScore). */
 export interface Form { starts: number; wins: number; score: number }
@@ -120,6 +123,19 @@ export interface SillyInput {
   rules?: RuleRow[];
   /** The next season's schedule and the tracks that could join or leave it. */
   schedule?: SillySchedule;
+  /** Approved crew chiefs: their team at the end of the season (null = free) and their rating. */
+  crewChiefs?: SillyChief[];
+}
+
+export interface SillyChief {
+  id: string;
+  name: string;
+  teamId: string | null;
+  since: number | null;
+  /** Preparation points (from this universe's results; 0 = no rating yet). */
+  rating: number;
+  /** A tenure the register gives him later (research only, not changed). */
+  laterTenure: { teamName: string; startYear: number } | null;
 }
 
 export interface SillySchedule {
@@ -132,7 +148,7 @@ export interface SillySchedule {
 }
 
 export interface SillyProposal {
-  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP" | "MANUFACTURER_CHANGE" | "RULE_CHANGE" | "TRACK_CHANGE";
+  kind: "DRIVER_TEAM_CHANGE" | "DRIVER_RETIREMENT" | "TEAM_ENTRY" | "TEAM_CLOSURE" | "TEAM_SALE" | "SPONSORSHIP" | "MANUFACTURER_CHANGE" | "RULE_CHANGE" | "TRACK_CHANGE" | "CREW_CHIEF_CHANGE";
   title: string;
   whatHappened: string;
   rationale: string;
@@ -156,6 +172,7 @@ export const formOf = (f: Form): number => (f.score + 45 * 5) / (f.starts + 5);
 
 const MIN_STARTS = 5;
 const MAX_RIDE_CHANGES = 8;
+const MAX_CHIEF_CHANGES = 3;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const line = (f: Form | null) => (f && f.starts ? `${plural(f.starts, "start")}, ${plural(f.wins, "win")}, form ${Math.round(formOf(f))}` : "no starts on record");
 const lastName = (name: string) => name.replace(/,? (Jr|Sr|II|III|IV)\.?$/i, "").split(" ").at(-1)!.toLowerCase();
@@ -627,6 +644,68 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
       );
       joins++;
     }
+  }
+
+  // 11. Crew chiefs: one may leave a team after a poor season (and may be
+  // hired by a team that did well and has none on record); an approved crew
+  // chief without a team may join one. Only real people from the register.
+  // Proposals only.
+  const chiefs = [...(input.crewChiefs ?? [])].sort((a, b) => a.id.localeCompare(b.id));
+  const withChief = new Set(chiefs.map((c) => c.teamId).filter((x): x is string => !!x));
+  let chiefChanges = 0;
+  const hiring = (except: string | null, minForm: number) =>
+    sorted
+      .filter((t) => t.id !== except && !withChief.has(t.id) && !used.has(`chief-team:${t.id}`) && !used.has(t.id) && t.nextCars.length && t.universe.starts >= regular && formOf(t.universe) >= minForm)
+      .sort((a, b) => formOf(b.universe) - formOf(a.universe) || a.id.localeCompare(b.id))[0];
+  const ratingText = (c: SillyChief) => (c.rating ? `${c.rating > 0 ? "+" : ""}${c.rating} preparation points (his rating from this universe's results)` : "no change yet (he has no rating from this universe's results)");
+  const laterText = (c: SillyChief) => (c.laterTenure ? ` The register has him at ${c.laterTenure.teamName} from ${c.laterTenure.startYear}; that is research only and is not changed.` : "");
+  for (const c of chiefs) {
+    if (chiefChanges >= MAX_CHIEF_CHANGES) break;
+    if (used.has(c.id)) continue;
+    if (c.teamId) {
+      const from = teams.get(c.teamId);
+      if (!from || used.has(from.id)) continue;
+      const form = formOf(from.universe);
+      const p = chiefLeaveChance({ form, starts: from.universe.starts, regular, seasons: c.since != null ? season - c.since : 0 });
+      if (p <= 0 || !rng.chance(p)) continue;
+      const to = rng.chance(0.4) ? hiring(from.id, 55) : undefined;
+      add(
+        {
+          kind: "CREW_CHIEF_CHANGE",
+          title: to ? `${c.name} moves from ${from.name} to ${to.name} for ${season}` : `${c.name} leaves ${from.name} after ${year}`,
+          whatHappened: form < 40 ? `${from.name} had a poor ${year} in this universe (${line(from.universe)}).` : `${c.name} had been ${from.name}'s crew chief since ${c.since}.`,
+          rationale: `A poor season, or a long time in one place, is a reason for a team and its crew chief to part${to ? `; ${to.name} did well (${line(to.universe)}) and has no crew chief on record` : ""}. A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)${laterText(c)}`,
+          immediateEffects: `${c.name} is no longer ${from.name}'s crew chief from ${season}${to ? ` and is ${to.name}'s` : ""}; the crew chief on the teams' entries in races still to be run is updated.`,
+          futureEffects: `In simulations, ${from.name} loses ${ratingText(c)}${to ? `, and ${to.name} gains it` : ""}. A news article is published when it is approved.`,
+          personId: c.id, person2Id: null, teamId: to?.id ?? from.id,
+          influences: { [from.name]: { [`${year} in this universe`]: line(from.universe) }, ...(to ? { [to.name]: { [`${year} in this universe`]: line(to.universe) } } : {}), crewChief: { name: c.name, since: c.since, rating: c.rating } },
+          change: { lineup: "CREW_CHIEF_MOVE", season, personId: c.id, fromTeamId: from.id, toTeamId: to?.id ?? null },
+        },
+        c.id,
+        to ? `chief-team:${to.id}` : null,
+      );
+      chiefChanges++;
+      continue;
+    }
+    if (!rng.chance(0.25)) continue;
+    const to = hiring(null, 50);
+    if (!to) continue;
+    add(
+      {
+        kind: "CREW_CHIEF_CHANGE",
+        title: `${c.name} joins ${to.name} for ${season}`,
+        whatHappened: `${c.name} has no team after ${year}; ${to.name} had a good ${year} in this universe (${line(to.universe)}) and has no crew chief on record.`,
+        rationale: `A team that did well hires an experienced crew chief who is free. A difference from reality unless the history agrees: check it before approving.${laterText(c)}`,
+        immediateEffects: `${c.name} is ${to.name}'s crew chief from ${season}; he is put on the team's entries in races still to be run.`,
+        futureEffects: `In simulations, ${to.name} gains ${ratingText(c)}. A news article is published when it is approved.`,
+        personId: c.id, person2Id: null, teamId: to.id,
+        influences: { [to.name]: { [`${year} in this universe`]: line(to.universe) }, crewChief: { name: c.name, rating: c.rating } },
+        change: { lineup: "CREW_CHIEF_MOVE", season, personId: c.id, fromTeamId: null, toTeamId: to.id },
+      },
+      c.id,
+      `chief-team:${to.id}`,
+    );
+    chiefChanges++;
   }
   return out;
 }

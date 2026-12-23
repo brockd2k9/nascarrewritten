@@ -1,3 +1,4 @@
+import { displayName } from "@/lib/format";
 import Link from "next/link";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminForm } from "@/components/admin/AdminForm";
@@ -44,9 +45,10 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
   ]);
   const ripples = await db.rippleQuestion.findMany({ where: { status: "OPEN", year: next }, select: { id: true, title: true } });
   const makes = await db.manufacturer.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
-  const [pointsSystems, tracks] = await Promise.all([
+  const [pointsSystems, tracks, chiefs] = await Promise.all([
     db.pointsSystem.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.track.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    db.person.findMany({ where: { crewChiefTenures: { some: { status: "APPROVED" } } }, select: { id: true, firstName: true, lastName: true, suffix: true }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] }),
   ]);
   const sponsors = await db.sponsor.findMany({ where: { status: "APPROVED" }, select: { id: true, name: true, firstYear: true }, orderBy: { name: "asc" } });
   const inLineup = new Set(cars.map((c) => c.driverId));
@@ -147,6 +149,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
                 { value: "RULE_POINTS", label: `A new points system from ${next}` },
                 { value: "TRACK_JOIN", label: `A track joins the ${next} schedule` },
                 { value: "TRACK_LEAVE", label: `A track leaves the ${next} schedule` },
+                { value: "CREW_CHIEF_MOVE", label: `A crew chief joins the Team for ${next} (leaving his team; Team blank: he only leaves)` },
               ]}
             />
             <FieldRow>
@@ -170,6 +173,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
               <TextField name="raceName" label="Race name" hint="A track joining." />
               <NumberField name="laps" label="Laps" hint="A track joining." />
             </FieldRow>
+            <Select name="crewChiefId" label="Crew chief" placeholder="—" options={chiefs.map((c) => ({ value: c.id, label: displayName(c) }))} hint="Only for crew chief moves. Approved crew chiefs from the register (Simulation Center → Crew Chiefs)." />
             <TextArea name="reason" label="Why" required rows={2} />
           </AdminForm>
         </section>

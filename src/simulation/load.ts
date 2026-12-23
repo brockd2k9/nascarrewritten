@@ -6,6 +6,8 @@ import { normalizeRules, type PointsRules } from "@/stats/rules";
 import { NEUTRAL, ratingsForYear, type RatingRow, type ResolvedRating } from "./attributes";
 import { sponsorEquipmentDelta } from "./sponsors";
 import { factoryDeltas } from "./factories";
+import { chiefPreparationDelta } from "./crew-chiefs";
+import { chiefRatings } from "@/domain/crew-chiefs";
 import { makeLimitDeltas, parityWeight } from "./rules";
 import { parseParticipants, type RaceRunConfig, type RunConfig, type SeasonRunConfig } from "./config";
 import { eraForYear, eraSettingsSchema, resolveEra, type EraRow } from "./era";
@@ -394,6 +396,27 @@ async function assemble(
       c.team = { ...c.team, equipment: { value: Math.max(1, Math.min(100, base + d)), basis: "ALTERNATE_HISTORY", seasonFrom: a.year } };
     }
   }
+  // Crew chiefs who joined or left a team in this universe move its preparation
+  // by their rating (real pairings are already in the ratings).
+  const chiefRows = sponsorTeams.length
+    ? await client.crewChiefTenure.findMany({ where: { teamId: { in: sponsorTeams }, status: "APPROVED", personId: { not: null }, OR: [{ proposalId: { not: null } }, { endedByProposalId: { not: null } }] }, select: { teamId: true, personId: true, startYear: true, endYear: true, realEndYear: true, proposalId: true, endedByProposalId: true } })
+    : [];
+  const chiefDelta = new Map<string, number>();
+  if (chiefRows.length) {
+    const ratings = await chiefRatings(client, [...new Set(chiefRows.map((r) => r.personId!))], a.year);
+    for (const id of sponsorTeams) {
+      const d = chiefPreparationDelta(chiefRows.filter((r) => r.teamId === id).map((r) => ({ personId: r.personId!, startYear: r.startYear, endYear: r.endYear, realEndYear: r.realEndYear, joinedInUniverse: !!r.proposalId, endedInUniverse: !!r.endedByProposalId })), ratings, a.year);
+      if (d) chiefDelta.set(id, d);
+    }
+    for (const r of a.races) {
+      for (const c of r.cars) {
+        const d = c.teamId ? chiefDelta.get(c.teamId) : undefined;
+        if (!d) continue;
+        const base = c.team.preparation?.value ?? NEUTRAL;
+        c.team = { ...c.team, preparation: { value: Math.max(1, Math.min(100, base + d)), basis: "ALTERNATE_HISTORY", seasonFrom: a.year } };
+      }
+    }
+  }
   // Factory programs that entered or withdrew in this universe move the make's ratings.
   const factoryMakes = [...new Set(a.races.flatMap((r) => r.cars.map((c) => c.manufacturerId)).filter((x): x is string => !!x))];
   const factoryRows = factoryMakes.length ? await client.manufacturerChange.findMany({ where: { manufacturerId: { in: factoryMakes }, year: { lte: a.year } }, select: { manufacturerId: true, year: true, move: true } }) : [];
@@ -430,6 +453,10 @@ async function assemble(
   if (makeDelta.size) {
     const names = new Map(a.races.flatMap((r) => r.cars).filter((c) => c.manufacturerId).map((c) => [c.manufacturerId!, c.manufacturerName ?? "a make"]));
     a.notes.push(`Factory programs in this universe: ${[...makeDelta].map(([id, d]) => `${names.get(id)} ${d.strength! > 0 ? "backed by its factory" : "without factory support"}`).join("; ")}.`);
+  }
+  if (chiefDelta.size) {
+    const names = new Map(a.races.flatMap((r) => r.cars).filter((c) => c.teamId).map((c) => [c.teamId!, c.teamName ?? "a team"]));
+    a.notes.push(`Crew chief changes in this universe: ${[...chiefDelta].map(([id, d]) => `${names.get(id)} preparation ${d > 0 ? "+" : ""}${d}`).join("; ")}.`);
   }
   if (sponsorDelta.size) {
     const names = new Map(a.races.flatMap((r) => r.cars).filter((c) => c.teamId).map((c) => [c.teamId!, c.teamName ?? "a team"]));
