@@ -371,7 +371,9 @@ fields `lapLeadersComplete` (unmarked cars did not lead) and the warnings
 `POLE_NOT_RECORDED` and `MOST_LED_UNKNOWN` support these rules. The
 administrator's NASCAR Rewritten system is the preset
 `NASCAR_REWRITTEN_POINTS` in `src/stats/presets.ts`; its approved scoring
-decisions (S1–S10) are in `docs/canon/scoring-decisions.md`. Owner points use the owner system, else the driver system;
+decisions (S1–S10) are in `docs/canon/scoring-decisions.md`. `WINSTON_CUP_POINTS` (190 to win) is also there, added once to the register by
+`scripts/points-systems-enter.ts` on deploy; seasons use it only when chosen.
+Owner points use the owner system, else the driver system;
 a race-level override applies to both. Entries with `pointsEligible = false`
 score nothing but keep every other statistic.
 
