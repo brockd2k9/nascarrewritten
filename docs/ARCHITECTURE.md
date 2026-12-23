@@ -1573,6 +1573,7 @@ reference only, never shown as canon) and suggests changes to N+1:
 
 Each suggestion is a consequence proposal carrying a lineup change (`SWAP`,
 `SEAT`, `ADD`, `SIT_OUT`, `WITHDRAW_TEAM`), and administrators can add their
-own. Approval edits N+1 only, in races with no results, marks the entries
+own, among them `RACES`: how many points races a driver runs, adding or removing
+entries spread over the schedule (non-points races are left alone). Approval edits N+1 only, in races with no results, marks the entries
 ALTERED and is audited; later seasons are asked about in their own offseason.
 Running it again replaces only suggestions nobody has acted on.

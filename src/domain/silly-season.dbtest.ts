@@ -65,6 +65,27 @@ describe("silly season on the archive", () => {
     expect(now.filter((e) => e.driverId === drivers[0]).every((e) => e.teamId === seat.teamId)).toBe(true);
     expect(now.filter((e) => e.driverId === drivers[0])).toHaveLength(3);
   });
+  it("sets how many races a driver runs, up or down, keeping the ride", async () => {
+    const mine = async () => (await seats()).filter((e) => e.driverId === drivers[0]);
+    const [ride] = await mine();
+    const field = (await seats()).length;
+    const less = await proposeOwnMove(actor, own({ move: "RACES", races: 1 }));
+    expect(await mine()).toHaveLength(3);
+    await decideConsequence(actor, less.id, "APPROVE", null);
+    expect(await mine()).toHaveLength(1);
+    const more = await proposeOwnMove(actor, own({ move: "RACES", races: 3 }));
+    await decideConsequence(actor, more.id, "APPROVE", null);
+    expect((await mine()).map((e) => [e.teamId, e.carNumber])).toEqual(Array(3).fill([ride!.teamId, ride!.carNumber]));
+    expect(await seats()).toHaveLength(field);
+    await expect(proposeOwnMove(actor, own({ move: "RACES", races: 4 }))).rejects.toThrow(/at most 3/);
+    await expect(proposeOwnMove(actor, own({ move: "RACES", races: 3 }))).rejects.toThrow(/already entered in 3/);
+    await expect(proposeOwnMove(actor, own({ move: "RACES" }))).rejects.toThrow(/how many races/);
+    // A driver with no entries that season comes back with last season's ride.
+    await db.raceEntry.deleteMany({ where: { race: { seasonId: next }, driverId: drivers[0]! } });
+    const back = await proposeOwnMove(actor, own({ move: "RACES", races: 2 }));
+    await decideConsequence(actor, back.id, "APPROVE", null);
+    expect((await mine()).map((e) => e.teamId)).toEqual([ride!.teamId, ride!.teamId]);
+  });
   it("never touches a race that has results, or a locked season", async () => {
     const first = await db.race.findFirstOrThrow({ where: { seasonId: next, sequence: 1 }, include: { entries: { orderBy: { sortOrder: "asc" } } } });
     await db.raceEntry.update({ where: { id: first.entries[0]!.id }, data: { finishPosition: 1 } });

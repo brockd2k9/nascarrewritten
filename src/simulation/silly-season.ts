@@ -24,6 +24,8 @@ export type LineupChange =
   | { lineup: "SEAT"; season: number; driverId: string; teamId: string; carNumber: string | null }
   /** The driver is added to `races` races spread over the schedule (null = every race). */
   | { lineup: "ADD"; season: number; driverId: string; teamId: string | null; carNumber: string | null; manufacturerId: string | null; races: number | null }
+  /** The driver runs `races` points races in all: entries are added (with the given or usual ride) or removed, spread over the schedule. */
+  | { lineup: "RACES"; season: number; driverId: string; races: number; teamId: string | null; carNumber: string | null }
   /** The driver's entries are removed. */
   | { lineup: "SIT_OUT"; season: number; driverId: string }
   /** The team's entries (or one car's) are removed. */
