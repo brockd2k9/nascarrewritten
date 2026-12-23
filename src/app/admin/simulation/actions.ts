@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createConsequence, decideConsequence, decideConsequences, modifyConsequence } from "@/domain/consequences";
 import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
 import { proposeSafetyMeasure } from "@/domain/safety";
-import { addStarterSponsors, createSponsor, decideSponsor, deleteSponsor } from "@/domain/sponsors";
+import { addStarterSponsors, approveAllSponsors, createSponsor, decideSponsor, deleteSponsor } from "@/domain/sponsors";
 import { addStarterCrewChiefs, createTenure, decideTenure, deleteTenure } from "@/domain/crew-chiefs";
 import { addStarterLinks, createPersonLink, decidePersonLink, decideRipple, deletePersonLink, scanDeathRipples } from "@/domain/ripples";
 import { z } from "zod";
@@ -376,6 +376,12 @@ export async function createSponsorAction(_p: ActionState, fd: FormData) {
 export async function addStarterSponsorsAction(_p: ActionState, _fd: FormData) {
   return handleCommand(async (actor) => {
     await addStarterSponsors(actor);
+    return SPONSORS;
+  });
+}
+export async function approveAllSponsorsAction(_p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await approveAllSponsors(actor);
     return SPONSORS;
   });
 }

@@ -1,3 +1,5 @@
+import researched from "./data/sponsors-researched.json";
+
 /**
  * Sponsors in the simulator (the owner's request, 2026-12-22).
  *
@@ -12,7 +14,7 @@
  * `firstYear` is the first season commonly given for the company as a
  * premier-series team sponsor; before it, the simulator does not offer it.
  */
-export const STARTER_SPONSORS: { name: string; industry: string; firstYear: number; source: string }[] = [
+export const STARTER_SPONSORS: StarterSponsor[] = [
   { name: "STP", industry: "Automotive products", firstYear: 1972, source: "Commonly documented: STP's sponsorship of Petty Enterprises began in 1972." },
   { name: "Coca-Cola", industry: "Soft drinks", firstYear: 1972, source: "Commonly documented: Coca-Cola backed Junior Johnson's team with Bobby Allison in 1972." },
   { name: "Purolator", industry: "Automotive filters", firstYear: 1972, source: "Commonly documented: Purolator backed the Wood Brothers' Mercury with David Pearson in the 1970s." },
@@ -24,6 +26,29 @@ export const STARTER_SPONSORS: { name: string; industry: string; firstYear: numb
   { name: "Tide", industry: "Household products", firstYear: 1987, source: "Commonly documented: Tide backed Hendrick Motorsports' car with Darrell Waltrip from 1987." },
   { name: "GM Goodwrench", industry: "Automotive service", firstYear: 1988, source: "Commonly documented: GM Goodwrench backed Richard Childress Racing with Dale Earnhardt from 1988." },
 ];
+
+export interface StarterSponsor { name: string; industry: string | null; firstYear: number; lastYear?: number | null; source: string }
+
+/**
+ * The researched list (the owner's request, 2026-12-23): companies that
+ * Wikipedia's NASCAR team, driver and season articles name as sponsors of a
+ * car, each with the earliest year found and the sentences it came from.
+ * Built by scripts/research/sponsors (see its README); each is PROPOSED for the owner.
+ */
+export const RESEARCHED_SPONSORS: StarterSponsor[] = researched as StarterSponsor[];
+
+/** Everything "Add the starter list" offers: the hand-checked ten first, then the researched list (one per name). */
+export function starterSponsorList(): StarterSponsor[] {
+  const seen = new Set<string>();
+  const out: StarterSponsor[] = [];
+  for (const s of [...STARTER_SPONSORS, ...RESEARCHED_SPONSORS]) {
+    const slug = sponsorSlug(s.name);
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    out.push(s);
+  }
+  return out;
+}
 
 /** Equipment points a sponsor brings, or a lost one takes away (for two seasons). */
 export const SPONSOR_GAIN = 3;

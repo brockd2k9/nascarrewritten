@@ -4,28 +4,51 @@ import { AdminForm } from "@/components/admin/AdminForm";
 import { FieldRow, NumberField, TextArea, TextField } from "@/components/admin/fields";
 import { EmptyRow, Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
 import { db } from "@/lib/db";
-import { SPONSOR_GAIN, SPONSOR_LOSS, STARTER_SPONSORS } from "@/simulation/sponsors";
-import { addStarterSponsorsAction, createSponsorAction, decideSponsorAction, deleteSponsorAction } from "../actions";
+import { starterSponsorsLeft } from "@/domain/sponsors";
+import { SPONSOR_GAIN, SPONSOR_LOSS } from "@/simulation/sponsors";
+import { addStarterSponsorsAction, approveAllSponsorsAction, createSponsorAction, decideSponsorAction, deleteSponsorAction } from "../actions";
 
 export const metadata = { title: "Sponsors" };
 
 const TONE = { APPROVED: "ok", PROPOSED: "warn", REJECTED: "muted" } as const;
 
-export default async function SponsorsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
-  const { saved } = await searchParams;
-  const [sponsors, deals, proposals] = await Promise.all([
-    db.sponsor.findMany({ orderBy: [{ firstYear: "asc" }, { name: "asc" }], include: { _count: { select: { sponsorships: true } } } }),
+const SHOWN = 300;
+const STATUSES = ["PROPOSED", "APPROVED", "REJECTED"] as const;
+
+export default async function SponsorsPage({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string; status?: string }> }) {
+  const { saved, q, status: statusParam } = await searchParams;
+  const status = STATUSES.find((s) => s === statusParam);
+  const where = { ...(status ? { status } : {}), ...(q ? { name: { contains: q, mode: "insensitive" as const } } : {}) };
+  const [sponsors, matching, counts, starterLeft, deals, proposals] = await Promise.all([
+    db.sponsor.findMany({ where, orderBy: [{ firstYear: "asc" }, { name: "asc" }], take: SHOWN, include: { _count: { select: { sponsorships: true } } } }),
+    db.sponsor.count({ where }),
+    db.sponsor.groupBy({ by: ["status"], _count: { _all: true } }),
+    starterSponsorsLeft().then((l) => l.length),
     db.teamSponsorship.findMany({ orderBy: [{ startYear: "desc" }], include: { team: { select: { id: true, name: true } }, sponsor: { select: { name: true } } } }),
     db.consequenceProposal.findMany({ where: { kind: "SPONSORSHIP", status: { in: ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"] } }, orderBy: { createdAt: "desc" }, select: { id: true, title: true } }),
   ]);
-  const have = new Set(sponsors.map((s) => s.name.toLowerCase()));
-  const starterLeft = STARTER_SPONSORS.filter((s) => !have.has(s.name.toLowerCase())).length;
+  const count = (s: (typeof STATUSES)[number]) => counts.find((c) => c.status === s)?._count._all ?? 0;
+  const link = (over: { q?: string; status?: string }) => {
+    const p = new URLSearchParams();
+    const next = { q, status, ...over };
+    if (next.q) p.set("q", next.q);
+    if (next.status) p.set("status", next.status);
+    const s = p.toString();
+    return `/admin/simulation/sponsors${s ? `?${s}` : ""}`;
+  };
   return (
     <>
       <PageHeader
         title="Sponsors"
         kicker="Simulation Center"
-        actions={starterLeft ? <ActionButton action={addStarterSponsorsAction} label={`Add the starter list (${starterLeft})`} variant="secondary" /> : undefined}
+        actions={
+          <div className="flex gap-2">
+            {starterLeft > 0 && <ActionButton action={addStarterSponsorsAction} label={`Add the starter list (${starterLeft})`} variant="secondary" />}
+            {count("PROPOSED") > 0 && (
+              <ActionButton action={approveAllSponsorsAction} label={`Approve all proposed (${count("PROPOSED")})`} variant="primary" confirm={`Approve all ${count("PROPOSED")} proposed sponsors? The simulator may then use each of them from its first year.`} />
+            )}
+          </div>
+        }
       />
       <SavedNotice saved={saved} />
       <div className="mb-4 max-w-3xl">
@@ -33,11 +56,24 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
           The sponsor register lists real companies that backed racing teams. The simulator only uses sponsors you approve, and only from their first year. After a
           season, the silly season may propose a sponsor leaving a struggling team and an approved sponsor joining a team that did well. Each one waits for your
           approval. Once approved, a new sponsor makes the team&apos;s equipment {SPONSOR_GAIN} points better (out of 100) in later simulations while it stays; losing
-          one makes it {SPONSOR_LOSS} points worse for two seasons unless another joins. The starter list comes from commonly documented history: check each one
-          before you approve it.
+          one makes it {SPONSOR_LOSS} points worse for two seasons unless another joins. The starter list is ten hand-checked sponsors plus companies that
+          Wikipedia&apos;s NASCAR team, driver and season articles name as a car&apos;s sponsor, each with the earliest year found and the sentence it came from. It is
+          not every sponsor there has ever been: check them, reject the wrong ones, or approve them all at once.
         </Notice>
       </div>
 
+      <form className="flex flex-wrap gap-3 items-end mb-3" action="/admin/simulation/sponsors">
+        <label className="text-sm">Name <input className="field-input py-0.5! w-56! ml-1" name="q" defaultValue={q ?? ""} /></label>
+        {status && <input type="hidden" name="status" value={status} />}
+        <button className="btn btn-secondary btn-sm" type="submit">Search</button>
+        <span className="text-sm">
+          <Link className={!status ? "font-semibold" : "link"} href={link({ status: "" })}>All ({count("PROPOSED") + count("APPROVED") + count("REJECTED")})</Link>
+          {STATUSES.map((s) => (
+            <span key={s}> · <Link className={status === s ? "font-semibold" : "link"} href={link({ status: s })}>{s.toLowerCase()} ({count(s)})</Link></span>
+          ))}
+        </span>
+      </form>
+      {matching > SHOWN && <p className="text-sm mb-2">Showing the first {SHOWN} of {matching}: search by name to find others.</p>}
       <table className="agate mb-8" aria-label="Sponsor register">
         <thead><tr><th>Sponsor</th><th>Years</th><th>Status</th><th>Teams backed</th><th></th></tr></thead>
         <tbody>

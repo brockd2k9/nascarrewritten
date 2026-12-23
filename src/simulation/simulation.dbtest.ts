@@ -1316,3 +1316,22 @@ describe("teams switching makes", () => {
     await db.race.delete({ where: { id: race88.id } });
   });
 });
+
+describe("sponsor list import", () => {
+  it("imports the whole starter list as proposals and approves them all in one recorded change", async () => {
+    const { addStarterSponsors, approveAllSponsors, starterSponsorsLeft } = await import("@/domain/sponsors");
+    const { starterSponsorList } = await import("@/simulation/sponsors");
+    await addStarterSponsors(actor);
+    expect(await starterSponsorsLeft()).toEqual([]);
+    expect(await db.sponsor.count()).toBeGreaterThanOrEqual(starterSponsorList().length);
+    const proposed = await db.sponsor.findMany({ where: { status: "PROPOSED" }, select: { id: true } });
+    expect(proposed.length).toBeGreaterThan(0);
+    expect(await approveAllSponsors(actor)).toBe(proposed.length);
+    expect(await db.sponsor.count({ where: { status: "PROPOSED" } })).toBe(0);
+    const set = await db.changeSet.findFirstOrThrow({ where: { summary: `Approved ${proposed.length} proposed sponsors` }, include: { _count: { select: { records: true } } } });
+    expect(set._count.records).toBe(proposed.length);
+    expect(await approveAllSponsors(actor)).toBe(0);
+    // Put them back as they were for the tests after this one.
+    await db.sponsor.updateMany({ where: { id: { in: proposed.map((p) => p.id) } }, data: { status: "PROPOSED" } });
+  });
+});

@@ -1065,9 +1065,17 @@ sponsors from a register and a small effect on performance.
 
 - **Register** (`Sponsor`, admin page Simulation Center → Sponsors): real
   companies only, each with a first (and optional last) year as a team
-  sponsor. "Add the starter list" adds ten commonly documented sponsors
-  (`STARTER_SPONSORS`, 1972–1988) as PROPOSED; one the owner adds is
-  APPROVED. The simulator only uses APPROVED sponsors within their years.
+  sponsor. "Add the starter list" adds ten hand-checked sponsors
+  (`STARTER_SPONSORS`, 1972–1988) and, at the owner's request (2026-12-23),
+  about 640 more that Wikipedia's NASCAR season, team and driver articles name
+  as a car's sponsor (`RESEARCHED_SPONSORS`, from
+  `src/simulation/data/sponsors-researched.json`; each keeps the earliest year
+  found and the sentences it came from). All are PROPOSED; one the owner adds
+  is APPROVED. "Approve all proposed" approves every proposed sponsor in one
+  recorded change. The page shows 300 at a time, with a name search and a
+  status filter. The simulator only uses APPROVED sponsors within their years.
+  How the list was built, and why other sources were not used, is in
+  `scripts/research/sponsors/README.md`.
 - **Silly season** (step 7, `sponsorLeaveChance`): a sponsor leaves a
   struggling team, a long deal, or when its years end; an approved sponsor
   backing no team joins a team that did well. At most four an offseason.

@@ -2,7 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
-import { STARTER_SPONSORS, sponsorSlug } from "@/simulation/sponsors";
+import { sponsorSlug, starterSponsorList } from "@/simulation/sponsors";
 import { audited, type Actor, type ChangeLog } from "./audit";
 
 /**
@@ -33,18 +33,47 @@ export async function createSponsor(actor: Actor, d: SponsorInput) {
   });
 }
 
+/** Sponsors in the starter list not yet in the register. */
+export async function starterSponsorsLeft() {
+  const have = new Set((await db.sponsor.findMany({ select: { slug: true } })).map((s) => s.slug));
+  return starterSponsorList().filter((s) => !have.has(sponsorSlug(s.name)));
+}
+
 /** Add the starter list (those not already in the register), each PROPOSED for the owner to check. */
 export async function addStarterSponsors(actor: Actor): Promise<number> {
-  const have = new Set((await db.sponsor.findMany({ select: { slug: true } })).map((s) => s.slug));
-  const missing = STARTER_SPONSORS.filter((s) => !have.has(sponsorSlug(s.name)));
+  const missing = await starterSponsorsLeft();
   if (!missing.length) return 0;
-  await audited(actor, `Proposed ${missing.length} sponsors from the starter list`, async (tx, log) => {
-    for (const s of missing) {
-      const row = await tx.sponsor.create({ data: { slug: sponsorSlug(s.name), name: s.name, industry: s.industry, firstYear: s.firstYear, source: s.source, status: "PROPOSED" } });
-      await log.created("Sponsor", row);
-    }
-  });
+  await audited(
+    actor,
+    `Proposed ${missing.length} sponsors from the starter list`,
+    async (tx, log) => {
+      for (let i = 0; i < missing.length; i += 500) {
+        const rows = await tx.sponsor.createManyAndReturn({
+          data: missing.slice(i, i + 500).map((s) => ({ slug: sponsorSlug(s.name), name: s.name, industry: s.industry, firstYear: s.firstYear, lastYear: s.lastYear ?? null, source: s.source, status: "PROPOSED" as const })),
+        });
+        await log.createdMany("Sponsor", rows);
+      }
+    },
+    { long: true },
+  );
   return missing.length;
+}
+
+/** Approve every sponsor still proposed (the owner's bulk decision). */
+export async function approveAllSponsors(actor: Actor): Promise<number> {
+  const before = await db.sponsor.findMany({ where: { status: "PROPOSED" } });
+  if (!before.length) return 0;
+  await audited(
+    actor,
+    `Approved ${before.length} proposed sponsors`,
+    async (tx, log) => {
+      await tx.sponsor.updateMany({ where: { id: { in: before.map((s) => s.id) } }, data: { status: "APPROVED" } });
+      const after = new Map((await tx.sponsor.findMany({ where: { id: { in: before.map((s) => s.id) } } })).map((s) => [s.id, s]));
+      await log.updatedMany("Sponsor", before.map((b) => ({ before: b, after: after.get(b.id)! })));
+    },
+    { long: true },
+  );
+  return before.length;
 }
 
 export async function decideSponsor(actor: Actor, id: string, status: "APPROVED" | "REJECTED" | "PROPOSED") {

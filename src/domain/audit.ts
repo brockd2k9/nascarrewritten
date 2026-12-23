@@ -91,6 +91,8 @@ export interface ChangeLog {
   /** Many new rows of one type in one statement (bulk loads). */
   createdMany(type: EntityType, rows: { id: string }[]): Promise<void>;
   updated(type: EntityType, before: { id: string | number }, after: { id: string | number }): Promise<void>;
+  /** Many changed rows of one type in one statement (bulk updates). */
+  updatedMany(type: EntityType, pairs: { before: { id: string }; after: { id: string } }[]): Promise<void>;
   deleted(type: EntityType, before: { id: string | number }): Promise<void>;
 }
 
@@ -109,6 +111,8 @@ export interface AuditOptions {
   afterRebuild?: (tx: Tx, changeSetId: string) => Promise<void>;
   /** Keep an empty ChangeSet instead of deleting it. */
   keepEmpty?: boolean;
+  /** A large bulk change: allow the transaction as long as a statistics rebuild. */
+  long?: boolean;
 }
 
 export async function audited<T>(
@@ -161,6 +165,14 @@ export async function audited<T>(
           if (JSON.stringify(snapshot(before)) === JSON.stringify(snapshot(after))) return;
           await record(type, after.id, "UPDATE", before, after);
         },
+        updatedMany: async (entityType, pairs) => {
+          const changed = pairs.filter((p) => JSON.stringify(snapshot(p.before)) !== JSON.stringify(snapshot(p.after)));
+          count += changed.length;
+          if (!changed.length) return;
+          await tx.changeRecord.createMany({
+            data: changed.map((p) => ({ changeSetId: changeSet.id, entityType, entityId: p.after.id, operation: "UPDATE" as const, before: snapshot(p.before), after: snapshot(p.after) })),
+          });
+        },
         deleted: (type, before) => record(type, before.id, "DELETE", before, null),
       };
       const result = await fn(tx, log);
@@ -177,7 +189,7 @@ export async function audited<T>(
       }
       if (options.afterRebuild) await options.afterRebuild(tx, changeSet.id);
       return result;
-    }, options.rebuildStats ? REBUILD_TX_OPTIONS : undefined);
+    }, options.rebuildStats || options.long ? REBUILD_TX_OPTIONS : undefined);
   } catch (e) {
     throw translatePrismaError(e);
   }
