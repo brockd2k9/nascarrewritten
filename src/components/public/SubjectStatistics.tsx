@@ -3,19 +3,21 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Count, dec } from "@/components/ui/StatBits";
 import { Val } from "@/components/ui/Val";
 import { db } from "@/lib/db";
+import { seasonPath, SERIES_REF, seriesWhere, type SeriesKind } from "@/lib/series";
 
-/** Career and season-by-season statistics for a team or manufacturer, read from the engine's stat lines. */
-export async function SubjectStatistics({ subjectType, subjectId }: { subjectType: "TEAM" | "MANUFACTURER"; subjectId: string }) {
-  const lines = await db.statLine.findMany({ where: { subjectType, subjectId, scope: { in: ["CAREER", "SEASON"] } } });
+/** One series' career and season-by-season statistics for a team or manufacturer, read from the engine's stat lines. */
+export async function SubjectStatistics({ subjectType, subjectId, kind }: { subjectType: "TEAM" | "MANUFACTURER"; subjectId: string; kind: SeriesKind }) {
+  const lines = await db.statLine.findMany({ where: { series: seriesWhere(kind), subjectType, subjectId, scope: { in: ["CAREER", "SEASON"] } } });
   const career = lines.find((l) => l.scope === "CAREER");
   if (!career || career.entries === 0) return null;
-  const seasons = await db.season.findMany({ where: { id: { in: lines.filter((l) => l.seasonId).map((l) => l.seasonId!) } }, select: { id: true, year: true } });
+  const seasons = await db.season.findMany({ where: { id: { in: lines.filter((l) => l.seasonId).map((l) => l.seasonId!) } }, select: { id: true, year: true, series: SERIES_REF } });
   const yearOf = new Map(seasons.map((s) => [s.id, s.year]));
+  const pathOf = new Map(seasons.map((s) => [s.id, seasonPath(s)]));
   const rows = lines.filter((l) => l.scope === "SEASON").sort((a, b) => (yearOf.get(a.seasonId!) ?? 0) - (yearOf.get(b.seasonId!) ?? 0));
-  const all = [...rows.map((l) => ({ l, label: String(yearOf.get(l.seasonId!) ?? "?"), href: `/seasons/${yearOf.get(l.seasonId!)}` })), { l: career, label: "Total", href: null }];
+  const all = [...rows.map((l) => ({ l, label: String(yearOf.get(l.seasonId!) ?? "?"), href: pathOf.get(l.seasonId!) ?? null })), { l: career, label: "Total", href: null }];
   return (
     <section>
-      <SectionHeading>Statistics</SectionHeading>
+      <SectionHeading>{kind === "premier" ? "Statistics" : "Grand National Statistics"}</SectionHeading>
       <div className="overflow-x-auto">
         <table className="agate">
           <thead>
@@ -50,7 +52,7 @@ export async function SubjectStatistics({ subjectType, subjectId }: { subjectTyp
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-ink-3">Calculated from published official results. Entries include cars that failed to qualify.</p>
+      <p className="mt-2 text-xs text-ink-3">Calculated from published official results. Entries include cars that failed to qualify.{kind === "premier" ? "" : " Grand National races only; they do not count in the Cup statistics."}</p>
     </section>
   );
 }

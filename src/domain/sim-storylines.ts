@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
+import { kindOf } from "@/lib/series";
 import { displayName } from "@/lib/format";
 import { formStorylines, type FormRace, type FormStanding } from "@/simulation/storyline-form";
 import { RIVALRY_TYPES } from "@/editorial/sim-news";
@@ -32,7 +33,7 @@ export async function formRunStorylines(actor: Actor, runId: string): Promise<nu
       date: true,
       datePrecision: true,
       seasonId: true,
-      season: { select: { year: true, status: true } },
+      season: { select: { year: true, status: true, seriesId: true, series: { select: { isPremier: true } } } },
       track: { select: { name: true } },
       entries: { select: { id: true, driverId: true, finishPosition: true, lapsLed: true, recordedDriverName: true, driver: { select: { firstName: true, lastName: true, suffix: true } } } },
     },
@@ -40,6 +41,8 @@ export async function formRunStorylines(actor: Actor, runId: string): Promise<nu
   if (!rows.length) return 0;
   const year = rows[0]!.season.year;
   const seasonId = rows[0]!.seasonId;
+  // Firsts, starts and titles are counted within the series the run belongs to.
+  const { seriesId } = rows[0]!.season;
   const keyOf = new Map(snap.races.map((r) => [r.config.archiveRaceId, r.config.key]));
 
   const races: FormRace[] = rows.map((r) => {
@@ -49,7 +52,7 @@ export async function formRunStorylines(actor: Actor, runId: string): Promise<nu
       id: r.id,
       name: r.name,
       where: r.name === r.track.name ? `at ${r.track.name}` : `in the ${r.name} at ${r.track.name}`,
-      dateText: r.date ? formatPartialDate(r.date, r.datePrecision) : null,
+      dateText: r.date && r.datePrecision === "DAY" ? formatPartialDate(r.date, "DAY") : null,
       results: r.entries.map((e) => ({ personId: e.driverId, name: e.driver ? displayName(e.driver) : (e.recordedDriverName ?? "Unknown driver"), finish: e.finishPosition, lapsLed: e.lapsLed ?? 0 })),
       events: (sim?.events ?? []).map((e) => ({
         type: e.type,
@@ -62,7 +65,7 @@ export async function formRunStorylines(actor: Actor, runId: string): Promise<nu
 
   // First career wins: the driver's earliest win in the archive is a race of this run.
   const winners = [...new Set(rows.flatMap((r) => r.entries.filter((e) => e.finishPosition === 1 && e.driverId).map((e) => e.driverId!)))];
-  const wins = await db.entryStat.findMany({ where: { isWin: true, driverId: { in: winners } }, select: { driverId: true, raceId: true } });
+  const wins = await db.entryStat.findMany({ where: { isWin: true, seriesId, driverId: { in: winners } }, select: { driverId: true, raceId: true } });
   const winRaces = await db.race.findMany({ where: { id: { in: [...new Set(wins.map((w) => w.raceId))] } }, select: { id: true, date: true, sequence: true, season: { select: { year: true } } } });
   const order = new Map(winRaces.map((r) => [r.id, [r.season.year, r.date?.getTime() ?? 0, r.sequence] as const]));
   const firstWins: Record<string, string> = {};
@@ -76,7 +79,7 @@ export async function formRunStorylines(actor: Actor, runId: string): Promise<nu
     if (first && raceIds.includes(first.raceId)) firstWins[d] = first.raceId;
   }
 
-  const earlierSeasonIds = (await db.season.findMany({ where: { year: { lt: year } }, select: { id: true } })).map((x) => x.id);
+  const earlierSeasonIds = (await db.season.findMany({ where: { seriesId, year: { lt: year } }, select: { id: true } })).map((x) => x.id);
   const starts = await db.entryStat.groupBy({ by: ["driverId"], where: { isStart: true, driverId: { in: Object.keys(firstWins) }, seasonId: { in: earlierSeasonIds } }, _count: { _all: true } });
   const earlierStarts: Record<string, number> = Object.fromEntries(starts.map((x) => [x.driverId!, x._count._all]));
 
@@ -84,7 +87,7 @@ export async function formRunStorylines(actor: Actor, runId: string): Promise<nu
   const finals = seasonComplete ? await db.standingsRow.findMany({ where: { seasonId, championship: "DRIVER", isFinal: true, driverId: { not: null } }, orderBy: { position: "asc" }, take: 10 }) : [];
   const people = new Map((await db.person.findMany({ where: { id: { in: finals.map((f) => f.driverId!) } }, select: { id: true, firstName: true, lastName: true, suffix: true } })).map((p) => [p.id, displayName(p)]));
   const standings: FormStanding[] = finals.map((f) => ({ personId: f.driverId!, name: people.get(f.driverId!) ?? "Unknown driver", position: f.position, points: Number(f.points), wins: f.wins }));
-  const earlierSeasons = await db.season.findMany({ where: { year: { lt: year }, status: "COMPLETE" }, select: { id: true } });
+  const earlierSeasons = await db.season.findMany({ where: { seriesId, year: { lt: year }, status: "COMPLETE" }, select: { id: true } });
   const earlier = await db.standingsRow.findMany({ where: { championship: "DRIVER", isFinal: true, position: 1, driverId: { not: null }, seasonId: { in: earlierSeasons.map((x) => x.id) } }, select: { driverId: true } });
   const seasonRaces = await db.race.count({ where: { seasonId, resultsState: "PUBLISHED", status: "COMPLETED" } });
 
@@ -112,6 +115,7 @@ export async function formRunStorylines(actor: Actor, runId: string): Promise<nu
 
   const formed = formStorylines({
     year,
+    series: kindOf(rows[0]!.season.series),
     seasonComplete,
     season: snap.type === "SEASON",
     races,

@@ -112,6 +112,37 @@ export function ratingsForYear(rows: readonly RatingRow[], year: number): Record
   return out;
 }
 
+/**
+ * The ratings a season of one series uses. A series' own rating wins; without
+ * one, the rating that counts in every series is used. In the premier series,
+ * a driver rated only in the feeder series is given a value worked out from
+ * that (`feederValue`), so a driver who moves up is neither unknown nor as
+ * good against Cup drivers as against the drivers left behind.
+ */
+export function ratingsForSeries(rows: readonly (RatingRow & { seriesId: string })[], year: number, series: { id: string; premier: boolean }): { ratings: Record<string, ResolvedRating>; fromFeeder: boolean } {
+  const general = ratingsForYear(rows.filter((r) => r.seriesId === ""), year);
+  const own = ratingsForYear(rows.filter((r) => r.seriesId !== "" && r.seriesId === series.id), year);
+  const ratings = { ...general, ...own };
+  let fromFeeder = false;
+  if (series.premier) {
+    const feeder = ratingsForYear(rows.filter((r) => r.seriesId !== "" && r.seriesId !== series.id), year);
+    for (const [k, r] of Object.entries(feeder)) {
+      if (ratings[k] || (k !== "rawSpeed" && k !== "qualifying")) continue;
+      ratings[k] = { value: k === "rawSpeed" ? feederValue(r.value) : r.value, basis: "ESTIMATED", seasonFrom: r.seasonFrom };
+      fromFeeder = true;
+    }
+  }
+  return { ratings, fromFeeder };
+}
+
+/**
+ * Raw speed in the premier series expected of a driver rated `value` in the
+ * Grand National series: a straight line fitted to the 16 drivers who raced
+ * there at least 15 times before their first Cup rating (1985–1991). A driver
+ * who was ordinary there (50) starts a little below ordinary in Cup.
+ */
+export const feederValue = (value: number) => Math.round(45 + 0.35 * (value - 50));
+
 /** Do two rating periods overlap? (Overlaps for the same attribute are refused.) */
 export function periodsOverlap(a: { seasonFrom: number; seasonTo: number | null }, b: { seasonFrom: number; seasonTo: number | null }) {
   const aEnd = a.seasonTo ?? Infinity;

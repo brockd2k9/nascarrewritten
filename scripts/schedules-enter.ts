@@ -1,7 +1,9 @@
 /**
  * Enter the 1949–1991 schedules and lineups (docs/canon/schedules): seasons,
  * races, and each race's real entry list, with any tracks, drivers, teams and
- * makes they need. No results; nothing published, approved or locked. The
+ * makes they need, and the 1984–1991 Grand National ones
+ * (docs/canon/schedules/grand-national), a series of its own that is created
+ * with its first season. No results; nothing published, approved or locked. The
  * entries are UNREVIEWED: a default the silly season can change, not canon.
  *
  *   npx tsx --conditions=react-server scripts/schedules-enter.ts            # say what would be entered
@@ -20,23 +22,24 @@ import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { db, type Tx } from "@/lib/db";
 import { audited, type ChangeLog } from "@/domain/audit";
+import { GRAND_NATIONAL_SLUG } from "@/lib/series";
 import { slugify } from "@/lib/slug";
 import type { TrackShape, TrackSurface } from "@/generated/prisma/enums";
 
 const DIR = "docs/canon/schedules";
-const FIRST = 1949;
 const LAST = 1991;
+/** The two series, each with its own seasons, and the drivers, teams, makes and tracks they share. */
+const PREMIER = { dir: "", first: 1949, reason: "Schedules and real lineups for 1949–1991, requested by the administrator on December 21, 2026", summaryOf: (year: number) => `Entered the ${year} schedule and lineups` };
+const GRAND_NATIONAL: typeof PREMIER = { dir: "grand-national/", first: 1984, reason: "The Grand National series from 1984, requested by the administrator on December 24, 2026", summaryOf: (year) => `Entered the ${year} Grand National schedule and lineups` };
 
 interface LayoutDef { name: string; miles: number | null; surface: TrackSurface; shape: TrackShape; from: number | null; to: number | null }
 interface TrackDef { name: string; city: string; state: string; country: string; layouts: LayoutDef[] }
 /** Driver, team, car number, make. */
 type EntryDef = [string, string | null, string | null, string | null];
-interface RaceDef { name: string; date: string; track: string; layout: string; laps: number; miles: number | null; purse: number; purseSource: "RECORDED" | "ESTIMATED"; exhibition?: true; entries: EntryDef[] }
+interface RaceDef { name: string; date: string; datePrecision?: "MONTH" | "YEAR"; between?: [string, string]; note?: string; track: string; layout: string; laps: number; miles: number | null; purse: number; purseSource: "RECORDED" | "ESTIMATED"; exhibition?: true; entries: EntryDef[] }
 
 const read = <T,>(file: string) => JSON.parse(readFileSync(`${DIR}/${file}`, "utf8")) as T;
 const commit = process.argv.includes("--commit");
-const REASON = "Schedules and real lineups for 1949–1991, requested by the administrator on December 21, 2026";
-const summaryOf = (year: number) => `Entered the ${year} schedule and lineups`;
 
 /** "Ebenezer "Slick" Smith Jr." and "Jim Clark (Texas)" into the fields of a Person. */
 function personName(name: string) {
@@ -57,6 +60,16 @@ function personName(name: string) {
     notes: place ? `Listed as "${name}" to tell this driver from another of the same name.` : null,
   };
 }
+
+const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** What a race's record says about what is not known exactly. */
+const notesOf = (r: RaceDef) =>
+  [
+    r.purseSource === "ESTIMATED" ? "The purse is an estimate, not a recorded figure." : null,
+    r.between ? `The exact day is not on file. The race was run between ${longDate(r.between[0])} and ${longDate(r.between[1])}, the dates of the nearest races whose day is known.` : null,
+    r.note ?? null,
+  ].filter(Boolean).join("\n") || null;
 
 /** Existing records by slug, plus the ones created on the way. */
 class Register {
@@ -118,15 +131,15 @@ async function layoutFor(tx: Tx, log: ChangeLog, tracks: TrackDef[], trackName: 
   return { trackId: track.id, layoutId: layout.id };
 }
 
-async function enterSeason(actor: { id: string }, seriesId: string, tracks: TrackDef[], register: Register, year: number, races: RaceDef[]) {
+async function enterSeason(actor: { id: string }, of: typeof PREMIER, seriesId: string, tracks: TrackDef[], register: Register, year: number, races: RaceDef[]) {
   const created = await audited(
     actor,
-    summaryOf(year),
+    of.summaryOf(year),
     async (tx, log) => {
       let season = await tx.season.findUnique({ where: { seriesId_year: { seriesId, year } } });
       if (!season) {
-        // Only 1949 has an approved points system (decision D1).
-        const points = year === 1949 ? await tx.pointsSystem.findUnique({ where: { slug: "nascar-rewritten-points" } }) : null;
+        // Only the 1949 premier season has an approved points system (decision D1).
+        const points = of === PREMIER && year === 1949 ? await tx.pointsSystem.findUnique({ where: { slug: "nascar-rewritten-points" } }) : null;
         season = await tx.season.create({
           data: { seriesId, year, scheduledRaceCount: races.filter((r) => !r.exhibition).length, driverPointsSystemId: points?.id, ownerPointsSystemId: points?.id },
         });
@@ -160,7 +173,9 @@ async function enterSeason(actor: { id: string }, seriesId: string, tracks: Trac
             round: counts ? ++round : null,
             slug,
             name: r.name,
+            // A day that is not known is stored as one between the races around it, so the season stays in order; pages print only what is known.
             date: new Date(`${r.date}T00:00:00Z`),
+            datePrecision: r.datePrecision ?? "DAY",
             ...venues.get(key)!,
             type: counts ? "POINTS" : "EXHIBITION",
             countsForPoints: counts,
@@ -169,7 +184,7 @@ async function enterSeason(actor: { id: string }, seriesId: string, tracks: Trac
             scheduledLaps: r.laps,
             scheduledDistanceMiles: r.miles,
             totalPurse: r.purse,
-            notes: r.purseSource === "ESTIMATED" ? "The purse is an estimate, not a recorded figure." : null,
+            notes: notesOf(r),
           },
         });
         await log.created("Race", race);
@@ -187,30 +202,68 @@ async function enterSeason(actor: { id: string }, seriesId: string, tracks: Trac
       return made;
     },
     // No results, so no statistics to rebuild; the option allows a long transaction.
-    { reason: REASON, rebuildStats: async () => false },
+    { reason: of.reason, rebuildStats: async () => false },
   );
   register.remember(created);
 }
 
+/** The Grand National series: found, or created with its first season. */
+async function grandNational(actor: { id: string }) {
+  const found = await db.series.findUnique({ where: { slug: GRAND_NATIONAL_SLUG }, select: { id: true } });
+  if (found) return found.id;
+  return audited(actor, "Added the Grand National series", async (tx, log) => {
+    const series = await tx.series.create({
+      data: {
+        slug: GRAND_NATIONAL_SLUG,
+        name: "NASCAR Busch Grand National Series",
+        shortName: "Grand National",
+        isPremier: false,
+        sortOrder: 10,
+        description: "The series where drivers work their way up to the Cup series, and where established Cup drivers sometimes race. Today it is the NASCAR O'Reilly Auto Parts Series.",
+      },
+    });
+    await log.created("Series", series);
+    const name = await tx.seriesName.create({ data: { seriesId: series.id, name: series.name, startYear: GRAND_NATIONAL.first, endYear: null } });
+    await log.created("SeriesName", name);
+    return series.id;
+  }, { reason: GRAND_NATIONAL.reason, rebuildStats: async () => false });
+}
+
+/** Enter every season of a series that is not on file and was never entered. Returns how many. */
+async function enterSeries(actor: { id: string }, of: typeof PREMIER, tracks: TrackDef[], register: Register) {
+  const years = Array.from({ length: LAST - of.first + 1 }, (_, i) => of.first + i).filter((y) => existsSync(`${DIR}/${of.dir}${y}.json`));
+  const entered = new Set((await db.changeSet.findMany({ where: { summary: { in: years.map(of.summaryOf) } }, select: { summary: true } })).map((c) => c.summary));
+  const where = of === PREMIER ? { isPremier: true } : { slug: GRAND_NATIONAL_SLUG };
+  const existing = new Map((await db.season.findMany({ where: { series: where }, select: { year: true, isLocked: true, _count: { select: { races: true } } } })).map((s) => [s.year, s]));
+  const todo = years.filter((y) => !entered.has(of.summaryOf(y)) && !existing.get(y)?.isLocked && !existing.get(y)?._count.races);
+  if (!todo.length) return 0;
+  let seriesId = (await db.series.findFirst({ where, orderBy: { sortOrder: "asc" }, select: { id: true } }))?.id;
+  if (!seriesId && of === PREMIER) throw new Error("Needs the premier series (npm run db:seed).");
+  if (commit && !seriesId) seriesId = await grandNational(actor);
+  for (const year of todo) {
+    const { races } = read<{ races: RaceDef[] }>(`${of.dir}${year}.json`);
+    if (commit) await enterSeason(actor, of, seriesId!, tracks, register, year, races);
+    console.log(`${commit ? "Entered" : "Would enter"} ${year}${of === PREMIER ? "" : " Grand National"}: ${races.filter((r) => !r.exhibition).length} points races, ${races.filter((r) => r.exhibition).length} exhibitions, ${races.reduce((n, r) => n + r.entries.length, 0)} entries`);
+  }
+  return todo.length;
+}
+
 async function main() {
   const admin = await db.adminUser.findFirst({ where: { role: "ADMIN", isActive: true }, orderBy: { createdAt: "asc" } });
-  const series = await db.series.findFirst({ where: { isPremier: true }, orderBy: { sortOrder: "asc" } });
-  if (!admin || !series) throw new Error("Needs an administrator and the premier series (npm run db:seed).");
-  const years = Array.from({ length: LAST - FIRST + 1 }, (_, i) => FIRST + i).filter((y) => existsSync(`${DIR}/${y}.json`));
-  const entered = new Set((await db.changeSet.findMany({ where: { summary: { in: years.map(summaryOf) } }, select: { summary: true } })).map((c) => c.summary));
-  const existing = new Map((await db.season.findMany({ where: { seriesId: series.id }, select: { year: true, isLocked: true, _count: { select: { races: true } } } })).map((s) => [s.year, s]));
-  const todo = years.filter((y) => !entered.has(summaryOf(y)) && !existing.get(y)?.isLocked && !existing.get(y)?._count.races);
-  if (!todo.length) return console.log("✓ Season schedules already entered");
-
+  if (!admin) throw new Error("Needs an administrator (npm run db:seed).");
+  // The Grand National file adds its own tracks, and layouts to tracks both series use.
   const { tracks } = read<{ tracks: TrackDef[] }>("tracks.json");
+  for (const t of read<{ tracks: TrackDef[] }>("grand-national/tracks.json").tracks) {
+    const known = tracks.find((x) => x.name === t.name);
+    if (known) known.layouts.push(...t.layouts);
+    else tracks.push(t);
+  }
   const register = new Register();
   await register.load();
-  for (const year of todo) {
-    const { races } = read<{ races: RaceDef[] }>(`${year}.json`);
-    if (commit) await enterSeason({ id: admin.id }, series.id, tracks, register, year, races);
-    console.log(`${commit ? "Entered" : "Would enter"} ${year}: ${races.filter((r) => !r.exhibition).length} points races, ${races.filter((r) => r.exhibition).length} exhibitions, ${races.reduce((n, r) => n + r.entries.length, 0)} entries`);
-  }
-  if (!commit) console.log("Run with --commit to enter them.");
+  let entered = 0;
+  for (const of of [PREMIER, GRAND_NATIONAL]) entered += await enterSeries({ id: admin.id }, of, tracks, register);
+  if (!entered) console.log("✓ Season schedules already entered");
+  else if (!commit) console.log("Run with --commit to enter them.");
 }
 
 main()

@@ -1,6 +1,7 @@
 import "server-only";
 import type { Db, Tx } from "@/lib/db";
 import { displayName } from "@/lib/format";
+import { GRAND_NATIONAL_SLUG, kindOf, seriesWhere, type SeriesKind } from "@/lib/series";
 import type { Universe } from "@/lib/universe";
 import type { FactContext, FLine, FPerson } from "./factcheck";
 
@@ -24,19 +25,24 @@ export interface DocInput {
   relations: { personId?: string | null; teamId?: string | null; trackId?: string | null; manufacturerId?: string | null; raceId?: string | null; seasonId?: string | null }[];
 }
 
-/** What every document's check reads the same: the premier series' seasons, the teams and the champions. */
-export interface SharedFacts {
+/** What every document's check of one series reads the same: its seasons and champions, and the teams. */
+export interface SeriesFacts {
   seasons: { id: string; year: number; status: string }[];
   teams: FactContext["teams"];
   champions: FactContext["champions"];
 }
+export type SharedFacts = Record<SeriesKind, SeriesFacts>;
 
 /**
  * Load them once for a batch of documents checked against the same archive
  * (the staleness check reads hundreds); a single check loads its own.
  */
 export async function loadSharedFacts(client: Client): Promise<SharedFacts> {
-  const series = await client.series.findFirst({ where: { isPremier: true }, select: { id: true } });
+  return { premier: await loadSeriesFacts(client, "premier"), "grand-national": await loadSeriesFacts(client, "grand-national") };
+}
+
+async function loadSeriesFacts(client: Client, kind: SeriesKind): Promise<SeriesFacts> {
+  const series = await client.series.findFirst({ where: seriesWhere(kind), select: { id: true } });
   const seasons = await client.season.findMany({ where: { seriesId: series?.id ?? "-" }, select: { id: true, year: true, status: true } });
   const yearOf = new Map(seasons.map((s) => [s.id, s.year]));
   const teamsRows = await client.team.findMany({ select: { id: true, name: true, names: { select: { name: true } } } });
@@ -58,6 +64,22 @@ export async function loadSharedFacts(client: Client): Promise<SharedFacts> {
 }
 
 /**
+ * The series a document writes about: that of its race or season, else of the
+ * races and seasons it is linked to when all are of one series, else the
+ * premier series. Totals and titles in the text are checked against it.
+ */
+async function seriesOf(client: Client, doc: DocInput): Promise<SeriesKind> {
+  const own = { raceId: doc.raceId, seasonId: doc.seasonId };
+  const refs = own.raceId || own.seasonId ? [own] : doc.relations;
+  const raceIds = refs.map((r) => r.raceId).filter((x): x is string => !!x);
+  const seasonIds = refs.map((r) => r.seasonId).filter((x): x is string => !!x);
+  if (!raceIds.length && !seasonIds.length) return "premier";
+  const seasons = await client.season.findMany({ where: { OR: [{ id: { in: seasonIds } }, { races: { some: { id: { in: raceIds } } } }] }, select: { series: { select: { isPremier: true } } } });
+  const kinds = new Set(seasons.map((s) => kindOf(s.series)));
+  return kinds.size === 1 ? [...kinds][0]! : "premier";
+}
+
+/**
  * Everything the fact checker needs about one document, read from the
  * archive and the statistics engine's tables. People are found by the
  * capitalised words in the text (so any driver named can be checked), plus
@@ -68,7 +90,9 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
   const text = [doc.title, doc.subtitle ?? "", ...Object.values(doc.sections)].join("\n");
   const words = [...new Set([...text.matchAll(/\b[A-Z][A-Za-z'’-]{2,}\b/g)].map((m) => m[0].replace(/['’]s$/, "")))];
   const relPeople = doc.relations.map((r) => r.personId).filter((x): x is string => !!x);
-  const { seasons, teams, champions } = shared ?? (await loadSharedFacts(client));
+  const kind = await seriesOf(client, doc);
+  const series = seriesWhere(kind);
+  const { seasons, teams, champions } = shared?.[kind] ?? (await loadSeriesFacts(client, kind));
   const yearOf = new Map(seasons.map((s) => [s.id, s.year]));
 
   // The subject race and its entrants.
@@ -77,7 +101,7 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
     ? await client.race.findUnique({
         where: { id: doc.raceId },
         include: {
-          season: { select: { year: true } },
+          season: { select: { year: true, series: { select: { isPremier: true } } } },
           entries: { include: { driver: { select: { id: true, firstName: true, lastName: true, suffix: true } }, team: { select: { id: true, name: true } } } },
         },
       })
@@ -90,6 +114,7 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
     race = {
       id: raceRow.id,
       slug: raceRow.slug,
+      grandNational: !raceRow.season.series.isPremier,
       name: raceRow.name,
       year: raceRow.season.year,
       date: iso(raceRow.date),
@@ -172,7 +197,7 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
 
 
   const lines = await client.statLine.findMany({
-    where: { subjectType: "DRIVER", subjectId: { in: ids }, scope: { in: ["CAREER", "SEASON"] } },
+    where: { series, subjectType: "DRIVER", subjectId: { in: ids }, scope: { in: ["CAREER", "SEASON"] } },
     select: { scope: true, subjectId: true, seasonId: true, starts: true, wins: true, poles: true, top5: true, top10: true, championships: true, finalPosition: true, points: true },
   });
   const careers: FactContext["careers"] = {};
@@ -183,7 +208,7 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
     else if (l.seasonId && yearOf.has(l.seasonId)) (seasonLines[l.subjectId] ??= {})[yearOf.get(l.seasonId)!] = line;
   }
   // Grouped in the database (Prisma's `distinct` reads every row and drops repeats in the app).
-  const teamRows = ids.length ? await client.entryStat.groupBy({ by: ["driverId", "seasonId", "teamId"], where: { driverId: { in: ids } } }) : [];
+  const teamRows = ids.length ? await client.entryStat.groupBy({ by: ["driverId", "seasonId", "teamId"], where: { series, driverId: { in: ids } } }) : [];
   const driverTeams: FactContext["driverTeams"] = {};
   for (const r of teamRows) {
     if (!r.driverId || !r.teamId) continue;
@@ -204,7 +229,7 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
   const subjectTotals: FactContext["subjectTotals"] = {};
   if (doc.teamId) {
     deps.add(`team:${doc.teamId}`);
-    const l = await client.statLine.findFirst({ where: { scope: "CAREER", subjectType: "TEAM", subjectId: doc.teamId } });
+    const l = await client.statLine.findFirst({ where: { series, scope: "CAREER", subjectType: "TEAM", subjectId: doc.teamId } });
     const titles = await client.standingsRow.count({ where: { isFinal: true, position: 1, championship: "OWNER", teamId: doc.teamId, seasonId: { in: seasons.filter((s) => s.status === "COMPLETE").map((s) => s.id) } } });
     subjectTotals["Team starts"] = l?.starts ?? null;
     subjectTotals["Team wins"] = l?.wins ?? null;
@@ -212,13 +237,13 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
   }
   if (doc.trackId) {
     deps.add(`track:${doc.trackId}`);
-    const a = await client.eventAggregate.findUnique({ where: { key: `TRACK|${doc.trackId}` } });
+    const a = await client.eventAggregate.findFirst({ where: { series, scope: "TRACK", scopeId: doc.trackId } });
     subjectTotals["Races at the track"] = a?.races ?? null;
     subjectTotals["Configurations"] = await client.trackLayout.count({ where: { trackId: doc.trackId } });
   }
   if (doc.manufacturerId) {
     deps.add(`manufacturer:${doc.manufacturerId}`);
-    const l = await client.statLine.findFirst({ where: { scope: "CAREER", subjectType: "MANUFACTURER", subjectId: doc.manufacturerId } });
+    const l = await client.statLine.findFirst({ where: { series, scope: "CAREER", subjectType: "MANUFACTURER", subjectId: doc.manufacturerId } });
     subjectTotals["Manufacturer wins"] = l?.wins ?? null;
   }
   for (const r of doc.relations) {
@@ -264,7 +289,10 @@ export async function findBrokenLinks(client: Client, text: string): Promise<str
   const links = [...new Set([...text.matchAll(/\]\((\/[^)\s"]*)/g)].map((m) => m[1]!.replace(/[?#].*$/, "").replace(/\/$/, "")))];
   const broken: string[] = [];
   for (const l of links) {
-    const p = l.split("/").filter(Boolean);
+    const all = l.split("/").filter(Boolean);
+    const kind = all[0] === GRAND_NATIONAL_SLUG ? "grand-national" : "premier";
+    const series = seriesWhere(kind);
+    const p = kind === "premier" ? all : all.slice(1);
     let ok = true;
     if (p[0] === "drivers" && p[1]) ok = (await client.person.count({ where: { slug: p[1] } })) > 0;
     else if (p[0] === "teams" && p[1]) ok = (await client.team.count({ where: { slug: p[1] } })) > 0;
@@ -272,9 +300,9 @@ export async function findBrokenLinks(client: Client, text: string): Promise<str
     else if (p[0] === "manufacturers" && p[1]) ok = (await client.manufacturer.count({ where: { slug: p[1] } })) > 0;
     else if (p[0] === "news" && p[1]) ok = (await client.contentDocument.count({ where: { slug: p[1], kind: "ARTICLE" } })) > 0;
     else if (p[0] === "seasons" && p[1]) {
-      ok = /^\d{4}$/.test(p[1]) && (await client.season.count({ where: { year: Number(p[1]) } })) > 0;
-      if (ok && p[2] === "races" && p[3]) ok = (await client.race.count({ where: { slug: p[3], season: { year: Number(p[1]) } } })) > 0;
-    } else if (!["", "drivers", "teams", "tracks", "manufacturers", "news", "seasons", "records", "timeline", "media"].includes(p[0] ?? "")) ok = false;
+      ok = /^\d{4}$/.test(p[1]) && (await client.season.count({ where: { series, year: Number(p[1]) } })) > 0;
+      if (ok && p[2] === "races" && p[3]) ok = (await client.race.count({ where: { slug: p[3], season: { series, year: Number(p[1]) } } })) > 0;
+    } else if (!["", "drivers", "teams", "tracks", "manufacturers", "news", "seasons", "records", "timeline", "media", "crown-jewels"].includes(p[0] ?? "")) ok = false;
     if (!ok) broken.push(l);
   }
   return broken;

@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
+import { raceLabel, racePath, SEASON_REF, seasonLabel, seasonPath, SERIES_REF } from "@/lib/series";
 import { getUniverse } from "@/lib/universe";
 import { visible } from "./visibility";
 
@@ -26,8 +27,8 @@ export const resolveRefs = cache(async (key: string) => {
     db.team.findMany({ where: { id: { in: ids.teams } }, select: { id: true, name: true, slug: true } }),
     db.manufacturer.findMany({ where: { id: { in: ids.makes } }, select: { id: true, name: true, slug: true } }),
     db.track.findMany({ where: { id: { in: ids.tracks } }, select: { id: true, name: true, slug: true } }),
-    db.race.findMany({ where: { id: { in: ids.races } }, select: { id: true, name: true, slug: true, season: { select: { year: true } } } }),
-    db.season.findMany({ where: { id: { in: ids.seasons } }, select: { id: true, year: true } }),
+    db.race.findMany({ where: { id: { in: ids.races } }, select: { id: true, name: true, slug: true, season: SEASON_REF } }),
+    db.season.findMany({ where: { id: { in: ids.seasons } }, select: { id: true, year: true, series: SERIES_REF } }),
     db.trackLayout.findMany({ where: { id: { in: ids.layouts } }, select: { id: true, name: true, lengthMiles: true } }),
   ]);
   const pub = new Set(visiblePeople.map((p) => p.id));
@@ -36,8 +37,8 @@ export const resolveRefs = cache(async (key: string) => {
   for (const t of teams) m.set(`TEAM:${t.id}`, { name: t.name, href: `/teams/${t.slug}` });
   for (const x of makes) m.set(`MANUFACTURER:${x.id}`, { name: x.name, href: `/manufacturers/${x.slug}` });
   for (const t of tracks) m.set(`TRACK:${t.id}`, { name: t.name, href: `/tracks/${t.slug}` });
-  for (const r of races) m.set(`RACE:${r.id}`, { name: `${r.season.year} ${r.name}`, href: `/seasons/${r.season.year}/races/${r.slug}` });
-  for (const s of seasons) m.set(`SEASON:${s.id}`, { name: `${s.year} season`, href: `/seasons/${s.year}` });
+  for (const r of races) m.set(`RACE:${r.id}`, { name: raceLabel(r), href: racePath(r) });
+  for (const s of seasons) m.set(`SEASON:${s.id}`, { name: seasonLabel(s), href: seasonPath(s) });
   for (const l of layouts) m.set(`LAYOUT:${l.id}`, { name: `${l.name}${l.lengthMiles ? ` (${Number(l.lengthMiles)} mi)` : ""}`, href: null });
   return m;
 });

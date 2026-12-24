@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { seriesWhere, type SeriesKind } from "@/lib/series";
 import type { Universe } from "@/lib/universe";
 
 /**
@@ -6,8 +7,9 @@ import type { Universe } from "@/lib/universe";
  * filtered through these predicates; the admin sees everything.
  */
 export const visible = {
-  season: (u: Universe): Prisma.SeasonWhereInput => ({ year: { lte: u.currentYear }, series: { isPremier: true } }),
-  race: (u: Universe): Prisma.RaceWhereInput => ({ season: visible.season(u) }),
+  /** Seasons of one series: the premier series unless another is asked for. */
+  season: (u: Universe, kind: SeriesKind = "premier"): Prisma.SeasonWhereInput => ({ year: { lte: u.currentYear }, series: seriesWhere(kind) }),
+  race: (u: Universe, kind: SeriesKind = "premier"): Prisma.RaceWhereInput => ({ season: visible.season(u, kind) }),
   person: (u: Universe): Prisma.PersonWhereInput => ({
     isPublic: true,
     OR: [{ birthDate: null }, { birthDate: { lte: u.currentDate } }],

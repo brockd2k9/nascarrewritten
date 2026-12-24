@@ -1,11 +1,13 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
+import type { DatePrecision } from "@/generated/prisma/enums";
 import { db, type Tx } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { displayName } from "@/lib/format";
 import { DomainError } from "@/lib/validation/form";
 import { analyzeDocument, checksJson, universeOf } from "@/editorial/analyze";
 import { loadSharedFacts, type DocInput } from "@/editorial/fact-context";
+import { kindOf } from "@/lib/series";
 import { composeBody } from "@/editorial/sections";
 import { raceDocs, RIVALRY_TYPES, seasonDocs, type GeneratedDoc, type NEvent, type NRace, type NRivalry, type NSeasonInput, type NStanding } from "@/editorial/sim-news";
 import type { SimulationReport, SimulationSnapshot } from "@/simulation/run";
@@ -39,7 +41,7 @@ type RaceRow = Prisma.RaceGetPayload<{
   include: {
     track: { select: { id: true; name: true; city: true; state: true } };
     layout: { select: { lengthMiles: true; surface: true } };
-    season: { select: { year: true } };
+    season: { select: { year: true; series: { select: { isPremier: true } } } };
     entries: { include: typeof ENTRY_INCLUDE };
     leadSegments: { include: { entry: { select: { driverId: true } } } };
   };
@@ -48,11 +50,18 @@ type RaceRow = Prisma.RaceGetPayload<{
 const RACE_INCLUDE = {
   track: { select: { id: true, name: true, city: true, state: true } },
   layout: { select: { lengthMiles: true, surface: true } },
-  season: { select: { year: true } },
+  season: { select: { year: true, series: { select: { isPremier: true } } } },
   entries: { include: ENTRY_INCLUDE },
   leadSegments: { include: { entry: { select: { driverId: true } } } },
 } as const;
 
+const dayText = (r: { date: Date | null; datePrecision: DatePrecision }) => (r.date && r.datePrecision === "DAY" ? formatPartialDate(r.date, "DAY") : null);
+/** A day by which a race of unknown day had been run: the day before the season's next race whose day is known, or the end of the year. */
+function newsDate(r: { sequence: number; datePrecision: DatePrecision; date: Date | null; season: { year: number } }, all: { sequence: number; date: Date | null; datePrecision: DatePrecision }[]) {
+  if (r.datePrecision === "DAY" && r.date) return iso(r.date);
+  const next = all.find((x) => x.sequence > r.sequence && x.date && x.datePrecision === "DAY");
+  return next ? iso(new Date(next.date!.getTime() - 86_400_000)) : `${r.season.year}-12-31`;
+}
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
 function toNRace(r: RaceRow, events: NEvent[]): NRace {
@@ -66,9 +75,11 @@ function toNRace(r: RaceRow, events: NEvent[]): NRace {
     place: [r.track.city, r.track.state].filter(Boolean).join(", ") || null,
     seasonId: r.seasonId,
     year: r.season.year,
+    series: kindOf(r.season.series),
     round: r.round,
-    date: iso(r.date),
-    dateText: r.date ? formatPartialDate(r.date, r.datePrecision) : null,
+    // Only a day that is known is printed.
+    date: r.datePrecision === "DAY" ? iso(r.date) : null,
+    dateText: dayText(r),
     scheduledLaps: r.scheduledLaps,
     actualLaps: r.actualLaps,
     shortenedReason: r.shortenedReason,
@@ -158,7 +169,7 @@ export async function newsFor(raceIds: string[], report: SimulationReport | null
   const races = await db.race.findMany({ where: { id: { in: raceIds } }, select: { seasonId: true }, distinct: ["seasonId"] });
   const docs: GeneratedDoc[] = [];
   for (const { seasonId } of races) {
-    const season = await db.season.findUniqueOrThrow({ where: { id: seasonId }, select: { id: true, year: true, status: true } });
+    const season = await db.season.findUniqueOrThrow({ where: { id: seasonId }, select: { id: true, year: true, status: true, seriesId: true, series: { select: { isPremier: true } } } });
     const all = (await db.race.findMany({ where: { seasonId }, include: RACE_INCLUDE, orderBy: { sequence: "asc" } })) as RaceRow[];
     const rivalries = await rivalriesIn(season.year);
     const published = all.filter((r) => r.resultsState === "PUBLISHED");
@@ -166,12 +177,12 @@ export async function newsFor(raceIds: string[], report: SimulationReport | null
       all.map((r) => {
         const entryPerson = new Map(r.entries.map((e) => [e.id, e.driverId]));
         const key = keyOfRace.get(r.id);
-        return [r.id, toNRace(r, report && key ? eventsOf(report, key, entryPerson) : [])];
+        return [r.id, { ...toNRace(r, report && key ? eventsOf(report, key, entryPerson) : []), newsDate: newsDate(r, all) }];
       }),
     );
     // Earlier wins, to tell a first career win.
     const winners = published.map((r) => r.entries.find((e) => e.finishPosition === 1)?.driverId).filter((x): x is string => !!x);
-    const priorWins = await db.entryStat.findMany({ where: { isWin: true, driverId: { in: winners }, seasonId: { not: seasonId } }, select: { driverId: true, raceId: true } });
+    const priorWins = await db.entryStat.findMany({ where: { isWin: true, seriesId: season.seriesId, driverId: { in: winners }, seasonId: { not: seasonId } }, select: { driverId: true, raceId: true } });
     const earlierSeasonWins = new Set<string>();
     if (priorWins.length) {
       const seasons = await db.race.findMany({ where: { id: { in: priorWins.map((w) => w.raceId) } }, select: { id: true, season: { select: { year: true } } } });
@@ -208,7 +219,7 @@ export async function newsFor(raceIds: string[], report: SimulationReport | null
           firstWin,
           rivalries,
           headToHead,
-          next: next ? { name: next.name, trackName: next.track.name, dateText: next.date ? formatPartialDate(next.date, next.datePrecision) : null } : null,
+          next: next ? { name: next.name, trackName: next.track.name, dateText: dayText(next) } : null,
           lastOfSeason: idx === all.length - 1,
         }),
       );
@@ -230,6 +241,7 @@ export async function newsFor(raceIds: string[], report: SimulationReport | null
       docs.push(
         ...seasonDocs({
           year: season.year,
+          series: kindOf(season.series),
           seasonId: season.id,
           complete: season.status === "COMPLETE",
           races: published.map((r) => {
@@ -293,9 +305,9 @@ export async function writeDocument(actor: Actor, source: NewsSource, d: Generat
       const row = await tx.contentRelation.create({ data: { documentId: doc.id, ...r } });
       await log.created("ContentRelation", row);
     }
-    // Open drafts are kept in the history, superseded by this text.
+    // Open drafts are kept in the history, superseded by this text (a generated one nobody approved can only be marked rejected).
     for (const r of await tx.contentRevision.findMany({ where: { documentId: doc.id, status: { in: ["DRAFT", "PENDING_REVIEW"] } } })) {
-      const after = await tx.contentRevision.update({ where: { id: r.id }, data: { status: "SUPERSEDED" } });
+      const after = await tx.contentRevision.update({ where: { id: r.id }, data: { status: r.origin === "AI_ASSISTED" && !r.approvedAt ? "REJECTED" : "SUPERSEDED" } });
       await log.updated("ContentRevision", r, after);
     }
     const rev = await tx.contentRevision.create({

@@ -20,6 +20,7 @@ import {
   writeStorylineArticleAction,
 } from "../actions";
 import { StorylineForm } from "../StorylineForm";
+import { raceLabel, SEASON_REF, seasonLabel } from "@/lib/series";
 
 export default async function StorylinePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { id } = await params;
@@ -34,8 +35,8 @@ export default async function StorylinePage({ params, searchParams }: { params: 
           team: { select: { id: true, name: true } },
           manufacturer: { select: { id: true, name: true } },
           track: { select: { id: true, name: true } },
-          race: { select: { id: true, name: true, season: { select: { year: true } } } },
-          season: { select: { year: true } },
+          race: { select: { id: true, name: true, season: SEASON_REF } },
+          season: SEASON_REF,
           document: { select: { id: true, title: true } },
           divergenceNote: { select: { id: true, title: true, decision: true } },
         },
@@ -89,9 +90,9 @@ export default async function StorylinePage({ params, searchParams }: { params: 
           : l.track
             ? [`/admin/tracks/${l.track.id}`, l.track.name]
             : l.race
-              ? [`/admin/races/${l.race.id}`, `${l.race.season.year} ${l.race.name}`]
+              ? [`/admin/races/${l.race.id}`, raceLabel(l.race)]
               : l.season
-                ? [`/admin/canon/${l.season.year}`, `${l.season.year} season`]
+                ? [`/admin/canon/${l.season.year}`, seasonLabel(l.season)]
                 : l.document
                   ? [`/admin/content/${l.document.id}`, l.document.title]
                   : l.divergenceNote

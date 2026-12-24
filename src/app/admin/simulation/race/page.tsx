@@ -9,18 +9,20 @@ import { getUniverse } from "@/lib/universe";
 import { startSimulationAction } from "../actions";
 import { ConditionFields, ParticipantsField, PointsAndField, SeedAndKey } from "../RunFields";
 import { RepeatedNumbersNotice, racesWithRepeatedNumbers } from "../repeated";
+import { seriesWhere, type SeriesKind } from "@/lib/series";
 
 export const metadata = { title: "Race Simulator" };
 
-export default async function RaceSimulatorPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
+export default async function RaceSimulatorPage({ searchParams }: { searchParams: Promise<{ year?: string; series?: string }> }) {
   const sp = await searchParams;
   const u = await getUniverse();
-  const years = (await db.season.findMany({ where: { year: { lte: u.currentYear } }, select: { year: true }, distinct: ["year"], orderBy: { year: "desc" } })).map((s) => s.year);
-  const year = sp.year && /^\d{4}$/.test(sp.year) ? Number(sp.year) : (years[0] ?? null);
+  const kind: SeriesKind = sp.series === "grand-national" ? "grand-national" : "premier";
+  const years = (await db.season.findMany({ where: { series: seriesWhere(kind), year: { lte: u.currentYear } }, select: { year: true }, distinct: ["year"], orderBy: { year: "desc" } })).map((s) => s.year);
+  const year = sp.year && years.includes(Number(sp.year)) ? Number(sp.year) : (years[0] ?? null);
   const [races, layouts, pointsSystems] = await Promise.all([
     year
       ? db.race.findMany({
-          where: { season: { year }, status: { not: "CANCELLED" } },
+          where: { season: { year, series: seriesWhere(kind) }, status: { not: "CANCELLED" } },
           orderBy: { sequence: "asc" },
           select: { id: true, name: true, round: true, scheduledLaps: true, track: { select: { name: true } }, _count: { select: { entries: true } } },
         })
@@ -28,7 +30,7 @@ export default async function RaceSimulatorPage({ searchParams }: { searchParams
     db.trackLayout.findMany({ select: { id: true, name: true, track: { select: { name: true } } }, orderBy: [{ track: { name: "asc" } }, { name: "asc" }] }),
     db.pointsSystem.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
-  const repeated = year ? await racesWithRepeatedNumbers({ season: { year } }) : [];
+  const repeated = year ? await racesWithRepeatedNumbers({ season: { year, series: seriesWhere(kind) } }) : [];
   const key = randomUUID();
 
   return (
@@ -48,6 +50,10 @@ export default async function RaceSimulatorPage({ searchParams }: { searchParams
             <label>
               <span className="display text-xs font-semibold tracking-wider text-ink-2 block">Season</span>
               <select name="year" defaultValue={year ?? ""} className="field-input">{years.map((y) => <option key={y} value={y}>{y}</option>)}</select>
+            </label>
+            <label>
+              <span className="display text-xs font-semibold tracking-wider text-ink-2 block">Series</span>
+              <select name="series" defaultValue={kind} className="field-input"><option value="premier">Cup Series</option><option value="grand-national">Grand National</option></select>
             </label>
             <button className="btn btn-sm" type="submit">Show races</button>
           </form>

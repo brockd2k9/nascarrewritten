@@ -175,12 +175,13 @@ const ratingsPage = (type: SubjectType, id: string) => `/admin/simulation/rating
 
 export async function addRatingAction(type: SubjectType, subjectId: string, _p: ActionState, fd: FormData) {
   return handleForm(fd, ratingFormSchema, async (d, actor) => {
-    await addRating(actor, type, subjectId, d);
+    const { seriesId, ...rating } = d;
+    await addRating(actor, type, subjectId, rating, seriesId ?? "");
     return ratingsPage(type, subjectId);
   });
 }
 export async function updateRatingAction(type: SubjectType, subjectId: string, id: string, _p: ActionState, fd: FormData) {
-  return handleForm(fd, ratingFormSchema, async (d, actor, reason) => {
+  return handleForm(fd, ratingFormSchema, async ({ seriesId: _kept, ...d }, actor, reason) => {
     await updateRating(actor, id, d, reason);
     return ratingsPage(type, subjectId);
   });

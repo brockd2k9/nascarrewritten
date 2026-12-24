@@ -20,12 +20,15 @@ export function RatingForm({
   research,
   defaults,
   editing,
+  series = [],
 }: {
   action: (p: ActionState, fd: FormData) => Promise<ActionState>;
   attributes: readonly AttributeDef[];
   research: { id: string; title: string }[];
   defaults?: RatingDefaults;
   editing?: boolean;
+  /** Offered when adding a rating; a saved rating keeps its series. */
+  series?: { id: string; name: string }[];
 }) {
   return (
     <AdminForm action={action} submitLabel={editing ? "Save rating" : "Add rating"} compact reasonField={editing}>
@@ -39,6 +42,9 @@ export function RatingForm({
         <NumberField name="seasonFrom" label="From season" required defaultValue={defaults?.seasonFrom} />
         <NumberField name="seasonTo" label="Through season" defaultValue={defaults?.seasonTo} hint="Blank = until the next rating." />
       </FieldRow>
+      {!editing && series.length > 1 && (
+        <Select name="seriesId" label="Counts in" placeholder="Every series" options={series.map((s) => ({ value: s.id, label: s.name }))} hint="A series' own rating is used there instead of the rating for every series." />
+      )}
       <FieldRow>
         <Select
           name="basis"

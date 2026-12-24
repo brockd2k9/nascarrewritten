@@ -5,6 +5,7 @@ import { EmptyRow, Notice, PageHeader, Pill } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { CANON_ENUMS } from "@/lib/validation/canon";
+import { raceLabel, SEASON_REF } from "@/lib/series";
 
 export const metadata = { title: "Research" };
 
@@ -24,7 +25,7 @@ export default async function ResearchList({ searchParams }: { searchParams: Pro
       team: { select: { name: true } },
       manufacturer: { select: { name: true } },
       track: { select: { name: true } },
-      race: { select: { name: true, season: { select: { year: true } } } },
+      race: { select: { name: true, season: SEASON_REF } },
       divergenceNote: { select: { title: true } },
     },
   });
@@ -65,7 +66,7 @@ export default async function ResearchList({ searchParams }: { searchParams: Pro
                 <div className="text-xs text-ink-3">{[r.author, r.publisher].filter(Boolean).join(", ")}</div>
               </td>
               <td className="text-xs">
-                {[r.race && `${r.race.season.year} ${r.race.name}`, r.person && displayName(r.person), r.team?.name, r.manufacturer?.name, r.track?.name, r.divergenceNote && `Decision: ${r.divergenceNote.title}`].filter(Boolean).join(" · ") || "—"}
+                {[r.race && raceLabel(r.race), r.person && displayName(r.person), r.team?.name, r.manufacturer?.name, r.track?.name, r.divergenceNote && `Decision: ${r.divergenceNote.title}`].filter(Boolean).join(" · ") || "—"}
               </td>
               <td><ConfidencePill confidence={r.confidence} /></td>
             </tr>

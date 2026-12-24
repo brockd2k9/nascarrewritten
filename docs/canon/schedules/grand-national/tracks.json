@@ -1,0 +1,180 @@
+{
+ "tracks": [
+  {
+   "name": "Orange County Speedway",
+   "city": "Rougemont",
+   "state": "NC",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "⅜-mile paved oval",
+     "miles": 0.375,
+     "surface": "PAVED",
+     "shape": "OVAL",
+     "from": 1983,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "Milwaukee Mile",
+   "city": "West Allis",
+   "state": "WI",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "1-mile paved oval",
+     "miles": 1,
+     "surface": "PAVED",
+     "shape": "OVAL",
+     "from": null,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "Indianapolis Raceway Park",
+   "city": "Clermont",
+   "state": "IN",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "0.686-mile paved oval",
+     "miles": 0.686,
+     "surface": "PAVED",
+     "shape": "OVAL",
+     "from": null,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "Road Atlanta",
+   "city": "Braselton",
+   "state": "GA",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "2.52-mile road course",
+     "miles": 2.52,
+     "surface": "PAVED",
+     "shape": "ROAD_COURSE",
+     "from": null,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "Nazareth Speedway",
+   "city": "Nazareth",
+   "state": "PA",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "1-mile paved tri-oval",
+     "miles": 1,
+     "surface": "PAVED",
+     "shape": "TRI_OVAL",
+     "from": 1987,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "Lanier Speedway",
+   "city": "Braselton",
+   "state": "GA",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "⅜-mile paved oval",
+     "miles": 0.375,
+     "surface": "PAVED",
+     "shape": "OVAL",
+     "from": 1982,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "Louisville Motor Speedway",
+   "city": "Louisville",
+   "state": "KY",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "0.354-mile paved oval",
+     "miles": 0.354,
+     "surface": "PAVED",
+     "shape": "OVAL",
+     "from": 1988,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "Volusia County Speedway",
+   "city": "Barberville",
+   "state": "FL",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "½-mile paved oval",
+     "miles": 0.5,
+     "surface": "PAVED",
+     "shape": "OVAL",
+     "from": null,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "New River Valley Speedway",
+   "city": "Radford",
+   "state": "VA",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "0.416-mile paved oval",
+     "miles": 0.416,
+     "surface": "PAVED",
+     "shape": "OVAL",
+     "from": null,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "New Hampshire International Speedway",
+   "city": "Loudon",
+   "state": "NH",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "1.058-mile paved oval",
+     "miles": 1.058,
+     "surface": "PAVED",
+     "shape": "OVAL",
+     "from": 1990,
+     "to": null
+    }
+   ]
+  },
+  {
+   "name": "Rambi Raceway",
+   "city": "Myrtle Beach",
+   "state": "SC",
+   "country": "USA",
+   "layouts": [
+    {
+     "name": "0.538-mile paved oval",
+     "miles": 0.538,
+     "surface": "PAVED",
+     "shape": "OVAL",
+     "from": 1975,
+     "to": null
+    }
+   ]
+  }
+ ]
+}

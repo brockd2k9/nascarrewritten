@@ -52,9 +52,16 @@ export interface NRace {
   place: string | null;
   seasonId: string;
   year: number;
+  /** The series it belongs to; left out, the premier series. */
+  series?: "premier" | "grand-national";
   round: number | null;
-  /** ISO date (yyyy-mm-dd) or null. */
+  /** ISO date (yyyy-mm-dd), or null when the exact day is not known. */
   date: string | null;
+  /**
+   * Dateline of news about a race whose day is not known: a day by which it
+   * had certainly been run (the text says nothing of the day).
+   */
+  newsDate?: string | null;
   /** "June 19, 1949". */
   dateText: string | null;
   scheduledLaps: number | null;
@@ -92,7 +99,7 @@ export interface NRaceInput {
   standings: NStanding[];
   /** Points leader before this race (null at round 1 or unknown). */
   previousLeaderId: string | null;
-  /** The winner had never won a premier-series race before this one. */
+  /** The winner had never won a race of this series before this one. */
   firstWin: boolean;
   /** Approved, active rivalries in force this season. */
   rivalries: NRivalry[];
@@ -104,6 +111,7 @@ export interface NRaceInput {
 }
 export interface NSeasonInput {
   year: number;
+  series?: "premier" | "grand-national";
   seasonId: string;
   complete: boolean;
   races: { race: NRace; winnerId: string | null; winnerName: string | null }[];
@@ -161,7 +169,17 @@ const RIVAL_WORD: Record<string, string> = {
   COMPETITIVE_TENSION: "rivalry",
 };
 export const RIVALRY_TYPES = Object.keys(RIVAL_WORD);
-const raceRef = (r: NRace) => `race:${r.year}/${r.slug}`;
+type Of = { series?: "premier" | "grand-national" };
+const isGn = (r: Of) => r.series === "grand-national";
+const raceRef = (r: NRace) => `race:${r.year}/${r.slug}${tokenSeries(r)}`;
+/** Adjective for a race, win or start of the series. */
+const seriesWord = (r: Of) => (isGn(r) ? "Grand National" : "premier-series");
+/** What a statistic token needs to count the right series: the two record books are separate. */
+const tokenSeries = (r: Of) => (isGn(r) ? " series:grand-national" : "");
+/** "championship", naming the series when it is not the premier one. */
+const title = (r: Of, word: string) => (isGn(r) ? `Grand National ${word}` : word);
+const dateline = (r: NRace) => r.date ?? r.newsDate ?? null;
+const slugYear = (r: Of & { year: number }) => (isGn(r) ? `${r.year}-grand-national` : `${r.year}`);
 function statusPhrase(e: NEntry) {
   const s = (e.status ?? "").replace(/^DNF\s*[—-]\s*/i, "").trim().toLowerCase();
   if (e.category === "ACCIDENT" || /accident|crash/.test(s)) return "an accident";
@@ -319,8 +337,8 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
   const shortLine = r.shortenedReason && r.scheduledLaps && laps && laps < r.scheduledLaps ? `The race was stopped after ${laps} of the scheduled ${r.scheduledLaps} laps (${r.shortenedReason.toLowerCase().replace(/\.$/, "")}).` : "";
   const points = leader
     ? leaderChanged
-      ? `${leader.name} took over the championship lead with ${pts(leader.points)} points${gapPhrase(leader, input.standings[1])}.`
-      : `${leader.name} leads the championship with ${pts(leader.points)} points${gapPhrase(leader, input.standings[1])}.`
+      ? `${leader.name} took over the ${title(r, "championship")} lead with ${pts(leader.points)} points${gapPhrase(leader, input.standings[1])}.`
+      : `${leader.name} leads the ${title(r, "championship")} with ${pts(leader.points)} points${gapPhrase(leader, input.standings[1])}.`
     : "";
   const nextLine = input.next && !input.lastOfSeason ? `The series moves on to ${input.next.name === input.next.trackName ? input.next.trackName : `the ${input.next.name} at ${input.next.trackName}`}${input.next.dateText ? ` on ${input.next.dateText}` : ""}.` : "";
   const winnerCar = [winner.carNumber ? `the No. ${winner.carNumber}` : null, winner.makeName].filter(Boolean).join(" ");
@@ -358,10 +376,10 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
       .join(" "),
     winner: [
       `${winner.name}${winnerCar ? `, driving ${winnerCar}${winnerFor},` : ""} started ${winner.start ? ordinalWord(winner.start) : "from the back"} and led ${winner.lapsLed === 1 ? "one lap" : `${winner.lapsLed} laps`} on the way to the win.`,
-      input.firstWin ? `It was the first premier-series victory of ${sn(winner)}'s career.` : `It was ${sn(winner)}'s victory number {{wins driver:${winner.slug} season:${r.year}}} of ${r.year}.`,
+      input.firstWin ? `It was the first ${seriesWord(r)} victory of ${sn(winner)}'s career.` : `It was ${sn(winner)}'s victory number {{wins driver:${winner.slug} season:${r.year}${tokenSeries(r)}}} of ${r.year}.`,
     ].join(" "),
     championship: points,
-    sources: "Statistics from the official premier-series results.",
+    sources: `Statistics from the official ${seriesWord(r)} results.`,
   };
   if (!winner.slug) recap.winner = recap.winner!.replace(/ It was .*$/, "");
   for (const k of Object.keys(recap)) if (!recap[k]) delete recap[k];
@@ -389,8 +407,8 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
     subtitle: [second ? `${second.name} second` : null, fin[2] ? `${fin[2].name} third` : null].filter(Boolean).join(", ") || null,
     category: "RACE_REPORT",
     tags: [],
-    date: r.date,
-    slugHint: `${r.year}-${r.slug}-race-report`,
+    date: dateline(r),
+    slugHint: `${slugYear(r)}-${r.slug}-race-report`,
     raceId: r.id,
     seasonId: r.seasonId,
     relations: relationsFor(r, [winner.personId, second?.personId ?? null, fin[2]?.personId ?? null, r.poleId]),
@@ -404,20 +422,20 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
     docs.push({
       key: `firstwin:${r.id}:${winner.personId}`,
       kind: "ARTICLE",
-      title: `${winner.name} Scores a First Premier-Series Victory`,
+      title: `${winner.name} Scores a First ${isGn(r) ? "Grand National" : "Premier-Series"} Victory`,
       subtitle: `${r.name === r.trackName ? r.trackName : r.name}${r.dateText ? `, ${r.dateText}` : ""}`,
       category: "DRIVER_NEWS",
       tags: [],
-      date: r.date,
-      slugHint: `${r.year}-${winner.slug ?? "driver"}-first-win`,
+      date: dateline(r),
+      slugHint: `${slugYear(r)}-${winner.slug ?? "driver"}-first-win`,
       raceId: r.id,
       seasonId: r.seasonId,
       relations: [{ personId: winner.personId }, { raceId: r.id }, ...(winner.teamId ? [{ teamId: winner.teamId }] : [])],
       sections: {
         body: [
-          `${winner.name} won a premier-series race for the first time ${placeOf(r)}${when}${marginPhrase(r, second)}.`,
+          `${winner.name} won a ${seriesWord(r)} race for the first time ${placeOf(r)}${when}${marginPhrase(r, second)}.`,
           `${sn(winner)}${winnerCar ? ` drove ${winnerCar}${winnerFor}` : ""}, started ${winner.start ? ordinalWord(winner.start) : "from the back"} and led ${winner.lapsLed === 1 ? "one lap" : `${winner.lapsLed} laps`}.`,
-          leader?.personId === winner.personId ? `The win put ${sn(winner)} at the top of the championship standings.` : "",
+          leader?.personId === winner.personId ? `The win put ${sn(winner)} at the top of the ${title(r, "championship")} standings.` : "",
         ]
           .filter(Boolean)
           .join("\n\n"),
@@ -431,18 +449,18 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
     docs.push({
       key: `pointslead:${r.id}`,
       kind: "ARTICLE",
-      title: `${leader.name} Takes the Points Lead`,
+      title: `${leader.name} Takes the ${title(r, "Points Lead")}`,
       subtitle: `After ${r.name === r.trackName ? r.trackName : r.name}`,
       category: "CHAMPIONSHIP_UPDATE",
       tags: [],
-      date: r.date,
-      slugHint: `${r.year}-${r.slug}-points-lead`,
+      date: dateline(r),
+      slugHint: `${slugYear(r)}-${r.slug}-points-lead`,
       raceId: r.id,
       seasonId: r.seasonId,
       relations: [{ personId: leader.personId }, ...(prev ? [{ personId: prev.personId }] : []), { raceId: r.id }, { seasonId: r.seasonId }],
       sections: {
         body: [
-          `${leader.name} moved to the top of the ${r.year} championship standings after the race ${placeOf(r)}${when}.`,
+          `${leader.name} moved to the top of the ${r.year} ${title(r, "championship")} standings after the race ${placeOf(r)}${when}.`,
           `${sn(leader)} has ${pts(leader.points)} points${gapPhrase(leader, input.standings[1])}${prev ? `. ${prev.name}, who led the standings coming in, is ${ordinalWord(prev.position)} with ${pts(prev.points)}` : ""}.`,
           input.standings.length > 2
             ? `The top five: ${input.standings
@@ -469,8 +487,8 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
       subtitle: `${r.name}${r.dateText ? `, ${r.dateText}` : `, ${r.year}`}`,
       category: "DRIVER_NEWS",
       tags: ["obituary"],
-      date: r.date,
-      slugHint: `${r.year}-${e.slug ?? "driver"}-dies-${r.slug}`,
+      date: dateline(r),
+      slugHint: `${slugYear(r)}-${e.slug ?? "driver"}-dies-${r.slug}`,
       raceId: r.id,
       seasonId: r.seasonId,
       relations: [{ personId: e.personId }, { raceId: r.id }, { seasonId: r.seasonId }, { trackId: r.trackId }, ...(e.teamId ? [{ teamId: e.teamId }] : [])],
@@ -478,7 +496,7 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
         body: [
           `${e.name} died after an accident${lap ? ` on lap ${lap}` : ""} of ${raceAt(r).replace(/^at /, "the race at ")}${when}.`,
           car ? `${e.name} was driving ${car}${e.teamName && e.teamName !== e.name ? ` for ${e.teamName}` : ""} and had started ${e.start ? ordinalWord(e.start) : "the race"}.` : "",
-          e.slug ? `${e.name} made {{starts driver:${e.slug}}} premier-series starts, with {{wins driver:${e.slug}}} wins.` : "",
+          e.slug ? `${e.name} made {{starts driver:${e.slug}${tokenSeries(r)}}} ${seriesWord(r)} starts, with {{wins driver:${e.slug}${tokenSeries(r)}}} wins${isGn(r) ? `, and {{starts driver:${e.slug}}} starts in the Cup series` : ""}.` : "",
           `${winner.name} won the race.`,
         ]
           .filter(Boolean)
@@ -517,8 +535,8 @@ export function raceDocs(input: NRaceInput): GeneratedDoc[] {
       subtitle: `The ${sn(a)}–${sn(b)} ${word}, on record since ${rv.startYear}`,
       category: "FEATURE",
       tags: ["rivalry"],
-      date: r.date,
-      slugHint: `${r.year}-${r.slug}-${a.slug ?? "a"}-${b.slug ?? "b"}-${word}`,
+      date: dateline(r),
+      slugHint: `${slugYear(r)}-${r.slug}-${a.slug ?? "a"}-${b.slug ?? "b"}-${word}`,
       raceId: r.id,
       seasonId: r.seasonId,
       relations: [{ personId: rv.aId }, { personId: rv.bId }, { raceId: r.id }, { seasonId: r.seasonId }],
@@ -550,9 +568,9 @@ export function seasonDocs(s: NSeasonInput): GeneratedDoc[] {
   for (const r of s.races) if (r.winnerId) wins.set(r.winnerId, (wins.get(r.winnerId) ?? 0) + 1);
   const byWins = [...wins.entries()].sort((a, b) => b[1] - a[1]);
   const winnerCount = wins.size;
-  const champWord = s.complete ? "won the championship" : "finished the season at the top of the standings";
+  const champWord = s.complete ? `won the ${title(s, "championship")}` : "finished the season at the top of the standings";
   const gap = runner ? champ.points - runner.points : null;
-  const tok = (stat: string, slug: string) => `{{${stat} driver:${slug} season:${s.year}}}`;
+  const tok = (stat: string, slug: string) => `{{${stat} driver:${slug} season:${s.year}${tokenSeries(s)}}}`;
   /** Surname, unless another driver of the season shares it. */
   const sn = (p: NStanding) => (Object.values(s.people).some((x) => x.name !== p.name && x.name.endsWith(` ${p.last}`)) ? p.name : p.last);
 
@@ -602,7 +620,7 @@ export function seasonDocs(s: NSeasonInput): GeneratedDoc[] {
 
   const sections: Record<string, string> = {
     overview: [
-      `The ${s.year} season ran ${plural(s.races.length, "race")}, from ${first.name === first.trackName ? first.trackName : `the ${first.name}`}${first.dateText ? ` on ${first.dateText}` : ""} to ${lastRace.name === lastRace.trackName ? lastRace.trackName : `the ${lastRace.name}`}${lastRace.dateText ? ` on ${lastRace.dateText}` : ""}.`,
+      `The ${s.year} ${title(s, "season")} ran ${plural(s.races.length, "race")}, from ${first.name === first.trackName ? first.trackName : `the ${first.name}`}${first.dateText ? ` on ${first.dateText}` : ""} to ${lastRace.name === lastRace.trackName ? lastRace.trackName : `the ${lastRace.name}`}${lastRace.dateText ? ` on ${lastRace.dateText}` : ""}.`,
       `${champ.name} ${champWord} with ${pts(champ.points)} points${gapPhrase(champ, runner)}.`,
       `${cap(plural(winnerCount, "different driver"))} won races.`,
       ...s.races.flatMap(({ race }) => race.entries.filter((e) => e.fatal).map((e) => `The season saw the death of ${e.name}, fatally injured in an accident ${raceAt(race).startsWith("at ") ? raceAt(race) : `in ${raceAt(race)}`}${race.dateText ? ` on ${race.dateText}` : ""}.`)),
@@ -625,7 +643,7 @@ export function seasonDocs(s: NSeasonInput): GeneratedDoc[] {
     ]
       .filter(Boolean)
       .join(" "),
-    sources: "Statistics from the official premier-series results.",
+    sources: `Statistics from the official ${seriesWord(s)} results.`,
   };
   for (const k of Object.keys(sections)) if (!sections[k]) delete sections[k];
 
@@ -634,11 +652,11 @@ export function seasonDocs(s: NSeasonInput): GeneratedDoc[] {
     {
       key: `season:${s.seasonId}`,
       kind: "SEASON_SUMMARY",
-      title: `The ${s.year} season`,
+      title: `The ${s.year} ${title(s, "season")}`,
       subtitle: null,
       category: null,
       tags: [],
-      date: lastRace.date,
+      date: dateline(lastRace),
       slugHint: null,
       raceId: null,
       seasonId: s.seasonId,
@@ -650,18 +668,18 @@ export function seasonDocs(s: NSeasonInput): GeneratedDoc[] {
     docs.push({
       key: `champion:${s.seasonId}`,
       kind: "ARTICLE",
-      title: `${champ.name} Wins the ${s.year} Championship`,
+      title: `${champ.name} Wins the ${s.year} ${title(s, "Championship")}`,
       subtitle: runner && gap != null ? (gap === 0 ? `Level on points with ${runner.name}` : `${pts(gap)} points ahead of ${runner.name}`) : null,
       category: "CHAMPIONSHIP_UPDATE",
       tags: [],
-      date: lastRace.date,
-      slugHint: `${s.year}-championship`,
+      date: dateline(lastRace),
+      slugHint: `${slugYear(s)}-championship`,
       raceId: lastRace.id,
       seasonId: s.seasonId,
       relations: [{ seasonId: s.seasonId }, { raceId: lastRace.id }, ...people.filter((p): p is string => !!p).map((personId) => ({ personId }))],
       sections: {
         body: [
-          `${champ.name} ${s.complete ? `won the ${s.year} championship` : champWord} when the season ended ${placeOf(lastRace)}${lastRace.dateText ? ` on ${lastRace.dateText}` : ""}.`,
+          `${champ.name} ${s.complete ? `won the ${s.year} ${title(s, "championship")}` : champWord} when the season ended ${placeOf(lastRace)}${lastRace.dateText ? ` on ${lastRace.dateText}` : ""}.`,
           `${sn(champ)} finished with ${pts(champ.points)} points${gapPhrase(champ, runner)}${s.final[2] ? `, with ${s.final[2].name} third` : ""}.`,
           `${sn(champ)} won ${tok("wins", champ.slug)} of the season's ${plural(s.races.length, "race")}.`,
           battle,

@@ -56,6 +56,15 @@ export function lineKey(scope: Scope, subject: Subject, subjectId: string, seaso
   return [scope, subject, subjectId, seasonId ?? "-", trackId ?? "-"].join("|");
 }
 
+/**
+ * The key a row is stored under. A season belongs to one series, but a career
+ * or a track line names none, so a series other than the premier one puts its
+ * id in front: the two series' lines never share a row.
+ */
+export function storedKey(key: string, scope: string, series: { id: string; premier: boolean }) {
+  return series.premier || scope === "SEASON" ? key : `${series.id}|${key}`;
+}
+
 function emptyLine(scope: Scope, subjectType: Subject, subjectId: string, seriesId: string, seasonId: string | null, trackId: string | null): StatLineOut {
   return {
     key: lineKey(scope, subjectType, subjectId, seasonId, trackId),

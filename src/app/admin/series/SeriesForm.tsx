@@ -14,7 +14,7 @@ export function SeriesForm({ action, series }: { action: (p: ActionState, fd: Fo
         <TextField name="slug" label="URL slug" defaultValue={series?.slug} hint="Blank = generated from the name." />
         <NumberField name="sortOrder" label="Sort order" defaultValue={series?.sortOrder} />
       </FieldRow>
-      <Checkbox name="isPremier" label="Premier series" hint="The public archive covers the premier series." defaultChecked={series?.isPremier} />
+      <Checkbox name="isPremier" label="Premier series" hint="The Cup series. The Grand National series has its own section and record book; any other series is not on the public site." defaultChecked={series?.isPremier} />
       <TextArea name="description" label="Description (admin notes)" defaultValue={series?.description} />
     </AdminForm>
   );

@@ -63,7 +63,8 @@ export default async function TeamPage({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
           {history ? <EditorialDoc doc={history} /> : <EmptyState title="A team history has not been published yet." />}
-          <SubjectStatistics subjectType="TEAM" subjectId={team.id} />
+          <SubjectStatistics subjectType="TEAM" subjectId={team.id} kind="premier" />
+          <SubjectStatistics subjectType="TEAM" subjectId={team.id} kind="grand-national" />
           <CrownJewelStatistics subject="teamId" id={team.id} />
           {lineups.length > 0 && (
             <section>

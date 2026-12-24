@@ -1230,7 +1230,7 @@ export async function checkStandings(tx: Tx, claims: Claim[], resolve: (kind: "p
     if (c.kind !== "standing") continue;
     const s = c.standing;
     if (s.season === null) continue;
-    const season = await tx.season.findFirst({ where: { year: s.season } });
+    const season = await tx.season.findFirst({ where: { year: s.season, series: { isPremier: true } } });
     if (!season) continue;
     const championship = s.championship ?? "DRIVER";
     let round: number | null = null;

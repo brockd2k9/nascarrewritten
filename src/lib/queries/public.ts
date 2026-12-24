@@ -1,17 +1,19 @@
 import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/db";
+import { seriesWhere, type SeriesKind } from "@/lib/series";
 import type { Universe } from "@/lib/universe";
 import type { Prisma } from "@/generated/prisma/client";
 import { publishedDocument } from "./editorial";
 import { visible } from "./visibility";
 
-export const getPremierSeries = cache(async () => {
-  return db.series.findFirst({
-    where: { isPremier: true },
+export const getSeries = cache(async (kind: SeriesKind) =>
+  db.series.findFirst({
+    where: seriesWhere(kind),
     include: { names: { orderBy: { startYear: "asc" } } },
-  });
-});
+  }),
+);
+export const getPremierSeries = () => getSeries("premier");
 
 /** The series' name in a given year, from its name history (falls back to its current name). */
 export function seriesNameIn(

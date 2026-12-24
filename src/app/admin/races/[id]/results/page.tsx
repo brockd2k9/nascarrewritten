@@ -13,6 +13,7 @@ import { analyzeOneRace } from "@/stats/db";
 import { DATA_CATEGORIES } from "@/stats/types";
 import { addReliefAction, deleteReliefAction, publishResultsAction, removeDriverFromRaceAction, quickCreateDriverAction, quickCreateTeamAction, saveResultsAction, unpublishResultsAction } from "./actions";
 import { ResultsGrid, type GridRow } from "./ResultsGrid";
+import { racePath, seasonLabel, SERIES_REF } from "@/lib/series";
 
 export const metadata = { title: "Results" };
 
@@ -29,7 +30,7 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
   const race = await db.race.findUnique({
     where: { id },
     include: {
-      season: { include: { driverPointsSystem: { select: { name: true } } } },
+      season: { include: { series: SERIES_REF, driverPointsSystem: { select: { name: true } } } },
       track: { select: { name: true } },
       entries: {
         orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
@@ -96,7 +97,7 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
       <PageHeader
         title={race.name}
         kicker={`${race.season.year} · ${race.round ? `Round ${race.round}` : "Non-points"} · ${race.track.name}`}
-        back={{ href: `/admin/races?season=${race.seasonId}`, label: `${race.season.year} races` }}
+        back={{ href: `/admin/races?season=${race.seasonId}`, label: `${seasonLabel(race.season)} races` }}
         actions={
           <>
             <ResultsStatePill state={race.resultsState} />
@@ -112,7 +113,7 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
                 confirm="Publish these results? They become public and every statistic is recalculated."
               />
             )}
-            <Link className="btn btn-secondary btn-sm" href={`/seasons/${race.season.year}/races/${race.slug}`} target="_blank">Public page ↗</Link>
+            <Link className="btn btn-secondary btn-sm" href={racePath(race)} target="_blank">Public page ↗</Link>
           </>
         }
       />

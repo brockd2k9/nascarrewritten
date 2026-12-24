@@ -279,6 +279,12 @@ model Series {
   updatedAt   DateTime     @updatedAt
   names       SeriesName[]
   seasons     Season[]
+
+  entryStats      EntryStat[]
+  raceStats       RaceStat[]
+  statLines       StatLine[]
+  eventAggregates EventAggregate[]
+  recordEntries   RecordEntry[]
 }
 
 /// What the series was called in a span of years (inclusive).
@@ -1100,6 +1106,9 @@ model EntryStat {
   entryId         String   @id
   raceId          String
   seasonId        String
+  /// Each series has its own record book: rows of different series never mix.
+  seriesId        String
+  series          Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
   driverId        String?
   teamId          String?
   carNumber       String?
@@ -1131,6 +1140,9 @@ model EntryStat {
 model RaceStat {
   raceId         String   @id
   seasonId       String
+  /// Each series has its own record book: rows of different series never mix.
+  seriesId       String
+  series         Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
   trackId        String
   layoutId       String?
   winnerEntryId  String?
@@ -1164,6 +1176,7 @@ model StatLine {
   subjectType         StatSubject
   subjectId           String
   seriesId            String
+  series              Series      @relation(fields: [seriesId], references: [id], onDelete: Cascade)
   seasonId            String?
   trackId             String?
   entries             Int
@@ -1253,6 +1266,9 @@ model StandingsRow {
 /// cautions, red flags, leaders.
 model EventAggregate {
   key                 String  @id
+  /// Each series has its own record book: rows of different series never mix.
+  seriesId            String
+  series              Series  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
   /// "ALL", "SEASON", "TRACK", "LAYOUT"
   scope               String
   scopeId             String?
@@ -1281,6 +1297,9 @@ model EventAggregate {
 model RecordEntry {
   id          String  @id @default(cuid())
   recordKey   String
+  /// Each series has its own record book: rows of different series never mix.
+  seriesId    String
+  series      Series  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
   /// "ALL" or a decade like "1960s" (track records by period).
   period      String  @default("ALL")
   trackId     String?
@@ -1294,7 +1313,7 @@ model RecordEntry {
   raceId      String?
   detail      Json?
 
-  @@index([recordKey, trackId, layoutId, period, rank])
+  @@index([seriesId, recordKey, trackId, layoutId, period, rank])
   @@index([subjectType, subjectId])
 }
 
@@ -2114,6 +2133,9 @@ model SimRating {
   layout         TrackLayout?       @relation(fields: [layoutId], references: [id], onDelete: Cascade)
   /// Attribute key from the catalog in src/simulation/attributes.ts.
   attribute      String
+  /// The series the value is for; "" = every series. When a race of a series
+  /// is simulated, a value of its own wins over one for every series.
+  seriesId       String             @default("")
   value          Int
   seasonFrom     Int
   seasonTo       Int?
@@ -2127,7 +2149,7 @@ model SimRating {
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
 
-  @@unique([subjectType, subjectId, attribute, seasonFrom])
+  @@unique([subjectType, subjectId, attribute, seriesId, seasonFrom])
   @@index([subjectType, subjectId])
   @@index([personId])
 }

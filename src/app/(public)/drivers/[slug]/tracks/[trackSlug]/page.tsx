@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { displayName, fmtMoney, humanize } from "@/lib/format";
 import { visible } from "@/lib/queries/visibility";
+import { racePath, SEASON_REF, SERIES_REF } from "@/lib/series";
 import { getUniverse } from "@/lib/universe";
 import { STATUS_SHORT, type ResultStatus } from "@/lib/validation/results";
 
@@ -33,14 +34,14 @@ export default async function DriverTrackPage({ params }: Props) {
   const { slug, trackSlug } = await params;
   const { person, track } = await load(slug, trackSlug);
   if (!person || !track) notFound();
-  const [line, stats] = await Promise.all([
-    db.statLine.findFirst({ where: { scope: "TRACK", subjectType: "DRIVER", subjectId: person.id, trackId: track.id } }),
+  const [lines, stats] = await Promise.all([
+    db.statLine.findMany({ where: { scope: "TRACK", subjectType: "DRIVER", subjectId: person.id, trackId: track.id }, include: { series: SERIES_REF }, orderBy: { series: { isPremier: "desc" } } }),
     db.entryStat.findMany({ where: { driverId: person.id, trackId: track.id } }),
   ]);
   const entries = await db.raceEntry.findMany({
     where: { id: { in: stats.map((s) => s.entryId) } },
     include: {
-      race: { select: { name: true, slug: true, date: true, datePrecision: true, sequence: true, season: { select: { year: true } }, layout: { select: { name: true } } } },
+      race: { select: { name: true, slug: true, date: true, datePrecision: true, sequence: true, season: SEASON_REF, layout: { select: { name: true } } } },
       team: { select: { name: true, slug: true } },
     },
   });
@@ -55,13 +56,14 @@ export default async function DriverTrackPage({ params }: Props) {
       <SectionHeading as="h1" kicker={displayName(person)}>
         At {track.name}
       </SectionHeading>
-      {line && (
-        <p className="-mt-1 mb-6 text-sm text-ink-2">
+      {lines.map((line) => (
+        <p key={line.key} className="-mt-1 mb-4 text-sm text-ink-2">
+          {!line.series.isPremier && <strong>{line.series.shortName ?? line.series.name}: </strong>}
           {line.starts} starts · {line.wins} wins · {line.poles} poles · {line.top5} top 5 · {line.top10} top 10 · {line.lapsLed}
           {line.lapsLedKnown < line.starts ? "+" : ""} laps led · average finish {dec(line.avgFinish, 1) ?? "unknown"} ·{" "}
           <Link className="link" href={`/tracks/${track.slug}`}>track profile</Link>
         </p>
-      )}
+      ))}
       {entries.length === 0 ? (
         <EmptyState title={`No results for this driver at ${track.name} are on file.`} />
       ) : (
@@ -90,7 +92,8 @@ export default async function DriverTrackPage({ params }: Props) {
                   <tr key={e.id}>
                     <td className="whitespace-nowrap">{formatPartialDate(e.race.date, e.race.datePrecision, "short") ?? e.race.season.year}</td>
                     <td>
-                      <Link className="link" href={`/seasons/${e.race.season.year}/races/${e.race.slug}`}>{e.race.name}</Link>
+                      <Link className="link" href={racePath(e.race)}>{e.race.name}</Link>
+                      {!e.race.season.series.isPremier && <span className="ml-1 text-xs display text-ink-3">{e.race.season.series.shortName ?? e.race.season.series.name}</span>}
                       {s?.isWin && <span className="ml-1 text-xs display text-red">Win</span>}
                       {s?.isPole && <span className="ml-1 text-xs display text-red">Pole</span>}
                       {!s?.countsForStats && <span className="ml-1 text-xs display text-ink-3">non-stat</span>}

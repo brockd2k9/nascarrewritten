@@ -8,12 +8,15 @@
  *   {{winner race:1975/daytona-500}}              linked name
  *   {{champion season:1975}}                      linked name
  *   {{name driver:richard-petty}}                 linked name
+ *   {{wins driver:sam-ard series:grand-national}} the same, in the Grand National series
  *   {{photo media:victory-lane-1975}}             an image with caption and credit
  *
  * Values are read from the statistics engine's tables every time a page is
  * rendered, so the text can never fall out of date. Parsing is pure; the
  * server resolver is in token-resolve.ts.
  */
+
+import type { SeriesKind } from "@/lib/series";
 
 export type SubjectKind = "driver" | "team" | "manufacturer" | "track" | "race" | "season" | "media";
 
@@ -108,6 +111,8 @@ export interface TokenShape {
   ref: string;
   season: number | null;
   track: string | null;
+  /** Whose record book the value is read from; the premier series unless the token says otherwise. */
+  series: SeriesKind;
   championship: "DRIVER" | "OWNER";
 }
 
@@ -119,9 +124,10 @@ export function tokenShape(t: Token): TokenShape | { error: string } {
   if (present.length > 1) return { error: `{{${t.name}}} takes one of ${def.subjects.map((s) => `${s}:`).join(", ")} — not several.` };
   const pick = present[0];
   if (!pick) return { error: `{{${t.name}}} needs one of: ${def.subjects.map((s) => `${s}:…`).join(", ")}.` };
-  const allowed = new Set<string>([...def.subjects, ...(def.scopes ?? [])]);
+  const allowed = new Set<string>([...def.subjects, ...(def.scopes ?? []), ...(pick === "media" ? [] : ["series"])]);
   const extra = Object.keys(t.args).filter((k) => !allowed.has(k));
   if (extra.length) return { error: `{{${t.name}}} does not take ${extra.map((k) => `"${k}:"`).join(", ")}.` };
+  if (t.args.series !== undefined && t.args.series !== "grand-national") return { error: `{{${t.name}}}: series must be series:grand-national (leave it out for the premier series).` };
   const ref = t.args[pick]!;
   if (!ref) return { error: `{{${t.name}}}: "${pick}:" is empty.` };
   let season: number | null = null;
@@ -135,7 +141,7 @@ export function tokenShape(t: Token): TokenShape | { error: string } {
   if (season !== null && track) return { error: `{{${t.name}}}: use either season: or track:, not both.` };
   const ch = (t.args.championship ?? "driver").toUpperCase();
   if (ch !== "DRIVER" && ch !== "OWNER") return { error: `{{${t.name}}}: championship must be driver or owner.` };
-  return { def, subject: pick, ref, season, track, championship: ch as "DRIVER" | "OWNER" };
+  return { def, subject: pick, ref, season, track, series: t.args.series ? "grand-national" : "premier", championship: ch as "DRIVER" | "OWNER" };
 }
 
 export interface ResolvedToken {
@@ -202,5 +208,6 @@ export const TOKEN_HELP: { example: string; meaning: string }[] = [
   { example: "{{champion season:1975}}", meaning: "champion (championship:owner for owners); {{runnerup season:1975}}" },
   { example: "{{races season:1975}}", meaning: "number of races in a season or at a track (track:slug)" },
   { example: "{{name driver:richard-petty}}", meaning: "linked name of a driver, team, manufacturer, track, race or season" },
+  { example: "{{wins driver:sam-ard series:grand-national}}", meaning: "any of these from the Grand National series' own record book: add series:grand-national" },
   { example: '{{photo media:victory-lane-1975 caption:"Optional caption"}}', meaning: "an image from the media library, with its caption and credit" },
 ];

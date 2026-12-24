@@ -40,6 +40,8 @@ export interface FormStanding {
 }
 export interface FormInput {
   year: number;
+  /** The series the run belongs to; left out, the premier series. */
+  series?: "premier" | "grand-national";
   /** The whole season has results (a champion is decided). */
   seasonComplete: boolean;
   /** A season run (several races) or a single race. */
@@ -48,9 +50,9 @@ export interface FormInput {
   races: FormRace[];
   /** Races in the season with results (for the dominance share). */
   seasonRaces: number;
-  /** Driver → the race of the run that was the first premier-series win of the career. */
+  /** Driver → the race of the run that was the first win of the career in the series. */
   firstWins: Record<string, string>;
-  /** Driver → premier-series starts in earlier seasons. */
+  /** Driver → starts in the series in earlier seasons. */
   earlierStarts: Record<string, number>;
   /** Final standings (when the season is complete). */
   standings: FormStanding[];
@@ -82,6 +84,11 @@ const SERIOUS = new Set(["COLLISION", "CONTACT_SPIN"]);
 
 export function formStorylines(f: FormInput): FormedStoryline[] {
   const out: FormedStoryline[] = [];
+  // Threads of the Grand National series are its own: a driver can break through in both.
+  const gn = f.series === "grand-national";
+  const own = gn ? "gn-" : "";
+  const word = gn ? "Grand National" : "premier-series";
+  const title = gn ? "Grand National championship" : "championship";
   const raceById = new Map(f.races.map((r) => [r.id, r]));
   const nameOf = (id: string) => {
     for (const r of f.races) {
@@ -103,16 +110,16 @@ export function formStorylines(f: FormInput): FormedStoryline[] {
     const name = nameOf(personId);
     const second = race.results.find((c) => c.finish === 2);
     out.push({
-      autoKey: `breakthrough:${personId}`,
+      autoKey: `${own}breakthrough:${personId}`,
       kind: "STORYLINE",
-      title: `${name}'s Breakthrough`,
-      summary: `${name} won a premier-series race for the first time ${race.where}${race.dateText ? ` on ${race.dateText}` : ""}${waited ? `, after ${f.earlierStarts[personId]} starts in earlier seasons` : `, and won ${winsInRun(personId)} races in ${f.year}`}.`,
+      title: `${name}'s ${gn ? "Grand National " : ""}Breakthrough`,
+      summary: `${name} won a ${word} race for the first time ${race.where}${race.dateText ? ` on ${race.dateText}` : ""}${waited ? `, after ${f.earlierStarts[personId]} starts in earlier seasons` : `, and won ${winsInRun(personId)} races in ${f.year}`}.`,
       startYear: f.year,
       endYear: null,
       people: [{ personId, role: "driver" }],
       raceIds: [raceId],
       beat: {
-        title: `First premier-series win: ${race.name}`,
+        title: `First ${word} win: ${race.name}`,
         description: `Won ${race.where}${race.dateText ? ` on ${race.dateText}` : ""}${second ? `, ahead of ${second.name}` : ""}.`,
         raceId,
         documentId: f.raceDocs[raceId] ?? null,
@@ -125,15 +132,15 @@ export function formStorylines(f: FormInput): FormedStoryline[] {
     // ── A first championship: the champion's thread opens.
     if (champ && !f.earlierChampions.includes(champ.personId)) {
       out.push({
-        autoKey: `champion:${champ.personId}`,
+        autoKey: `${own}champion:${champ.personId}`,
         kind: "STORYLINE",
-        title: `${champ.name}, Champion`,
-        summary: `${champ.name} won the ${f.year} championship, the first of the career, with ${pts(champ.points)} points${champ.wins ? ` and ${champ.wins} win${champ.wins === 1 ? "" : "s"}` : ", without a race win"}.`,
+        title: `${champ.name}, ${gn ? "Grand National " : ""}Champion`,
+        summary: `${champ.name} won the ${f.year} ${title}, the first of the career, with ${pts(champ.points)} points${champ.wins ? ` and ${champ.wins} win${champ.wins === 1 ? "" : "s"}` : ", without a race win"}.`,
         startYear: f.year,
         endYear: null,
         people: [{ personId: champ.personId, role: "champion" }],
         raceIds: [],
-        beat: { title: `${f.year} champion`, description: `${pts(champ.points)} points, ${champ.wins ? `${champ.wins} win${champ.wins === 1 ? "" : "s"}` : "no race wins"}${runner ? `; ${pts(champ.points - runner.points)} ahead of ${runner.name}` : ""}.`, raceId: null, documentId: f.seasonDoc },
+        beat: { title: `${f.year} ${gn ? "Grand National " : ""}champion`, description: `${pts(champ.points)} points, ${champ.wins ? `${champ.wins} win${champ.wins === 1 ? "" : "s"}` : "no race wins"}${runner ? `; ${pts(champ.points - runner.points)} ahead of ${runner.name}` : ""}.`, raceId: null, documentId: f.seasonDoc },
       });
     }
     // ── A close title fight: one season's thread between the top two.
@@ -141,10 +148,10 @@ export function formStorylines(f: FormInput): FormedStoryline[] {
       const gap = champ.points - runner.points;
       if (gap <= Math.max(5, champ.points * 0.03)) {
         out.push({
-          autoKey: `titlefight:${f.year}`,
+          autoKey: `${own}titlefight:${f.year}`,
           kind: "STORYLINE",
-          title: `The ${f.year} Title Fight`,
-          summary: `${champ.name} won the ${f.year} championship ${gap === 0 ? `on the tie-break, level on points with ${runner.name}` : `by ${pts(gap)} point${gap === 1 ? "" : "s"} over ${runner.name}`}.`,
+          title: `The ${f.year} ${gn ? "Grand National " : ""}Title Fight`,
+          summary: `${champ.name} won the ${f.year} ${title} ${gap === 0 ? `on the tie-break, level on points with ${runner.name}` : `by ${pts(gap)} point${gap === 1 ? "" : "s"} over ${runner.name}`}.`,
           startYear: f.year,
           endYear: f.year,
           people: [
@@ -160,10 +167,10 @@ export function formStorylines(f: FormInput): FormedStoryline[] {
     for (const s of f.standings) {
       if (s.wins < 3 || s.wins < Math.ceil(0.4 * f.seasonRaces)) continue;
       out.push({
-        autoKey: `dominance:${s.personId}:${f.year}`,
+        autoKey: `${own}dominance:${s.personId}:${f.year}`,
         kind: "STORYLINE",
-        title: `${s.name}'s ${f.year}`,
-        summary: `${s.name} won ${s.wins} of the ${f.seasonRaces} races of ${f.year} and finished ${s.position === 1 ? "as champion" : `${s.position}${s.position === 2 ? "nd" : s.position === 3 ? "rd" : "th"} in the standings`}.`,
+        title: `${s.name}'s ${f.year}${gn ? " in Grand National" : ""}`,
+        summary: `${s.name} won ${s.wins} of the ${f.seasonRaces} ${gn ? "Grand National " : ""}races of ${f.year} and finished ${s.position === 1 ? "as champion" : `${s.position}${s.position === 2 ? "nd" : s.position === 3 ? "rd" : "th"} in the standings`}.`,
         startYear: f.year,
         endYear: f.year,
         people: [{ personId: s.personId, role: "driver" }],

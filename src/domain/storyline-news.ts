@@ -45,9 +45,9 @@ export async function refreshStorylineArticle(actor: Actor, storylineId: string)
 
   // Dated by the latest beat: its race, or else the end of that season.
   const last = st.beats.at(-1);
-  let date: string | null = last?.race?.date ? isoDay(last.race.date) : null;
+  let date: string | null = last?.race?.date && last.race.datePrecision === "DAY" ? isoDay(last.race.date) : null;
   if (!date && last) {
-    const r = await db.race.findFirst({ where: { season: { year: last.year }, date: { not: null } }, orderBy: { date: "desc" }, select: { date: true } });
+    const r = await db.race.findFirst({ where: { season: { year: last.year, series: { isPremier: true } }, date: { not: null } }, orderBy: { date: "desc" }, select: { date: true } });
     date = r?.date ? isoDay(r.date) : null;
   }
 

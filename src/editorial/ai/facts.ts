@@ -3,6 +3,7 @@ import type { Db, Tx } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { displayName } from "@/lib/format";
 import { visible } from "@/lib/queries/visibility";
+import { raceLabel, seasonLabel, SERIES_REF } from "@/lib/series";
 import type { Universe } from "@/lib/universe";
 import type { FactGroup, FactSheet } from "./sheet";
 
@@ -85,6 +86,8 @@ export async function buildFactSheet(client: Client, u: Universe, doc: SheetSubj
   return sheet;
 }
 
+const seriesArg = (s: { isPremier: boolean }) => (s.isPremier ? "" : " series:grand-national");
+
 class Builder {
   private series: Promise<{ id: string } | null>;
   constructor(
@@ -96,6 +99,10 @@ class Builder {
   }
   private get asOfYear() {
     return this.asOf.getUTCFullYear();
+  }
+  /** Seasons of either series: a race or season sheet is about the one it names. Totals of people, teams and tracks are the premier series'. */
+  private get anySeason() {
+    return { OR: [visible.season(this.u), visible.season(this.u, "grand-national")] };
   }
   /** Races that had happened, with published results, by the sheet's date. */
   private raceDone = () => ({ date: { lte: this.asOf }, resultsState: "PUBLISHED" as const, season: visible.season(this.u) });
@@ -209,15 +216,15 @@ class Builder {
   async race(id: string, full: boolean) {
     const gaps: string[] = [];
     const r = await this.c.race.findFirst({
-      where: { id, season: visible.season(this.u) },
-      include: { season: { select: { id: true, year: true } }, track: { select: { name: true, slug: true, city: true, state: true } }, layout: { select: { name: true, lengthMiles: true, surface: true } } },
+      where: { id, season: this.anySeason },
+      include: { season: { select: { id: true, year: true, series: SERIES_REF } }, track: { select: { name: true, slug: true, city: true, state: true } }, layout: { select: { name: true, lengthMiles: true, surface: true } } },
     });
     if (!r) return { groups: [], gaps: ["A related race is not in the public archive."] };
-    const ref = `race:${r.season.year}/${r.slug}`;
+    const ref = `race:${r.season.year}/${r.slug}${seriesArg(r.season.series)}`;
     const head: FactGroup = {
       heading: `${r.season.year} ${r.name}`,
       facts: [
-        { label: "Race", value: `${r.season.year} ${r.name}`, token: `{{name ${ref}}}` },
+        { label: "Race", value: raceLabel(r), token: `{{name ${ref}}}` },
         { label: "Date", value: formatPartialDate(r.date, r.datePrecision) ?? "unknown" },
         { label: "Track", value: [r.track.name, r.track.city, r.track.state].filter(Boolean).join(", "), token: `{{name track:${r.track.slug}}}` },
       ],
@@ -297,18 +304,19 @@ class Builder {
 
   async season(id: string) {
     const gaps: string[] = [];
-    const s = await this.c.season.findFirst({ where: { id, ...visible.season(this.u) }, include: { driverPointsSystem: { select: { name: true } } } });
+    const s = await this.c.season.findFirst({ where: { id, AND: [this.anySeason] }, include: { series: SERIES_REF, driverPointsSystem: { select: { name: true } } } });
     if (!s) return { groups: [], gaps: ["A related season is not in the public archive."] };
-    const tok = `season:${s.year}`;
-    const head: FactGroup = { heading: `The ${s.year} season`, facts: [{ label: "Season", value: String(s.year), token: `{{name ${tok}}}` }, { label: "Status", value: s.status.toLowerCase().replace("_", " ") }] };
+    const own = seriesArg(s.series);
+    const tok = `season:${s.year}${own}`;
+    const head: FactGroup = { heading: `The ${seasonLabel(s)}`, facts: [{ label: "Season", value: String(s.year), token: `{{name ${tok}}}` }, { label: "Status", value: s.status.toLowerCase().replace("_", " ") }] };
     if (s.driverPointsSystem) head.facts.push({ label: "Points system", value: s.driverPointsSystem.name });
-    const races = await this.c.race.findMany({ where: { seasonId: id, ...this.raceDone() }, orderBy: { sequence: "asc" }, select: { name: true, slug: true, date: true, datePrecision: true, track: { select: { name: true } }, entries: { where: { finishPosition: 1 }, select: { driverId: true, recordedDriverName: true, team: { select: { name: true } } } } } });
+    const races = await this.c.race.findMany({ where: { ...this.raceDone(), season: this.anySeason, seasonId: id }, orderBy: { sequence: "asc" }, select: { name: true, slug: true, date: true, datePrecision: true, track: { select: { name: true } }, entries: { where: { finishPosition: 1 }, select: { driverId: true, recordedDriverName: true, team: { select: { name: true } } } } } });
     const total = await this.c.race.count({ where: { seasonId: id } });
     head.facts.push({ label: "Races run", value: String(races.length), token: s.status === "COMPLETE" ? `{{races ${tok}}}` : undefined });
     if (races.length < total) gaps.push(`${total - races.length} of the season's ${total} races are not yet run or have no published results.`);
     const ppl = await this.names(races.flatMap((r) => r.entries.map((e) => e.driverId)));
     const winName = (e: { driverId: string | null; recordedDriverName: string | null } | undefined) => (e ? (e.driverId && ppl.get(e.driverId) ? displayName(ppl.get(e.driverId)!) : (e.recordedDriverName ?? "Unknown")) : "not recorded");
-    const winners: FactGroup = { heading: `${s.year} race winners`, facts: races.map((r) => ({ label: `${formatPartialDate(r.date, r.datePrecision, "short") ?? ""} ${r.name}`.trim(), value: [winName(r.entries[0]), r.entries[0]?.team?.name, r.track.name].filter(Boolean).join(", "), token: `{{winner race:${s.year}/${r.slug}}}` })) };
+    const winners: FactGroup = { heading: `${s.year} race winners`, facts: races.map((r) => ({ label: `${formatPartialDate(r.date, r.datePrecision, "short") ?? ""} ${r.name}`.trim(), value: [winName(r.entries[0]), r.entries[0]?.team?.name, r.track.name].filter(Boolean).join(", "), token: `{{winner race:${s.year}/${r.slug}${own}}}` })) };
     const tally = new Map<string, number>();
     for (const r of races) tally.set(winName(r.entries[0]), (tally.get(winName(r.entries[0])) ?? 0) + 1);
     head.facts.push({ label: "Wins by driver", value: [...tally.entries()].sort((a, b) => b[1] - a[1]).map(([n, w]) => `${n} ${w}`).join("; ") || "none" });

@@ -83,3 +83,13 @@ describe("storylines formed by a simulation", () => {
     expect(all.find((s) => s.autoKey === "titlefight:1949")!.summary).toContain("on the tie-break");
   });
 });
+
+describe("storylines of the Grand National series", () => {
+  it("are threads of their own, named for the series", () => {
+    const f = input({ firstWins: { a: "r1" }, earlierStarts: { a: 12 }, seasonComplete: true, standings: [{ personId: "a", name: "Driver a", position: 1, points: 500, wins: 1 }, { personId: "b", name: "Driver b", position: 2, points: 300, wins: 0 }] });
+    const own = formStorylines({ ...f, series: "grand-national" });
+    expect(own.length).toBeGreaterThan(1);
+    expect(own.map((s) => s.autoKey).filter((k) => keys(f).includes(k))).toEqual([]);
+    expect(own.every((s) => /Grand National/.test(s.title + s.summary) && !/premier/.test(s.summary))).toBe(true);
+  });
+});

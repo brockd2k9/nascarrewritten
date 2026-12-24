@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { displayName, humanize } from "@/lib/format";
 import { getUniverse } from "@/lib/universe";
 import { recheckAllAction } from "./actions";
+import { raceLabel, SEASON_REF, seasonLabel, SERIES_REF } from "@/lib/series";
 
 export const metadata = { title: "Editorial Desk" };
 
@@ -33,13 +34,12 @@ export default async function EditorialDesk({ searchParams }: { searchParams: Pr
   ]);
 
   // Coverage: what has a record but no published text yet.
-  const premier = { isPremier: true };
   const [races, drivers, seasons, teams, tracks] = await Promise.all([
     db.race.findMany({
-      where: { resultsState: "PUBLISHED", season: { series: premier, year: { lte: u.currentYear } }, content: { none: { kind: "RACE_RECAP", publishedRevisionId: { not: null } } } },
+      where: { resultsState: "PUBLISHED", season: { year: { lte: u.currentYear } }, content: { none: { kind: "RACE_RECAP", publishedRevisionId: { not: null } } } },
       orderBy: [{ season: { year: "desc" } }, { sequence: "asc" }],
       take: 12,
-      select: { id: true, name: true, season: { select: { year: true } } },
+      select: { id: true, name: true, season: SEASON_REF },
     }),
     db.person.findMany({
       where: { entriesAsDriver: { some: { finishPosition: 1 } }, content: { none: { kind: "BIOGRAPHY", publishedRevisionId: { not: null } } } },
@@ -48,10 +48,10 @@ export default async function EditorialDesk({ searchParams }: { searchParams: Pr
       select: { id: true, firstName: true, lastName: true, suffix: true },
     }),
     db.season.findMany({
-      where: { status: "COMPLETE", series: premier, content: { none: { kind: "SEASON_SUMMARY", publishedRevisionId: { not: null } } } },
+      where: { status: "COMPLETE", content: { none: { kind: "SEASON_SUMMARY", publishedRevisionId: { not: null } } } },
       orderBy: { year: "desc" },
       take: 12,
-      select: { id: true, year: true },
+      select: { id: true, year: true, series: SERIES_REF },
     }),
     db.team.findMany({
       where: { entries: { some: { finishPosition: 1 } }, content: { none: { kind: "TEAM_HISTORY", publishedRevisionId: { not: null } } } },
@@ -68,9 +68,9 @@ export default async function EditorialDesk({ searchParams }: { searchParams: Pr
   ]);
   const published = Object.fromEntries(counts.map((c) => [c.kind, c._count._all]));
   const coverage: { kind: string; label: string; items: { id: string; label: string }[] }[] = [
-    { kind: "RACE_RECAP", label: "Races with results but no recap", items: races.map((r) => ({ id: r.id, label: `${r.season.year} ${r.name}` })) },
+    { kind: "RACE_RECAP", label: "Races with results but no recap", items: races.map((r) => ({ id: r.id, label: raceLabel(r) })) },
     { kind: "BIOGRAPHY", label: "Race winners without a biography", items: drivers.map((p) => ({ id: p.id, label: displayName(p) })) },
-    { kind: "SEASON_SUMMARY", label: "Completed seasons without a summary", items: seasons.map((s) => ({ id: s.id, label: String(s.year) })) },
+    { kind: "SEASON_SUMMARY", label: "Completed seasons without a summary", items: seasons.map((s) => ({ id: s.id, label: seasonLabel(s) })) },
     { kind: "TEAM_HISTORY", label: "Winning teams without a history", items: teams.map((t) => ({ id: t.id, label: t.name })) },
     { kind: "TRACK_HISTORY", label: "Tracks without a history", items: tracks.map((t) => ({ id: t.id, label: t.name })) },
   ];

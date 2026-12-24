@@ -22,7 +22,7 @@ export async function RaceForm({
   nextSequence?: number;
 }) {
   const [seasons, tracks, points] = await Promise.all([
-    db.season.findMany({ orderBy: { year: "desc" }, select: { id: true, year: true, isLocked: true, series: { select: { shortName: true, name: true } } } }),
+    db.season.findMany({ orderBy: [{ year: "desc" }, { series: { isPremier: "desc" } }], select: { id: true, year: true, isLocked: true, series: { select: { shortName: true, name: true } } } }),
     db.track.findMany({ orderBy: { name: "asc" }, include: { layouts: { orderBy: { validFrom: "asc" } } } }),
     db.pointsSystem.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);

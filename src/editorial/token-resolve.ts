@@ -2,8 +2,9 @@ import "server-only";
 import type { Db, Tx } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { visible } from "@/lib/queries/visibility";
+import { racePath, seasonLabel, seasonPath, SEASON_REF, SERIES_REF, seriesWhere, type SeriesKind } from "@/lib/series";
 import type { Universe } from "@/lib/universe";
-import { lineKey } from "@/stats/lines";
+import { lineKey, storedKey } from "@/stats/lines";
 import { formatValue, parseTokens, tokenShape, type ResolvedToken, type Token, type TokenShape } from "./tokens";
 import { mediaUrl, photoCredit } from "./media-format";
 
@@ -28,9 +29,19 @@ export async function resolveTokens(client: Client, u: Universe, texts: string[]
     if ("error" in s) out.set(raw, fail(s.error));
     else shapes.set(raw, s);
   }
+  // Each series' tokens are answered from that series' record book alone.
+  for (const kind of ["premier", "grand-national"] as const) {
+    const own = new Map([...shapes].filter(([, s]) => s.series === kind));
+    if (own.size) await resolveSeries(client, u, kind, tokens, own, out);
+  }
+  return out;
+}
+
+async function resolveSeries(client: Client, u: Universe, kind: SeriesKind, tokens: Map<string, Token>, shapes: Map<string, TokenShape>, out: Map<string, ResolvedToken>) {
   const want = (k: string) => [...new Set([...shapes.values()].flatMap((s) => [s.subject === k ? s.ref : null, k === "track" ? s.track : null, k === "season" && s.season ? String(s.season) : null]).filter((x): x is string => !!x))];
 
-  const series = await client.series.findFirst({ where: { isPremier: true }, select: { id: true } });
+  const series = await client.series.findFirst({ where: seriesWhere(kind), select: { id: true } });
+  const stored = (key: string, scope: string) => storedKey(key, scope, { id: series?.id ?? "-", premier: kind === "premier" });
   const [people, teams, makes, tracks, seasons, media] = [
     await client.person.findMany({ where: { slug: { in: want("driver") } }, select: { id: true, slug: true, firstName: true, lastName: true, suffix: true, isPublic: true, birthDate: true } }),
     await client.team.findMany({ where: { slug: { in: want("team") } }, select: { id: true, slug: true, name: true } }),
@@ -38,7 +49,7 @@ export async function resolveTokens(client: Client, u: Universe, texts: string[]
     await client.track.findMany({ where: { slug: { in: want("track") } }, select: { id: true, slug: true, name: true } }),
     await client.season.findMany({
       where: { year: { in: [...want("season"), ...want("race").map((r) => r.split("/")[0]!)].map(Number) }, seriesId: series?.id ?? "-" },
-      select: { id: true, year: true, status: true },
+      select: { id: true, year: true, status: true, series: SERIES_REF },
     }),
     await client.mediaAsset.findMany({ where: { slug: { in: want("media") } } }),
   ];
@@ -47,7 +58,7 @@ export async function resolveTokens(client: Client, u: Universe, texts: string[]
   const races = raceRefs.length
     ? await client.race.findMany({
         where: { OR: raceRefs.map((r) => ({ slug: r.slug, seasonId: seasonByYear.get(r.year)?.id ?? "-" })) },
-        select: { id: true, slug: true, name: true, actualLaps: true, resultsState: true, date: true, seasonId: true, season: { select: { year: true } } },
+        select: { id: true, slug: true, name: true, actualLaps: true, resultsState: true, date: true, seasonId: true, season: SEASON_REF },
       })
     : [];
   const visiblePeople = new Set(
@@ -74,7 +85,7 @@ export async function resolveTokens(client: Client, u: Universe, texts: string[]
     const track = s.track ? bySlug.track.get(s.track) : null;
     if (!subj || (s.season !== null && !season) || (s.track && !track)) continue;
     const scope = season ? "SEASON" : track ? "TRACK" : "CAREER";
-    lineKeys.set(raw, lineKey(scope, subjectType[s.subject as "driver"], subj.id, season?.id ?? null, track?.id ?? null));
+    lineKeys.set(raw, stored(lineKey(scope, subjectType[s.subject as "driver"], subj.id, season?.id ?? null, track?.id ?? null), scope));
   }
   const lines = new Map(
     (await client.statLine.findMany({ where: { key: { in: [...new Set(lineKeys.values())] } } })).map((l) => [l.key, l as unknown as Record<string, unknown>]),
@@ -106,7 +117,7 @@ export async function resolveTokens(client: Client, u: Universe, texts: string[]
   const aggregates = new Map(
     (
       await client.eventAggregate.findMany({
-        where: { key: { in: [...seasons.map((s) => `SEASON|${s.id}`), ...tracks.map((t) => `TRACK|${t.id}`)] } },
+        where: { key: { in: [...seasons.map((s) => `SEASON|${s.id}`), ...tracks.map((t) => stored(`TRACK|${t.id}`, "TRACK"))] } },
         select: { key: true, races: true },
       })
     ).map((a) => [a.key, a.races]),
@@ -160,7 +171,7 @@ export async function resolveTokens(client: Client, u: Universe, texts: string[]
       }
       deps.push(`season:${season.id}`);
       if (def.name === "name") {
-        out.set(raw, { ok: true, text: link(`${season.year} season`, `/seasons/${season.year}`), value: season.year, deps });
+        out.set(raw, { ok: true, text: link(seasonLabel(season), seasonPath(season)), value: season.year, deps });
       } else if (def.name === "races") {
         const v = aggregates.get(`SEASON|${season.id}`) ?? null;
         out.set(raw, { ok: true, text: formatValue(v, "int") ?? "—", value: v, unknown: v === null, deps });
@@ -194,7 +205,7 @@ export async function resolveTokens(client: Client, u: Universe, texts: string[]
       }
       deps.push(`race:${race.id}`, `season:${race.seasonId}`);
       if (def.name === "name") {
-        out.set(raw, { ok: true, text: link(`${race.season.year} ${race.name}`, `/seasons/${race.season.year}/races/${race.slug}`), value: race.id, deps });
+        out.set(raw, { ok: true, text: link(`${race.season.year} ${race.name}`, racePath(race)), value: race.id, deps });
         continue;
       }
       if (race.resultsState !== "PUBLISHED" || (race.date && race.date > u.currentDate)) {
@@ -231,7 +242,7 @@ export async function resolveTokens(client: Client, u: Universe, texts: string[]
       deps.push(`track:${t.id}`);
       if (def.name === "name") out.set(raw, { ok: true, text: link(t.name, t.href), value: t.id, deps });
       else {
-        const v = aggregates.get(`TRACK|${t.id}`) ?? null;
+        const v = aggregates.get(stored(`TRACK|${t.id}`, "TRACK")) ?? null;
         out.set(raw, { ok: true, text: formatValue(v, "int") ?? "—", value: v, unknown: v === null, deps });
       }
       continue;
@@ -271,5 +282,4 @@ export async function resolveTokens(client: Client, u: Universe, texts: string[]
     const v = line ? n(line[def.column!] as never) : null;
     out.set(raw, { ok: true, text: formatValue(v, def.format) ?? "—", value: v, unknown: v === null, deps });
   }
-  return out;
 }

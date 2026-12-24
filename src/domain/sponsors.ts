@@ -97,7 +97,7 @@ export async function deleteSponsor(actor: Actor, id: string) {
 }
 
 /** Races from `season` on whose results are not published: the entries a sponsor change may touch. */
-const laterOpen = (season: number): Prisma.RaceWhereInput => ({ season: { year: { gte: season }, isLocked: false }, resultsState: { not: "PUBLISHED" } });
+const laterOpen = (season: number): Prisma.RaceWhereInput => ({ season: { series: { isPremier: true }, year: { gte: season }, isLocked: false }, resultsState: { not: "PUBLISHED" } });
 
 /** An approved sponsor backs the team from `season` on. */
 export async function joinSponsor(tx: Tx, log: ChangeLog, teamId: string, sponsorId: string, season: number, proposalId: string | null) {

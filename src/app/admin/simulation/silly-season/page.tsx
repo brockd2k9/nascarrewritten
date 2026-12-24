@@ -11,6 +11,7 @@ import { sortName } from "@/lib/format";
 import { getUniverse } from "@/lib/universe";
 import { bulkDecideMovesAction, decideMoveAction, ownMoveAction, runSillySeasonAction } from "../actions";
 import { BulkDecide, type BulkAction } from "@/components/admin/BulkDecide";
+import { SEASON_REF } from "@/lib/series";
 
 const BULK: BulkAction[] = [
   { value: "APPROVE", label: "Approve", noteRule: "optional", notePlaceholder: "Recorded with every decision" },
@@ -27,7 +28,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
   const u = await getUniverse();
   const seasons = await db.season.findMany({ where: { series: { isPremier: true }, year: { lt: u.currentYear } }, orderBy: { year: "asc" }, select: { year: true } });
   // Default: the latest season with results.
-  const latest = await db.race.findFirst({ where: { resultsState: "PUBLISHED", season: { series: { isPremier: true }, year: { lt: u.currentYear } } }, orderBy: { season: { year: "desc" } }, select: { season: { select: { year: true } } } });
+  const latest = await db.race.findFirst({ where: { resultsState: "PUBLISHED", season: { series: { isPremier: true }, year: { lt: u.currentYear } } }, orderBy: { season: { year: "desc" } }, select: { season: SEASON_REF } });
   const year = /^\d{4}$/.test(sp.year ?? "") ? Number(sp.year) : (latest?.season.year ?? seasons[0]?.year ?? 1949);
   const next = year + 1;
   const [state, moves, cars] = await Promise.all([

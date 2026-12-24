@@ -30,7 +30,7 @@ export async function subjectLabel(tx: Tx | typeof db, type: SubjectType, id: st
   return l ? `${l.track.name} — ${l.name}` : null;
 }
 
-async function checkRating(tx: Tx, type: SubjectType, subjectId: string, input: RatingInput, excludeId?: string) {
+async function checkRating(tx: Tx, type: SubjectType, subjectId: string, input: RatingInput, excludeId?: string, seriesId = "") {
   const parsed = ratingInputSchema.safeParse(input);
   if (!parsed.success) {
     const fieldErrors: Record<string, string[]> = {};
@@ -48,7 +48,7 @@ async function checkRating(tx: Tx, type: SubjectType, subjectId: string, input: 
   }
   const label = await subjectLabel(tx, type, subjectId);
   if (!label) throw new DomainError("That record does not exist.");
-  const others = await tx.simRating.findMany({ where: { subjectType: type, subjectId, attribute: input.attribute, id: excludeId ? { not: excludeId } : undefined } });
+  const others = await tx.simRating.findMany({ where: { subjectType: type, subjectId, attribute: input.attribute, seriesId, id: excludeId ? { not: excludeId } : undefined } });
   const clash = others.find((o) => periodsOverlap(o, input));
   if (clash) {
     throw new DomainError(
@@ -59,11 +59,13 @@ async function checkRating(tx: Tx, type: SubjectType, subjectId: string, input: 
   return { def, label };
 }
 
-export async function addRating(actor: Actor, type: SubjectType, subjectId: string, input: RatingInput) {
+/** `seriesId` "" is a rating for every series; a series' own rating counts only in its races. */
+export async function addRating(actor: Actor, type: SubjectType, subjectId: string, input: RatingInput, seriesId = "") {
+  if (seriesId && !(await db.series.count({ where: { id: seriesId } }))) throw new DomainError("That series does not exist.");
   return audited(actor, `Simulation rating`, async (tx, log) => {
-    const { def, label } = await checkRating(tx, type, subjectId, input);
+    const { def, label } = await checkRating(tx, type, subjectId, input, undefined, seriesId);
     const row = await tx.simRating.create({
-      data: { subjectType: type, subjectId, [SUBJECT_FIELD[type]]: subjectId, ...input, explanation: input.explanation?.trim() || null, createdById: actor.id },
+      data: { subjectType: type, subjectId, seriesId, [SUBJECT_FIELD[type]]: subjectId, ...input, explanation: input.explanation?.trim() || null, createdById: actor.id },
     });
     await log.created("SimRating", row);
     await tx.changeSet.update({ where: { id: log.changeSetId }, data: { summary: `Simulation rating: ${label} — ${def.label} ${input.value} from ${input.seasonFrom}` } });
@@ -78,7 +80,7 @@ export async function updateRating(actor: Actor, id: string, input: RatingInput,
     async (tx, log) => {
       const before = await tx.simRating.findUniqueOrThrow({ where: { id } });
       if (before.attribute !== input.attribute) throw new DomainError("The attribute of a rating cannot change; add a new rating instead.");
-      await checkRating(tx, before.subjectType, before.subjectId, input, id);
+      await checkRating(tx, before.subjectType, before.subjectId, input, id, before.seriesId);
       const after = await tx.simRating.update({ where: { id }, data: { ...input, explanation: input.explanation?.trim() || null } });
       await log.updated("SimRating", before, after);
       return after;

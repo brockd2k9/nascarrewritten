@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { Tx } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { DomainError } from "@/lib/validation/form";
+import { GRAND_NATIONAL_SLUG } from "@/lib/series";
 import type { ChangeLog } from "./audit";
 
 /**
@@ -139,7 +140,7 @@ const restorableWhere = (year?: number): Prisma.RaceEntryWhereInput => ({
   entryOutcome: "WITHDRAWN",
   driverId: { not: null },
   notes: { contains: "Withdrawn: the driver " },
-  race: { status: { not: "CANCELLED" }, season: { series: { isPremier: true }, ...(year ? { year } : {}) } },
+  race: { status: { not: "CANCELLED" }, season: { series: { OR: [{ isPremier: true }, { slug: GRAND_NATIONAL_SLUG }] }, ...(year ? { year } : {}) } },
 });
 
 /**

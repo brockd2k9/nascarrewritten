@@ -8,6 +8,7 @@ import { getUniverse } from "@/lib/universe";
 import { SAFETY_MEASURES, safetyFactor } from "@/simulation/safety";
 import { fatalAccidentChance } from "@/simulation/race";
 import { proposeSafetyAction } from "../actions";
+import { SEASON_REF } from "@/lib/series";
 
 export const metadata = { title: "Safety" };
 
@@ -21,7 +22,7 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
     db.consequenceProposal.findMany({ where: { kind: "SAFETY_MEASURE" }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, status: true, payload: true } }),
     db.person.findMany({
       where: { entriesAsDriver: { some: { finishStatusText: "Fatal accident" } } },
-      select: { id: true, slug: true, firstName: true, lastName: true, suffix: true, deathDate: true, entriesAsDriver: { where: { finishStatusText: "Fatal accident" }, select: { race: { select: { id: true, name: true, season: { select: { year: true } } } } }, take: 1 } },
+      select: { id: true, slug: true, firstName: true, lastName: true, suffix: true, deathDate: true, entriesAsDriver: { where: { finishStatusText: "Fatal accident" }, select: { race: { select: { id: true, name: true, season: SEASON_REF } } }, take: 1 } },
       orderBy: { deathDate: "asc" },
     }),
   ]);

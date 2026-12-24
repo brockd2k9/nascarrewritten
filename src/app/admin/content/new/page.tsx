@@ -7,18 +7,19 @@ import { db } from "@/lib/db";
 import { displayName, humanize, sortName } from "@/lib/format";
 import { ENUMS } from "@/lib/validation/entities";
 import { createDocumentAction } from "../actions";
+import { raceLabel, SEASON_REF, seasonLabel, SERIES_REF, seriesTag } from "@/lib/series";
 
 export const metadata = { title: "New document" };
 
 async function targets(kind: ContentKind): Promise<{ label: string; options: Option[]; titles: Record<string, string> } | null> {
   switch (kind) {
     case "RACE_RECAP": {
-      const rows = await db.race.findMany({ orderBy: [{ season: { year: "desc" } }, { sequence: "asc" }], select: { id: true, name: true, season: { select: { year: true } } } });
-      return { label: "Race", options: rows.map((r) => ({ value: r.id, label: `${r.season.year} — ${r.name}` })), titles: Object.fromEntries(rows.map((r) => [r.id, `${r.season.year} ${r.name}`])) };
+      const rows = await db.race.findMany({ orderBy: [{ season: { year: "desc" } }, { season: { series: { isPremier: "desc" } } }, { sequence: "asc" }], select: { id: true, name: true, season: SEASON_REF } });
+      return { label: "Race", options: rows.map((r) => ({ value: r.id, label: `${[r.season.year, seriesTag(r.season.series)].filter(Boolean).join(" ")} — ${r.name}` })), titles: Object.fromEntries(rows.map((r) => [r.id, raceLabel(r)])) };
     }
     case "SEASON_SUMMARY": {
-      const rows = await db.season.findMany({ orderBy: { year: "desc" }, select: { id: true, year: true } });
-      return { label: "Season", options: rows.map((s) => ({ value: s.id, label: String(s.year) })), titles: Object.fromEntries(rows.map((s) => [s.id, `The ${s.year} Season`])) };
+      const rows = await db.season.findMany({ orderBy: [{ year: "desc" }, { series: { isPremier: "desc" } }], select: { id: true, year: true, series: SERIES_REF } });
+      return { label: "Season", options: rows.map((s) => ({ value: s.id, label: [s.year, seriesTag(s.series)].filter(Boolean).join(" ") })), titles: Object.fromEntries(rows.map((s) => [s.id, `The ${seasonLabel(s).replace(/season$/, "Season")}`])) };
     }
     case "BIOGRAPHY": {
       const rows = await db.person.findMany({ orderBy: [{ lastName: "asc" }, { firstName: "asc" }] });

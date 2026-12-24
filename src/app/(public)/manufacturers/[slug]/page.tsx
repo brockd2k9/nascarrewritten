@@ -56,7 +56,8 @@ export default async function ManufacturerPage({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
           {history ? <EditorialDoc doc={history} /> : <EmptyState title="A manufacturer history has not been published yet." />}
-          <SubjectStatistics subjectType="MANUFACTURER" subjectId={make.id} />
+          <SubjectStatistics subjectType="MANUFACTURER" subjectId={make.id} kind="premier" />
+          <SubjectStatistics subjectType="MANUFACTURER" subjectId={make.id} kind="grand-national" />
           <CrownJewelStatistics subject="manufacturerId" id={make.id} />
           <section>
             <SectionHeading>Models</SectionHeading>

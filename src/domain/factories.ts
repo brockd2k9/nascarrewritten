@@ -27,7 +27,7 @@ export async function enterFactory(tx: Tx, log: ChangeLog, manufacturerId: strin
   const team = await tx.team.findUniqueOrThrow({ where: { id: teamId }, select: { name: true, closedAfterYear: true } });
   if (team.closedAfterYear != null && team.closedAfterYear < season) throw new DomainError(`${team.name} closed after ${team.closedAfterYear}.`);
   // The team's cars switch to the make in races still to be run.
-  const entries = await tx.raceEntry.findMany({ where: { teamId, entryOutcome: { not: "WITHDRAWN" }, OR: [{ manufacturerId: null }, { manufacturerId: { not: manufacturerId } }], race: { season: { year: { gte: season }, isLocked: false }, resultsState: { not: "PUBLISHED" } } } });
+  const entries = await tx.raceEntry.findMany({ where: { teamId, entryOutcome: { not: "WITHDRAWN" }, OR: [{ manufacturerId: null }, { manufacturerId: { not: manufacturerId } }], race: { season: { series: { isPremier: true }, year: { gte: season }, isLocked: false }, resultsState: { not: "PUBLISHED" } } } });
   for (const e of entries) {
     const after = await tx.raceEntry.update({ where: { id: e.id }, data: { manufacturerId, carModelId: null } });
     await log.updated("RaceEntry", e, after);
@@ -58,7 +58,7 @@ export async function switchTeamMake(tx: Tx, log: ChangeLog, c: { season: number
   const row = await tx.teamMakeSwitch.create({ data: { teamId: c.teamId, year: c.season, fromManufacturerId: c.fromManufacturerId, toManufacturerId: c.toManufacturerId, proposalId, reason } });
   await log.created("TeamMakeSwitch", row);
   const entries = await tx.raceEntry.findMany({
-    where: { teamId: c.teamId, entryOutcome: { not: "WITHDRAWN" }, OR: [{ manufacturerId: null }, { manufacturerId: { not: c.toManufacturerId } }], race: { season: { year: { gte: c.season }, isLocked: false }, resultsState: { not: "PUBLISHED" } } },
+    where: { teamId: c.teamId, entryOutcome: { not: "WITHDRAWN" }, OR: [{ manufacturerId: null }, { manufacturerId: { not: c.toManufacturerId } }], race: { season: { series: { isPremier: true }, year: { gte: c.season }, isLocked: false }, resultsState: { not: "PUBLISHED" } } },
   });
   // The car model: the one the make's other cars in the race run most.
   const raceIds = [...new Set(entries.map((e) => e.raceId))];

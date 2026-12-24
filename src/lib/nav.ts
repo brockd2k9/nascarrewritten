@@ -6,6 +6,7 @@
 export const PUBLIC_NAV = [
   { href: "/", label: "Home" },
   { href: "/seasons", label: "Seasons" },
+  { href: "/grand-national", label: "Grand National" },
   { href: "/drivers", label: "Drivers" },
   { href: "/teams", label: "Teams" },
   { href: "/manufacturers", label: "Manufacturers" },

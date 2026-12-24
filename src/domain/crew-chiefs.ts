@@ -301,7 +301,7 @@ export async function deleteTenure(actor: Actor, id: string) {
 }
 
 /** Races from `season` on whose results are not published: the entries a crew chief change may touch. */
-const laterOpen = (season: number): Prisma.RaceWhereInput => ({ season: { year: { gte: season }, isLocked: false }, resultsState: { not: "PUBLISHED" } });
+const laterOpen = (season: number): Prisma.RaceWhereInput => ({ season: { series: { isPremier: true }, year: { gte: season }, isLocked: false }, resultsState: { not: "PUBLISHED" } });
 
 /** A crew chief leaves `fromTeamId` after the season before `season` and/or joins `toTeamId` for `season`. */
 export async function moveCrewChief(tx: Tx, log: ChangeLog, c: { season: number; personId: string; fromTeamId: string | null; toTeamId: string | null }, proposalId: string | null) {

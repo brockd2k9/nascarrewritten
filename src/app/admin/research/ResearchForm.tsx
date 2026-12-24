@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { CANON_ENUMS } from "@/lib/validation/canon";
 import type { ActionState } from "@/lib/validation/form";
 import { partialDateInput } from "@/lib/validation/partial-date";
+import { raceLabel, SEASON_REF } from "@/lib/series";
 
 export type ResearchDefaults = Partial<Pick<ResearchReference, "seasonYear" | "raceId" | "personId" | "teamId" | "manufacturerId" | "trackId" | "divergenceNoteId" | "driverRelationshipId">>;
 
@@ -28,7 +29,7 @@ export async function ResearchForm({
     db.divergenceNote.findMany({ select: { id: true, title: true }, orderBy: { title: "asc" } }),
     db.race.findMany({
       where: v.seasonYear ? { season: { year: v.seasonYear } } : v.raceId ? { id: v.raceId } : { id: "-" },
-      select: { id: true, name: true, season: { select: { year: true } } },
+      select: { id: true, name: true, season: SEASON_REF },
       orderBy: [{ season: { year: "asc" } }, { sequence: "asc" }],
     }),
   ]);
@@ -69,7 +70,7 @@ export async function ResearchForm({
       <Fieldset legend="Relevant to">
         <FieldRow cols={3}>
           <NumberField name="seasonYear" label="Season" defaultValue={v.seasonYear} />
-          <Select name="raceId" label="Race" options={races.map((r) => ({ value: r.id, label: `${r.season.year} ${r.name}` }))} placeholder="—" defaultValue={v.raceId} />
+          <Select name="raceId" label="Race" options={races.map((r) => ({ value: r.id, label: raceLabel(r) }))} placeholder="—" defaultValue={v.raceId} />
           <Select name="personId" label="Driver / person" options={opt(people)} placeholder="—" defaultValue={v.personId} />
         </FieldRow>
         <FieldRow cols={3}>

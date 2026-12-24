@@ -79,7 +79,8 @@ export default async function DriverPage({ params }: Props) {
             {bio ? <EditorialDoc doc={bio} /> : <EmptyState title="A biography has not been published yet." />}
           </section>
 
-          <DriverStatistics personId={person.id} slug={person.slug} />
+          <DriverStatistics personId={person.id} slug={person.slug} kind="premier" />
+          <DriverStatistics personId={person.id} slug={person.slug} kind="grand-national" />
           <CrownJewelStatistics subject="driverId" id={person.id} />
 
           {chiefJobs.length > 0 && (

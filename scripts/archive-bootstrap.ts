@@ -7,7 +7,8 @@
  *   1. the approved 1949 season    (scripts/canon-1949-enter.ts --commit)
  *   2. the approved 1949 storylines (scripts/canon-1949-storylines.ts --commit)
  *   3. the unpublished 1949 drafts  (scripts/canon-1949-editorial.ts --commit)
- *   4. the 1949–1991 schedules      (scripts/schedules-enter.ts --commit)
+ *   4. the 1949–1991 schedules, and the Grand National series' from 1984
+ *      (scripts/schedules-enter.ts --commit)
  *
  * If an administrator has deleted the 1949 season, it stays deleted:
  * steps 1–3 do not run, and step 4 enters only its schedule.

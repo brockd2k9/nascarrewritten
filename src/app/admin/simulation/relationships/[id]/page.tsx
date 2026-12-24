@@ -13,6 +13,7 @@ import { getUniverse } from "@/lib/universe";
 import { effectiveRelationships, RELATIONSHIP_LABEL, relationshipFactor } from "@/simulation/relationships";
 import { addRelationshipEventAction, decideRelationshipAction, deleteRelationshipEventAction, setRelationshipStatusAction, updateRelationshipAction } from "../../actions";
 import { RelationshipForm } from "../../RelationshipForm";
+import { raceLabel, SEASON_REF } from "@/lib/series";
 
 export default async function RelationshipPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { id } = await params;
@@ -33,7 +34,7 @@ export default async function RelationshipPage({ params, searchParams }: { param
     db.storyline.findMany({ select: { id: true, title: true, startYear: true }, orderBy: [{ startYear: "asc" }, { title: "asc" }] }),
     db.race.findMany({
       where: { season: { year: { gte: rel.startYear, lte: rel.endYear ?? u.currentYear } }, entries: { some: { driverId: rel.driverAId } }, AND: { entries: { some: { driverId: rel.driverBId } } } },
-      select: { id: true, name: true, season: { select: { year: true } } },
+      select: { id: true, name: true, season: SEASON_REF },
       orderBy: [{ season: { year: "asc" } }, { sequence: "asc" }],
       take: 300,
     }),
@@ -94,7 +95,7 @@ export default async function RelationshipPage({ params, searchParams }: { param
                       <NumberField name="tensionDelta" label="Tension change" placeholder="0" />
                       <NumberField name="respectDelta" label="Respect change" placeholder="0" />
                       <Select name="basis" label="Basis" options={[{ value: "RESEARCHED", label: "Researched" }, { value: "ALTERNATE_HISTORY", label: "Alternate history" }]} />
-                      <Select name="raceId" label="Race" placeholder="—" options={races.map((r) => ({ value: r.id, label: `${r.season.year} ${r.name}` }))} />
+                      <Select name="raceId" label="Race" placeholder="—" options={races.map((r) => ({ value: r.id, label: raceLabel(r) }))} />
                     </FieldRow>
                   </AdminForm>
                 </div>

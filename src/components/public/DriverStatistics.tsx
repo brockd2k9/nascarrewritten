@@ -6,6 +6,7 @@ import { Val } from "@/components/ui/Val";
 import { db } from "@/lib/db";
 import { fmtMoney } from "@/lib/format";
 import { RefCollector } from "@/lib/queries/stats";
+import { racePath, SEASON_REF, seasonPath, SERIES_REF, seriesWhere, type SeriesKind } from "@/lib/series";
 import { RECORD_BY_KEY } from "@/stats/records";
 
 type Line = Awaited<ReturnType<typeof db.statLine.findMany>>[number];
@@ -38,20 +39,27 @@ const LineHead = () => (
   </>
 );
 
-/** Statistics on a driver's public profile. Every number is read from the engine's derived tables. */
-export async function DriverStatistics({ personId, slug }: { personId: string; slug: string }) {
+/**
+ * One series' statistics on a driver's public profile. Every number is read
+ * from the engine's derived tables. The two series are never added together.
+ */
+export async function DriverStatistics({ personId, slug, kind }: { personId: string; slug: string; kind: SeriesKind }) {
+  const series = seriesWhere(kind);
+  const gn = kind === "grand-national";
+  const title = (t: string) => (gn ? `Grand National: ${t}` : t);
   const [lines, records, wins, poles, fastestAll] = await Promise.all([
-    db.statLine.findMany({ where: { subjectType: "DRIVER", subjectId: personId } }),
-    db.recordEntry.findMany({ where: { subjectType: "DRIVER", subjectId: personId, rank: { lte: 3 }, period: "ALL" }, orderBy: [{ rank: "asc" }, { recordKey: "asc" }] }),
-    db.entryStat.findMany({ where: { driverId: personId, isWin: true, countsForStats: true }, select: { raceId: true } }),
-    db.entryStat.findMany({ where: { driverId: personId, isPole: true, countsForStats: true }, select: { raceId: true } }),
-    db.race.findMany({ where: { fastestLapEntry: { driverId: personId }, resultsState: "PUBLISHED" }, select: { id: true, fastestLapEntryId: true, fastestLapSpeedMph: true } }),
+    db.statLine.findMany({ where: { series, subjectType: "DRIVER", subjectId: personId } }),
+    db.recordEntry.findMany({ where: { series, subjectType: "DRIVER", subjectId: personId, rank: { lte: 3 }, period: "ALL" }, orderBy: [{ rank: "asc" }, { recordKey: "asc" }] }),
+    db.entryStat.findMany({ where: { series, driverId: personId, isWin: true, countsForStats: true }, select: { raceId: true } }),
+    db.entryStat.findMany({ where: { series, driverId: personId, isPole: true, countsForStats: true }, select: { raceId: true } }),
+    db.race.findMany({ where: { fastestLapEntry: { driverId: personId }, resultsState: "PUBLISHED", season: { series } }, select: { id: true, fastestLapEntryId: true, fastestLapSpeedMph: true } }),
   ]);
   // Only races the engine counted (published, inside the universe clock, counting for stats).
   const counted = new Set((await db.entryStat.findMany({ where: { entryId: { in: fastestAll.map((f) => f.fastestLapEntryId!) }, countsForStats: true }, select: { raceId: true } })).map((r) => r.raceId));
   const fastest = fastestAll.filter((f) => counted.has(f.id));
   const career = lines.find((l) => l.scope === "CAREER");
   if (!career || career.entries === 0) {
+    if (gn) return null;
     return (
       <section>
         <SectionHeading>Career Statistics</SectionHeading>
@@ -63,11 +71,12 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
   const trackLines = lines.filter((l) => l.scope === "TRACK" && l.entries > 0);
   const raceIds = [...new Set([...wins, ...poles].map((w) => w.raceId).concat(fastest.map((f) => f.id)))];
   const [seasons, tracks, races] = await Promise.all([
-    db.season.findMany({ where: { id: { in: seasonLines.map((l) => l.seasonId!) } }, select: { id: true, year: true } }),
+    db.season.findMany({ where: { id: { in: seasonLines.map((l) => l.seasonId!) } }, select: { id: true, year: true, series: SERIES_REF } }),
     db.track.findMany({ where: { id: { in: trackLines.map((l) => l.trackId!) } }, select: { id: true, name: true, slug: true } }),
-    db.race.findMany({ where: { id: { in: raceIds } }, select: { id: true, name: true, slug: true, date: true, datePrecision: true, season: { select: { year: true } }, track: { select: { name: true, slug: true } } }, orderBy: [{ season: { year: "asc" } }, { sequence: "asc" }] }),
+    db.race.findMany({ where: { id: { in: raceIds } }, select: { id: true, name: true, slug: true, date: true, datePrecision: true, season: SEASON_REF, track: { select: { name: true, slug: true } } }, orderBy: [{ season: { year: "asc" } }, { sequence: "asc" }] }),
   ]);
   const yearOf = new Map(seasons.map((s) => [s.id, s.year]));
+  const pathOf = new Map(seasons.map((s) => [s.id, seasonPath(s)]));
   const trackOf = new Map(tracks.map((t) => [t.id, t]));
   seasonLines.sort((a, b) => (yearOf.get(a.seasonId!) ?? 0) - (yearOf.get(b.seasonId!) ?? 0));
   trackLines.sort((a, b) => b.starts - a.starts || (trackOf.get(a.trackId!)?.name ?? "").localeCompare(trackOf.get(b.trackId!)?.name ?? ""));
@@ -89,7 +98,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
             {list.map((r) => (
               <li key={r.id} className="break-inside-avoid">
                 <span className="num text-ink-3">{r.season.year}</span>{" "}
-                <Link className="link" href={`/seasons/${r.season.year}/races/${r.slug}`}>{r.name}</Link>
+                <Link className="link" href={racePath(r)}>{r.name}</Link>
                 <span className="text-ink-3"> · {r.track.name}{extra?.(r.id) ? ` · ${extra(r.id)}` : ""}</span>
               </li>
             ))}
@@ -101,8 +110,9 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
 
   return (
     <>
-      <section>
-        <SectionHeading>Career Statistics</SectionHeading>
+      <section data-testid={`career-${kind}`}>
+        <SectionHeading>{title("Career Statistics")}</SectionHeading>
+        {gn && <p className="-mt-1 mb-3 text-sm text-ink-3">Grand National races only. They count in that series&apos; own record book, never in the career statistics above.</p>}
         <div className="grid grid-cols-3 sm:grid-cols-6 border border-ink divide-x divide-rule text-center mb-4">
           {[
             ["Starts", career.starts],
@@ -150,7 +160,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
 
       {seasonLines.length > 0 && (
         <section>
-          <SectionHeading>Season by Season</SectionHeading>
+          <SectionHeading>{title("Season by Season")}</SectionHeading>
           <div className="overflow-x-auto">
             <table className="agate">
               <thead>
@@ -167,10 +177,10 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
                   const y = yearOf.get(l.seasonId!);
                   return (
                     <tr key={l.key}>
-                      <td><Link className="link" href={`/seasons/${y}`}>{y}</Link></td>
+                      <td><Link className="link" href={pathOf.get(l.seasonId!) ?? "#"}>{y}</Link></td>
                       <LineCells l={l} />
                       <td className="r"><Val v={pts(l.points)} /></td>
-                      <td className="r">{l.finalPosition ? <Link className="link" href={`/seasons/${y}/standings`}>{l.finalPosition}</Link> : <Val v={null} />}{l.championships ? <span className="text-gold ml-1" title="Champion">★</span> : null}</td>
+                      <td className="r">{l.finalPosition ? <Link className="link" href={`${pathOf.get(l.seasonId!)}/standings`}>{l.finalPosition}</Link> : <Val v={null} />}{l.championships ? <span className="text-gold ml-1" title="Champion">★</span> : null}</td>
                       <td className="r"><Val v={l.prizeMoneyKnown ? fmtMoney(l.prizeMoney) : null} /></td>
                     </tr>
                   );
@@ -183,7 +193,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
 
       {trackLines.length > 0 && (
         <section>
-          <SectionHeading>Track by Track</SectionHeading>
+          <SectionHeading>{title("Track by Track")}</SectionHeading>
           <div className="overflow-x-auto">
             <table className="agate">
               <thead>
@@ -212,7 +222,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
 
       {records.length > 0 && (
         <section>
-          <SectionHeading>In the Record Book</SectionHeading>
+          <SectionHeading>{gn ? "In the Grand National Record Book" : "In the Record Book"}</SectionHeading>
           <ul className="text-sm space-y-1">
             {records.map((r) => (
               <li key={r.id}>
@@ -228,7 +238,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
 
       {(winSet.size > 0 || poleSet.size > 0 || fastSet.size > 0) && (
         <section className="space-y-6">
-          <SectionHeading>Wins, Poles &amp; Fastest Laps</SectionHeading>
+          <SectionHeading>{gn ? "Grand National: " : ""}Wins, Poles &amp; Fastest Laps</SectionHeading>
           {raceList("Wins", winSet)}
           {raceList("Poles", poleSet)}
           {raceList("Fastest race laps", fastSet, (id) => (fastSet.get(id) ? `${dec(fastSet.get(id) as never, 3)} mph` : null))}

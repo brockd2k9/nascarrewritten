@@ -4,6 +4,7 @@ import { CanonPill, EmptyRow, PageHeader, Pill } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { humanize } from "@/lib/format";
+import { SEASON_REF, SERIES_REF, seriesTag } from "@/lib/series";
 
 export const metadata = { title: "Races" };
 
@@ -15,14 +16,14 @@ const FILTERS: Record<string, { label: string; where: Prisma.RaceWhereInput }> =
 
 export default async function RacesAdmin({ searchParams }: { searchParams: Promise<{ season?: string; filter?: string }> }) {
   const { season, filter } = await searchParams;
-  const seasons = await db.season.findMany({ orderBy: { year: "desc" }, select: { id: true, year: true } });
+  const seasons = await db.season.findMany({ orderBy: [{ year: "desc" }, { series: { isPremier: "desc" } }], select: { id: true, year: true, series: SERIES_REF } });
   const activeSeason = season ?? (filter ? undefined : seasons[0]?.id);
   const where: Prisma.RaceWhereInput = { ...(activeSeason ? { seasonId: activeSeason } : {}), ...(filter && FILTERS[filter] ? FILTERS[filter].where : {}) };
   const races = await db.race.findMany({
     where,
-    orderBy: [{ season: { year: "desc" } }, { sequence: "asc" }],
+    orderBy: [{ season: { year: "desc" } }, { season: { series: { isPremier: "desc" } } }, { sequence: "asc" }],
     take: 300,
-    include: { season: { select: { year: true } }, track: { select: { name: true } }, _count: { select: { entries: true } } },
+    include: { season: SEASON_REF, track: { select: { name: true } }, _count: { select: { entries: true } } },
   });
 
   return (
@@ -35,7 +36,7 @@ export default async function RacesAdmin({ searchParams }: { searchParams: Promi
       <form className="flex flex-wrap gap-2 mb-4 items-center">
         <select name="season" defaultValue={activeSeason ?? ""} className="field-input max-w-[12rem]">
           <option value="">All seasons</option>
-          {seasons.map((s) => <option key={s.id} value={s.id}>{s.year}</option>)}
+          {seasons.map((s) => <option key={s.id} value={s.id}>{[s.year, seriesTag(s.series)].filter(Boolean).join(" ")}</option>)}
         </select>
         <select name="filter" defaultValue={filter ?? ""} className="field-input max-w-[18rem]">
           <option value="">No filter</option>
@@ -50,7 +51,7 @@ export default async function RacesAdmin({ searchParams }: { searchParams: Promi
           {races.length === 0 && <EmptyRow cols={9}>No races match.</EmptyRow>}
           {races.map((r) => (
             <tr key={r.id}>
-              <td className="num">{r.season.year}</td>
+              <td className="num">{[r.season.year, seriesTag(r.season.series)].filter(Boolean).join(" ")}</td>
               <td className="r text-ink-3">{r.sequence}</td>
               <td className="r">{r.round ?? "—"}</td>
               <td><Link className="link font-semibold" href={`/admin/races/${r.id}`}>{r.name}</Link> {r.type !== "POINTS" && <Pill>{humanize(r.type)}</Pill>}</td>

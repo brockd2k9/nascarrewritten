@@ -3,7 +3,7 @@ import type { Db, Tx } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { DomainError } from "@/lib/validation/form";
 import { normalizeRules, type PointsRules } from "@/stats/rules";
-import { NEUTRAL, ratingsForYear, type RatingRow, type ResolvedRating } from "./attributes";
+import { NEUTRAL, ratingsForSeries, type RatingRow, type ResolvedRating } from "./attributes";
 import { sponsorEquipmentDelta } from "./sponsors";
 import { factoryDeltas } from "./factories";
 import { chiefPreparationDelta } from "./crew-chiefs";
@@ -50,10 +50,12 @@ function checkYear(year: number, universe: { currentYear: number }) {
   }
 }
 
+const SEASON_SELECT = { id: true, year: true, seriesId: true, series: { select: { isPremier: true } }, driverPointsSystem: true, ownerPointsSystem: true } as const;
+
 const raceInclude = {
   track: { select: { name: true } },
   layout: { select: { id: true, name: true, lengthMiles: true, surface: true } },
-  season: { select: { id: true, year: true, driverPointsSystem: true, ownerPointsSystem: true } },
+  season: { select: SEASON_SELECT },
   entries: {
     orderBy: { sortOrder: "asc" as const },
     select: {
@@ -113,7 +115,7 @@ async function loadRace(client: Client, cfg: RaceRunConfig, seed: string, univer
     referenceSpeed:
       cfg.referenceSpeedMph != null
         ? { mph: cfg.referenceSpeedMph, source: "given by the administrator" }
-        : await referenceSpeed(client, { raceId: race?.id ?? null, date: race?.date ?? universe.currentDate, layoutId: layout?.id ?? null, trackId: race?.trackId ?? layout?.trackId ?? null }),
+        : await referenceSpeed(client, { raceId: race?.id ?? null, date: race?.date ?? universe.currentDate, layoutId: layout?.id ?? null, trackId: race?.trackId ?? layout?.trackId ?? null, seriesId: race?.season.seriesId ?? null }),
   };
   const snapshot = await assemble(client, {
     type: "RACE",
@@ -121,15 +123,15 @@ async function loadRace(client: Client, cfg: RaceRunConfig, seed: string, univer
     seed,
     races: [{ config, cars, layoutId: layout?.id ?? null }],
     pointsSystemId: cfg.pointsSystemId,
-    season: race?.season ?? (await client.season.findFirst({ where: { year, series: { isPremier: true } }, select: { id: true, year: true, driverPointsSystem: true, ownerPointsSystem: true } })),
+    season: race?.season ?? (await client.season.findFirst({ where: { year, series: { isPremier: true } }, select: SEASON_SELECT })),
     universe,
     notes: assumptionNotes,
   });
-  return { snapshot, title: `${config.name}, ${year} (race simulation)`, raceId: race?.id ?? null, seasonId: race?.season.id ?? null };
+  return { snapshot, title: `${config.name}, ${year}${race && !race.season.series.isPremier ? " Grand National" : ""} (race simulation)`, raceId: race?.id ?? null, seasonId: race?.season.id ?? null };
 }
 
 async function loadSeason(client: Client, cfg: SeasonRunConfig, seed: string, universe: { currentDate: Date; currentYear: number }): Promise<LoadedRun> {
-  const season = await client.season.findUnique({ where: { id: cfg.seasonId }, select: { id: true, year: true, driverPointsSystem: true, ownerPointsSystem: true } });
+  const season = await client.season.findUnique({ where: { id: cfg.seasonId }, select: SEASON_SELECT });
   if (!season) throw new DomainError("That season does not exist.");
   checkYear(season.year, universe);
   let races = await client.race.findMany({ where: { seasonId: season.id, status: { not: "CANCELLED" } }, orderBy: [{ sequence: "asc" }], include: raceInclude });
@@ -139,7 +141,7 @@ async function loadSeason(client: Client, cfg: SeasonRunConfig, seed: string, un
   if (missing.length) throw new DomainError(`Scheduled laps are not recorded for: ${missing.map((r) => r.name).join(", ")}. Record them on the race (or simulate those races individually with an assumed distance).`);
   const fixed = cfg.participants ? await carsFromText(client, cfg.participants) : null;
   const references = new Map<string, Awaited<ReturnType<typeof referenceSpeed>>>();
-  for (const race of races) references.set(race.id, await referenceSpeed(client, { raceId: race.id, date: race.date ?? universe.currentDate, layoutId: race.layout?.id ?? null, trackId: race.trackId }));
+  for (const race of races) references.set(race.id, await referenceSpeed(client, { raceId: race.id, date: race.date ?? universe.currentDate, layoutId: race.layout?.id ?? null, trackId: race.trackId, seriesId: season.seriesId }));
   const seasonNotes: string[] = [];
   const list = races.map((race, i) => {
     const cars = fixed ?? carsFromEntries(race.entries, race.date, seasonNotes);
@@ -164,7 +166,7 @@ async function loadSeason(client: Client, cfg: SeasonRunConfig, seed: string, un
     return { config, cars, layoutId: race.layout?.id ?? null };
   });
   const snapshot = await assemble(client, { type: "SEASON", year: season.year, seed, races: list, pointsSystemId: cfg.pointsSystemId, season, universe, notes: seasonNotes });
-  return { snapshot, title: `${season.year} season (${list.length} races)`, raceId: null, seasonId: season.id };
+  return { snapshot, title: `${season.year} ${season.series.isPremier ? "" : "Grand National "}season (${list.length} races)`, raceId: null, seasonId: season.id };
 }
 
 /**
@@ -175,7 +177,7 @@ async function loadSeason(client: Client, cfg: SeasonRunConfig, seed: string, un
  */
 async function referenceSpeed(
   client: Client,
-  at: { raceId: string | null; date: Date; layoutId: string | null; trackId: string | null },
+  at: { raceId: string | null; date: Date; layoutId: string | null; trackId: string | null; seriesId: string | null },
 ): Promise<{ mph: number; source: string } | null> {
   const speedsOf = async (raceId: string) =>
     (await client.raceEntry.findMany({ where: { raceId, qualifyingSpeedMph: { not: null } }, select: { qualifyingSpeedMph: true } })).map((e) => Number(e.qualifyingSpeedMph));
@@ -185,8 +187,9 @@ async function referenceSpeed(
     if (speeds.length) return { mph: Number(Math.max(...speeds).toFixed(3)), source: "the fastest qualifying speed recorded for this race" };
   }
   if (!at.layoutId && !at.trackId) return null;
-  const earlier = await client.race.findMany({
+  const earlier = (own: boolean) => client.race.findMany({
     where: {
+      ...(own ? { season: { seriesId: at.seriesId! } } : {}),
       id: at.raceId ? { not: at.raceId } : undefined,
       resultsState: "PUBLISHED",
       date: { lt: at.date },
@@ -197,7 +200,8 @@ async function referenceSpeed(
     take: 1,
     select: { id: true, name: true, date: true },
   });
-  const prev = earlier[0];
+  // A race of the same series says most about its cars; another series' is the next best.
+  const prev = (at.seriesId ? (await earlier(true))[0] : undefined) ?? (await earlier(false))[0];
   if (!prev) return null;
   const speeds = await speedsOf(prev.id);
   if (!speeds.length) return null;
@@ -340,7 +344,7 @@ async function assemble(
     seed: string;
     races: { config: SimRaceConfig; cars: SimCar[]; layoutId: string | null }[];
     pointsSystemId: string | null;
-    season: { id: string; year: number; driverPointsSystem: { name: string; kind: string; rules: unknown } | null; ownerPointsSystem: { name: string; kind: string; rules: unknown } | null } | null;
+    season: { id: string; year: number; seriesId: string; series: { isPremier: boolean }; driverPointsSystem: { name: string; kind: string; rules: unknown } | null; ownerPointsSystem: { name: string; kind: string; rules: unknown } | null } | null;
     universe: { currentDate: Date };
     notes: string[];
   },
@@ -359,14 +363,21 @@ async function assemble(
         { subjectType: "TRACK_LAYOUT", subjectId: { in: layoutIds } },
       ],
     },
-    select: { subjectType: true, subjectId: true, attribute: true, value: true, seasonFrom: true, seasonTo: true, basis: true },
+    select: { subjectType: true, subjectId: true, attribute: true, value: true, seasonFrom: true, seasonTo: true, basis: true, seriesId: true },
   });
-  const bySubject = new Map<string, RatingRow[]>();
+  const bySubject = new Map<string, (RatingRow & { seriesId: string })[]>();
+  const series = { id: a.season?.seriesId ?? "", premier: a.season?.series.isPremier ?? true };
+  const movedUp = new Set<string>();
   for (const r of ratingRows) {
     const k = `${r.subjectType}:${r.subjectId}`;
     bySubject.set(k, [...(bySubject.get(k) ?? []), r]);
   }
-  const resolved = (type: string, id: string | null): Record<string, ResolvedRating> => (id ? ratingsForYear(bySubject.get(`${type}:${id}`) ?? [], a.year) : {});
+  const resolved = (type: string, id: string | null): Record<string, ResolvedRating> => {
+    if (!id) return {};
+    const { ratings, fromFeeder } = ratingsForSeries(bySubject.get(`${type}:${id}`) ?? [], a.year, series);
+    if (fromFeeder && type === "DRIVER") movedUp.add(id);
+    return ratings;
+  };
   for (const r of a.races) {
     r.config.track = resolved("TRACK_LAYOUT", r.layoutId);
     for (const c of r.cars) {
@@ -374,6 +385,11 @@ async function assemble(
       c.team = resolved("TEAM", c.teamId);
       c.make = resolved("MANUFACTURER", c.manufacturerId);
     }
+  }
+
+  if (movedUp.size) {
+    const names = new Map(a.races.flatMap((r) => r.cars).map((c) => [c.personId, c.driverName]));
+    a.notes.push(`Rated from the Grand National series, having no rating of their own yet: ${[...movedUp].map((id) => names.get(id)).join(", ")}.`);
   }
 
   // Sponsors that joined or left a team in this universe move its equipment
@@ -495,7 +511,8 @@ async function assemble(
 
   // Points: the chosen system, else the season's, else the approved plan's.
   let points: SimulationSnapshot["points"] = { driver: null, owner: null, systemName: null };
-  const plan = await client.seasonPlan.findUnique({ where: { year: a.year }, include: { pointsSystem: true, standings: { where: { position: 1 }, select: { personId: true } } } });
+  // Season plans are for the premier series.
+  const plan = !series.premier ? null : await client.seasonPlan.findUnique({ where: { year: a.year }, include: { pointsSystem: true, standings: { where: { position: 1 }, select: { personId: true } } } });
   const toRules = (p: { kind: string; rules: unknown } | null): PointsRules | null => (p ? normalizeRules(p.kind, p.rules) : null);
   if (a.pointsSystemId) {
     const ps = await client.pointsSystem.findUnique({ where: { id: a.pointsSystemId } });

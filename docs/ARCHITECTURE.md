@@ -408,6 +408,22 @@ configurations; race fastest laps are kept separate from qualifying and from
 official track records. Rate records have minimums (50 starts for career rates,
 10 finishes in a season, 5 at a track).
 
+### 6.6a Two series, two record books
+
+Every derived row (`EntryStat`, `RaceStat`, `StatLine`, `EventAggregate`,
+`RecordEntry`) carries `seriesId`. The engine runs once per series, so careers,
+streaks and records cannot mix. `src/lib/series.ts` is the one place that knows
+which series a page or query means (`SeriesKind`: `premier` or
+`grand-national`), and builds their links. A query without a series filter is a
+mistake unless it is about people or teams as such (a death, a retirement and a
+team's closure reach both series; sponsors, makes and crew chief moves change
+only Cup entries).
+
+In text, a statistic token counts the premier series unless it says
+`series:grand-national`, e.g. `{{wins driver:… season:1985 series:grand-national}}`.
+Record links are written `race:grand-national/1985/slug` and
+`season:grand-national/1985`.
+
 ### 6.7 Validation and completeness
 
 `analyzeRace` reports errors (block publishing) and warnings: duplicate
@@ -1420,6 +1436,14 @@ difficulty, roughness, mechanical stress, weather sensitivity, width).
 Attributes marked "recorded only" are stored for later models and not read by
 `sim-1`.
 
+**Ratings by series.** `SimRating.seriesId` is the series a rating counts in; ""
+is every series, and a series' own rating wins over it. The Grand National
+starting ratings (`docs/canon/schedules/grand-national/ratings.json`) are made
+the same way as the others and belong to that series only. A driver rated there
+but not yet in Cup gets a Cup speed of 45 + 0.35 × (rating − 50), and the run says
+so. The line is fitted to only 16 drivers who moved up (correlation 0.34), so it
+is a weak guide.
+
 ### 13.6 Relationships
 
 Types: rivalry, respectful rivalry, personal feud, teammates, former
@@ -1617,3 +1641,10 @@ own, among them `RACES`: how many points races a driver runs, adding or removing
 entries spread over the schedule (non-points races are left alone). Approval edits N+1 only, in races with no results, marks the entries
 ALTERED and is audited; later seasons are asked about in their own offseason.
 Running it again replaces only suggestions nobody has acted on.
+
+**Moving up from Grand National.** When that year's Grand National season is
+finished, the silly season may also suggest up to two of its drivers for Cup
+rides: regulars there who won the title, won twice or finished well, and who
+have no regular Cup ride. Each would take the car of a Cup driver who had a poor
+season. Like every suggestion it changes nothing until approved, and the
+driver's Grand National entries are left alone.

@@ -212,3 +212,30 @@ describe("the newsroom: a fatal accident", () => {
     expect(raceDocs(input()).some((d) => d.key.startsWith("death:"))).toBe(false);
   });
 });
+
+describe("the newsroom: the Grand National series", () => {
+  const gn = race({ series: "grand-national", year: 1985, date: null, dateText: null });
+  it("names the series, counts its own statistics and links its own race page", () => {
+    const docs = raceDocs(input({ race: gn, firstWin: true, previousLeaderId: "p2" }));
+    const t = text(docs);
+    expect(t).toContain("race:1985/charlotte-speedway series:grand-national");
+    expect(t).not.toMatch(/premier/i);
+    expect(t).toMatch(/Grand National championship/);
+    // Every driver statistic is limited to the series.
+    for (const m of t.matchAll(/\{\{[a-z0-9]+ driver:[^}]*\}\}/g)) expect(m[0]).toContain("series:grand-national");
+    expect(docs.filter((d) => d.slugHint).every((d) => d.slugHint!.startsWith("1985-grand-national"))).toBe(true);
+  });
+  it("leaves the date out when the day is not known", () => {
+    const docs = raceDocs(input({ race: { ...gn, newsDate: "1949-07-09" } }));
+    // News needs a dateline: a day by which the race had been run.
+    expect(docs.map((d) => [d.kind, d.date])).toEqual(docs.map((d) => [d.kind, d.kind === "RACE_RECAP" ? null : "1949-07-09"]));
+    expect(text(docs)).not.toMatch(/June 19|null/);
+  });
+  it("names the title in the season recap, which does not collide with the Cup one", () => {
+    const s = { year: 1985, seasonId: "s2", complete: true, races: [{ race: gn, winnerId: "p1", winnerName: "Driver1 Last1" }], rounds: [], final: [standing(1, 1, 101), standing(2, 2, 96)], rivalries: [], people: { p1: { name: "Driver1 Last1", slug: "driver-1" }, p2: { name: "Driver2 Last2", slug: "driver-2" } } };
+    const mine = seasonDocs({ ...s, series: "grand-national" });
+    expect(mine.map((d) => d.title)).toEqual(["The 1985 Grand National season", "Driver1 Last1 Wins the 1985 Grand National Championship"]);
+    expect(text(mine)).not.toMatch(/premier/i);
+    expect(mine[1]!.slugHint).not.toBe(seasonDocs(s)[1]!.slugHint);
+  });
+});

@@ -92,7 +92,8 @@ export async function generateDraft(actor: Actor, documentId: string, opts: { mo
   return audited(actor, opts.mode === "ai" ? "Generated AI draft" : "Generated template draft", async (tx, log) => {
     const open = await tx.contentRevision.findMany({ where: { documentId, status: { in: ["DRAFT", "PENDING_REVIEW"] } } });
     for (const r of open) {
-      const after = await tx.contentRevision.update({ where: { id: r.id }, data: { status: "SUPERSEDED" } });
+      // An AI draft nobody approved cannot be marked superseded (database rule).
+      const after = await tx.contentRevision.update({ where: { id: r.id }, data: { status: r.origin === "AI_ASSISTED" && !r.approvedAt ? "REJECTED" : "SUPERSEDED" } });
       await log.updated("ContentRevision", r, after);
     }
     const row = await tx.contentRevision.create({

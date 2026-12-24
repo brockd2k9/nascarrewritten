@@ -263,7 +263,7 @@ class DryRunRollback extends Error {
 }
 
 async function champions(client: Tx) {
-  const rows = await client.standingsRow.findMany({ where: { isFinal: true, position: 1 }, select: { seasonId: true, championship: true, driverId: true, teamId: true, carNumber: true } });
+  const rows = await client.standingsRow.findMany({ where: { isFinal: true, position: 1, seasonId: { in: (await client.season.findMany({ where: { series: { isPremier: true } }, select: { id: true } })).map((s) => s.id) } }, select: { seasonId: true, championship: true, driverId: true, teamId: true, carNumber: true } });
   const seasons = new Map((await client.season.findMany({ select: { id: true, year: true } })).map((s) => [s.id, s.year]));
   const people = new Map((await client.person.findMany({ where: { id: { in: rows.map((r) => r.driverId).filter((x): x is string => !!x) } } })).map((p) => [p.id, `${p.firstName} ${p.lastName}`]));
   const teams = new Map((await client.team.findMany({ where: { id: { in: rows.map((r) => r.teamId).filter((x): x is string => !!x) } } })).map((t) => [t.id, t.name]));

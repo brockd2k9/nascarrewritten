@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { formatPartialDate } from "@/lib/dates";
 import { displayName, humanize } from "@/lib/format";
 import { articleBySlug, relatedArticles } from "@/lib/queries/editorial";
+import { raceLabel, racePath, seasonLabel, seasonPath } from "@/lib/series";
 import { getUniverse } from "@/lib/universe";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -23,11 +24,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const links: { label: string; href: string; kind: string }[] = [];
   for (const r of a.relations) {
     if (r.person && r.person.isPublic && (!r.person.birthDate || r.person.birthDate <= u.currentDate)) links.push({ kind: "Driver", label: displayName(r.person), href: `/drivers/${r.person.slug}` });
-    if (r.race && r.race.season.year <= u.currentYear) links.push({ kind: "Race", label: `${r.race.season.year} ${r.race.name}`, href: `/seasons/${r.race.season.year}/races/${r.race.slug}` });
+    if (r.race && r.race.season.year <= u.currentYear) links.push({ kind: "Race", label: raceLabel(r.race), href: racePath(r.race) });
     if (r.team && (!r.team.foundedYear || r.team.foundedYear <= u.currentYear)) links.push({ kind: "Team", label: r.team.name, href: `/teams/${r.team.slug}` });
     if (r.track && (!r.track.openedYear || r.track.openedYear <= u.currentYear)) links.push({ kind: "Track", label: r.track.name, href: `/tracks/${r.track.slug}` });
     if (r.manufacturer) links.push({ kind: "Manufacturer", label: r.manufacturer.name, href: `/manufacturers/${r.manufacturer.slug}` });
-    if (r.season && r.season.year <= u.currentYear) links.push({ kind: "Season", label: `${r.season.year} season`, href: `/seasons/${r.season.year}` });
+    if (r.season && r.season.year <= u.currentYear) links.push({ kind: "Season", label: seasonLabel(r.season), href: seasonPath(r.season) });
   }
   const related = await relatedArticles(
     u,

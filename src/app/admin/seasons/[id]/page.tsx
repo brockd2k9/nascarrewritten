@@ -11,13 +11,14 @@ import { formatPartialDate } from "@/lib/dates";
 import { displayName, humanize } from "@/lib/format";
 import { createAdjustmentAction, deleteAdjustmentAction, deleteSeasonAction, updateSeasonAction } from "../actions";
 import { SeasonForm } from "../SeasonForm";
+import { seasonLabel, seasonPath, SERIES_REF } from "@/lib/series";
 
 export default async function EditSeasonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { id } = await params;
   const { saved } = await searchParams;
   const season = await db.season.findUnique({
     where: { id },
-    include: { races: { orderBy: { sequence: "asc" }, include: { track: { select: { name: true } }, _count: { select: { entries: true } } } } },
+    include: { series: SERIES_REF, races: { orderBy: { sequence: "asc" }, include: { track: { select: { name: true } }, _count: { select: { entries: true } } } } },
   });
   if (!season) notFound();
   const [adjustments, people, teams, standings] = await Promise.all([
@@ -39,14 +40,14 @@ export default async function EditSeasonPage({ params, searchParams }: { params:
   return (
     <>
       <PageHeader
-        title={`${season.year} Season`}
+        title={seasonLabel(season).replace(/season$/, "Season")}
         kicker="Season"
         back={{ href: "/admin/seasons", label: "Seasons" }}
         actions={
           <>
             <Link className="btn btn-secondary" href={`/admin/seasons/${id}/drivers`}>Drivers, Numbers &amp; Teams</Link>
-            <Link className="btn btn-secondary" href={`/seasons/${season.year}`} target="_blank">Public page ↗</Link>
-            <ActionButton action={deleteSeasonAction.bind(null, id)} label="Delete" confirm={`Delete the ${season.year} season${season.races.length ? `, its ${season.races.length} race(s) and all their results (${entryCount} entries)` : ""}?\n\nIts points adjustments are deleted too, and the statistics are recalculated. Written recaps and summaries are kept as unpublished documents.`} />
+            <Link className="btn btn-secondary" href={seasonPath(season)} target="_blank">Public page ↗</Link>
+            <ActionButton action={deleteSeasonAction.bind(null, id)} label="Delete" confirm={`Delete the ${seasonLabel(season)}${season.races.length ? `, its ${season.races.length} race(s) and all their results (${entryCount} entries)` : ""}?\n\nIts points adjustments are deleted too, and the statistics are recalculated. Written recaps and summaries are kept as unpublished documents.`} />
           </>
         }
       />
@@ -108,7 +109,7 @@ export default async function EditSeasonPage({ params, searchParams }: { params:
             <p className="text-xs text-ink-3 mt-2">“Possible max” is never counted: it shows what undocumented bonuses could add. † points unknown for at least one race.</p>
             <p className="text-xs text-ink-3 mt-2">
               {season.status === "COMPLETE" ? "Season complete: the leader is the champion." : "Season not marked complete: no champion is awarded yet."}{" "}
-              <Link className="link" href={`/seasons/${season.year}/standings`} target="_blank">Full standings ↗</Link>
+              <Link className="link" href={`${seasonPath(season)}/standings`} target="_blank">Full standings ↗</Link>
             </p>
           </Card>
           <Card title="Season Summary">

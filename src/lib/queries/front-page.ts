@@ -4,6 +4,7 @@ import { loadTimeline, type TimelineItem } from "@/editorial/timeline";
 import { db } from "@/lib/db";
 import { parts } from "@/lib/dates";
 import { displayName } from "@/lib/format";
+import { racePath, SEASON_REF, seasonPath, SERIES_REF } from "@/lib/series";
 import type { Universe } from "@/lib/universe";
 import { articleWhere, DOC_INCLUDE, fillArticlePictures, mediaVisible, photosFor, renderDocuments, toPhoto, type Photo, type RenderedDocument } from "./editorial";
 import { visible } from "./visibility";
@@ -19,8 +20,8 @@ export type LinkedDoc = RenderedDocument & { href: string | null };
 
 const DOC_LINK_INCLUDE = {
   ...DOC_INCLUDE,
-  race: { select: { slug: true, season: { select: { year: true } } } },
-  season: { select: { year: true } },
+  race: { select: { slug: true, season: SEASON_REF } },
+  season: SEASON_REF,
   person: { select: { slug: true } },
   team: { select: { slug: true } },
   track: { select: { slug: true } },
@@ -33,9 +34,9 @@ export function documentHref(d: DocLinkRow | (Partial<DocLinkRow> & { kind: stri
     case "ARTICLE":
       return d.slug ? `/news/${d.slug}` : null;
     case "RACE_RECAP":
-      return d.race ? `/seasons/${d.race.season.year}/races/${d.race.slug}` : null;
+      return d.race ? racePath(d.race) : null;
     case "SEASON_SUMMARY":
-      return d.season ? `/seasons/${d.season.year}` : null;
+      return d.season ? seasonPath(d.season) : null;
     case "BIOGRAPHY":
       return d.person ? `/drivers/${d.person.slug}` : null;
     case "TEAM_HISTORY":
@@ -70,8 +71,8 @@ export async function linkedDocs(u: Universe, where: Prisma.ContentDocumentWhere
 const SLOT_INCLUDE = {
   media: true,
   person: { select: { id: true, slug: true, firstName: true, lastName: true, suffix: true, nickname: true, isPublic: true, birthDate: true } },
-  race: { select: { id: true, slug: true, name: true, date: true, datePrecision: true, season: { select: { year: true } }, track: { select: { name: true } } } },
-  season: { select: { id: true, year: true } },
+  race: { select: { id: true, slug: true, name: true, date: true, datePrecision: true, season: SEASON_REF, track: { select: { name: true } } } },
+  season: { select: { id: true, year: true, series: SERIES_REF } },
   team: { select: { id: true, slug: true, name: true, foundedYear: true } },
   track: { select: { id: true, slug: true, name: true, openedYear: true } },
 } as const;
@@ -194,7 +195,7 @@ export async function loadFrontPage(u: Universe): Promise<FrontPage> {
       where: { id: raceId },
       select: {
         id: true, name: true, slug: true, date: true, datePrecision: true, resultsState: true,
-        season: { select: { year: true } },
+        season: SEASON_REF,
         track: { select: { name: true } },
         entries: { where: { finishPosition: 1 }, take: 1, select: { driver: { select: { slug: true, firstName: true, lastName: true, suffix: true, nickname: true, isPublic: true, birthDate: true } } } },
       },
@@ -204,7 +205,7 @@ export async function loadFrontPage(u: Universe): Promise<FrontPage> {
     raceOfWeek = {
       name: race.name,
       year: race.season.year,
-      href: `/seasons/${race.season.year}/races/${race.slug}`,
+      href: racePath(race),
       track: race.track.name,
       date: race.date,
       datePrecision: race.datePrecision,
@@ -219,7 +220,7 @@ export async function loadFrontPage(u: Universe): Promise<FrontPage> {
   let photo: PhotoFeature | null = null;
   const photoSlot = of("PHOTO_FEATURE").find((s) => mediaOk(s.media));
   if (photoSlot?.media) {
-    const href = photoSlot.person ? `/drivers/${photoSlot.person.slug}` : photoSlot.race ? `/seasons/${photoSlot.race.season.year}/races/${photoSlot.race.slug}` : photoSlot.team ? `/teams/${photoSlot.team.slug}` : photoSlot.track ? `/tracks/${photoSlot.track.slug}` : photoSlot.season ? `/seasons/${photoSlot.season.year}` : null;
+    const href = photoSlot.person ? `/drivers/${photoSlot.person.slug}` : photoSlot.race ? racePath(photoSlot.race) : photoSlot.team ? `/teams/${photoSlot.team.slug}` : photoSlot.track ? `/tracks/${photoSlot.track.slug}` : photoSlot.season ? seasonPath(photoSlot.season) : null;
     photo = { photo: toPhoto(photoSlot.media, "PRIMARY"), headline: photoSlot.headline, blurb: photoSlot.blurb, href };
   } else {
     const m = await db.mediaAsset.findFirst({ where: { ...mediaVisible(u), kind: { in: ["RACE_PHOTO", "VICTORY_LANE", "TRACK_PHOTO", "TEAM_PHOTO", "EDITORIAL"] }, caption: { not: null }, links: { some: {} } }, orderBy: [{ year: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }] });

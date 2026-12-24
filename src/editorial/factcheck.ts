@@ -47,6 +47,8 @@ export interface FEntry {
 export interface FRace {
   id: string;
   slug: string;
+  /** A race of the Grand National series (left out: the premier series). */
+  grandNational?: boolean;
   name: string;
   year: number;
   date: string | null;
@@ -316,7 +318,9 @@ export function checkContent(input: CheckInput, ctx: FactContext): CheckResult {
         if (people.length === 0 && kind === "BIOGRAPHY") return ctx.doc.personId;
         return undefined; // unattributable: no check
       };
-      const yearsInSentence = [...s.matchAll(/\b(1[89]\d\d|20\d\d)\b/g)].map((m) => Number(m[1]));
+      // A points total ("with 2033 points", a list of the top five) is not a year.
+      const standings = /^(?:Final |The )top five:/i.test(s.trim());
+      const yearsInSentence = [...s.matchAll(/\b(1[89]\d\d|20\d\d)\b(?![.\d]*\d* points?\b)/g)].filter((m) => !standings && !/\bwith $/.test(s.slice(0, m.index))).map((m) => Number(m[1]));
 
       // Dates outside the established timeline.
       for (const y of yearsInSentence) {
@@ -382,7 +386,7 @@ export function checkContent(input: CheckInput, ctx: FactContext): CheckResult {
             const v = parseNumber(m[1]!);
             if (v === null || actual === null) continue;
             if (v !== actual) push("error", "CONTRADICTS_RACE_STAT", `Says ${v} ${label}; the record shows ${actual}.`, s, section);
-            else push("warning", "TYPED_STATISTIC", `"${m[0].trim()}" is typed by hand. Use {{${label === "cautions" ? "cautions" : "leadchanges"} race:${race.year}/${race.slug}}} so it stays correct.`, s, section);
+            else push("warning", "TYPED_STATISTIC", `"${m[0].trim()}" is typed by hand. Use {{${label === "cautions" ? "cautions" : "leadchanges"} race:${race.year}/${race.slug}${race.grandNational ? " series:grand-national" : ""}}} so it stays correct.`, s, section);
           }
         // Team affiliation in this race ("Petty, driving for Petty Enterprises,")
         for (const m of s.matchAll(/\b(?:driving for|drove for|in the)\s+/gi)) {

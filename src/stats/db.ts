@@ -5,6 +5,7 @@ import { ENGINE_VERSION, computeAll, reachedMinimumDistance } from "./engine";
 import { normalizeRules } from "./rules";
 import { analyzeRace } from "./race";
 import { scoreEntry, type PointsRules } from "./rules";
+import { storedKey } from "./lines";
 import type { DataCategory, DataStatus, EngineInput, EngineOutput, EntryInput, Outcome, RaceInput } from "./types";
 
 /**
@@ -103,12 +104,24 @@ async function universeCutoff(client: Client) {
   return { currentDate, currentYear: currentDate.getUTCFullYear() };
 }
 
-export async function loadEngineInput(client: Client): Promise<EngineInput | null> {
-  const series = await client.series.findFirst({ where: { isPremier: true }, orderBy: { sortOrder: "asc" } });
-  if (!series) return null;
-  const { currentDate, currentYear } = await universeCutoff(client);
+/**
+ * One input per series, the premier series first. Each is computed on its
+ * own: wins, titles, streaks and records of one series never count in another.
+ */
+export async function loadEngineInputs(client: Client): Promise<SeriesInput[]> {
+  const list = await client.series.findMany({ orderBy: [{ isPremier: "desc" }, { sortOrder: "asc" }, { id: "asc" }], select: { id: true, isPremier: true } });
+  const cutoff = await universeCutoff(client);
+  const out: SeriesInput[] = [];
+  for (const s of list) out.push({ ...(await loadSeriesInput(client, s.id, cutoff)), premier: s.isPremier });
+  return out;
+}
+
+/** What the engine needs for one series, and whether it is the premier series. */
+type SeriesInput = EngineInput & { premier: boolean };
+
+async function loadSeriesInput(client: Client, seriesId: string, { currentDate, currentYear }: Awaited<ReturnType<typeof universeCutoff>>): Promise<EngineInput> {
   const seasons = await client.season.findMany({
-    where: { seriesId: series.id, year: { lte: currentYear } },
+    where: { seriesId, year: { lte: currentYear } },
     include: { driverPointsSystem: true, ownerPointsSystem: true, pointsAdjustments: { orderBy: { id: "asc" } } },
     orderBy: { year: "asc" },
   });
@@ -127,7 +140,7 @@ export async function loadEngineInput(client: Client): Promise<EngineInput | nul
   const raceIds = happened.filter((r) => r.resultsState === "PUBLISHED").map((r) => r.id);
   const entries = await client.raceEntry.findMany({ where: { raceId: { in: raceIds } }, orderBy: { id: "asc" } });
   return {
-    seriesId: series.id,
+    seriesId,
     seasons: seasons.map((s) => ({
       id: s.id,
       year: s.year,
@@ -155,24 +168,25 @@ export function checksum(input: unknown) {
   return createHash("sha256").update(JSON.stringify(input)).digest("hex");
 }
 
-const EMPTY: EngineOutput = { entryStats: [], raceStats: [], standings: [], statLines: [], eventAggregates: [], records: [] };
-
-export function compute(input: EngineInput | null): EngineOutput {
-  return input ? computeAll(input) : EMPTY;
-}
-
 const jsonReq = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
 const json = (v: unknown) => (v === null || v === undefined ? Prisma.DbNull : (JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue));
 
-/** Engine output → exact rows for the derived tables (also used by verify). */
-export function toRows(o: EngineOutput) {
+/** Every series computed on its own → exact rows for the derived tables (also used by verify). */
+export function computeRows(inputs: SeriesInput[]) {
+  const all = inputs.map((i) => toRows(computeAll(i), i));
+  const cat = <K extends keyof ReturnType<typeof toRows>>(k: K) => all.flatMap((r) => r[k] as object[]) as ReturnType<typeof toRows>[K];
+  return { entryStat: cat("entryStat"), raceStat: cat("raceStat"), standingsRow: cat("standingsRow"), statLine: cat("statLine"), eventAggregate: cat("eventAggregate"), recordEntry: cat("recordEntry") };
+}
+
+function toRows(o: EngineOutput, { seriesId, premier }: SeriesInput) {
+  const keyOf = (key: string, scope: string) => storedKey(key, scope, { id: seriesId, premier });
   return {
-    entryStat: o.entryStats.map((e) => ({ ...e, pointsDetail: json(e.pointsDetail) })),
-    raceStat: o.raceStats.map((r) => ({ ...r, completeness: jsonReq(r.completeness), issues: jsonReq(r.issues) })),
+    entryStat: o.entryStats.map((e) => ({ ...e, seriesId, pointsDetail: json(e.pointsDetail) })),
+    raceStat: o.raceStats.map((r) => ({ ...r, seriesId, completeness: jsonReq(r.completeness), issues: jsonReq(r.issues) })),
     standingsRow: o.standings,
-    statLine: o.statLines.map((l) => ({ ...l, extra: jsonReq(l.extra) })),
-    eventAggregate: o.eventAggregates.map((e) => ({ ...e, extra: jsonReq(e.extra) })),
-    recordEntry: o.records.map((r) => ({ ...r, detail: json(r.detail) })),
+    statLine: o.statLines.map((l) => ({ ...l, key: keyOf(l.key, l.scope), extra: jsonReq(l.extra) })),
+    eventAggregate: o.eventAggregates.map((e) => ({ ...e, seriesId, key: keyOf(e.key, e.scope), extra: jsonReq(e.extra) })),
+    recordEntry: o.records.map((r) => ({ ...r, seriesId, detail: json(r.detail) })),
   };
 }
 
@@ -236,9 +250,8 @@ export async function rebuildStats(tx: Tx, trigger: string, options: { /** Rewri
   // Serialise rebuilds: a second one waits for the first to commit.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(7240192)`;
   const started = Date.now();
-  const input = await loadEngineInput(tx);
-  const output = compute(input);
-  const rows = toRows(output);
+  const inputs = await loadEngineInputs(tx);
+  const rows = computeRows(inputs);
   for (const t of DERIVED) {
     if (t === "standingsRow") continue;
     await (tx[t] as unknown as { deleteMany: (a: object) => Promise<unknown> }).deleteMany({});
@@ -246,8 +259,8 @@ export async function rebuildStats(tx: Tx, trigger: string, options: { /** Rewri
   }
   const standingsBySeason = await writeStandings(tx, rows.standingsRow, options.full ?? false);
   const summary = {
-    races: input?.races.length ?? 0,
-    entries: input?.entries.length ?? 0,
+    races: inputs.reduce((n, i) => n + i.races.length, 0),
+    entries: inputs.reduce((n, i) => n + i.entries.length, 0),
     statLines: rows.statLine.length,
     standings: rows.standingsRow.length,
     records: rows.recordEntry.length,
@@ -255,7 +268,7 @@ export async function rebuildStats(tx: Tx, trigger: string, options: { /** Rewri
     ms: Date.now() - started,
   };
   await tx.statsRun.create({
-    data: { status: "SUCCEEDED", trigger: trigger.slice(0, 200), engineVersion: ENGINE_VERSION, inputChecksum: checksum(input), finishedAt: new Date(), summary },
+    data: { status: "SUCCEEDED", trigger: trigger.slice(0, 200), engineVersion: ENGINE_VERSION, inputChecksum: checksum(inputs), finishedAt: new Date(), summary },
   });
   return summary;
 }
@@ -288,7 +301,7 @@ const KEYS: Record<(typeof DERIVED)[number], (r: Row) => string> = {
   standingsRow: (r) => `${r.seasonId}|${r.championship}|${r.round}|${r.subjectKey}`,
   statLine: (r) => String(r.key),
   eventAggregate: (r) => String(r.key),
-  recordEntry: (r) => `${r.recordKey}|${r.period}|${r.trackId}|${r.layoutId}|${r.subjectType}|${r.subjectId}|${r.raceId}|${r.seasonId}`,
+  recordEntry: (r) => `${r.seriesId}|${r.recordKey}|${r.period}|${r.trackId}|${r.layoutId}|${r.subjectType}|${r.subjectId}|${r.raceId}|${r.seasonId}`,
 };
 
 export interface Discrepancy {
@@ -302,8 +315,8 @@ export interface Discrepancy {
  * Recompute in memory and compare with what is stored. Read-only.
  */
 export async function verifyStats(client: Db) {
-  const input = await loadEngineInput(client);
-  const fresh = toRows(compute(input));
+  const inputs = await loadEngineInputs(client);
+  const fresh = computeRows(inputs);
   const lastRun = await client.statsRun.findFirst({ where: { status: "SUCCEEDED" }, orderBy: { startedAt: "desc" } });
   const discrepancies: Discrepancy[] = [];
   const counts: Record<string, { stored: number; expected: number }> = {};
@@ -335,7 +348,7 @@ export async function verifyStats(client: Db) {
     ok: discrepancies.length === 0 && !!lastRun,
     engineVersion: ENGINE_VERSION,
     lastRun: lastRun ? { at: lastRun.startedAt, engineVersion: lastRun.engineVersion, checksum: lastRun.inputChecksum, trigger: lastRun.trigger } : null,
-    inputChecksum: checksum(input),
+    inputChecksum: checksum(inputs),
     staleVersion: lastRun ? lastRun.engineVersion !== ENGINE_VERSION : false,
     counts,
     discrepancies,

@@ -7,11 +7,12 @@ import { Card, Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/
 import { db } from "@/lib/db";
 import { deleteRaceAction, updateRaceAction } from "../actions";
 import { RaceForm } from "../RaceForm";
+import { racePath, seasonLabel, SERIES_REF } from "@/lib/series";
 
 export default async function EditRacePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { id } = await params;
   const { saved } = await searchParams;
-  const race = await db.race.findUnique({ where: { id }, include: { season: true, _count: { select: { entries: true } } } });
+  const race = await db.race.findUnique({ where: { id }, include: { season: { include: { series: SERIES_REF } }, _count: { select: { entries: true } } } });
   if (!race) notFound();
   const recap = await db.contentDocument.findFirst({ where: { kind: "RACE_RECAP", raceId: id }, select: { id: true, publishedRevisionId: true } });
   return (
@@ -19,10 +20,10 @@ export default async function EditRacePage({ params, searchParams }: { params: P
       <PageHeader
         title={race.name}
         kicker={`${race.season.year} · ${race.round ? `Round ${race.round}` : "Non-points"}`}
-        back={{ href: `/admin/seasons/${race.seasonId}`, label: `${race.season.year} season` }}
+        back={{ href: `/admin/seasons/${race.seasonId}`, label: seasonLabel(race.season) }}
         actions={
           <>
-            <Link className="btn btn-secondary" href={`/seasons/${race.season.year}/races/${race.slug}`} target="_blank">Public page ↗</Link>
+            <Link className="btn btn-secondary" href={racePath(race)} target="_blank">Public page ↗</Link>
             <ActionButton action={deleteRaceAction.bind(null, id, race.seasonId)} label="Delete" confirm={`Delete the ${race.season.year} ${race.name}${race._count.entries ? ` and its results (${race._count.entries} entries${race.resultsState === "PUBLISHED" ? ", published" : ""})` : ""}?\n\nRace-day details and points adjustments for this race are deleted too, and the statistics are recalculated. Written recaps are kept as unpublished documents.`} />
           </>
         }

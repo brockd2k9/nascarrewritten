@@ -331,3 +331,32 @@ describe("teams switching makes", () => {
     for (const x of p) expect(x.change).toMatchObject({ fromManufacturerId: "gone", toManufacturerId: "ok" });
   });
 });
+
+describe("moving up from the Grand National series", () => {
+  const up = (over: Partial<SillyInput> = {}) =>
+    input({
+      year: 1986,
+      drivers: [driver("b", { universe: form(20, 0, 15), real: form(20, 1, 60), ride: ride("t", "9"), next: ride("t", "9") })],
+      teams: [team("t")],
+      feeder: { races: 25, drivers: [{ id: "g", name: "Rising Star", form: form(25, 8, 85), champion: true }, { id: "h", name: "Also Ran", form: form(25, 0, 40), champion: false }] },
+      ...over,
+    });
+  const seeds = Array.from({ length: 40 }, (_, i) => `S${i}`);
+  const moves = (i: SillyInput) => seeds.flatMap((seed) => proposeSillySeason({ ...i, seed })).filter((p) => /moves up/.test(p.title));
+  it("offers a champion the car of a Cup driver who had a poor season, as a proposal", () => {
+    const m = moves(up());
+    expect(m.length).toBeGreaterThan(20);
+    expect(m.length).toBeLessThanOrEqual(40);
+    expect(m.every((p) => p.personId === "g")).toBe(true);
+    expect(m[0]!.change).toEqual({ lineup: "SEAT", season: 1987, driverId: "g", teamId: "t", carNumber: "9" });
+  });
+  it("leaves alone Cup regulars, owner-drivers, and drivers already decided on", () => {
+    expect(moves(up({ drivers: [...up().drivers, driver("g", { next: ride("u", "3") })] }))).toEqual([]);
+    expect(moves(up({ teams: [team("t", { ownerIds: ["b"] })] }))).toEqual([]);
+    expect(moves(up({ settledIds: ["g"] }))).toEqual([]);
+  });
+  it("does not change the rest of the offseason", () => {
+    const rest = proposeSillySeason({ ...rise(), feeder: { races: 25, drivers: [] } });
+    expect(rest).toEqual(proposeSillySeason(rise()));
+  });
+});

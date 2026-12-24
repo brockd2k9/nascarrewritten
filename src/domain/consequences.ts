@@ -75,6 +75,8 @@ const safetyPayload = z.object({
   reason: z.string().max(2000).nullable().optional(),
 });
 const ratingPayload = z.object({
+  /** The series the rating counts in; left out, every series. */
+  seriesId: z.string().nullish(),
   subjectType: z.enum(["DRIVER", "TEAM", "MANUFACTURER", "TRACK_LAYOUT"]),
   subjectId: z.string(),
   attribute: z.string(),
@@ -283,7 +285,7 @@ async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], 
   if (p.kind === "RATING_CHANGE") {
     const d = checkPayload(p.kind, p.payload) as z.infer<typeof ratingPayload>;
     if (!ATTRIBUTE_BY_KEY.has(`${d.subjectType}:${d.attribute}`)) throw new DomainError(`"${d.attribute}" is not a rating for this kind of record.`);
-    const rows = await tx.simRating.findMany({ where: { subjectType: d.subjectType, subjectId: d.subjectId, attribute: d.attribute } });
+    const rows = await tx.simRating.findMany({ where: { subjectType: d.subjectType, subjectId: d.subjectId, attribute: d.attribute, seriesId: d.seriesId ?? "" } });
     // It holds until the next rating already on file: later seasons are never changed by approving this one.
     const later = rows.filter((r) => r.seasonFrom > d.seasonFrom).map((r) => r.seasonFrom);
     const seasonTo = later.length ? Math.min(...later) - 1 : null;
@@ -300,7 +302,7 @@ async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], 
     }
     const field = d.subjectType === "DRIVER" ? "personId" : d.subjectType === "TEAM" ? "teamId" : d.subjectType === "MANUFACTURER" ? "manufacturerId" : "layoutId";
     const row = await tx.simRating.create({
-      data: { subjectType: d.subjectType, subjectId: d.subjectId, [field]: d.subjectId, attribute: d.attribute, value: d.value, seasonFrom: d.seasonFrom, seasonTo, basis: "ALTERNATE_HISTORY", explanation: `Approved consequence: ${p.title}`, consequenceId: p.id, createdById: actor.id },
+      data: { subjectType: d.subjectType, subjectId: d.subjectId, seriesId: d.seriesId ?? "", [field]: d.subjectId, attribute: d.attribute, value: d.value, seasonFrom: d.seasonFrom, seasonTo, basis: "ALTERNATE_HISTORY", explanation: `Approved consequence: ${p.title}`, consequenceId: p.id, createdById: actor.id },
     });
     await log.created("SimRating", row);
     return null;

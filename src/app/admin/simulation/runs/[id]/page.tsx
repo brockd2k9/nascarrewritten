@@ -26,6 +26,7 @@ import {
   writeArticlesAction, formStorylinesAction,
 } from "../../actions";
 import { AutoRefresh } from "../../AutoRefresh";
+import { SEASON_REF, seasonLabel } from "@/lib/series";
 
 export const metadata = { title: "Simulation" };
 /** Approving a season enters it in the archive; the articles and the published-writing check then run after the response (Next `after`), within this limit. */
@@ -158,7 +159,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
       reviewedBy: { select: { name: true } },
       appliedBy: { select: { name: true } },
       race: { select: { id: true, name: true } },
-      season: { select: { year: true } },
+      season: SEASON_REF,
       reproducedFrom: { select: { id: true, title: true } },
       reproductions: { select: { id: true, title: true, status: true, validation: true }, orderBy: { createdAt: "desc" } },
       consequences: { orderBy: { createdAt: "asc" }, select: { id: true, kind: true, title: true, status: true } },
@@ -181,7 +182,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
             const later = { OR: [{ date: { gt: p.deathDate } }, { date: null, season: { year: { gt: p.deathDate.getUTCFullYear() } } }] };
             const [withdrawn, published] = await Promise.all([
               db.raceEntry.count({ where: { driverId: d.personId!, entryOutcome: "WITHDRAWN", race: later } }),
-              db.race.findMany({ where: { ...later, resultsState: "PUBLISHED", entries: { some: { driverId: d.personId!, entryOutcome: { notIn: ["WITHDRAWN", "DID_NOT_START"] } } } }, select: { id: true, name: true, season: { select: { year: true } } }, orderBy: { date: "asc" } }),
+              db.race.findMany({ where: { ...later, resultsState: "PUBLISHED", entries: { some: { driverId: d.personId!, entryOutcome: { notIn: ["WITHDRAWN", "DID_NOT_START"] } } } }, select: { id: true, name: true, season: SEASON_REF }, orderBy: { date: "asc" } }),
             ]);
             return { ...d, withdrawn, published: published.map((r) => ({ id: r.id, name: r.name, year: r.season.year })) };
           }),
@@ -507,7 +508,7 @@ export default async function RunPage({ params, searchParams }: { params: Promis
 
           <Card title="Inputs">
             <ul className="text-xs space-y-0.5">
-              <li>Archive source: {run.race ? <Link className="link" href={`/admin/races/${run.race.id}`}>{run.race.name}</Link> : run.season ? `${run.season.year} season` : "custom"}</li>
+              <li>Archive source: {run.race ? <Link className="link" href={`/admin/races/${run.race.id}`}>{run.race.name}</Link> : run.season ? seasonLabel(run.season) : "custom"}</li>
               <li>Era: {snap.era.eraName ?? "none on file (model defaults)"}</li>
               <li>Points: {snap.points.systemName ?? "none (unscored)"}</li>
               <li>Relationships in force: {snap.relationships.length}</li>

@@ -362,6 +362,26 @@ proposes changes to the next one after each finished season.
 qualifying) and teams (equipment, reliability), entered once by
 `scripts/ratings-enter.ts`. See `docs/ARCHITECTURE.md` §13.5.
 
+### The Grand National series, from 1984
+
+The Grand National series (the Busch series; today the NASCAR O'Reilly Auto
+Parts Series) is a second series with its own seasons, champions, statistics
+and record book at `/grand-national`. Nothing in it counts in the Cup record
+book, or the other way round. Its 1984–1991 schedules and lineups are in
+`docs/canon/schedules/grand-national/` and are entered by the same two scripts.
+As in Cup, no real result is entered: choose the season in the Season Simulator,
+simulate it and approve it.
+
+Sources: races, entrants, owners and purses from the CRAN package `nascaR.data`
+(versions 1.0.0 and 2.2.1, GPL-3.0), dates from Wikipedia's season and series
+articles. What they do not settle stays unknown:
+
+- 30 of the 235 races (short tracks, 1984–87) have no known day. They stand in
+  schedule order with only a month or year shown, and a note says between which
+  dates they were run.
+- About 12% of the cars have no team: the source gives a sponsor instead.
+- Ratings are estimates (`docs/ARCHITECTURE.md` §13.5).
+
 ## Populating a season (canon management)
 
 Admin → **Canon** holds the private tools for filling the archive one season at

@@ -6,6 +6,7 @@ import { sectionDefs, sectionsOf } from "@/editorial/sections";
 import { resolveTokens } from "@/editorial/token-resolve";
 import { applyTokens } from "@/editorial/tokens";
 import { db } from "@/lib/db";
+import { SEASON_REF, type SeriesKind } from "@/lib/series";
 import type { Universe } from "@/lib/universe";
 import { visible } from "./visibility";
 
@@ -258,8 +259,8 @@ export async function articleBySlug(u: Universe, slug: string) {
           team: { select: { slug: true, name: true, foundedYear: true } },
           track: { select: { slug: true, name: true, openedYear: true } },
           manufacturer: { select: { slug: true, name: true } },
-          season: { select: { year: true } },
-          race: { select: { slug: true, name: true, season: { select: { year: true } } } },
+          season: SEASON_REF,
+          race: { select: { slug: true, name: true, season: SEASON_REF } },
         },
       },
     },
@@ -335,10 +336,27 @@ export async function teamLineups(u: Universe, teamId: string) {
     .map((r) => ({ year: r.year, starts: r.starts, wins: r.wins, drivers: [...r.drivers.values()].sort((a, b) => b.starts - a.starts), makes: [...r.makes.entries()].map(([slug, name]) => ({ slug, name })) }));
 }
 
-/** Headlines dated in a year (season pages). */
-export async function articlesInYear(u: Universe, year: number, take = 10) {
+const OTHER = { isPremier: false };
+/** Written about a race or season of the Grand National series, or linked to one. */
+const ABOUT_GRAND_NATIONAL: Prisma.ContentDocumentWhereInput = { OR: [{ race: { season: { series: OTHER } } }, { season: { series: OTHER } }, { relations: { some: { OR: [{ race: { season: { series: OTHER } } }, { season: { series: OTHER } }] } } }] };
+
+/** The latest headlines about a series. */
+export async function articlesOfSeries(u: Universe, kind: SeriesKind, take = 10) {
   return db.contentDocument.findMany({
-    where: { AND: [articleWhere(u), { inUniverseDate: { gte: new Date(Date.UTC(year, 0, 1)), lte: new Date(Date.UTC(year, 11, 31)) } }] },
+    where: { AND: [articleWhere(u), kind === "premier" ? { NOT: ABOUT_GRAND_NATIONAL } : ABOUT_GRAND_NATIONAL] },
+    orderBy: { inUniverseDate: { sort: "desc", nulls: "last" } },
+    take,
+    select: { id: true, title: true, slug: true, inUniverseDate: true, category: true, subtitle: true },
+  });
+}
+
+/**
+ * Headlines dated in a year (season pages). A Grand National season shows what
+ * was written about that series; the premier series' pages show everything else.
+ */
+export async function articlesInYear(u: Universe, year: number, kind: SeriesKind = "premier", take = 10) {
+  return db.contentDocument.findMany({
+    where: { AND: [articleWhere(u), { inUniverseDate: { gte: new Date(Date.UTC(year, 0, 1)), lte: new Date(Date.UTC(year, 11, 31)) } }, kind === "premier" ? { NOT: ABOUT_GRAND_NATIONAL } : ABOUT_GRAND_NATIONAL] },
     orderBy: { inUniverseDate: "asc" },
     take,
     select: { id: true, title: true, slug: true, inUniverseDate: true, category: true, subtitle: true },

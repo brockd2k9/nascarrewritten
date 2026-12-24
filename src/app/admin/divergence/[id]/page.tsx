@@ -12,6 +12,7 @@ import { displayName } from "@/lib/format";
 import { eventFromDivergenceAction } from "../../timeline/actions";
 import { addDivergenceLinkAction, decideDivergenceAction, deleteDivergenceAction, flagDivergenceImpactAction, removeDivergenceLinkAction, updateDivergenceAction } from "../actions";
 import { DivergenceForm } from "../DivergenceForm";
+import { raceLabel, SEASON_REF, seasonLabel, SERIES_REF } from "@/lib/series";
 
 const KIND_LABEL: Record<string, string> = {
   RACE_RECAP: "Race recap",
@@ -37,8 +38,8 @@ export default async function EditDivergencePage({ params, searchParams }: { par
           team: { select: { id: true, name: true } },
           manufacturer: { select: { id: true, name: true } },
           track: { select: { id: true, name: true } },
-          race: { select: { id: true, name: true, season: { select: { year: true } } } },
-          season: { select: { id: true, year: true } },
+          race: { select: { id: true, name: true, season: SEASON_REF } },
+          season: { select: { id: true, year: true, series: SERIES_REF } },
         },
       },
       exceptions: { select: { id: true, summary: true, year: true } },
@@ -106,9 +107,9 @@ export default async function EditDivergencePage({ params, searchParams }: { par
                         : l.track
                           ? [`/admin/tracks/${l.track.id}`, l.track.name]
                           : l.race
-                            ? [`/admin/races/${l.race.id}`, `${l.race.season.year} ${l.race.name}`]
+                            ? [`/admin/races/${l.race.id}`, raceLabel(l.race)]
                             : l.season
-                              ? [`/admin/canon/${l.season.year}`, `${l.season.year} season`]
+                              ? [`/admin/canon/${l.season.year}`, seasonLabel(l.season)]
                               : ["#", "—"];
                   return (
                     <li key={l.id} className="flex items-center gap-2">

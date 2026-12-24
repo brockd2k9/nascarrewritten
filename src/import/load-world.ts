@@ -18,7 +18,8 @@ export async function loadWorld(client: Client = db, opts: { seasonYears?: numbe
   const teams = await client.team.findMany({ include: { names: true } });
   const tracks = await client.track.findMany({ include: { names: true, layouts: true } });
   const makes = await client.manufacturer.findMany({ include: { models: true } });
-  const seasons = await client.season.findMany();
+  // Imports are into the premier series; other series have seasons of the same years.
+  const seasons = await client.season.findMany({ where: series ? { seriesId: series.id } : {} });
   const points = await client.pointsSystem.findMany({ select: { id: true, name: true, slug: true } });
   const premier = series?.id ?? null;
   const yearFilter = opts.seasonYears?.length ? { year: { in: opts.seasonYears } } : {};

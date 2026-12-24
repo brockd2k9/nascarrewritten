@@ -30,6 +30,7 @@ import {
   updateMetaAction,
 } from "../actions";
 import { IssueList, SectionEditor } from "../SectionEditor";
+import { raceLabel, racePath, SEASON_REF, seasonLabel, seasonPath, SERIES_REF } from "@/lib/series";
 
 function stamp(d: Date | null | undefined) {
   return d ? d.toISOString().slice(0, 16).replace("T", " ") : "—";
@@ -56,8 +57,8 @@ export default async function EditDocumentPage({
         orderBy: { createdAt: "desc" },
         include: { author: { select: { name: true } }, approvedBy: { select: { name: true } } },
       },
-      race: { select: { id: true, name: true, slug: true, season: { select: { year: true } } } },
-      season: { select: { id: true, year: true } },
+      race: { select: { id: true, name: true, slug: true, season: SEASON_REF } },
+      season: { select: { id: true, year: true, series: SERIES_REF } },
       person: { select: { id: true, slug: true, firstName: true, lastName: true, suffix: true } },
       team: { select: { id: true, name: true, slug: true } },
       track: { select: { id: true, name: true, slug: true } },
@@ -82,9 +83,9 @@ export default async function EditDocumentPage({
   const isArticle = doc.kind === "ARTICLE";
 
   const attached = doc.race
-    ? { label: `${doc.race.season.year} ${doc.race.name}`, admin: `/admin/races/${doc.race.id}`, pub: `/seasons/${doc.race.season.year}/races/${doc.race.slug}` }
+    ? { label: raceLabel(doc.race), admin: `/admin/races/${doc.race.id}`, pub: racePath(doc.race) }
     : doc.season
-      ? { label: `${doc.season.year} season`, admin: `/admin/seasons/${doc.season.id}`, pub: `/seasons/${doc.season.year}` }
+      ? { label: seasonLabel(doc.season), admin: `/admin/seasons/${doc.season.id}`, pub: seasonPath(doc.season) }
       : doc.person
         ? { label: displayName(doc.person), admin: `/admin/people/${doc.person.id}`, pub: `/drivers/${doc.person.slug}` }
         : doc.team

@@ -34,7 +34,7 @@ export async function proposalArticle(proposalId: string): Promise<GeneratedDoc 
       m.personId ? db.person.findUnique({ where: { id: m.personId }, select: { id: true, firstName: true, lastName: true, suffix: true } }) : null,
       m.raceId ? db.race.findUnique({ where: { id: m.raceId }, select: { id: true, name: true, date: true, datePrecision: true, seasonId: true, trackId: true, track: { select: { name: true } } } }) : null,
     ]);
-    const where = race ? `${race.name === race.track.name ? `at ${race.track.name}` : `in the ${race.name} at ${race.track.name}`}${race.date ? ` on ${formatPartialDate(race.date, race.datePrecision)}` : ""}` : null;
+    const where = race ? `${race.name === race.track.name ? `at ${race.track.name}` : `in the ${race.name} at ${race.track.name}`}${race.date ? `${race.datePrecision === "DAY" ? " on" : " in"} ${formatPartialDate(race.date, race.datePrecision)}` : ""}` : null;
     const relations: RelationInput[] = [...(person ? [{ personId: person.id }] : []), ...(race ? [{ raceId: race.id }, { seasonId: race.seasonId }, { trackId: race.trackId }] : [])];
     // Dated at the start of the season it takes effect (the article speaks of that season).
     const date = `${m.year}-01-01`;

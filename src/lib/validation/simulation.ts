@@ -12,6 +12,7 @@ export const ratingFormSchema = z.object({
   basis: enumField(["DOCUMENTED", "ESTIMATED", "ALTERNATE_HISTORY"] as const),
   explanation: optText(2000),
   researchId: optId(),
+  seriesId: optId(),
 });
 
 const RELATIONSHIP_TYPES = ["RIVALRY", "RESPECTFUL_RIVALRY", "PERSONAL_FEUD", "TEAMMATES", "FORMER_TEAMMATES", "FRIENDS", "MENTORSHIP", "PROFESSIONAL_RESPECT", "COMPETITIVE_TENSION", "OTHER"] as const;

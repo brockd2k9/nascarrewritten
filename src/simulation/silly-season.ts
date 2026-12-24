@@ -129,6 +129,16 @@ export interface SillyInput {
   schedule?: SillySchedule;
   /** Approved crew chiefs with a team at the end of the season, and their rating. */
   crewChiefs?: SillyChief[];
+  /** The finished Grand National season of the same year, where drivers work their way up. */
+  feeder?: { races: number; drivers: FeederDriver[] };
+}
+
+export interface FeederDriver {
+  id: string;
+  name: string;
+  /** The driver's Grand National season in this universe. */
+  form: Form;
+  champion: boolean;
 }
 
 export interface SillyChief {
@@ -174,6 +184,7 @@ export const formOf = (f: Form): number => (f.score + 45 * 5) / (f.starts + 5);
 const MIN_STARTS = 5;
 const MAX_RIDE_CHANGES = 8;
 const MAX_CHIEF_CHANGES = 3;
+const MAX_MOVE_UPS = 2;
 const MAX_MAKE_SWITCHES = 3;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const line = (f: Form | null) => (f && f.starts ? `${plural(f.starts, "start")}, ${plural(f.wins, "win")}, form ${Math.round(formOf(f))}` : "no starts on record");
@@ -293,6 +304,47 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
       d.id, other.id,
     );
     changes++;
+  }
+
+  // 3b. Grand National drivers move up: a regular there with wins or strong form and
+  // no regular Cup ride takes the car of a Cup driver who had a poor season.
+  // Its own stream of chance, so the rest of the offseason does not depend on it.
+  if (input.feeder) {
+    const up = createRng(`${input.seed}|moving-up|${year}`);
+    const byId = new Map(drivers.map((d) => [d.id, d]));
+    const merit = (f: FeederDriver) => formOf(f.form) + Math.min(15, f.form.wins * 3) + (f.champion ? 15 : 0);
+    const ready = input.feeder.drivers
+      .filter((f) => !used.has(f.id) && f.form.starts >= Math.max(MIN_STARTS, input.feeder!.races * 0.4))
+      .filter((f) => (byId.get(f.id)?.universe.starts ?? 0) < regular && (byId.get(f.id)?.nextRaces ?? 0) < regular)
+      .filter((f) => f.champion || f.form.wins >= 2 || formOf(f.form) >= 60)
+      .sort((a, b) => merit(b) - merit(a) || a.id.localeCompare(b.id));
+    let moves = 0;
+    for (const f of ready) {
+      if (moves >= MAX_MOVE_UPS) break;
+      if (used.has(f.id) || !up.chance(Math.min(0.8, Math.max(0.1, (merit(f) - 50) / 50)))) continue;
+      const seats = drivers
+        .filter((o) => o.id !== f.id && !used.has(o.id) && o.next?.teamId && !used.has(o.next.teamId) && o.nextRaces >= regular && o.universe.starts >= MIN_STARTS)
+        .filter((o) => !ownsRide(o, o.next) && formOf(o.universe) < 45 && surprise(o) < 0)
+        .map((o) => ({ item: o, weight: 50 - formOf(o.universe) - surprise(o) }));
+      if (!seats.length) break;
+      const other = up.weighted(seats);
+      const teamId = other.next!.teamId!;
+      add(
+        {
+          kind: "DRIVER_TEAM_CHANGE",
+          title: `${f.name} moves up from the Grand National series to ${teamName(teamId)} for ${season}`,
+          whatHappened: `${f.name} ${f.champion ? `was the ${year} Grand National champion` : `had a strong ${year} in the Grand National series`} in this universe (${line(f.form)}). ${other.name} had a poor Cup season with ${teamName(other.ride?.teamId ?? teamId)} (${line(other.universe)}; in reality ${line(other.real)}).`,
+          rationale: `The Grand National series is where drivers earn a Cup ride, and ${f.name} has no regular one in the ${season} lineup. ${teamName(teamId)} has a reason to try someone new.`,
+          immediateEffects: `${f.name} takes ${other.name}'s ${season} Cup entries with ${teamName(teamId)}. ${other.name} loses them. ${f.name}'s ${season} Grand National entries are not changed.`,
+          futureEffects: `The ${season} offseason asks whether ${f.name} stays. Until there are Cup results to rate, simulations judge ${f.name} by the Grand National record.`,
+          personId: f.id, person2Id: other.id, teamId,
+          influences: { [f.name]: { [`${year} Grand National season in this universe`]: line(f.form), champion: f.champion }, ...evidence(other) },
+          change: { lineup: "SEAT", season, driverId: f.id, teamId, carNumber: other.next!.carNumber },
+        },
+        f.id, other.id,
+      );
+      moves++;
+    }
   }
 
   // 4. Teams that fell well short of their real season cut a car or close.

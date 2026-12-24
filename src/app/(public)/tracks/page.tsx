@@ -16,7 +16,7 @@ export default async function TracksPage() {
   const tracks = await db.track.findMany({
     where: visible.track(u),
     orderBy: { name: "asc" },
-    include: { _count: { select: { races: { where: visible.race(u) } } } },
+    include: { _count: { select: { races: { where: { OR: [visible.race(u), visible.race(u, "grand-national")] } } } } },
   });
   const pics = await profilePictures(u, "trackId", tracks.map((t) => t.id));
   return (

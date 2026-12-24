@@ -18,9 +18,10 @@ import { fmtMiles, humanize, yearRange } from "@/lib/format";
 import { findRedirect, publishedContent } from "@/lib/queries/public";
 import { RefCollector } from "@/lib/queries/stats";
 import { raceIsPast, visible } from "@/lib/queries/visibility";
+import { racePath, SEASON_REF, seasonPath, seriesWhere, type SeriesKind } from "@/lib/series";
 import { getUniverse } from "@/lib/universe";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ period?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ period?: string; series?: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
@@ -30,17 +31,25 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function TrackPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { period: periodParam } = await searchParams;
+  const { period: periodParam, series: seriesParam } = await searchParams;
   const u = await getUniverse();
+  // Races, statistics and records are shown for one series at a time.
+  const [cupRaces, gnRaces] = await Promise.all((["premier", "grand-national"] as const).map((k) => db.race.count({ where: { ...visible.race(u, k), track: { slug } } })));
+  const kind: SeriesKind = gnRaces && (seriesParam === "grand-national" || !cupRaces) ? "grand-national" : "premier";
+  const series = seriesWhere(kind);
+  const trackHref = (k: SeriesKind, period = "ALL") => {
+    const q = new URLSearchParams({ ...(k === "premier" ? {} : { series: k }), ...(period === "ALL" ? {} : { period }) }).toString();
+    return `/tracks/${slug}${q ? `?${q}` : ""}`;
+  };
   const track = await db.track.findFirst({
     where: { ...visible.track(u), slug },
     include: {
       names: { where: visible.startedBy(u), orderBy: { startYear: "asc" } },
       layouts: { where: { OR: [{ validFrom: null }, { validFrom: { lte: u.currentYear } }] }, orderBy: { validFrom: "asc" } },
       races: {
-        where: visible.race(u),
+        where: visible.race(u, kind),
         orderBy: [{ season: { year: "asc" } }, { sequence: "asc" }],
-        include: { season: { select: { year: true } }, layout: { select: { name: true } } },
+        include: { season: SEASON_REF, layout: { select: { name: true } } },
       },
     },
   });
@@ -59,15 +68,15 @@ export default async function TrackPage({ params, searchParams }: Props) {
     articlesAbout(u, { trackId: track.id }),
   ]);
   // A track's timeline: openings, reconfigurations and first victories — not every winner (the race list has those).
-  const trackTimeline = timeline.filter((e) => e.category !== "MAJOR_VICTORY" || e.key.startsWith("fw:") || e.source === "curated");
+  const trackTimeline = timeline.filter((e) => e.category !== "MAJOR_VICTORY" || /^(gn-)?fw:/.test(e.key) || e.source === "curated");
   const [entryStats, raceStats, allRecords, driverLines, teamLines, makeLines, events] = await Promise.all([
-    db.entryStat.findMany({ where: { trackId: track.id, OR: [{ isWin: true }, { isPole: true }] }, select: { raceId: true, driverId: true, isWin: true, isPole: true } }),
-    db.raceStat.findMany({ where: { trackId: track.id } }),
-    db.recordEntry.findMany({ where: { trackId: track.id }, orderBy: [{ recordKey: "asc" }, { rank: "asc" }, { subjectId: "asc" }] }),
-    db.statLine.findMany({ where: { scope: "TRACK", subjectType: "DRIVER", trackId: track.id, starts: { gt: 0 } }, orderBy: [{ wins: "desc" }, { top5: "desc" }, { starts: "desc" }], take: 15 }),
-    db.statLine.findMany({ where: { scope: "TRACK", subjectType: "TEAM", trackId: track.id, starts: { gt: 0 } }, orderBy: [{ wins: "desc" }, { poles: "desc" }], take: 10 }),
-    db.statLine.findMany({ where: { scope: "TRACK", subjectType: "MANUFACTURER", trackId: track.id, starts: { gt: 0 } }, orderBy: [{ wins: "desc" }, { poles: "desc" }], take: 10 }),
-    db.eventAggregate.findMany({ where: { OR: [{ key: `TRACK|${track.id}` }, { scope: "LAYOUT", scopeId: { in: track.layouts.map((l) => l.id) } }] } }),
+    db.entryStat.findMany({ where: { series, trackId: track.id, OR: [{ isWin: true }, { isPole: true }] }, select: { raceId: true, driverId: true, isWin: true, isPole: true } }),
+    db.raceStat.findMany({ where: { series, trackId: track.id } }),
+    db.recordEntry.findMany({ where: { series, trackId: track.id }, orderBy: [{ recordKey: "asc" }, { rank: "asc" }, { subjectId: "asc" }] }),
+    db.statLine.findMany({ where: { series, scope: "TRACK", subjectType: "DRIVER", trackId: track.id, starts: { gt: 0 } }, orderBy: [{ wins: "desc" }, { top5: "desc" }, { starts: "desc" }], take: 15 }),
+    db.statLine.findMany({ where: { series, scope: "TRACK", subjectType: "TEAM", trackId: track.id, starts: { gt: 0 } }, orderBy: [{ wins: "desc" }, { poles: "desc" }], take: 10 }),
+    db.statLine.findMany({ where: { series, scope: "TRACK", subjectType: "MANUFACTURER", trackId: track.id, starts: { gt: 0 } }, orderBy: [{ wins: "desc" }, { poles: "desc" }], take: 10 }),
+    db.eventAggregate.findMany({ where: { series, OR: [{ scope: "TRACK", scopeId: track.id }, { scope: "LAYOUT", scopeId: { in: track.layouts.map((l) => l.id) } }] } }),
   ]);
   const periods = [...new Set(allRecords.map((r) => r.period))].filter((p) => p !== "ALL").sort();
   const period = periodParam && periods.includes(periodParam) ? periodParam : "ALL";
@@ -117,7 +126,15 @@ export default async function TrackPage({ params, searchParams }: Props) {
           </section>
 
           <section>
-            <SectionHeading>Races at {track.name}</SectionHeading>
+            <SectionHeading>{kind === "premier" ? "Races" : "Grand National Races"} at {track.name}</SectionHeading>
+            {cupRaces! > 0 && gnRaces! > 0 && (
+              <nav className="display text-sm tracking-wider flex flex-wrap gap-3 mb-3" aria-label="Series" data-testid="track-series">
+                <span className="text-ink-3">Races, statistics and records of the</span>
+                {([["premier", `Cup Series (${cupRaces})`], ["grand-national", `Grand National (${gnRaces})`]] as const).map(([k, label]) => (
+                  <Link key={k} className={k === kind ? "text-red font-semibold" : "link"} href={trackHref(k)}>{label}</Link>
+                ))}
+              </nav>
+            )}
             {track.races.length === 0 ? (
               <EmptyState title="No races at this track are on file yet." />
             ) : (
@@ -129,10 +146,10 @@ export default async function TrackPage({ params, searchParams }: Props) {
                     const st = rs.get(r.id);
                     return (
                       <tr key={r.id}>
-                        <td className="num"><Link className="link" href={`/seasons/${r.season.year}`}>{r.season.year}</Link></td>
+                        <td className="num"><Link className="link" href={seasonPath(r.season)}>{r.season.year}</Link></td>
                         <td className="whitespace-nowrap"><Val v={formatPartialDate(r.date, r.datePrecision, "short")} /></td>
                         <td>
-                          <Link className="link" href={`/seasons/${r.season.year}/races/${r.slug}`}>{r.name}</Link>
+                          <Link className="link" href={racePath(r)}>{r.name}</Link>
                           {st?.isShortened && <span className="ml-2 text-xs display text-warn" title="Shortened">SH</span>}
                           {r.status === "CANCELLED" && raceIsPast(r.date, u) && <span className="ml-2 text-xs display text-red">Cancelled</span>}
                         </td>
@@ -150,7 +167,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
 
           {driverLines.length > 0 && (
             <section>
-              <SectionHeading>Drivers at {track.name}</SectionHeading>
+              <SectionHeading>{kind === "premier" ? "Drivers" : "Grand National Drivers"} at {track.name}</SectionHeading>
               <div className="overflow-x-auto">
                 <table className="agate">
                   <thead><tr><th>Driver</th><th className="r">Starts</th><th className="r">Wins</th><th className="r">Poles</th><th className="r">Top 5</th><th className="r">Top 10</th><th className="r">Led</th><th className="r">Avg F</th></tr></thead>
@@ -194,12 +211,12 @@ export default async function TrackPage({ params, searchParams }: Props) {
 
           {allRecords.length > 0 && (
             <section>
-              <SectionHeading>Track Records</SectionHeading>
+              <SectionHeading>{kind === "premier" ? "Track Records" : "Grand National Track Records"}</SectionHeading>
               {periods.length > 0 && (
                 <nav className="display text-sm tracking-wider flex flex-wrap gap-3 mb-3">
                   <span className="text-ink-3">Period:</span>
                   {["ALL", ...periods].map((p) => (
-                    <Link key={p} className={p === period ? "text-red font-semibold" : "link"} href={p === "ALL" ? `/tracks/${track.slug}` : `/tracks/${track.slug}?period=${p}`}>
+                    <Link key={p} className={p === period ? "text-red font-semibold" : "link"} href={trackHref(kind, p)}>
                       {p === "ALL" ? "All time" : p}
                     </Link>
                   ))}
@@ -248,7 +265,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
               : []),
           ]}
         />
-        {trackEv && trackEv.races > 0 && <EventBox title="Race Statistics" ev={trackEv} />}
+        {trackEv && trackEv.races > 0 && <EventBox title={kind === "premier" ? "Race Statistics" : "Grand National Statistics"} ev={trackEv} />}
         {track.layouts.length > 1 &&
           track.layouts.map((l) => {
             const ev = layoutEv.get(l.id);

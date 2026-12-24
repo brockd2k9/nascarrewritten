@@ -144,6 +144,12 @@ describe("fact checker: championships, statistics, dates", () => {
     expect(codes("In 1987 he drove for Hargrove Motorsports.", bio(), "BIOGRAPHY")).toContain("error:WRONG_TEAM");
     expect(check("In 1987 he drove for Brisco Brothers Racing.", bio(), "BIOGRAPHY").errors).toBe(0);
   });
+  it("does not take a points total for a year", () => {
+    const art = ctx({ race: null }, { kind: "ARTICLE", date: "1984-10-13", relationCount: 1 });
+    for (const t of ["Alton Brisco leads with 2033 points, 276 ahead of Dewey Hargrove.", "Alton Brisco, who led the standings coming in, is second with 1990.", "The top five: Alton Brisco 2033, Dewey Hargrove 1990."])
+      expect(codes(t, art, "ARTICLE").filter((c) => /FUTURE_REFERENCE|ANACHRONISM/.test(c)), t).toEqual([]);
+    expect(codes("Points will change in 2033.", art, "ARTICLE")).toContain("error:FUTURE_REFERENCE");
+  });
   it("rejects references beyond the present and anachronisms", () => {
     expect(codes("He hopes to race in 1994.", bio(), "BIOGRAPHY")).toContain("error:FUTURE_REFERENCE");
     const art = ctx({ race: null }, { kind: "ARTICLE", date: "1980-05-01", relationCount: 1 });

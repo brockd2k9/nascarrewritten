@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ATTRIBUTES, ratingInputSchema, ratingsForYear, periodsOverlap, type RatingRow } from "./attributes";
+import { ATTRIBUTES, feederValue, ratingInputSchema, ratingsForSeries, ratingsForYear, periodsOverlap, type RatingRow } from "./attributes";
 import { parseParticipants, raceRunConfigSchema } from "./config";
 import { deriveProposals } from "./consequences";
 import { eraForYear, eraOverlap, eraSettingsSchema, resolveEra, type EraRow } from "./era";
@@ -589,5 +589,22 @@ describe("caution rows for the archive", () => {
     const ev = (lap: number, laps: number) => ({ seq: lap, lap, type: "CAUTION", classification: "CAUTION" as const, carKeys: [], personIds: [], description: "", context: { reason: "spin" }, effects: { laps }, confidence: "SIMULATED" as const });
     const rows = cautionRows([ev(189, 4), ev(200, 3)], 200);
     expect(rows.map((c) => [c.laps, c.greenLap])).toEqual([[4, 193], [0, null]]);
+  });
+});
+
+describe("ratings by series", () => {
+  const r = (seriesId: string, attribute: string, value: number, seasonFrom = 1984) => ({ seriesId, attribute, value, seasonFrom, seasonTo: null, basis: "ESTIMATED" as const });
+  const cup = { id: "cup", premier: true };
+  const gn = { id: "gn", premier: false };
+  it("uses a series' own rating there, and the general one everywhere else", () => {
+    const rows = [r("", "rawSpeed", 60), r("gn", "rawSpeed", 80), r("", "consistency", 55)];
+    expect(ratingsForSeries(rows, 1986, gn).ratings).toMatchObject({ rawSpeed: { value: 80 }, consistency: { value: 55 } });
+    expect(ratingsForSeries(rows, 1986, cup)).toMatchObject({ fromFeeder: false, ratings: { rawSpeed: { value: 60 } } });
+  });
+  it("works out a Cup speed for a driver rated only in the feeder series, from no later season", () => {
+    const rows = [r("gn", "rawSpeed", 80, 1986)];
+    expect(ratingsForSeries(rows, 1986, cup)).toMatchObject({ fromFeeder: true, ratings: { rawSpeed: { value: feederValue(80), basis: "ESTIMATED" } } });
+    expect(feederValue(80)).toBeLessThan(80);
+    expect(ratingsForSeries(rows, 1985, cup)).toEqual({ ratings: {}, fromFeeder: false });
   });
 });

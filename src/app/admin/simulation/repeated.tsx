@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { displayName } from "@/lib/format";
 import { describeRepeated, repeatedCarNumbers } from "@/simulation/duplicates";
+import { SEASON_REF, seriesTag } from "@/lib/series";
 
 /** Archive races (matching `where`) whose simulated field would repeat a car number. Withdrawn and did-not-start entries are left out, as the simulator does. */
 export async function racesWithRepeatedNumbers(where: Prisma.RaceWhereInput) {
@@ -15,7 +16,7 @@ export async function racesWithRepeatedNumbers(where: Prisma.RaceWhereInput) {
       id: true,
       name: true,
       round: true,
-      season: { select: { year: true } },
+      season: SEASON_REF,
       entries: {
         where: { entryOutcome: { notIn: ["WITHDRAWN", "DID_NOT_START"] } },
         select: { carNumber: true, recordedDriverName: true, driver: { select: { firstName: true, lastName: true, suffix: true } } },
@@ -25,7 +26,7 @@ export async function racesWithRepeatedNumbers(where: Prisma.RaceWhereInput) {
   return races
     .map((r) => ({
       id: r.id,
-      label: `${r.season.year} ${r.round ? `R${r.round} ` : ""}${r.name}`,
+      label: `${[r.season.year, seriesTag(r.season.series)].filter(Boolean).join(" ")} ${r.round ? `R${r.round} ` : ""}${r.name}`,
       repeated: repeatedCarNumbers(r.entries.map((e) => ({ carNumber: e.carNumber, driverName: e.driver ? displayName(e.driver) : (e.recordedDriverName ?? "Unknown driver") }))),
     }))
     .filter((r) => r.repeated.length);
