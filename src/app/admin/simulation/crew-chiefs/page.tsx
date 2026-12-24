@@ -2,13 +2,12 @@ import Link from "next/link";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminForm } from "@/components/admin/AdminForm";
 import { FieldRow, NumberField, Select, TextArea } from "@/components/admin/fields";
-import { EmptyRow, Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
-import { chiefCareers, starterLeft, universeJobs } from "@/domain/crew-chiefs";
-import type { Prisma } from "@/generated/prisma/client";
+import { Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
+import { chiefCareers, crewChiefPool, seasonReached, starterLeft, universeJobs } from "@/domain/crew-chiefs";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { CHIEF_MAX, CHIEF_MIN, CHIEF_MIN_STARTS } from "@/simulation/crew-chiefs";
-import { addStarterCrewChiefsAction, approveAllTenuresAction, createTenureAction, decideTenureAction, deleteTenureAction, updateTenureAction } from "../actions";
+import { addStarterCrewChiefsAction, approveAllTenuresAction, createTenureAction, decideTenureAction, deleteTenureAction, updateTenureAction, workOutHiringsAction } from "../actions";
 
 export const metadata = { title: "Crew Chiefs" };
 
@@ -19,25 +18,12 @@ const PAGE = "/admin/simulation/crew-chiefs";
 
 const years = (from: number, to: number | null) => (from === to ? String(from) : `${from}–${to ?? ""}`);
 
-export default async function CrewChiefsPage({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string; year?: string; status?: string }> }) {
-  const { saved, q: qParam, year: yearParam, status: statusParam } = await searchParams;
+export default async function CrewChiefsPage({ searchParams }: { searchParams: Promise<{ saved?: string; q?: string; year?: string; status?: string; edit?: string }> }) {
+  const { saved, q: qParam, year: yearParam, status: statusParam, edit: editId } = await searchParams;
   const status = STATUSES.find((s) => s === statusParam);
   const q = qParam?.trim() ?? "";
   const year = /^\d{4}$/.test(yearParam ?? "") ? Number(yearParam) : null;
-  // Every word must be in the crew chief's or the team's name.
-  const where: Prisma.CrewChiefTenureWhereInput = {
-    ...(status ? { status } : {}),
-    AND: [
-      ...q.split(/\s+/).filter(Boolean).map((w) => {
-        const has = { contains: w, mode: "insensitive" as const };
-        return { OR: [{ firstName: has }, { lastName: has }, { person: { OR: [{ firstName: has }, { lastName: has }] } }, { team: { name: has } }] };
-      }),
-      ...(year ? [{ startYear: { lte: year }, OR: [{ endYear: null }, { endYear: { gte: year } }] }] : []),
-    ],
-  };
-  const [counts, matching, all, proposals, people, teams, starter, careerJobs, happening, lastRun] = await Promise.all([
-    db.crewChiefTenure.groupBy({ by: ["status"], _count: { _all: true } }),
-    db.crewChiefTenure.findMany({ where, select: { id: true } }),
+  const [all, proposals, people, teams, starter, careerJobs, happening, pool, { reached: lastRun, next }] = await Promise.all([
     db.crewChiefTenure.findMany({
       orderBy: [{ startYear: "asc" }, { createdAt: "asc" }],
       include: { team: { select: { id: true, name: true } }, person: { select: { id: true, slug: true, firstName: true, lastName: true, suffix: true } } },
@@ -48,23 +34,26 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
     starterLeft(),
     chiefCareers(db),
     universeJobs(db),
-    db.season.findFirst({ where: { series: { isPremier: true }, races: { some: { resultsState: "PUBLISHED" } } }, orderBy: { year: "desc" }, select: { year: true } }),
+    crewChiefPool(db),
+    seasonReached(db),
   ]);
-  const reached = lastRun?.year ?? 0;
-  const count = (s: (typeof STATUSES)[number]) => counts.find((c) => c.status === s)?._count._all ?? 0;
-  // Each crew chief once, with every job; a search keeps those with a matching job.
+  const reached = lastRun ?? 0;
+  const count = (s: (typeof STATUSES)[number]) => all.filter((t) => t.status === s).length;
+  // Each crew chief once, with every job, and those without one; every word searched must be in his name or a team's.
   const careers = new Map(careerJobs.map((c) => [c.tenureId, c]));
   const stands = new Map(happening.map((t) => [t.id, t]));
-  const hits = new Set(matching.map((m) => m.id));
   const byChief = new Map<string, typeof all>();
   for (const t of all) {
     const key = t.person?.slug ?? t.personSlug ?? t.id;
     byChief.set(key, [...(byChief.get(key) ?? []), t]);
   }
-  const chiefs = [...byChief]
-    .filter(([, jobs]) => jobs.some((t) => hits.has(t.id)))
-    .map(([key, jobs]) => {
-      const person = jobs.find((t) => t.person)?.person ?? null;
+  const around = pool.filter((p) => byChief.has(p.slug) || p.from == null || p.from <= (next ?? 0));
+  const later = pool.filter((p) => !around.includes(p));
+  const inPool = new Set(pool.map((p) => p.slug));
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const chiefs = [...around.map((p) => ({ key: p.slug, person: p })), ...[...byChief.keys()].filter((k) => !inPool.has(k)).map((key) => ({ key, person: byChief.get(key)!.find((t) => t.person)?.person ?? null }))]
+    .map(({ key, person }) => {
+      const jobs = byChief.get(key) ?? [];
       const career = jobs.map((t) => careers.get(t.id)).filter((c) => c != null);
       return {
         key,
@@ -77,7 +66,12 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
         to: Math.max(...career.map((c) => c.to)),
       };
     })
+    .filter((c) => {
+      const some = (ok: (t: (typeof all)[number]) => boolean) => c.jobs.some(ok);
+      return words.every((w) => c.name.toLowerCase().includes(w) || some((t) => t.team.name.toLowerCase().includes(w))) && (!status || some((t) => t.status === status)) && (!year || some((t) => t.startYear <= year && ((stands.get(t.id) ?? t).endYear ?? Infinity) >= year));
+    })
     .sort((a, b) => a.sort.localeCompare(b.sort));
+  const edit = all.find((t) => t.id === editId && !t.proposalId && !t.endedByProposalId);
   const link = (next?: string) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
@@ -92,9 +86,10 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
         kicker="Simulation Center"
         actions={
           <div className="flex flex-wrap gap-2">
-            {starter.add.length > 0 && <ActionButton action={addStarterCrewChiefsAction} label={`Add the starter list (${starter.add.length})`} variant="secondary" />}
+            {starter.length > 0 && <ActionButton action={addStarterCrewChiefsAction} label={`Add the crew chiefs (${starter.length})`} variant="secondary" />}
+            {pool.length > 0 && next != null && <ActionButton action={workOutHiringsAction} label={all.some((t) => t.hired && t.status === "PROPOSED") ? "Work out hirings again" : "Work out hirings"} variant="secondary" />}
             {count("PROPOSED") > 0 && (
-              <ActionButton action={approveAllTenuresAction} label={`Approve all proposed (${count("PROPOSED")})`} variant="primary" confirm={`Approve all ${count("PROPOSED")} proposed pairings? Crew chiefs not yet in the people register are added to it.`} />
+              <ActionButton action={approveAllTenuresAction} label={`Approve all proposed (${count("PROPOSED")})`} variant="primary" confirm={`Approve all ${count("PROPOSED")} proposed jobs?`} />
             )}
           </div>
         }
@@ -102,16 +97,12 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
       <SavedNotice saved={saved} />
       <div className="mb-4 max-w-3xl">
         <Notice>
-          Only what crew chiefs do in this universe counts here. The starter list gives each real crew chief the season and team he comes into the sport with, and
-          nothing after that. He stays with that team until he moves here, or until the team closes or enters no more cars. If its cars already have crew chiefs, he
-          starts out free and a team can hire him. His career is the seasons already run, with his cars&apos; results, and goes in back to his start. The simulator only uses
-          crew chiefs you approve. {lastRun ? `Seasons with results so far go up to ${lastRun.year}. ` : "No season has results yet. "}
-          After a season, the silly season may propose a crew chief leaving a team after a poor season (sometimes hired by a team that did
-          well and has none on record), and a free crew chief joining a team. You can propose your own on the Silly Season page. Each waits for your approval.
-          A crew chief&apos;s rating comes from the top-five finishes of his teams in this universe over the three seasons before (at least {CHIEF_MIN_STARTS}{" "}
-          starts): from {CHIEF_MIN} to +{CHIEF_MAX} preparation points (setup and pit work, out of 100). A team he joins in this universe gains it; a team he
-          leaves early loses it.
-          {starter.noTeam > 0 && ` ${starter.noTeam} crew chiefs in the starter list are left out because their teams are not in the register.`}
+          Nobody has a team from real life. Real crew chiefs are a pool of free people, and teams hire from it season by season: the teams that did best choose first and
+          prefer crew chiefs whose cars ran well in this universe. Poor seasons cost jobs, and long careers end. &quot;Work out hirings&quot; does this from the first season up to
+          {next ? ` ${next}` : " the season to come"}, around the jobs you have already approved, and the silly season does it each year. Nothing counts until you approve it, and
+          working it out again gives a different result for the jobs still proposed. You can change any job, or place someone yourself. Before the 1960s few real crew chiefs
+          are known, so many teams have none. A crew chief who comes from another team brings {CHIEF_MIN} to +{CHIEF_MAX} preparation points (setup and pit work, out of 100), from
+          his cars&apos; top-five finishes there over the three seasons before (at least {CHIEF_MIN_STARTS} starts).
         </Notice>
       </div>
 
@@ -138,51 +129,48 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
       </form>
       <p className="text-sm mb-2">{chiefs.length} crew chief{chiefs.length === 1 ? "" : "s"}, {chiefs.reduce((n, c) => n + c.jobs.length, 0)} jobs</p>
 
+      {edit && (
+        <section className="max-w-3xl mb-8 border border-rule p-4" aria-label="Change a job">
+          <h2 className="display text-xl font-bold mb-3">Change this job</h2>
+          <AdminForm key={edit.id} action={updateTenureAction.bind(null, edit.id)} submitLabel="Save and approve">
+            <TenureFields people={pool} teams={teams} value={edit} />
+          </AdminForm>
+          <p className="text-sm mt-2"><Link className="link" href={link(status)}>Cancel</Link></p>
+        </section>
+      )}
+
       <ul className="mb-8 border-t border-rule" aria-label="Crew chief register">
-        {chiefs.length === 0 && <li className="py-4 text-sm italic text-ink-2">{q || year || status ? "No crew chiefs match." : "No crew chiefs yet. Add the starter list, or add one below."}</li>}
+        {chiefs.length === 0 && <li className="py-4 text-sm italic text-ink-2">{q || year || status ? "No crew chiefs match." : "No crew chiefs yet. Add the crew chiefs, or place someone below."}</li>}
         {chiefs.map((c) => (
           <li key={c.key} className="border-b border-rule py-3 md:grid md:grid-cols-[14rem_1fr] md:gap-4">
             <div className="mb-1">
               {c.person ? <Link className="link font-semibold" href={`/admin/people/${c.person.id}`}>{c.name}</Link> : <span className="font-semibold">{c.name}</span>}
               <div className="text-xs text-ink-2">
                 {c.career.length ? `Career ${years(c.from, c.to)}` : "No seasons yet"}
-                {!c.person && <><br />Added to the people register on approval</>}
-              </div>
+                              </div>
             </div>
             <ul className="space-y-1">
+              {c.jobs.length === 0 && <li className="text-sm text-ink-2">Free: no team has hired him</li>}
               {c.jobs.map((t) => {
                 const done = careers.get(t.id);
                 const job = stands.get(t.id);
                 const fixed = Boolean(t.proposalId || t.endedByProposalId);
                 return (
                   <li key={t.id} className="flex flex-wrap items-start gap-x-3 gap-y-1">
-                    <span className="num text-sm w-24 shrink-0">{done ? years(done.from, done.to) : "—"}</span>
-                    <details className="grow basis-48 text-sm">
-                      <summary className="cursor-pointer"><span className="font-semibold">{t.team.name}</span>
-                        <span className="block text-xs text-ink-2">
-                          {done && <>{done.starts} starts, {done.wins} wins, {done.top5} top fives. </>}
-                          {t.status !== "APPROVED" ? `To start in ${t.startYear}` : !job ? `Free from ${t.startYear}: the team had no car for him` : done ? (job.endYear == null || job.endYear > reached ? "Still there." : `Left after ${job.endYear}.`) : job.startYear > reached ? `Starts in ${job.startYear}` : "No results yet"}
-                        </span>
-                      </summary>
-                      <div className="py-2 max-w-xl">
-                        {t.source && !t.personSlug && <p className="text-xs text-ink-2 mb-1">{t.source}</p>}
-                        {t.notes && <p className="text-xs text-ink-2 mb-1">{t.notes}</p>}
-                        <p className="mb-2"><Link className="link" href={`/admin/teams/${t.team.id}`}>Open the team</Link></p>
-                        {!fixed && (
-                          <AdminForm action={updateTenureAction.bind(null, t.id)} submitLabel="Save years" compact>
-                            <FieldRow>
-                              <NumberField name="startYear" label="First season" required defaultValue={t.startYear} />
-                              <NumberField name="endYear" label="Last season" hint="Blank = until he moves here." defaultValue={t.endYear} />
-                            </FieldRow>
-                            <input type="hidden" name="source" value={t.source ?? ""} />
-                          </AdminForm>
-                        )}
-                      </div>
-                    </details>
+                    <span className="num text-sm w-24 shrink-0">{done ? years(done.from, done.to) : years(t.startYear, job ? job.endYear : t.endYear)}</span>
+                    <span className="grow basis-48 text-sm">
+                      <Link className="link font-semibold" href={`/admin/teams/${t.team.id}`}>{t.team.name}</Link>
+                      <span className="block text-xs text-ink-2">
+                        {done && <>{done.starts} starts, {done.wins} wins, {done.top5} top fives. </>}
+                        {t.status === "APPROVED" && (job?.endYear == null || job.endYear > reached ? (done ? "Still there." : "") : done ? `Left after ${job.endYear}.` : "No results.")}
+                        {t.source && !t.personSlug && ` ${t.source}`}
+                      </span>
+                    </span>
                     <Pill tone={TONE[t.status]}>{t.status.toLowerCase()}</Pill>
                     <span className="flex gap-2">
                       {t.status !== "APPROVED" && <ActionButton action={decideTenureAction.bind(null, t.id, "APPROVED")} label="Approve" variant="primary" />}
                       {t.status !== "REJECTED" && !t.proposalId && <ActionButton action={decideTenureAction.bind(null, t.id, "REJECTED")} label="Reject" variant="secondary" />}
+                      {!fixed && <Link className="btn btn-secondary btn-sm" href={`${link(status)}${link(status).includes("?") ? "&" : "?"}edit=${t.id}`}>Change</Link>}
                       {!fixed && <ActionButton action={deleteTenureAction.bind(null, t.id)} label="Delete" confirm={`Delete ${c.name} at ${t.team.name} from the register?`} />}
                     </span>
                   </li>
@@ -192,22 +180,37 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
           </li>
         ))}
       </ul>
+      {later.length > 0 && !q && !year && !status && (
+        <details className="mb-8 max-w-3xl text-sm">
+          <summary className="cursor-pointer">{later.length} more crew chiefs are not old enough yet and join the pool in later seasons</summary>
+          <p className="py-2 text-ink-2">{later.map(displayName).join(", ")}</p>
+        </details>
+      )}
 
       <section className="max-w-3xl">
-        <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Add a pairing</h2>
-        <p className="text-sm mb-3">A real crew chief from the people register (add the person there first). One you add here is approved.</p>
+        <h2 className="display text-xl font-bold border-b-2 border-ink mb-3">Place a crew chief</h2>
+        <p className="text-sm mb-3">Any real person from the people register. A job you add here is approved.</p>
         <AdminForm action={createTenureAction} submitLabel="Add">
-          <FieldRow>
-            <Select name="personId" label="Crew chief" required placeholder="—" options={people.map((p) => ({ value: p.id, label: displayName(p) }))} />
-            <Select name="teamId" label="Team" required placeholder="—" options={teams.map((t) => ({ value: t.id, label: t.name }))} />
-          </FieldRow>
-          <FieldRow>
-            <NumberField name="startYear" label="First season" required />
-            <NumberField name="endYear" label="Last season" hint="Blank = no end." />
-          </FieldRow>
-          <TextArea name="source" label="Source" rows={2} hint="Where the pairing is documented." />
+          <TenureFields people={people} teams={teams} />
         </AdminForm>
       </section>
+    </>
+  );
+}
+
+type Named = { id: string; firstName: string; lastName: string; suffix: string | null };
+function TenureFields({ people, teams, value }: { people: Named[]; teams: { id: string; name: string }[]; value?: { personId: string | null; teamId: string; startYear: number; endYear: number | null; source: string | null } }) {
+  return (
+    <>
+      <FieldRow>
+        <Select name="personId" label="Crew chief" required placeholder="—" defaultValue={value?.personId} options={people.map((p) => ({ value: p.id, label: displayName(p) }))} />
+        <Select name="teamId" label="Team" required placeholder="—" defaultValue={value?.teamId} options={teams.map((t) => ({ value: t.id, label: t.name }))} />
+      </FieldRow>
+      <FieldRow>
+        <NumberField name="startYear" label="First season" required defaultValue={value?.startYear} />
+        <NumberField name="endYear" label="Last season" hint="Blank = until he moves." defaultValue={value?.endYear} />
+      </FieldRow>
+      <TextArea name="source" label="Note" rows={2} defaultValue={value?.source} />
     </>
   );
 }

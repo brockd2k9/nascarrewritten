@@ -397,15 +397,19 @@ async function assemble(
     }
   }
   // Crew chiefs who joined or left a team in this universe move its preparation
-  // by their rating (real pairings are already in the ratings).
+  // by their rating.
   const chiefRows = sponsorTeams.length
-    ? await client.crewChiefTenure.findMany({ where: { teamId: { in: sponsorTeams }, status: "APPROVED", personId: { not: null }, OR: [{ proposalId: { not: null } }, { endedByProposalId: { not: null } }] }, select: { teamId: true, personId: true, startYear: true, endYear: true, realEndYear: true, proposalId: true, endedByProposalId: true } })
+    ? await client.crewChiefTenure.findMany({ where: { teamId: { in: sponsorTeams }, status: "APPROVED", personId: { not: null }, OR: [{ hired: true }, { proposalId: { not: null } }, { endedByProposalId: { not: null } }] }, select: { hired: true, teamId: true, personId: true, startYear: true, endYear: true, realEndYear: true, proposalId: true, endedByProposalId: true } })
     : [];
   const chiefDelta = new Map<string, number>();
   if (chiefRows.length) {
-    const ratings = await chiefRatings(client, [...new Set(chiefRows.map((r) => r.personId!))], a.year);
-    for (const id of sponsorTeams) {
-      const d = chiefPreparationDelta(chiefRows.filter((r) => r.teamId === id).map((r) => ({ personId: r.personId!, startYear: r.startYear, endYear: r.endYear, realEndYear: r.realEndYear, joinedInUniverse: !!r.proposalId, endedInUniverse: !!r.endedByProposalId })), ratings, a.year);
+    for (const id of new Set(chiefRows.map((r) => r.teamId))) {
+      const rows = chiefRows.filter((r) => r.teamId === id && r.startYear <= a.year);
+      const joined = (r: (typeof rows)[number]) => r.hired || !!r.proposalId;
+      // He brings what he did elsewhere; what he did here is in the team's own results.
+      const brought = await chiefRatings(client, rows.filter(joined).map((r) => r.personId!), a.year, id);
+      const lost = await chiefRatings(client, rows.filter((r) => !joined(r)).map((r) => r.personId!), a.year);
+      const d = chiefPreparationDelta(rows.map((r) => ({ personId: r.personId!, startYear: r.startYear, endYear: r.endYear, realEndYear: r.realEndYear, joinedInUniverse: joined(r), endedInUniverse: !!r.endedByProposalId })), new Map([...lost, ...brought]), a.year);
       if (d) chiefDelta.set(id, d);
     }
     for (const r of a.races) {

@@ -3,7 +3,10 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { DomainError } from "@/lib/validation/form";
-import { chiefRating, isStarter, jobRecords, jobsInUniverse, STARTER_CREW_CHIEFS, starterEntries, starterJobs, type ChiefRecord, type StarterJob } from "@/simulation/crew-chiefs";
+import { planHiring, type HiringTeamSeason } from "@/simulation/crew-chief-hiring";
+import { chiefRating, jobRecords, jobsInUniverse, STARTER_CREW_CHIEFS, type ChiefRecord, type StarterCrewChief } from "@/simulation/crew-chiefs";
+import { newSeed } from "@/simulation/rng";
+import { formOf } from "@/simulation/silly-season";
 import { audited, type Actor, type ChangeLog } from "./audit";
 
 /**
@@ -21,6 +24,7 @@ export async function createTenure(actor: Actor, d: TenureInput) {
   if (d.endYear != null && d.endYear < d.startYear) throw new DomainError("The last year is before the first year.");
   const [person, team] = await Promise.all([db.person.findUnique({ where: { id: d.personId } }), db.team.findUnique({ where: { id: d.teamId }, select: { name: true } })]);
   if (!person || !team) throw new DomainError("Choose a person and a team.");
+  await checkFree(db, d.personId, d);
   return audited(actor, `Added ${displayName(person)} as ${team.name}'s crew chief from ${d.startYear}`, async (tx, log) => {
     await ensureCrewChiefRole(tx, log, person.id);
     const row = await tx.crewChiefTenure.create({ data: { ...d, status: "APPROVED" } });
@@ -36,50 +40,155 @@ async function ensureCrewChiefRole(tx: Tx, log: ChangeLog, personId: string) {
   await log.updated("Person", p, after);
 }
 
-/**
- * Crew chiefs of the starter list not in the register yet, each with the team
- * he comes into the sport with. What he does after that is up to this
- * universe, so nobody already on record is offered again, whatever was
- * decided about him.
- */
-export async function starterLeft(): Promise<{ add: (StarterJob & { teamId: string })[]; noTeam: number }> {
-  const [teamRows, have] = await Promise.all([
-    db.team.findMany({ where: { slug: { in: [...new Set(starterJobs().map((s) => s.team))] } }, select: { id: true, slug: true } }),
-    db.crewChiefTenure.findMany({ select: { personSlug: true, person: { select: { slug: true } } } }),
+/** Real crew chiefs of the starter list who are not in the people register as crew chiefs (nor turned down). */
+export async function starterLeft(): Promise<StarterCrewChief[]> {
+  const [people, refused] = await Promise.all([
+    db.person.findMany({ where: { roles: { has: "CREW_CHIEF" } }, select: { slug: true } }),
+    db.crewChiefTenure.findMany({ where: { personId: null, status: "REJECTED" }, select: { personSlug: true } }),
   ]);
-  const teams = new Map(teamRows.map((t) => [t.slug, t.id]));
-  const onRecord = new Set(have.flatMap((h) => [h.person?.slug, h.personSlug]));
-  const entries = starterEntries((t) => teams.has(t));
-  return { add: entries.filter((s) => !onRecord.has(s.slug)).map((s) => ({ ...s, teamId: teams.get(s.team)! })), noTeam: STARTER_CREW_CHIEFS.length - entries.length };
+  const have = new Set([...people.map((p) => p.slug), ...refused.map((r) => r.personSlug)]);
+  return STARTER_CREW_CHIEFS.filter((c) => !have.has(c.slug));
 }
 
-/** Add the starter pairings, each PROPOSED for the owner to check. People not in the register are added only on approval. */
+/** Add the starter list's crew chiefs to the people register. They have no team until one hires them. */
 export async function addStarterCrewChiefs(actor: Actor): Promise<number> {
-  const { add } = await starterLeft();
+  const add = await starterLeft();
   if (!add.length) return 0;
-  const people = new Map((await db.person.findMany({ where: { slug: { in: add.map((s) => s.slug) } }, select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
   await audited(
     actor,
-    `Proposed ${add.length} crew chief pairings from the starter list`,
+    `Added ${add.length} crew chiefs from the starter list`,
     async (tx, log) => {
-      const rows = await tx.crewChiefTenure.createManyAndReturn({
-        data: add.map((s) => ({ personId: people.get(s.slug) ?? null, firstName: s.firstName, lastName: s.lastName, personSlug: s.slug, teamId: s.teamId, startYear: s.startYear, endYear: null, source: s.source, status: "PROPOSED" as const })),
+      const known = await tx.person.findMany({ where: { slug: { in: add.map((s) => s.slug) } } });
+      for (const p of known) await ensureCrewChiefRole(tx, log, p.id);
+      const slugs = new Set(known.map((p) => p.slug));
+      const made = await tx.person.createManyAndReturn({
+        data: add.filter((s) => !slugs.has(s.slug)).map((s) => ({ slug: s.slug, firstName: s.firstName, lastName: s.lastName, roles: ["CREW_CHIEF" as const], canonStatus: "HISTORICAL" as const, notes: s.jobs[0]?.source ?? null })),
       });
-      await log.createdMany("CrewChiefTenure", rows);
+      await log.createdMany("Person", made);
     },
     { long: true },
   );
   return add.length;
 }
 
+/** The season from which a crew chief is around to be hired: the list's, else his first job here (null = not known). */
+const AROUND = new Map(STARTER_CREW_CHIEFS.map((c) => [c.slug, c.careerFrom]));
+export async function crewChiefPool(client: Client) {
+  const people = await client.person.findMany({
+    where: { roles: { has: "CREW_CHIEF" } },
+    select: { id: true, slug: true, firstName: true, lastName: true, suffix: true, deathDate: true, crewChiefTenures: { select: { startYear: true, status: true } } },
+    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+  });
+  return people.map(({ crewChiefTenures: t, ...p }) => ({
+    ...p,
+    // Turned down altogether: rejected, and nothing else on record.
+    refused: t.length > 0 && t.every((x) => x.status === "REJECTED") && !AROUND.has(p.slug),
+    from: AROUND.get(p.slug) ?? (t.length ? Math.min(...t.map((x) => x.startYear)) : null),
+  }));
+}
+
+/** Each team's premier seasons: cars per race, share of the races and published results. */
+async function teamSeasons(client: Client): Promise<Map<string, Map<number, HiringTeamSeason>>> {
+  const rows = await client.$queryRaw<{ teamId: string; year: number; entries: number; races: number; total: number; starts: number; top5: number; wins: number; score: number }[]>`
+    WITH race AS (
+      SELECT r.id, s.year, r."resultsState"::text = 'PUBLISHED' AS run, count(r.id) OVER (PARTITION BY s.year)::int AS total
+      FROM "Race" r JOIN "Season" s ON s.id = r."seasonId" JOIN "Series" x ON x.id = s."seriesId" WHERE x."isPremier"
+    ), field AS (SELECT "raceId", count(*) AS n FROM "RaceEntry" WHERE "finishPosition" IS NOT NULL GROUP BY 1)
+    SELECT e."teamId", race.year, race.total, count(*)::int AS entries, count(DISTINCT e."raceId")::int AS races,
+      (count(*) FILTER (WHERE run AND e."finishPosition" IS NOT NULL))::int AS starts,
+      (count(*) FILTER (WHERE run AND e."finishPosition" <= 5))::int AS top5,
+      (count(*) FILTER (WHERE run AND e."finishPosition" = 1))::int AS wins,
+      coalesce(sum(100.0 * greatest(0, f.n - e."finishPosition") / greatest(1, f.n - 1)) FILTER (WHERE run), 0)::float AS score
+    FROM "RaceEntry" e JOIN race ON race.id = e."raceId" LEFT JOIN field f ON f."raceId" = e."raceId"
+    WHERE e."teamId" IS NOT NULL AND e."entryOutcome"::text <> 'WITHDRAWN'
+    GROUP BY 1, 2, 3`;
+  const out = new Map<string, Map<number, HiringTeamSeason>>();
+  for (const r of rows) {
+    const s = { cars: Math.max(1, Math.round(r.entries / r.races)), share: r.races / r.total, starts: r.starts, top5: r.top5, wins: r.wins, form: formOf(r) };
+    out.set(r.teamId, (out.get(r.teamId) ?? new Map<number, HiringTeamSeason>()).set(r.year, s));
+  }
+  return out;
+}
+
+/** The last premier season with published results (null = none), and the season to come after it. */
+export async function seasonReached(client: Client): Promise<{ reached: number | null; next: number | null }> {
+  const premier = { series: { isPremier: true } };
+  const [last, first, end] = await Promise.all([
+    client.season.findFirst({ where: { ...premier, races: { some: { resultsState: "PUBLISHED" } } }, orderBy: { year: "desc" }, select: { year: true } }),
+    client.season.findFirst({ where: { ...premier, races: { some: { entries: { some: {} } } } }, orderBy: { year: "asc" }, select: { year: true } }),
+    client.season.findFirst({ where: { ...premier, races: { some: { entries: { some: {} } } } }, orderBy: { year: "desc" }, select: { year: true } }),
+  ]);
+  return { reached: last?.year ?? null, next: last ? Math.min(last.year + 1, Math.max(last.year, end?.year ?? 0)) : (first?.year ?? null) };
+}
+
+/**
+ * Work out who hires whom from the first season to the season to come, around
+ * the pairings already approved, and propose it. Hirings still proposed from
+ * an earlier go are replaced. Returns how many are proposed.
+ */
+export async function proposeHirings(tx: Tx, log: ChangeLog, seed: string): Promise<number> {
+  const { next } = await seasonReached(tx);
+  if (next == null) return 0;
+  const stale = await tx.crewChiefTenure.findMany({ where: { hired: true, status: "PROPOSED" } });
+  for (const r of stale) await log.deleted("CrewChiefTenure", r);
+  await tx.crewChiefTenure.deleteMany({ where: { id: { in: stale.map((r) => r.id) } } });
+
+  const pool = (await crewChiefPool(tx)).filter((p) => p.from != null && !p.refused);
+  const [teams, jobs, turnedDown, moves, closed, driving] = await Promise.all([
+    teamSeasons(tx),
+    universeJobs(tx),
+    tx.crewChiefTenure.findMany({ where: { status: "REJECTED", personId: { not: null } }, select: { personId: true, teamId: true } }),
+    tx.consequenceProposal.findMany({ where: { kind: "CREW_CHIEF_CHANGE", status: { in: ["PROPOSED", "DEFERRED", "RESEARCH_REQUESTED"] } }, select: { payload: true } }),
+    tx.team.findMany({ where: { closedAfterYear: { not: null } }, select: { id: true, closedAfterYear: true } }),
+    tx.$queryRaw<{ id: string; year: number }[]>`
+      SELECT e."driverId" AS id, s.year FROM "RaceEntry" e JOIN "Race" r ON r.id = e."raceId" JOIN "Season" s ON s.id = r."seasonId" JOIN "Series" x ON x.id = s."seriesId"
+      JOIN "Person" p ON p.id = e."driverId"
+      WHERE x."isPremier" AND 'CREW_CHIEF' = ANY(p.roles::text[]) AND e."entryOutcome"::text <> 'WITHDRAWN'
+      GROUP BY 1, 2 HAVING count(*) * 2 >= (SELECT count(*) FROM "Race" r2 WHERE r2."seasonId" = min(s.id))`,
+  ]);
+  const plan = planHiring({
+    seed,
+    from: Math.min(...[...teams.values()].flatMap((m) => [...m.keys()])),
+    through: next,
+    teams,
+    closedAfter: new Map(closed.map((t) => [t.id, t.closedAfterYear])),
+    chiefs: pool.map((p) => ({ id: p.id, from: p.from!, died: p.deathDate?.getUTCFullYear() ?? null, drives: new Set(driving.filter((d) => d.id === p.id).map((d) => d.year)) })),
+    jobs: jobs.map((j) => ({ personId: j.personId!, teamId: j.teamId, startYear: j.startYear, endYear: j.endYear })),
+    refused: new Set(turnedDown.map((r) => `${r.personId}|${r.teamId}`)),
+    waiting: new Set(moves.flatMap((m) => { const c = m.payload as { personId?: string; toTeamId?: string | null }; return [c.personId, c.toTeamId].filter((x): x is string => !!x); })),
+  });
+  const rows = await tx.crewChiefTenure.createManyAndReturn({ data: plan.map((j) => ({ ...j, hired: true, status: "PROPOSED" as const })) });
+  await log.createdMany("CrewChiefTenure", rows);
+  return rows.length;
+}
+
+/** The owner's button: work out the hirings (again, with new luck). */
+export async function workOutHirings(actor: Actor, seed = newSeed()): Promise<number> {
+  return audited(actor, "Worked out crew chief hirings", (tx, log) => proposeHirings(tx, log, seed), { long: true, reason: `Seed ${seed}` });
+}
+
+const overlaps = (a: { startYear: number; endYear: number | null }, b: { startYear: number; endYear: number | null }) => a.startYear <= (b.endYear ?? Infinity) && b.startYear <= (a.endYear ?? Infinity);
+
+/** Someone cannot work for two teams at once. */
+async function checkFree(client: Client, personId: string, d: { startYear: number; endYear: number | null }, except?: string) {
+  const busy = (await universeJobs(client, [personId])).find((j) => j.id !== except && overlaps(j, d));
+  if (busy) throw new DomainError(`${displayName(busy.person!)} is ${busy.team.name}'s crew chief ${busy.startYear}–${busy.endYear ?? ""}. Change that first.`);
+}
+
 /** Approve every pairing still proposed (the owner's bulk decision), adding the crew chiefs not yet in the people register. */
 export async function approveAllTenures(actor: Actor): Promise<number> {
-  const before = await db.crewChiefTenure.findMany({ where: { status: "PROPOSED" }, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] });
-  if (!before.length) return 0;
+  const proposed = await db.crewChiefTenure.findMany({ where: { status: "PROPOSED" }, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] });
+  // A hiring worked out before the owner put him, or someone else, there no longer fits.
+  const [jobs, teams] = await Promise.all([universeJobs(db), teamSeasons(db)]);
+  const stale = proposed.filter((t) => t.hired && (jobs.some((j) => j.personId === t.personId && overlaps(j, t)) || jobs.filter((j) => j.teamId === t.teamId && overlaps(j, { startYear: t.startYear, endYear: t.startYear })).length >= (teams.get(t.teamId)?.get(t.startYear)?.cars ?? 1)));
+  const before = proposed.filter((t) => !stale.includes(t));
+  if (!proposed.length) return 0;
   await audited(
     actor,
     `Approved ${before.length} proposed crew chief pairings`,
     async (tx, log) => {
+      for (const t of stale) await log.deleted("CrewChiefTenure", t);
+      await tx.crewChiefTenure.deleteMany({ where: { id: { in: stale.map((t) => t.id) } } });
       const unlinked = before.filter((t) => !t.personId);
       const named = new Map<string, (typeof before)[number]>();
       for (const t of unlinked) {
@@ -118,7 +227,9 @@ export async function approveAllTenures(actor: Actor): Promise<number> {
 export async function decideTenure(actor: Actor, id: string, status: "APPROVED" | "REJECTED" | "PROPOSED") {
   const before = await db.crewChiefTenure.findUnique({ where: { id }, include: { team: { select: { name: true } } } });
   if (!before) throw new DomainError("That pairing is no longer in the register.");
-  const who = before.firstName ? `${before.firstName} ${before.lastName}` : "crew chief";
+  const named = before.personId ? await db.person.findUnique({ where: { id: before.personId } }) : null;
+  const who = named ? displayName(named) : before.firstName ? `${before.firstName} ${before.lastName}` : "crew chief";
+  if (status === "APPROVED" && before.status !== "APPROVED" && before.personId) await checkFree(db, before.personId, before, id);
   return audited(actor, `${status === "APPROVED" ? "Approved" : status === "REJECTED" ? "Rejected" : "Reopened"} ${who} at ${before.team.name} (${before.startYear})`, async (tx, log) => {
     let personId = before.personId;
     if (status === "APPROVED" && !personId) {
@@ -138,111 +249,45 @@ export async function decideTenure(actor: Actor, id: string, status: "APPROVED" 
   });
 }
 
-/** Correct the years of a pairing (not one that an approved proposal made or ended). */
-export async function updateTenure(actor: Actor, id: string, d: { startYear: number; endYear: number | null; source: string | null }) {
+/** Change a pairing: who, which team, which seasons (not one that an approved proposal made or ended). The owner's change approves it. */
+export async function updateTenure(actor: Actor, id: string, d: TenureInput) {
   if (d.endYear != null && d.endYear < d.startYear) throw new DomainError("The last season is before the first season.");
-  const before = await db.crewChiefTenure.findUnique({ where: { id }, include: { team: { select: { name: true } }, person: true } });
+  const [before, person, team] = await Promise.all([db.crewChiefTenure.findUnique({ where: { id } }), db.person.findUnique({ where: { id: d.personId } }), db.team.findUnique({ where: { id: d.teamId }, select: { name: true } })]);
   if (!before) throw new DomainError("That pairing is no longer in the register.");
-  if (before.proposalId || before.endedByProposalId) throw new DomainError("This pairing was changed by an approved proposal; its years cannot be edited.");
-  const { team, person, ...row } = before;
-  const who = person ? displayName(person) : `${row.firstName} ${row.lastName}`;
-  return audited(actor, `Changed ${who}'s years at ${team.name} to ${d.startYear}–${d.endYear ?? ""}`, async (tx, log) => {
-    const after = await tx.crewChiefTenure.update({ where: { id }, data: d });
-    await log.updated("CrewChiefTenure", row, after);
+  if (before.proposalId || before.endedByProposalId) throw new DomainError("This pairing was changed by an approved proposal; it cannot be edited.");
+  if (!person || !team) throw new DomainError("Choose a person and a team.");
+  await checkFree(db, d.personId, d, id);
+  return audited(actor, `Changed a crew chief pairing: ${displayName(person)} at ${team.name} ${d.startYear}–${d.endYear ?? ""}`, async (tx, log) => {
+    await ensureCrewChiefRole(tx, log, person.id);
+    const after = await tx.crewChiefTenure.update({ where: { id }, data: { ...d, status: "APPROVED", personSlug: null, firstName: null, lastName: null } });
+    await log.updated("CrewChiefTenure", before, after);
   });
 }
 
-/** Two names in the first starter list for one person. */
-const SAME_PERSON: Record<string, string> = { "shelton-pittmann": "runt-pittman" };
-
 /**
- * The first starter list had a row for every stretch of seasons its source
- * named. Join those rows into one per job, with the years of the present list
- * (the owner's request, 2026-12-24). Only rows still exactly as that list
- * made them are touched; `firstList` holds them as "person|team|first|last".
- * A joined job is approved if any part of it was.
+ * The register used to give each crew chief the team and season he had in
+ * real life. Take those rows out (the owner's rule, 2026-12-24): he is free
+ * until a team here hires him. Only rows still as the starter list made them
+ * go; edited, typed and rejected rows and moves made here stay.
  */
-export async function joinFirstListRows(actor: Actor, firstList: Set<string>, commit = true): Promise<{ jobs: number; removed: number }> {
-  const rows = (await db.crewChiefTenure.findMany({ where: { personSlug: { not: null } }, include: { team: { select: { slug: true } } }, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] })).map(({ team, ...row }) => ({ row, team: team.slug }));
-  const moved = new Set(rows.filter((r) => r.row.proposalId || r.row.endedByProposalId).map((r) => `${r.row.personSlug}|${r.team}`));
-  const jobs = starterJobs();
-  const groups = new Map<StarterJob, (typeof rows)[number]["row"][]>();
-  const gone: (typeof rows)[number]["row"][] = [];
-  for (const { row, team } of rows) {
-    const slug = row.personSlug!;
-    if (!firstList.has(`${slug}|${team}|${row.startYear}|${row.endYear}`) || moved.has(`${slug}|${team}`)) continue;
-    const job = jobs.find((j) => j.slug === (SAME_PERSON[slug] ?? slug) && j.team === team && j.startYear <= row.endYear! && j.endYear >= row.startYear);
-    if (job) groups.set(job, [...(groups.get(job) ?? []), row]);
-    else gone.push(row);
-  }
-  const people = new Map((await db.person.findMany({ where: { slug: { in: jobs.map((j) => j.slug) } }, select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
-  const change: { keep: (typeof gone)[number]; data: Prisma.CrewChiefTenureUncheckedUpdateInput }[] = [];
-  for (const [job, parts] of groups) {
-    const status = (["APPROVED", "PROPOSED", "REJECTED"] as const).find((s) => parts.some((p) => p.status === s))!;
-    const keep = parts.find((p) => p.personSlug === job.slug) ?? parts[0]!;
-    gone.push(...parts.filter((p) => p !== keep));
-    const data = { personSlug: job.slug, firstName: job.firstName, lastName: job.lastName, personId: keep.personSlug === job.slug ? keep.personId : (people.get(job.slug) ?? null), startYear: job.startYear, endYear: job.endYear, source: job.source, status };
-    if ((Object.keys(data) as (keyof typeof data)[]).some((k) => keep[k] !== data[k])) change.push({ keep, data });
-  }
-  const result = { jobs: change.length, removed: gone.length };
-  if (!commit || (!change.length && !gone.length)) return result;
+export async function dropRealLifeTeams(actor: Actor, commit = true): Promise<number> {
+  const list = new Set(STARTER_CREW_CHIEFS.flatMap((c) => c.jobs.map((j) => `${c.slug}|${j.team}|${j.startYear}`)));
+  const ends = new Set(STARTER_CREW_CHIEFS.flatMap((c) => c.jobs.map((j) => `${c.slug}|${j.team}|${j.startYear}|${j.endYear}`)));
+  const rows = (await db.crewChiefTenure.findMany({ where: { personSlug: { not: null }, proposalId: null, endedByProposalId: null, status: { not: "REJECTED" } }, include: { team: { select: { slug: true } } } }))
+    .filter((r) => { const k = `${r.personSlug}|${r.team.slug}|${r.startYear}`; return r.endYear == null ? list.has(k) : ends.has(`${k}|${r.endYear}`); })
+    .map(({ team: _team, ...row }) => row);
+  if (!commit || !rows.length) return rows.length;
   await audited(
     actor,
-    "Joined the crew chief register's rows into one per job",
+    "Took the real-life teams out of the crew chief register",
     async (tx, log) => {
-      for (const { keep, data } of change) {
-        const after = await tx.crewChiefTenure.update({ where: { id: keep.id }, data });
-        await log.updated("CrewChiefTenure", keep, after);
-      }
-      for (const row of gone) await log.deleted("CrewChiefTenure", row);
-      await tx.crewChiefTenure.deleteMany({ where: { id: { in: gone.map((r) => r.id) } } });
-      // The second name of one person, added when its row was approved and used by nothing else.
-      const spare = await tx.person.findMany({ where: { slug: { in: Object.keys(SAME_PERSON) }, roles: { equals: ["CREW_CHIEF"] }, crewChiefTenures: { none: {} }, entriesAsCrewChief: { none: {} }, entriesAsDriver: { none: {} }, ownerships: { none: {} }, content: { none: {} }, contentRelations: { none: {} }, mediaLinks: { none: {} }, consequences: { none: {} }, consequences2: { none: {} }, entriesSubstituted: { none: {} }, reliefStints: { none: {} }, pointsAdjustments: { none: {} }, cautionsInvolved: { none: {} }, timelineEvents: { none: {} }, timelineEvents2: { none: {} }, planStandings: { none: {} }, planItems: { none: {} }, planItems2: { none: {} }, relationshipsA: { none: {} }, relationshipsB: { none: {} } } });
-      for (const p of spare) {
-        await tx.person.delete({ where: { id: p.id } });
-        await log.deleted("Person", p);
-      }
-    },
-    { long: true, reason: "The owner's request" },
-  );
-  return result;
-}
-
-/**
- * The register used to hold every real-life job with its real-life end. Keep
- * only where each crew chief comes in, without an end, and drop the later
- * jobs: what he does next is up to this universe (the owner's rule,
- * 2026-12-24). Only rows still exactly as the starter list made them are
- * touched, and a rejected row stays rejected.
- */
-export async function keepOnlyEntries(actor: Actor, commit = true): Promise<{ opened: number; removed: number }> {
-  const list = new Set(starterJobs().map((j) => `${j.slug}|${j.team}|${j.startYear}|${j.endYear}`));
-  const all = (await db.crewChiefTenure.findMany({ include: { team: { select: { slug: true } }, person: { select: { slug: true } } }, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] })).map(({ team, person, ...row }) => ({ row, who: person?.slug ?? row.personSlug, team: team.slug }));
-  const open: (typeof all)[number]["row"][] = [];
-  const gone: (typeof all)[number]["row"][] = [];
-  const seen = new Set<string>();
-  for (const { row, who, team } of all) {
-    if (!who || row.status === "REJECTED") continue;
-    const later = seen.has(who);
-    seen.add(who);
-    if (!isStarter(row) || row.endedByProposalId || !list.has(`${row.personSlug}|${team}|${row.startYear}|${row.endYear}`)) continue;
-    (later ? gone : open).push(row);
-  }
-  const result = { opened: open.length, removed: gone.length };
-  if (!commit || (!open.length && !gone.length)) return result;
-  await audited(
-    actor,
-    "Took real-life careers out of the crew chief register",
-    async (tx, log) => {
-      await tx.crewChiefTenure.updateMany({ where: { id: { in: open.map((r) => r.id) } }, data: { endYear: null } });
-      const after = new Map((await tx.crewChiefTenure.findMany({ where: { id: { in: open.map((r) => r.id) } } })).map((r) => [r.id, r]));
-      for (const row of open) await log.updated("CrewChiefTenure", row, after.get(row.id)!);
-      for (const row of gone) await log.deleted("CrewChiefTenure", row);
-      await tx.crewChiefTenure.deleteMany({ where: { id: { in: gone.map((r) => r.id) } } });
+      for (const row of rows) await log.deleted("CrewChiefTenure", row);
+      await tx.crewChiefTenure.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } });
+      await proposeHirings(tx, log, newSeed());
     },
     { long: true, reason: "The owner's rule: only what crew chiefs do in this universe matters" },
   );
-  return result;
+  return rows.length;
 }
 
 export async function deleteTenure(actor: Actor, id: string) {
@@ -295,26 +340,15 @@ const JOB_INCLUDE = { team: { select: { name: true, slug: true, closedAfterYear:
 
 /** Approved jobs as they happen in this universe (see `jobsInUniverse`), of these people or of everyone. */
 export async function universeJobs(client: Client, personIds?: string[]) {
-  return (await universeRegister(client)).jobs.filter((r) => !personIds || personIds.includes(r.personId!));
-}
-
-/** The jobs that happen, and the approved crew chiefs who found no place at the team they were to come in with. */
-async function universeRegister(client: Client) {
-  // Everyone's, since a team's cars are shared out among its crew chiefs.
-  const rows = await client.crewChiefTenure.findMany({ where: { status: "APPROVED", personId: { not: null } }, include: JOB_INCLUDE, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] });
-  const cars = new Map<string, Map<number, number>>();
-  if (rows.length) {
-    const seasons = await client.$queryRaw<{ teamId: string; year: number; entries: number; races: number }[]>`
-      SELECT e."teamId", s.year, count(*)::int AS entries, count(DISTINCT e."raceId")::int AS races
-      FROM "RaceEntry" e JOIN "Race" r ON r.id = e."raceId" JOIN "Season" s ON s.id = r."seasonId" JOIN "Series" x ON x.id = s."seriesId"
-      WHERE x."isPremier" AND e."teamId" IS NOT NULL AND e."entryOutcome"::text <> 'WITHDRAWN'
-      GROUP BY 1, 2`;
-    for (const c of seasons) cars.set(c.teamId, (cars.get(c.teamId) ?? new Map<number, number>()).set(c.year, Math.max(1, Math.round(c.entries / c.races))));
-  }
+  const rows = await client.crewChiefTenure.findMany({ where: { status: "APPROVED", personId: personIds ? { in: personIds } : { not: null } }, include: JOB_INCLUDE, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] });
+  if (!rows.length) return rows;
+  const last = await client.$queryRaw<{ teamId: string; year: number }[]>`
+    SELECT e."teamId", max(s.year)::int AS year
+    FROM "RaceEntry" e JOIN "Race" r ON r.id = e."raceId" JOIN "Season" s ON s.id = r."seasonId" JOIN "Series" x ON x.id = s."seriesId"
+    WHERE x."isPremier" AND e."teamId" IS NOT NULL AND e."entryOutcome"::text <> 'WITHDRAWN'
+    GROUP BY 1`;
   const alive = rows.filter((r) => !(r.person!.deathDate && r.person!.deathDate.getUTCFullYear() < r.startYear));
-  const jobs = jobsInUniverse(alive, cars, new Map(rows.map((r) => [r.teamId, r.team.closedAfterYear])));
-  const placed = new Set(jobs.map((j) => j.id));
-  return { jobs, free: alive.filter((r) => !placed.has(r.id)) };
+  return jobsInUniverse(alive, new Map(last.map((t) => [t.teamId, t.year])), new Map(rows.map((r) => [r.teamId, r.team.closedAfterYear])));
 }
 
 /** Each job's record by season in the races already run (published results). */
@@ -325,18 +359,18 @@ export async function universeRecords(client: Client, jobs: Awaited<ReturnType<t
     where: { teamId: { in: teamIds }, finishPosition: { not: null }, race: { resultsState: "PUBLISHED", season: { year: { gte: from, lte: to }, series: { isPremier: true } } } },
     select: { teamId: true, carNumber: true, finishPosition: true, race: { select: { season: { select: { year: true } } } } },
   });
-  const slugs = new Map(jobs.map((j) => [j.teamId, j.team.slug]));
   return jobRecords(
-    jobs.map((j) => ({ ...j, slug: j.person!.slug })),
-    entries.map((e) => ({ teamId: e.teamId!, teamSlug: slugs.get(e.teamId!)!, year: e.race.season.year, carNumber: e.carNumber, finish: e.finishPosition! })),
+    jobs,
+    entries.map((e) => ({ teamId: e.teamId!, year: e.race.season.year, carNumber: e.carNumber, finish: e.finishPosition! })),
   );
 }
 
 /**
  * Crew chiefs' ratings for `year`: the top-five share of the cars they ran in
- * this universe (published results) in the three seasons before.
+ * this universe (published results) in the three seasons before. With
+ * `notWith`, what he did with that team is left out: the rating he brought.
  */
-export async function chiefRatings(client: Client, personIds: string[], year: number): Promise<Map<string, number>> {
+export async function chiefRatings(client: Client, personIds: string[], year: number, notWith?: string): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   if (!personIds.length) return out;
   // Everyone's jobs, since crew chiefs of one team share its cars.
@@ -344,7 +378,7 @@ export async function chiefRatings(client: Client, personIds: string[], year: nu
   const records = await universeRecords(client, jobs, year - 3, year - 1);
   const rec = new Map<string, ChiefRecord>();
   for (const t of jobs) {
-    if (!personIds.includes(t.personId!)) continue;
+    if (!personIds.includes(t.personId!) || t.teamId === notWith) continue;
     const r = rec.get(t.personId!) ?? { starts: 0, top5: 0, wins: 0 };
     for (const s of records.get(t.id)!.values()) {
       r.starts += s.starts;
@@ -379,29 +413,12 @@ export async function chiefCareers(client: Client, personIds?: string[]): Promis
   });
 }
 
-/** Approved crew chiefs at the end of `year`: their team going into the next season (null = free), rating and any later register pairing. */
+/** Crew chiefs with a team going into the season after `year`, with their rating: those who may leave. Hiring the free ones is `proposeHirings`. */
 export async function chiefsForOffseason(client: Client, year: number) {
   const season = year + 1;
   const yearEnd = new Date(Date.UTC(year, 11, 31));
-  const living = (r: { startYear: number; person: { deathDate: Date | null } | null }) => r.startYear <= season + 10 && !(r.person!.deathDate && r.person!.deathDate <= yearEnd);
-  const register = await universeRegister(client);
-  const rows = register.jobs.filter(living);
-  const byPerson = new Map<string, typeof rows>();
-  for (const r of rows) byPerson.set(r.personId!, [...(byPerson.get(r.personId!) ?? []), r]);
-  const ratings = await chiefRatings(client, [...byPerson.keys()], season);
-  // A crew chief who came into the sport lately and found no place is free too.
-  const free = register.free.filter((r) => living(r) && r.startYear <= season && r.startYear >= year - 4);
-  const out: { id: string; name: string; teamId: string | null; since: number | null; rating: number; laterTenure: { teamName: string; startYear: number } | null }[] = [];
-  for (const [id, list] of byPerson) {
-    const now = list.find((t) => t.startYear <= season && (t.endYear == null || t.endYear >= season));
-    // A pairing that starts with the next season is history's own move: left alone.
-    if (now && now.startYear === season) continue;
-    const past = list.filter((t) => t.endYear != null && t.endYear <= year);
-    // A free crew chief: one who worked as one in the last five seasons.
-    if (!now && !past.some((t) => t.endYear! >= year - 4) && !free.some((f) => f.personId === id)) continue;
-    const later = list.find((t) => t.startYear > season);
-    out.push({ id, name: displayName(list[0]!.person!), teamId: now?.teamId ?? null, since: now?.startYear ?? null, rating: ratings.get(id) ?? 0, laterTenure: later ? { teamName: later.team.name, startYear: later.startYear } : null });
-  }
-  for (const f of free) if (!byPerson.has(f.personId!)) out.push({ id: f.personId!, name: displayName(f.person!), teamId: null, since: null, rating: 0, laterTenure: null });
-  return out;
+  // One who starts with the next season has only just been hired: left alone.
+  const now = (await universeJobs(client)).filter((r) => r.startYear < season && (r.endYear == null || r.endYear >= season) && !(r.person!.deathDate && r.person!.deathDate <= yearEnd));
+  const ratings = await chiefRatings(client, [...new Set(now.map((r) => r.personId!))], season);
+  return [...new Map(now.map((r) => [r.personId!, r])).values()].map((r) => ({ id: r.personId!, name: displayName(r.person!), teamId: r.teamId, since: r.startYear, rating: ratings.get(r.personId!) ?? 0 }));
 }

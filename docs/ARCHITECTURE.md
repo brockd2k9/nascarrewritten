@@ -1200,35 +1200,32 @@ crew chief register plus suggested pairings, and a small effect on results.
 
 - **Register** (`CrewChiefTenure`): a real crew chief with a team from
   `startYear` to `endYear`. Simulation Center → Crew Chiefs. "Add the
-  starter list" adds each crew chief of `STARTER_CREW_CHIEFS`
-  (`data/crew-chiefs.json`; see `scripts/research/crew-chiefs`) once, with the
-  first of his teams that is in the register, as PROPOSED; nobody already on
-  record is offered. The rest of the researched careers is not used.
-  "Approve all proposed" approves them in one recorded change. A person not in
-  the people register is created only when the owner approves. Years can be
-  edited unless an approved proposal set them. `scripts/crew-chiefs-join.ts`
-  (every deploy, but only rows still as the starter list made them) joined the
-  first list's rows and took out real-life ends and later jobs.
+  crew chiefs" adds the people of `STARTER_CREW_CHIEFS`
+  (`data/crew-chiefs.json`; see `scripts/research/crew-chiefs`) to the people
+  register, with no team. Any job can be changed unless an approved proposal
+  made or ended it. `scripts/crew-chiefs-pool.ts` (every deploy, but only rows
+  still as the old starter list made them) took the real-life teams out.
   Pairings the owner adds are approved.
-- **Careers follow the universe** (owner's rule, 2026-12-24): a career is only
-  the seasons already run, worked out each time from published results
-  (`chiefCareers`), so an approved job goes in back to its start. It is shown
-  on the Crew Chiefs page and the person's public page. Real life gives only
-  the season and team a crew chief comes into the sport with
-  (`starterEntries`, `endYear` null). `jobsInUniverse` starts him in the
-  team's first season with a car, if one of its cars has no crew chief
-  (otherwise he is free for the silly season), and keeps him there until a
-  move made here, or until the team closes or enters no more cars. Crew chiefs
-  of one team split its cars by the numbers the source names (`cars`), else
-  share them.
+- **Hiring** (owner's rule, 2026-12-24: nobody has a team or a start from
+  real life; `src/simulation/crew-chief-hiring.ts`): crew chiefs are a pool;
+  the list's first real year says only when someone is old enough to be hired
+  (it is not shown). Season by season, teams entering 25%+ of the races with a
+  car and no crew chief hire, best form first, by the crew chief's rating here
+  plus luck. Jobs end after poor seasons (`chiefLeaveChance`), when the team
+  stops, on death, when he drives most races himself, or on retirement (from
+  25 seasons). `proposeHirings` runs it from the first season to the one after
+  the last with results, around approved jobs, and stores `hired` rows as
+  PROPOSED, replacing those still proposed. Run by the Crew Chiefs page button
+  and by every silly season. "Approve all proposed" drops those that no longer
+  fit. Rejected pairings are not proposed again.
+- **Careers** are only the seasons already run, worked out from published
+  results (`chiefCareers`); a job without an end lasts until the team closes
+  or enters no more cars. Crew chiefs of one team share out its car numbers.
 - **Silly season step 11** (kind CREW_CHIEF_CHANGE, lineup CREW_CHIEF_MOVE):
-  a crew chief may leave his team after a poor season (form < 30: 25%,
-  < 40: 12%; 8+ seasons: 4%), 40% of those hired by the best team (form 55+)
-  with no crew chief on record; a free crew chief (worked as one in the last
-  five seasons) may join a team with form 50+ and none on record (25%). At
-  most three. A pairing that starts with the next season is history's own
-  move and left alone; later register pairings are named as research only.
-  Own move on the Silly Season page.
+  an approved crew chief may leave his team after a poor season (form < 30:
+  25%, < 40: 12%; 8+ seasons: 4%), 40% of those hired by the best team (form
+  55+) with none on record. At most three. One who starts with the next season
+  is left alone. Own move on the Silly Season page.
 - **Approved:** the old pairing ends (`endedByProposalId`, `realEndYear`
   keeps the register's end), a new one starts (`proposalId`); the crew chief
   on the teams' entries in later unpublished races follows. A news article
@@ -1236,9 +1233,8 @@ crew chief register plus suggested pairings, and a small effect on results.
 - **Effect:** a crew chief's rating is the top-five share of his teams' cars
   in this universe's published results over the three seasons before
   (10+ starts): round((share − 0.2) × 15), −3 to +4 preparation points. A
-  team he joined in this universe gains it; a team he left early loses it
-  until the register's end (two seasons if it gives none). Real pairings are
-  already in the ratings.
+  team he joined gains what he brought: his rating without his results with
+  that team, so it fades within three seasons.
 
 ### 13.2a-ii Storylines and rivalries in the simulator
 

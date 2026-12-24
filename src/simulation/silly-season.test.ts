@@ -275,7 +275,7 @@ describe("rule changes and the schedule", () => {
 
 describe("crew chiefs", () => {
   const all = (i: SillyInput, n = 40) => Array.from({ length: n }, (_, k) => proposeSillySeason({ ...i, seed: `CC${k}` })).flat().filter((p) => p.kind === "CREW_CHIEF_CHANGE");
-  const chief = (id: string, over: Partial<SillyChief> = {}): SillyChief => ({ id, name: `Chief ${id}`, teamId: null, since: null, rating: 2, laterTenure: null, ...over });
+  const chief = (id: string, over: Partial<SillyChief> = {}): SillyChief => ({ id, name: `Chief ${id}`, teamId: "mid", since: null, rating: 2, ...over });
 
   it("a crew chief may leave a team after a poor season, sometimes for a team that did well and has none", () => {
     const teams = [team("poor", { universe: form(20, 0, 20) }), team("good", { universe: form(20, 4, 80) }), team("mid")];
@@ -289,15 +289,6 @@ describe("crew chiefs", () => {
     expect(p.some((x) => (x.change as { toTeamId: string | null }).toTeamId === "good")).toBe(true);
     // A crew chief at a team that did fine stays.
     expect(all(input({ teams, crewChiefs: [chief("c1", { teamId: "mid", since: 1954 })] }))).toEqual([]);
-  });
-
-  it("a free crew chief may join a good team without one, never a team that has one", () => {
-    const teams = [team("good", { universe: form(20, 4, 80) })];
-    const p = all(input({ teams, crewChiefs: [chief("free", { laterTenure: { teamName: "Team X", startYear: 1960 } })] }));
-    expect(p.length).toBeGreaterThan(0);
-    expect(p[0]!.change).toEqual({ lineup: "CREW_CHIEF_MOVE", season: 1956, personId: "free", fromTeamId: null, toTeamId: "good" });
-    expect(p[0]!.rationale).toMatch(/The register has him joining Team X for 1960/);
-    expect(all(input({ teams, crewChiefs: [chief("free"), chief("busy", { teamId: "good", since: 1950 })] }))).toEqual([]);
   });
 
   it("ratings and the effect on a team's preparation", () => {

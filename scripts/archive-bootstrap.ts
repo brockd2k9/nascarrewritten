@@ -36,7 +36,7 @@ async function main() {
   run("scripts/series-names-enter.ts", "--commit");
   run("scripts/points-systems-enter.ts", "--commit");
   run("scripts/schedules-enter.ts", "--commit");
-  run("scripts/crew-chiefs-join.ts", "--commit");
+  run("scripts/crew-chiefs-pool.ts", "--commit");
   run("scripts/ratings-enter.ts", "--commit");
   run("scripts/eras-enter.ts", "--commit");
   run("scripts/sim-intervals-enter.ts", "--commit");

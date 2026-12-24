@@ -3,7 +3,7 @@ import { assertAliveFor, rejoinData, retireDriver, wronglyWithdrawn } from "./de
 import { assertTeamOpen, closeTeam, sellTeam } from "./team-changes";
 import { joinSponsor, leaveSponsor } from "./sponsors";
 import { enterFactory, switchTeamMake, withdrawFactory } from "./factories";
-import { chiefsForOffseason, moveCrewChief, universeJobs } from "./crew-chiefs";
+import { chiefsForOffseason, moveCrewChief, proposeHirings, universeJobs } from "./crew-chiefs";
 import { addMakeLimit, addParityRule, changePointsSystem, trackJoins, trackLeaves } from "./rules-tracks";
 import { scheduleDate } from "@/simulation/rules";
 import type { SillySchedule } from "@/simulation/silly-season";
@@ -320,6 +320,8 @@ export async function runSillySeason(actor: Actor, year: number, seedInput: stri
         });
         await log.created("ConsequenceProposal", row);
       }
+      // Free crew chiefs and the teams that need one.
+      await proposeHirings(tx, log, seed);
       return proposals.length;
     },
     { reason: `Seed ${seed}`, rebuildStats: async () => false },
