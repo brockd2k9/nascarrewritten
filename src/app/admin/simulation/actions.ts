@@ -6,7 +6,7 @@ import { createConsequence, decideConsequence, decideConsequences, modifyConsequ
 import { proposeOwnMove, restoreWithdrawnEntries, runSillySeason } from "@/domain/silly-season";
 import { proposeSafetyMeasure } from "@/domain/safety";
 import { addStarterSponsors, approveAllSponsors, createSponsor, decideSponsor, deleteSponsor } from "@/domain/sponsors";
-import { addStarterCrewChiefs, approveAllTenures, createTenure, decideTenure, deleteTenure } from "@/domain/crew-chiefs";
+import { addStarterCrewChiefs, approveAllTenures, createTenure, decideTenure, deleteTenure, updateTenure } from "@/domain/crew-chiefs";
 import { addStarterLinks, createPersonLink, decidePersonLink, decideRipple, deletePersonLink, scanDeathRipples } from "@/domain/ripples";
 import { z } from "zod";
 import { addRelationshipEvent, createRelationship, decideRelationship, decideRelationships, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
@@ -31,6 +31,7 @@ import {
   sillySeasonRunSchema,
   sponsorSchema,
   tenureSchema,
+  tenureYearsSchema,
   rippleDecisionSchema,
   personLinkSchema,
 } from "@/lib/validation/simulation";
@@ -354,6 +355,12 @@ const CHIEFS = "/admin/simulation/crew-chiefs";
 export async function createTenureAction(_p: ActionState, fd: FormData) {
   return handleForm(fd, tenureSchema, async (d, actor) => {
     await createTenure(actor, d);
+    return `${CHIEFS}?saved=1`;
+  });
+}
+export async function updateTenureAction(id: string, _p: ActionState, fd: FormData) {
+  return handleForm(fd, tenureYearsSchema, async (d, actor) => {
+    await updateTenure(actor, id, d);
     return `${CHIEFS}?saved=1`;
   });
 }

@@ -1,52 +1,53 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { RESEARCHED_CREW_CHIEFS, STARTER_CREW_CHIEFS, starterCrewChiefList } from "./crew-chiefs";
+import { STARTER_CREW_CHIEFS, starterJobs } from "./crew-chiefs";
 
 describe("the crew chief starter list", () => {
-  it("every researched pairing has a person, a team, years in range and a source", () => {
-    expect(RESEARCHED_CREW_CHIEFS.length).toBeGreaterThan(200);
-    for (const s of RESEARCHED_CREW_CHIEFS) {
-      const who = `${s.slug} ${s.startYear}`;
-      expect(s.firstName && s.lastName && s.team, who).toBeTruthy();
-      expect(s.slug, who).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-      expect(s.startYear, who).toBeGreaterThanOrEqual(1949);
-      expect(s.endYear!, who).toBeGreaterThanOrEqual(s.startYear);
-      expect(s.endYear!, who).toBeLessThanOrEqual(1991);
-      expect(s.source, who).toMatch(/^Wikipedia[ ,]/);
-    }
-  });
-
-  it("puts the hand-checked pairings first and never lists the same years twice", () => {
-    const list = starterCrewChiefList();
-    expect(list.slice(0, STARTER_CREW_CHIEFS.length)).toEqual(STARTER_CREW_CHIEFS);
-    const seen = new Set<string>();
-    for (const s of list) {
-      for (let y = s.startYear; y <= s.endYear!; y++) {
-        const key = `${s.slug}|${s.team}|${y}`;
-        expect(seen.has(key), key).toBe(false);
-        seen.add(key);
+  it("names each crew chief once, with a career that covers every job", () => {
+    expect(STARTER_CREW_CHIEFS.length).toBeGreaterThan(100);
+    expect(new Set(STARTER_CREW_CHIEFS.map((c) => c.slug)).size).toBe(STARTER_CREW_CHIEFS.length);
+    expect(new Set(STARTER_CREW_CHIEFS.map((c) => `${c.firstName} ${c.lastName}`)).size).toBe(STARTER_CREW_CHIEFS.length);
+    for (const c of STARTER_CREW_CHIEFS) {
+      expect(c.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(c.jobs.length, c.slug).toBeGreaterThan(0);
+      for (const j of c.jobs) {
+        expect(j.startYear, c.slug).toBeGreaterThanOrEqual(c.careerFrom);
+        expect(j.endYear, c.slug).toBeGreaterThanOrEqual(j.startYear);
+        expect(j.endYear, c.slug).toBeLessThanOrEqual(c.careerTo);
+        expect(j.startYear, c.slug).toBeLessThanOrEqual(1991);
+        expect(j.source, c.slug).toMatch(/^(Wikipedia|NASCAR Hall of Fame)/);
       }
     }
   });
 
-  it("one slug is one name", () => {
-    const names = new Map<string, string>();
-    for (const s of starterCrewChiefList()) {
-      const name = `${s.firstName} ${s.lastName}`;
-      expect(names.get(s.slug) ?? name).toBe(name);
-      names.set(s.slug, name);
+  it("gives one job one row: two at the same team only if he left in between", () => {
+    for (const c of STARTER_CREW_CHIEFS) {
+      for (const [i, a] of c.jobs.entries()) {
+        for (const b of c.jobs.slice(i + 1).filter((j) => j.team === a.team)) {
+          expect(b.startYear, `${c.slug} ${a.team}`).toBeGreaterThan(a.endYear);
+          expect(c.jobs.some((j) => j.team !== a.team && j.startYear <= b.startYear && j.endYear >= a.endYear), `${c.slug} ${a.team}`).toBe(true);
+        }
+      }
     }
   });
 
-  it("names teams that raced in those seasons", () => {
+  it("has the long careers whole", () => {
+    const job = (slug: string, team: string) => starterJobs().filter((j) => j.slug === slug && j.team === team).map((j) => [j.startYear, j.endYear]);
+    expect(job("leonard-wood", "wood-brothers-racing")).toEqual([[1953, 1999]]);
+    expect(job("dale-inman", "petty-enterprises")).toEqual([[1958, 1981], [1986, 1990]]);
+    expect(job("harry-hyde", "k-and-k-insurance-racing")).toEqual([[1965, 1977]]);
+    expect(job("jimmy-fennig", "bobby-allison-motorsports")).toEqual([[1990, 1996]]);
+  });
+
+  it("names teams that raced during the job", () => {
     const slug = (n: string) => n.toLowerCase().replace(/[.']/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const teams = new Map<number, Set<string>>();
+    const teams = new Map<string, number[]>();
     for (let y = 1949; y <= 1991; y++) {
       const file = `docs/canon/schedules/${y}.json`;
       if (!existsSync(file)) continue;
       const { races } = JSON.parse(readFileSync(file, "utf8")) as { races: { entries?: [string, string | null, string, string][] }[] };
-      teams.set(y, new Set(races.flatMap((r) => (r.entries ?? []).map((e) => slug(e[1] ?? "")))));
+      for (const t of new Set(races.flatMap((r) => (r.entries ?? []).map((e) => slug(e[1] ?? ""))))) teams.set(t, [...(teams.get(t) ?? []), y]);
     }
-    for (const s of RESEARCHED_CREW_CHIEFS) expect(teams.get(s.startYear)?.has(s.team), `${s.team} ${s.startYear}`).toBe(true);
+    for (const j of starterJobs()) expect(teams.get(j.team)?.some((y) => y >= j.startYear && y <= j.endYear), `${j.slug} ${j.team} ${j.startYear}`).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-"""Build src/simulation/data/crew-chiefs-researched.json. See README.md.
+"""Build src/simulation/data/crew-chiefs.json. See README.md.
 
 Usage (from the repository root): python3 -I scripts/research/crew-chiefs/build.py XMLDIR
 """
@@ -58,8 +58,8 @@ def grid(t):
 
 
 # Left out: the article's entry is garbled, or names someone who cannot be meant.
-SKIP = {(1979, "17"), (1985, "21", "Pearson Racing"), "Mike Beat", "Kenny Wallace"}
-SAME = {"Dennis Connor": "Dennis Conner", "Steve Loyd": "Steve Lloyd", "D.K. Ulrich": "D. K. Ulrich"}
+SKIP = {(1979, "17"), (1979, "11", "Junior Johnson & Associates"), (1985, "21", "Pearson Racing"), "Mike Beat", "Kenny Wallace"}
+SAME = {"Dennis Connor": "Dennis Conner", "Steve Loyd": "Steve Lloyd", "Shelton Pittmann": "Runt Pittman", "D.K. Ulrich": "D. K. Ulrich"}
 # A namesake in the register is someone else; or the register spells it another way.
 SLUGS = {"Bob Johnson": "bob-johnson-crew-chief", "Bud Moore": "bud-moore-owner", "D. K. Ulrich": "dk-ulrich"}
 
@@ -84,12 +84,8 @@ def lineup(y):
     return c
 
 
-found = collections.defaultdict(lambda: collections.defaultdict(set))  # (chief, team) -> year -> car numbers
-for title, text in articles(sys.argv[1]):
-    m = re.match(r"(\d{4}) NASCAR (Grand National|Winston Cup) Series$", title)
-    if not m or not 1949 <= int(m[1]) <= 1991:
-        continue
-    y, cars = int(m[1]), lineup(int(m[1]))
+def tables(text):
+    """Rows of the season article's tables that have a crew chief column."""
     for tb in re.findall(r"\n\{\|.*?\n\|\}", text, re.S):
         if not re.search(r"!\s*Crew Chief", tb, re.I):
             continue
@@ -97,58 +93,75 @@ for title, text in articles(sys.argv[1]):
         head = [clean(c).lower() for c in g[0]]
         at = {k: next((i for i, c in enumerate(head) if k in c), None) for k in ("team", "no.", "driver", "crew chief")}
         for r in g[1:]:
-            cell = lambda k: clean(r[at[k]]) if at[k] is not None and at[k] < len(r) else ""
-            who, team, no = chief(cell("crew chief")), cell("team"), re.sub(r"<<([^;]*);.*", r"\1", cell("no."))
-            drv = norm(re.sub(r"<<.*?>>|\(R\)|//.*", "", cell("driver")))
-            if not who or who.startswith("{{") or not drv or who in SKIP or (y, no) in SKIP or (y, no, team) in SKIP:
-                continue
-            hit = collections.Counter({t: n for (d, t, k), n in cars.items() if k == no and d == drv})
-            if not hit:
-                for (d, t, k), n in cars.items():
-                    if k == no and norm(t)[:6] == norm(team)[:6]:
-                        hit[t] += n
-            if hit:
-                found[(who, hit.most_common(1)[0][0])][y].add(no)
+            yield {k: clean(r[i]) if i is not None and i < len(r) else "" for k, i in at.items()}
 
-rows = []
-for (who, team), years in found.items():
-    ys = sorted(years)
-    runs = [[ys[0], ys[0]]]
-    for y in ys[1:]:
-        if y == runs[-1][1] + 1:
-            runs[-1][1] = y
-        else:
-            runs.append([y, y])
-    for a, b in runs:
-        nos = sorted({n for y in range(a, b + 1) for n in years[y]}, key=lambda n: (len(n), n))
-        span = f"{a}" if a == b else f"{a}–{b}"
-        rows.append((who, team, a, b, f"Wikipedia, {span} Cup season article{'' if a == b else 's'}: crew chief of the No. {', '.join(nos)} car."))
 
-# Before 1978 the season articles name almost none: what the people's own articles say.
-for who, team, a, b, src in json.load(open(os.path.join(os.path.dirname(__file__), "early.json"))):
-    rows.append((who, team, a, b, src))
+strip = lambda s: re.sub(r"<<([^;]*);[^>]*>>?", "", s).strip()
+key = lambda team: norm(strip(team).split("//")[0])[:9]
+seasons = {}
+for title, text in articles(sys.argv[1]):
+    m = re.match(r"(\d{4}) .*NASCAR.*(Grand National|Cup) Series$", title)
+    if m and int(m[1]) >= 1949:
+        seasons[int(m[1])] = text
 
-# Years the hand-checked list in crew-chiefs.ts already gives.
-have = collections.defaultdict(set)
-ts = open(f"{ROOT}/src/simulation/crew-chiefs.ts").read()
-for slug, team, a, b in re.findall(r'slug: "([^"]+)", team: "([^"]+)", startYear: (\d+), endYear: (\d+)', ts):
-    have[(slug, team)] |= set(range(int(a), int(b) + 1))
-
-out = []
-for who, team, a, b, src in sorted(rows, key=lambda r: (r[2], r[0], r[1])):
-    slug, tslug = SLUGS.get(who, slugify(who)), slugify(team)
-    first, last = who.rsplit(" ", 1) if not who.endswith(" Sr.") else who.split(" ", 1)
-    y = a
-    while y <= b:
-        if y in have[(slug, tslug)]:
-            y += 1
+jobs = collections.defaultdict(dict)  # chief -> team slug -> set of years
+career = collections.defaultdict(set)  # chief -> years named in any season table
+elsewhere = collections.defaultdict(set)  # chief -> (team, year) of jobs begun after 1991
+names = collections.defaultdict(dict)  # chief -> what the article calls the team -> team slug
+for y in sorted(seasons):
+    cars = lineup(y) if y <= 1991 else None
+    for r in tables(seasons[y]):
+        team, no = r["team"], re.sub(r"<<([^;]*);.*", r"\1", r["no."])
+        if cars is None:
+            for who in {SAME.get(n, n) for n in (strip(p) for p in r["crew chief"].split("//"))}:
+                if who in jobs:
+                    career[who].add(y)
+                    # The same job, still going: the team keeps its place in the register.
+                    if key(team) in names[who]:
+                        jobs[who][names[who][key(team)]].add(y)
+                    else:
+                        elsewhere[who].add((key(team), y))
             continue
-        e = y
-        while e + 1 <= b and e + 1 not in have[(slug, tslug)]:
-            e += 1
-        have[(slug, tslug)] |= set(range(y, e + 1))
-        out.append(dict(firstName=first, lastName=last, slug=slug, team=tslug, startYear=y, endYear=e, source=src))
-        y = e + 1
-with open(f"{ROOT}/src/simulation/data/crew-chiefs-researched.json", "w") as f:
-    f.write("[\n" + ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in out) + "\n]\n")
-print(len(out), "pairings,", len({r["slug"] for r in out}), "people")
+        who, drv = chief(r["crew chief"]), norm(re.sub(r"<<.*?>>|\(R\)|//.*", "", r["driver"]))
+        if not who or who.startswith("{{") or not drv or who in SKIP or (y, no) in SKIP or (y, no, team) in SKIP:
+            continue
+        hit = collections.Counter({t: n for (d, t, k), n in cars.items() if k == no and d == drv})
+        if not hit:
+            for (d, t, k), n in cars.items():
+                if k == no and norm(t)[:6] == norm(team)[:6]:
+                    hit[t] += n
+        if hit:
+            t = slugify(hit.most_common(1)[0][0])
+            jobs[who].setdefault(t, set()).add(y)
+            career[who].add(y)
+            names[who][key(team)] = t
+
+# What the people's own articles and the NASCAR Hall of Fame say (read by hand).
+documented = json.load(open(f"{ROOT}/scripts/research/crew-chiefs/documented.json"))
+out = []
+for who in sorted(set(jobs) | set(documented)):
+    doc = documented.get(who, {})
+    runs = []
+    for team, a, b, src in doc.get("jobs", []):
+        runs.append([slugify(team), a, b, src])
+    busy = {(t, y) for t, ys in jobs[who].items() for y in ys} | {(t, y) for t, a, b, _ in runs for y in range(a, b + 1)} | elsewhere[who]
+    for team, ys in jobs[who].items():
+        # One job runs on through seasons the tables leave out, unless he worked elsewhere in between.
+        left = sorted(y for y in ys if not any(t == team and a <= y <= b for t, a, b, _ in runs))
+        mine = []
+        for y in left:
+            if mine and not any(t != team and mine[-1][1] < z < y for t, z in busy) and not any(t == team and mine[-1][1] < a < y for t, a, b, _ in runs):
+                mine[-1][1] = y
+            else:
+                mine.append([y, y])
+        # A job is listed here only if it began by 1991; later ones belong to seasons not planned yet.
+        runs += [[team, a, b, "Wikipedia's Cup season articles."] for a, b in mine if a <= 1991]
+    runs.sort(key=lambda r: (r[1], r[2], r[0]))
+    years = career[who] | {y for r in runs for y in r[1:3]} | set(doc.get("career", []))
+    first, last = who.split(" ", 1) if who.endswith(" Sr.") else who.rsplit(" ", 1)
+    out.append(dict(firstName=first, lastName=last, slug=SLUGS.get(who, slugify(who)), careerFrom=min(years), careerTo=max(years),
+                    jobs=[dict(team=t, startYear=a, endYear=b, source=src) for t, a, b, src in runs]))
+out.sort(key=lambda c: (c["careerFrom"], c["slug"]))
+with open(f"{ROOT}/src/simulation/data/crew-chiefs.json", "w") as f:
+    f.write("[\n" + ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in out) + "\n]\n")
+print(len(out), "crew chiefs,", sum(len(c["jobs"]) for c in out), "jobs")

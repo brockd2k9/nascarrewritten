@@ -1200,14 +1200,17 @@ crew chief register plus suggested pairings, and a small effect on results.
 
 - **Register** (`CrewChiefTenure`): a real crew chief with a team from
   `startYear` to `endYear`. Simulation Center → Crew Chiefs. "Add the
-  starter list" adds ten hand-checked pairings (`STARTER_CREW_CHIEFS`) and, at
-  the owner's request (2026-12-23), 224 read from Wikipedia
-  (`data/crew-chiefs-researched.json`; see `scripts/research/crew-chiefs`),
-  each with its source, only where the team is in the register, as PROPOSED.
-  It is fullest for 1978–1991; earlier gaps are left open. One that overlaps a
-  pairing on record for the same person and team is not offered. "Approve all
-  proposed" approves them in one recorded change. A person not in the people
-  register is created only when the owner approves.
+  starter list" adds `STARTER_CREW_CHIEFS` (`data/crew-chiefs.json`; see
+  `scripts/research/crew-chiefs`): each crew chief once, with every job begun
+  by 1991 and its real first and last year, from Wikipedia and the NASCAR Hall
+  of Fame, only where the team is in the register, as PROPOSED. One that
+  overlaps a pairing on record for the same person and team is not offered.
+  "Approve all proposed" approves them in one recorded change. A person not in
+  the people register is created only when the owner approves. The page lists
+  each crew chief once with the jobs inside; years can be edited unless an
+  approved proposal set them. `scripts/crew-chiefs-join.ts` (every deploy, but
+  it only touches rows still as the first list made them) joined that list's
+  rows into one per job.
   Pairings the owner adds are approved.
 - **Silly season step 11** (kind CREW_CHIEF_CHANGE, lineup CREW_CHIEF_MOVE):
   a crew chief may leave his team after a poor season (form < 30: 25%,

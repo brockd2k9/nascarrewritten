@@ -6,40 +6,32 @@
  * work) a little, by the crew chief's rating from this universe's results.
  */
 
-import researched from "./data/crew-chiefs-researched.json";
+import register from "./data/crew-chiefs.json";
 
-export interface StarterCrewChief { firstName: string; lastName: string; slug: string; team: string; startYear: number; endYear: number | null; source: string }
-
-/**
- * A starter list of well-documented crew chief pairings, added to the
- * register as PROPOSED: the owner checks each one before it is used. The
- * person is added to the register (if missing) only when approved. Years are
- * the seasons the sources give; where they are vague the range is the part
- * the source states.
- */
-export const STARTER_CREW_CHIEFS: StarterCrewChief[] = [
-  { firstName: "Dale", lastName: "Inman", slug: "dale-inman", team: "petty-enterprises", startYear: 1967, endYear: 1980, source: "Wikipedia (Dale Inman): Richard Petty's crew chief in 1967, when Petty won 27 races; he left the team days after the 1981 Daytona 500." },
-  { firstName: "Dale", lastName: "Inman", slug: "dale-inman", team: "hagan-enterprises", startYear: 1984, endYear: 1984, source: "Wikipedia (Dale Inman): crew chief for Terry Labonte's 1984 championship with Hagan Racing." },
-  { firstName: "Dale", lastName: "Inman", slug: "dale-inman", team: "petty-enterprises", startYear: 1986, endYear: 1988, source: "Wikipedia (Dale Inman): Richard Petty's crew chief again for 1986–1988." },
-  { firstName: "Harry", lastName: "Hyde", slug: "harry-hyde", team: "k-and-k-insurance-racing", startYear: 1965, endYear: 1977, source: "Wikipedia (Harry Hyde): hired by Nord Krauskopf in 1965 as K&K Insurance's crew chief; 1970 champion with Bobby Isaac; Krauskopf sold the team in 1977." },
-  { firstName: "Harry", lastName: "Hyde", slug: "harry-hyde", team: "all-star-racing", startYear: 1984, endYear: 1984, source: "Wikipedia (Harry Hyde): hired in 1984 by Rick Hendrick as crew chief of All Star Racing, before Hendrick bought the team out." },
-  { firstName: "Kirk", lastName: "Shelmerdine", slug: "kirk-shelmerdine", team: "richard-childress-racing", startYear: 1980, endYear: 1992, source: "Wikipedia (Kirk Shelmerdine): crew chief for Richard Childress (1980–81), Ricky Rudd (1982–83) and Dale Earnhardt from 1984; retired from crew chief duties in 1992." },
-  { firstName: "Buddy", lastName: "Parrott", slug: "buddy-parrott", team: "digard-motorsports", startYear: 1977, endYear: 1980, source: "Wikipedia (Buddy Parrott): DiGard's crew chief for Darrell Waltrip from May 1977; fired from DiGard in 1980." },
-  { firstName: "Waddell", lastName: "Wilson", slug: "waddell-wilson", team: "ranier-racing", startYear: 1980, endYear: 1980, source: "Wikipedia (Waddell Wilson): crew chief for Harry Ranier's team when Buddy Baker won the 1980 Daytona 500." },
-  { firstName: "Waddell", lastName: "Wilson", slug: "waddell-wilson", team: "ranier-lundy-racing", startYear: 1983, endYear: 1986, source: "Wikipedia (Waddell Wilson): with Cale Yarborough for Harry Ranier's team, 1983–1986 (Daytona 500 wins in 1983 and 1984)." },
-  { firstName: "Waddell", lastName: "Wilson", slug: "waddell-wilson", team: "hendrick-motorsports", startYear: 1987, endYear: 1990, source: "Wikipedia (Waddell Wilson): crew chief of Hendrick Motorsports' third team from 1987; Ricky Rudd's crew chief there in 1990." },
-];
+export interface StarterCrewChief {
+  firstName: string;
+  lastName: string;
+  slug: string;
+  /** First and last year as a Cup crew chief in real life, with any team (information only). */
+  careerFrom: number;
+  careerTo: number;
+  /** Each job once, from the year it began to the year it ended; only those begun by 1991. */
+  jobs: { team: string; startYear: number; endYear: number; source: string }[];
+}
 
 /**
- * Pairings read from Wikipedia's Cup season articles (which list crew chiefs
- * for 1965 and 1978–1991) and, before 1978, from the articles of the people
- * themselves. Teams are matched to the register by season, car number and
- * driver. How it was made: scripts/research/crew-chiefs.
+ * The starter list: each crew chief once, with the teams he worked for. Read
+ * from Wikipedia's Cup season articles, the articles about the people, and
+ * the NASCAR Hall of Fame. Added to the register as PROPOSED: the owner
+ * checks each job before it is used, and a person not in the register is
+ * added only when approved. How it was made: scripts/research/crew-chiefs.
  */
-export const RESEARCHED_CREW_CHIEFS: StarterCrewChief[] = researched;
+export const STARTER_CREW_CHIEFS: StarterCrewChief[] = register;
 
-/** Everything the starter list offers: the hand-checked pairings, then the researched ones. */
-export const starterCrewChiefList = (): StarterCrewChief[] => [...STARTER_CREW_CHIEFS, ...RESEARCHED_CREW_CHIEFS];
+export type StarterJob = Pick<StarterCrewChief, "firstName" | "lastName" | "slug"> & StarterCrewChief["jobs"][number];
+
+/** The starter list job by job. */
+export const starterJobs = (): StarterJob[] => STARTER_CREW_CHIEFS.flatMap(({ firstName, lastName, slug, jobs }) => jobs.map((j) => ({ firstName, lastName, slug, ...j })));
 
 /** The most a crew chief moves a team's preparation, up and down. */
 export const CHIEF_MAX = 4;

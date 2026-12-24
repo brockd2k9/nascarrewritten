@@ -3,7 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { DomainError } from "@/lib/validation/form";
-import { chiefRating, starterCrewChiefList, type ChiefRecord, type StarterCrewChief } from "@/simulation/crew-chiefs";
+import { chiefRating, starterJobs, type ChiefRecord, type StarterJob } from "@/simulation/crew-chiefs";
 import { audited, type Actor, type ChangeLog } from "./audit";
 
 /**
@@ -41,8 +41,8 @@ async function ensureCrewChiefRole(tx: Tx, log: ChangeLog, personId: string) {
  * One that overlaps a pairing already on record for the same person and team
  * (whatever was decided about it) is not offered again.
  */
-export async function starterLeft(): Promise<{ add: (StarterCrewChief & { teamId: string })[]; noTeam: number }> {
-  const list = starterCrewChiefList();
+export async function starterLeft(): Promise<{ add: (StarterJob & { teamId: string })[]; noTeam: number }> {
+  const list = starterJobs();
   const [teamRows, have] = await Promise.all([
     db.team.findMany({ where: { slug: { in: [...new Set(list.map((s) => s.team))] } }, select: { id: true, slug: true } }),
     db.crewChiefTenure.findMany({ select: { teamId: true, startYear: true, endYear: true, realEndYear: true, personSlug: true, person: { select: { slug: true } } } }),
@@ -61,7 +61,7 @@ export async function starterLeft(): Promise<{ add: (StarterCrewChief & { teamId
   for (const s of list) {
     const teamId = teams.get(s.team);
     if (!teamId) noTeam++;
-    else if (!onRecord.get(`${s.slug}|${teamId}`)?.some((r) => r.from <= (s.endYear ?? Infinity) && r.to >= s.startYear)) add.push({ ...s, teamId });
+    else if (!onRecord.get(`${s.slug}|${teamId}`)?.some((r) => r.from <= (s.endYear) && r.to >= s.startYear)) add.push({ ...s, teamId });
   }
   return { add, noTeam };
 }
@@ -149,6 +149,76 @@ export async function decideTenure(actor: Actor, id: string, status: "APPROVED" 
     const after = await tx.crewChiefTenure.update({ where: { id }, data: { status, personId } });
     await log.updated("CrewChiefTenure", row, after);
   });
+}
+
+/** Correct the years of a pairing (not one that an approved proposal made or ended). */
+export async function updateTenure(actor: Actor, id: string, d: { startYear: number; endYear: number | null; source: string | null }) {
+  if (d.endYear != null && d.endYear < d.startYear) throw new DomainError("The last season is before the first season.");
+  const before = await db.crewChiefTenure.findUnique({ where: { id }, include: { team: { select: { name: true } }, person: true } });
+  if (!before) throw new DomainError("That pairing is no longer in the register.");
+  if (before.proposalId || before.endedByProposalId) throw new DomainError("This pairing was changed by an approved proposal; its years cannot be edited.");
+  const { team, person, ...row } = before;
+  const who = person ? displayName(person) : `${row.firstName} ${row.lastName}`;
+  return audited(actor, `Changed ${who}'s years at ${team.name} to ${d.startYear}–${d.endYear ?? ""}`, async (tx, log) => {
+    const after = await tx.crewChiefTenure.update({ where: { id }, data: d });
+    await log.updated("CrewChiefTenure", row, after);
+  });
+}
+
+/** Two names in the first starter list for one person. */
+const SAME_PERSON: Record<string, string> = { "shelton-pittmann": "runt-pittman" };
+
+/**
+ * The first starter list had a row for every stretch of seasons its source
+ * named. Join those rows into one per job, with the years of the present list
+ * (the owner's request, 2026-12-24). Only rows still exactly as that list
+ * made them are touched; `firstList` holds them as "person|team|first|last".
+ * A joined job is approved if any part of it was.
+ */
+export async function joinFirstListRows(actor: Actor, firstList: Set<string>, commit = true): Promise<{ jobs: number; removed: number }> {
+  const rows = (await db.crewChiefTenure.findMany({ where: { personSlug: { not: null } }, include: { team: { select: { slug: true } } }, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] })).map(({ team, ...row }) => ({ row, team: team.slug }));
+  const moved = new Set(rows.filter((r) => r.row.proposalId || r.row.endedByProposalId).map((r) => `${r.row.personSlug}|${r.team}`));
+  const jobs = starterJobs();
+  const groups = new Map<StarterJob, (typeof rows)[number]["row"][]>();
+  const gone: (typeof rows)[number]["row"][] = [];
+  for (const { row, team } of rows) {
+    const slug = row.personSlug!;
+    if (!firstList.has(`${slug}|${team}|${row.startYear}|${row.endYear}`) || moved.has(`${slug}|${team}`)) continue;
+    const job = jobs.find((j) => j.slug === (SAME_PERSON[slug] ?? slug) && j.team === team && j.startYear <= row.endYear! && j.endYear >= row.startYear);
+    if (job) groups.set(job, [...(groups.get(job) ?? []), row]);
+    else gone.push(row);
+  }
+  const people = new Map((await db.person.findMany({ where: { slug: { in: jobs.map((j) => j.slug) } }, select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
+  const change: { keep: (typeof gone)[number]; data: Prisma.CrewChiefTenureUncheckedUpdateInput }[] = [];
+  for (const [job, parts] of groups) {
+    const status = (["APPROVED", "PROPOSED", "REJECTED"] as const).find((s) => parts.some((p) => p.status === s))!;
+    const keep = parts.find((p) => p.personSlug === job.slug) ?? parts[0]!;
+    gone.push(...parts.filter((p) => p !== keep));
+    const data = { personSlug: job.slug, firstName: job.firstName, lastName: job.lastName, personId: keep.personSlug === job.slug ? keep.personId : (people.get(job.slug) ?? null), startYear: job.startYear, endYear: job.endYear, source: job.source, status };
+    if ((Object.keys(data) as (keyof typeof data)[]).some((k) => keep[k] !== data[k])) change.push({ keep, data });
+  }
+  const result = { jobs: change.length, removed: gone.length };
+  if (!commit || (!change.length && !gone.length)) return result;
+  await audited(
+    actor,
+    "Joined the crew chief register's rows into one per job",
+    async (tx, log) => {
+      for (const { keep, data } of change) {
+        const after = await tx.crewChiefTenure.update({ where: { id: keep.id }, data });
+        await log.updated("CrewChiefTenure", keep, after);
+      }
+      for (const row of gone) await log.deleted("CrewChiefTenure", row);
+      await tx.crewChiefTenure.deleteMany({ where: { id: { in: gone.map((r) => r.id) } } });
+      // The second name of one person, added when its row was approved and used by nothing else.
+      const spare = await tx.person.findMany({ where: { slug: { in: Object.keys(SAME_PERSON) }, roles: { equals: ["CREW_CHIEF"] }, crewChiefTenures: { none: {} }, entriesAsCrewChief: { none: {} }, entriesAsDriver: { none: {} }, ownerships: { none: {} }, content: { none: {} }, contentRelations: { none: {} }, mediaLinks: { none: {} }, consequences: { none: {} }, consequences2: { none: {} }, entriesSubstituted: { none: {} }, reliefStints: { none: {} }, pointsAdjustments: { none: {} }, cautionsInvolved: { none: {} }, timelineEvents: { none: {} }, timelineEvents2: { none: {} }, planStandings: { none: {} }, planItems: { none: {} }, planItems2: { none: {} }, relationshipsA: { none: {} }, relationshipsB: { none: {} } } });
+      for (const p of spare) {
+        await tx.person.delete({ where: { id: p.id } });
+        await log.deleted("Person", p);
+      }
+    },
+    { long: true, reason: "The owner's request" },
+  );
+  return result;
 }
 
 export async function deleteTenure(actor: Actor, id: string) {
