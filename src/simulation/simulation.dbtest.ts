@@ -1269,6 +1269,20 @@ describe("crew chiefs", () => {
     const news = await db.contentRevision.findFirst({ where: { aiContext: { path: ["articleKey"], equals: `chief:${chief.id}:1988` } }, include: { document: true } });
     expect(news?.status, JSON.stringify(news?.checks)).toBe("PUBLISHED");
     expect(news!.document.title).toBe("Test Chief Moves To Chief Test Racing");
+    // His career is only what has been run here: 1987, not 1985, 1986 or the planned 1988.
+    const { chiefCareers, universeJobs } = await import("@/domain/crew-chiefs");
+    expect((await chiefCareers(db, [chief.id])).map((c) => [c.team.slug === "chief-test-racing", c.from, c.to, c.starts])).toEqual([[false, 1987, 1987, rows.length]]);
+    expect(await chiefCareers(db, [dale.id])).toEqual([]);
+    // A real-life job that would begin while he is at his new team does not happen here.
+    const real = await db.crewChiefTenure.create({ data: { personId: chief.id, personSlug: "test-chief", teamId: petty.id, startYear: 1989, endYear: 1995, status: "APPROVED" } });
+    expect((await universeJobs(db, [chief.id])).some((t) => t.id === real.id)).toBe(false);
+    expect((await chiefsForOffseason(db, 1988)).find((c) => c.id === chief.id)).toMatchObject({ teamId: other.id, laterTenure: null });
+    // Results for 1988 put that season in his career at once.
+    await db.raceEntry.update({ where: { id: eNew.id }, data: { finishPosition: 1 } });
+    await db.race.update({ where: { id: race88.id }, data: { resultsState: "PUBLISHED", resultsPublishedAt: new Date() } });
+    expect((await chiefCareers(db, [chief.id])).at(-1)).toMatchObject({ team: { slug: "chief-test-racing" }, from: 1988, to: 1988, starts: 1, wins: 1, top5: 1 });
+    await db.race.update({ where: { id: race88.id }, data: { resultsState: "NOT_ENTERED", resultsPublishedAt: null } });
+
     // He cannot join a second team in the same season.
     const again = await proposeOwnMove(actor, { season: 1988, move: "CREW_CHIEF_MOVE", crewChiefId: chief.id, teamId: petty.id, driverId: null, otherDriverId: null, carNumber: null, reason: "Test" });
     await expect(decideConsequence(actor, again.id, "APPROVE", null)).rejects.toThrow(/is not with this team|Chief Test Racing's crew chief/);

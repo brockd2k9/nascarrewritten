@@ -3,7 +3,7 @@ import { assertAliveFor, rejoinData, retireDriver, wronglyWithdrawn } from "./de
 import { assertTeamOpen, closeTeam, sellTeam } from "./team-changes";
 import { joinSponsor, leaveSponsor } from "./sponsors";
 import { enterFactory, switchTeamMake, withdrawFactory } from "./factories";
-import { chiefsForOffseason, moveCrewChief } from "./crew-chiefs";
+import { chiefsForOffseason, moveCrewChief, universeJobs } from "./crew-chiefs";
 import { addMakeLimit, addParityRule, changePointsSystem, trackJoins, trackLeaves } from "./rules-tracks";
 import { scheduleDate } from "@/simulation/rules";
 import type { SillySchedule } from "@/simulation/silly-season";
@@ -535,13 +535,13 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
     } else if (m.move === "CREW_CHIEF_MOVE") {
       const personId = need(m.crewChiefId ?? null, "the crew chief");
       const name = await person(personId);
-      const from = await tx.crewChiefTenure.findFirst({ where: { personId, status: "APPROVED", startYear: { lt: s }, OR: [{ endYear: null }, { endYear: { gte: s } }] }, include: { team: { select: { id: true, name: true } } } });
+      const from = (await universeJobs(tx, [personId])).find((r) => r.startYear < s && (r.endYear == null || r.endYear >= s));
       const toTeamId = m.teamId;
       if (!from && !toTeamId) throw new DomainError(`${name} has no team going into ${s}: choose the team he joins.`);
       const to = toTeamId ? await teamName(toTeamId) : null;
       kind = "CREW_CHIEF_CHANGE";
       title = from && to ? `${name} moves from ${from.team.name} to ${to} for ${s}` : to ? `${name} joins ${to} for ${s}` : `${name} leaves ${from!.team.name} after ${s - 1}`;
-      change = { lineup: "CREW_CHIEF_MOVE", season: s, personId, fromTeamId: from?.team.id ?? null, toTeamId: toTeamId ?? null };
+      change = { lineup: "CREW_CHIEF_MOVE", season: s, personId, fromTeamId: from?.teamId ?? null, toTeamId: toTeamId ?? null };
     } else if (m.move === "RULE_MAKE_LIMIT") {
       const manufacturerId = need(m.manufacturerId ?? null, "the manufacturer");
       const make = (await tx.manufacturer.findUniqueOrThrow({ where: { id: manufacturerId }, select: { name: true } })).name;
