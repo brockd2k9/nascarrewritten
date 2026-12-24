@@ -116,3 +116,52 @@ export async function assertAliveFor(tx: Tx, raceId: string, driverIds: (string 
   const retired = await tx.person.findFirst({ where: { id: { in: ids }, retiredAfterYear: { lt: race.season.year } }, select: { firstName: true, lastName: true, retiredAfterYear: true } });
   if (retired) throw new DomainError(`${retired.firstName} ${retired.lastName} retired after the ${retired.retiredAfterYear} season and cannot be entered in ${race.season.year} ${race.name}.`);
 }
+
+// ── Entries withdrawn for a driver who is no longer in them ──
+
+const LEFT = /^Withdrawn: the driver (?:died|retired)\b.*$/;
+
+/**
+ * An entry withdrawn because its driver died or retired, whose car another
+ * driver now drives, races again: the reason no longer applies. Returns the
+ * fields to write, or null when the entry should stay as it is.
+ */
+export function rejoinData(entry: { entryOutcome: string; notes: string | null }): { entryOutcome: "UNKNOWN"; notes: string | null } | null {
+  if (entry.entryOutcome !== "WITHDRAWN") return null;
+  const lines = (entry.notes ?? "").split("\n");
+  const withdrawals = lines.filter((l) => l.startsWith("Withdrawn:"));
+  if (!withdrawals.length || !LEFT.test(withdrawals[withdrawals.length - 1]!)) return null;
+  const kept = lines.filter((l) => !LEFT.test(l)).join("\n").trim();
+  return { entryOutcome: "UNKNOWN", notes: kept || null };
+}
+
+const restorableWhere = (year?: number): Prisma.RaceEntryWhereInput => ({
+  entryOutcome: "WITHDRAWN",
+  driverId: { not: null },
+  notes: { contains: "Withdrawn: the driver " },
+  race: { status: { not: "CANCELLED" }, season: { series: { isPremier: true }, ...(year ? { year } : {}) } },
+});
+
+/**
+ * Entries still withdrawn for a driver who died or retired although the driver
+ * now in them can race (a driver seated in such a car before this was fixed,
+ * 2026-12-24, stayed withdrawn and was never simulated).
+ */
+export async function wronglyWithdrawn(client: Tx | Prisma.TransactionClient, year?: number) {
+  const rows = await client.raceEntry.findMany({
+    where: restorableWhere(year),
+    select: {
+      id: true, entryOutcome: true, notes: true, carNumber: true,
+      driver: { select: { id: true, firstName: true, lastName: true, deathDate: true, retiredAfterYear: true } },
+      team: { select: { name: true } },
+      race: { select: { id: true, name: true, date: true, resultsState: true, season: { select: { year: true, isLocked: true } } } },
+    },
+  });
+  return rows.filter((e) => {
+    if (!rejoinData(e) || !e.driver) return false;
+    const year = e.race.season.year;
+    const dead = e.driver.deathDate && (e.race.date ? e.race.date > e.driver.deathDate : year > e.driver.deathDate.getUTCFullYear());
+    const retired = e.driver.retiredAfterYear != null && e.driver.retiredAfterYear < year;
+    return !dead && !retired;
+  });
+}

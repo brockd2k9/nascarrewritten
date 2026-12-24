@@ -1011,6 +1011,15 @@ entry lists (the results editor and lineup changes) refuse the driver for a
 race after the death. Later races whose results are already published are
 not changed: the run page names them, to be simulated again.
 
+A withdrawn car is the earlier driver's withdrawal, not the car's: when the
+silly season seats another driver in it (SEAT or SWAP), the entry races again
+and the withdrawal note is dropped (`rejoinData`). Before 2026-12-24 such an
+entry stayed withdrawn, so the new driver was never simulated (the owner's
+Darrell Waltrip in Junior Johnson's 1973 car). The Season Simulator lists any
+season with such entries and puts them back with one button
+(`restoreWithdrawnEntries`, audited); races with published results then need
+the season simulated again.
+
 ### 13.2a-i-b Safety evolves through the universe's own accidents; retirements
 
 The owner asked (2026-12-22) for more deaths in the 1950s, for safety to
