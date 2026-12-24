@@ -1190,10 +1190,15 @@ The owner asked (2026-12-22) for crew chiefs moving between teams, with a
 crew chief register plus suggested pairings, and a small effect on results.
 
 - **Register** (`CrewChiefTenure`): a real crew chief with a team from
-  `startYear` to `endYear`. Simulation Center → Crew Chiefs. "Add suggested
-  pairings" adds the starter list (`STARTER_CREW_CHIEFS`, each with its
-  Wikipedia source, only where the team is in the register) as PROPOSED; a
-  person not in the people register is created only when the owner approves.
+  `startYear` to `endYear`. Simulation Center → Crew Chiefs. "Add the
+  starter list" adds ten hand-checked pairings (`STARTER_CREW_CHIEFS`) and, at
+  the owner's request (2026-12-23), 224 read from Wikipedia
+  (`data/crew-chiefs-researched.json`; see `scripts/research/crew-chiefs`),
+  each with its source, only where the team is in the register, as PROPOSED.
+  It is fullest for 1978–1991; earlier gaps are left open. One that overlaps a
+  pairing on record for the same person and team is not offered. "Approve all
+  proposed" approves them in one recorded change. A person not in the people
+  register is created only when the owner approves.
   Pairings the owner adds are approved.
 - **Silly season step 11** (kind CREW_CHIEF_CHANGE, lineup CREW_CHIEF_MOVE):
   a crew chief may leave his team after a poor season (form < 30: 25%,

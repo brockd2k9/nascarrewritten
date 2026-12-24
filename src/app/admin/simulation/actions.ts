@@ -6,7 +6,7 @@ import { createConsequence, decideConsequence, decideConsequences, modifyConsequ
 import { proposeOwnMove, runSillySeason } from "@/domain/silly-season";
 import { proposeSafetyMeasure } from "@/domain/safety";
 import { addStarterSponsors, approveAllSponsors, createSponsor, decideSponsor, deleteSponsor } from "@/domain/sponsors";
-import { addStarterCrewChiefs, createTenure, decideTenure, deleteTenure } from "@/domain/crew-chiefs";
+import { addStarterCrewChiefs, approveAllTenures, createTenure, decideTenure, deleteTenure } from "@/domain/crew-chiefs";
 import { addStarterLinks, createPersonLink, decidePersonLink, decideRipple, deletePersonLink, scanDeathRipples } from "@/domain/ripples";
 import { z } from "zod";
 import { addRelationshipEvent, createRelationship, decideRelationship, decideRelationships, deleteRelationshipEvent, setRelationshipStatus, updateRelationship } from "@/domain/relationships";
@@ -360,6 +360,12 @@ export async function createTenureAction(_p: ActionState, fd: FormData) {
 export async function addStarterCrewChiefsAction(_p: ActionState, _fd: FormData) {
   return handleCommand(async (actor) => {
     await addStarterCrewChiefs(actor);
+    return CHIEFS;
+  });
+}
+export async function approveAllTenuresAction(_p: ActionState, _fd: FormData) {
+  return handleCommand(async (actor) => {
+    await approveAllTenures(actor);
     return CHIEFS;
   });
 }

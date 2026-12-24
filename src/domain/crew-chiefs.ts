@@ -3,7 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { DomainError } from "@/lib/validation/form";
-import { chiefRating, STARTER_CREW_CHIEFS, type ChiefRecord } from "@/simulation/crew-chiefs";
+import { chiefRating, starterCrewChiefList, type ChiefRecord, type StarterCrewChief } from "@/simulation/crew-chiefs";
 import { audited, type Actor, type ChangeLog } from "./audit";
 
 /**
@@ -36,31 +36,95 @@ async function ensureCrewChiefRole(tx: Tx, log: ChangeLog, personId: string) {
   await log.updated("Person", p, after);
 }
 
-/** Starter pairings whose team is in the register and that are not there yet. */
-export async function starterLeft(): Promise<{ add: typeof STARTER_CREW_CHIEFS; noTeam: number }> {
-  const teams = new Map((await db.team.findMany({ where: { slug: { in: STARTER_CREW_CHIEFS.map((s) => s.team) } }, select: { id: true, slug: true } })).map((t) => [t.slug, t.id]));
-  const have = await db.crewChiefTenure.findMany({ select: { teamId: true, startYear: true, personSlug: true, person: { select: { slug: true } } } });
-  const key = (slug: string, teamId: string, start: number) => `${slug}|${teamId}|${start}`;
-  const taken = new Set(have.map((h) => key(h.person?.slug ?? h.personSlug ?? "", h.teamId, h.startYear)));
-  const add = STARTER_CREW_CHIEFS.filter((s) => teams.has(s.team) && !taken.has(key(s.slug, teams.get(s.team)!, s.startYear)));
-  return { add, noTeam: STARTER_CREW_CHIEFS.filter((s) => !teams.has(s.team)).length };
+/**
+ * Starter pairings whose team is in the register and that are not there yet.
+ * One that overlaps a pairing already on record for the same person and team
+ * (whatever was decided about it) is not offered again.
+ */
+export async function starterLeft(): Promise<{ add: (StarterCrewChief & { teamId: string })[]; noTeam: number }> {
+  const list = starterCrewChiefList();
+  const [teamRows, have] = await Promise.all([
+    db.team.findMany({ where: { slug: { in: [...new Set(list.map((s) => s.team))] } }, select: { id: true, slug: true } }),
+    db.crewChiefTenure.findMany({ select: { teamId: true, startYear: true, endYear: true, realEndYear: true, personSlug: true, person: { select: { slug: true } } } }),
+  ]);
+  const teams = new Map(teamRows.map((t) => [t.slug, t.id]));
+  const onRecord = new Map<string, { from: number; to: number }[]>();
+  for (const h of have) {
+    // A pairing that ended early in this universe still covers the years the register gave it.
+    const to = h.endYear == null ? Infinity : Math.max(h.endYear, h.realEndYear ?? h.endYear);
+    for (const slug of new Set([h.person?.slug, h.personSlug])) {
+      if (slug) onRecord.set(`${slug}|${h.teamId}`, [...(onRecord.get(`${slug}|${h.teamId}`) ?? []), { from: h.startYear, to }]);
+    }
+  }
+  const add = [];
+  let noTeam = 0;
+  for (const s of list) {
+    const teamId = teams.get(s.team);
+    if (!teamId) noTeam++;
+    else if (!onRecord.get(`${s.slug}|${teamId}`)?.some((r) => r.from <= (s.endYear ?? Infinity) && r.to >= s.startYear)) add.push({ ...s, teamId });
+  }
+  return { add, noTeam };
 }
 
 /** Add the starter pairings, each PROPOSED for the owner to check. People not in the register are added only on approval. */
 export async function addStarterCrewChiefs(actor: Actor): Promise<number> {
   const { add } = await starterLeft();
   if (!add.length) return 0;
-  const teams = new Map((await db.team.findMany({ where: { slug: { in: add.map((s) => s.team) } }, select: { id: true, slug: true } })).map((t) => [t.slug, t.id]));
   const people = new Map((await db.person.findMany({ where: { slug: { in: add.map((s) => s.slug) } }, select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
-  await audited(actor, `Proposed ${add.length} crew chief pairings from the starter list`, async (tx, log) => {
-    for (const s of add) {
-      const row = await tx.crewChiefTenure.create({
-        data: { personId: people.get(s.slug) ?? null, firstName: s.firstName, lastName: s.lastName, personSlug: s.slug, teamId: teams.get(s.team)!, startYear: s.startYear, endYear: s.endYear, source: s.source, status: "PROPOSED" },
+  await audited(
+    actor,
+    `Proposed ${add.length} crew chief pairings from the starter list`,
+    async (tx, log) => {
+      const rows = await tx.crewChiefTenure.createManyAndReturn({
+        data: add.map((s) => ({ personId: people.get(s.slug) ?? null, firstName: s.firstName, lastName: s.lastName, personSlug: s.slug, teamId: s.teamId, startYear: s.startYear, endYear: s.endYear, source: s.source, status: "PROPOSED" as const })),
       });
-      await log.created("CrewChiefTenure", row);
-    }
-  });
+      await log.createdMany("CrewChiefTenure", rows);
+    },
+    { long: true },
+  );
   return add.length;
+}
+
+/** Approve every pairing still proposed (the owner's bulk decision), adding the crew chiefs not yet in the people register. */
+export async function approveAllTenures(actor: Actor): Promise<number> {
+  const before = await db.crewChiefTenure.findMany({ where: { status: "PROPOSED" }, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] });
+  if (!before.length) return 0;
+  await audited(
+    actor,
+    `Approved ${before.length} proposed crew chief pairings`,
+    async (tx, log) => {
+      const unlinked = before.filter((t) => !t.personId);
+      const named = new Map<string, (typeof before)[number]>();
+      for (const t of unlinked) {
+        if (!t.personSlug || !t.firstName || !t.lastName) throw new DomainError("One of the proposed pairings names no person. Delete it first.");
+        if (!named.has(t.personSlug)) named.set(t.personSlug, t);
+      }
+      const ids = new Map((await tx.person.findMany({ where: { slug: { in: [...named.keys()] } }, select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
+      const missing = [...named].filter(([slug]) => !ids.has(slug));
+      if (missing.length) {
+        const made = await tx.person.createManyAndReturn({ data: missing.map(([slug, t]) => ({ slug, firstName: t.firstName!, lastName: t.lastName!, roles: ["CREW_CHIEF" as const], canonStatus: "HISTORICAL" as const, notes: t.source })) });
+        await log.createdMany("Person", made);
+        for (const p of made) ids.set(p.slug, p.id);
+      }
+      for (const slug of named.keys()) await tx.crewChiefTenure.updateMany({ where: { id: { in: unlinked.filter((t) => t.personSlug === slug).map((t) => t.id) } }, data: { personId: ids.get(slug)! } });
+
+      const personIds = [...new Set(before.map((t) => t.personId ?? ids.get(t.personSlug!)!))];
+      const lacking = await tx.person.findMany({ where: { id: { in: personIds }, NOT: { roles: { has: "CREW_CHIEF" } } } });
+      if (lacking.length) {
+        const where = { id: { in: lacking.map((p) => p.id) } };
+        await tx.person.updateMany({ where, data: { roles: { push: "CREW_CHIEF" } } });
+        const after = new Map((await tx.person.findMany({ where })).map((p) => [p.id, p]));
+        await log.updatedMany("Person", lacking.map((p) => ({ before: p, after: after.get(p.id)! })));
+      }
+
+      const where = { id: { in: before.map((t) => t.id) } };
+      await tx.crewChiefTenure.updateMany({ where, data: { status: "APPROVED" } });
+      const after = new Map((await tx.crewChiefTenure.findMany({ where })).map((t) => [t.id, t]));
+      await log.updatedMany("CrewChiefTenure", before.map((b) => ({ before: b, after: after.get(b.id)! })));
+    },
+    { long: true },
+  );
+  return before.length;
 }
 
 /** Approve, reject or reopen a pairing. Approving one whose person is not in the register adds the person (a real crew chief). */

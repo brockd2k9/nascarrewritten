@@ -6,6 +6,10 @@
  * work) a little, by the crew chief's rating from this universe's results.
  */
 
+import researched from "./data/crew-chiefs-researched.json";
+
+export interface StarterCrewChief { firstName: string; lastName: string; slug: string; team: string; startYear: number; endYear: number | null; source: string }
+
 /**
  * A starter list of well-documented crew chief pairings, added to the
  * register as PROPOSED: the owner checks each one before it is used. The
@@ -13,7 +17,7 @@
  * the seasons the sources give; where they are vague the range is the part
  * the source states.
  */
-export const STARTER_CREW_CHIEFS: { firstName: string; lastName: string; slug: string; team: string; startYear: number; endYear: number | null; source: string }[] = [
+export const STARTER_CREW_CHIEFS: StarterCrewChief[] = [
   { firstName: "Dale", lastName: "Inman", slug: "dale-inman", team: "petty-enterprises", startYear: 1967, endYear: 1980, source: "Wikipedia (Dale Inman): Richard Petty's crew chief in 1967, when Petty won 27 races; he left the team days after the 1981 Daytona 500." },
   { firstName: "Dale", lastName: "Inman", slug: "dale-inman", team: "hagan-enterprises", startYear: 1984, endYear: 1984, source: "Wikipedia (Dale Inman): crew chief for Terry Labonte's 1984 championship with Hagan Racing." },
   { firstName: "Dale", lastName: "Inman", slug: "dale-inman", team: "petty-enterprises", startYear: 1986, endYear: 1988, source: "Wikipedia (Dale Inman): Richard Petty's crew chief again for 1986–1988." },
@@ -25,6 +29,17 @@ export const STARTER_CREW_CHIEFS: { firstName: string; lastName: string; slug: s
   { firstName: "Waddell", lastName: "Wilson", slug: "waddell-wilson", team: "ranier-lundy-racing", startYear: 1983, endYear: 1986, source: "Wikipedia (Waddell Wilson): with Cale Yarborough for Harry Ranier's team, 1983–1986 (Daytona 500 wins in 1983 and 1984)." },
   { firstName: "Waddell", lastName: "Wilson", slug: "waddell-wilson", team: "hendrick-motorsports", startYear: 1987, endYear: 1990, source: "Wikipedia (Waddell Wilson): crew chief of Hendrick Motorsports' third team from 1987; Ricky Rudd's crew chief there in 1990." },
 ];
+
+/**
+ * Pairings read from Wikipedia's Cup season articles (which list crew chiefs
+ * for 1965 and 1978–1991) and, before 1978, from the articles of the people
+ * themselves. Teams are matched to the register by season, car number and
+ * driver. How it was made: scripts/research/crew-chiefs.
+ */
+export const RESEARCHED_CREW_CHIEFS: StarterCrewChief[] = researched;
+
+/** Everything the starter list offers: the hand-checked pairings, then the researched ones. */
+export const starterCrewChiefList = (): StarterCrewChief[] => [...STARTER_CREW_CHIEFS, ...RESEARCHED_CREW_CHIEFS];
 
 /** The most a crew chief moves a team's preparation, up and down. */
 export const CHIEF_MAX = 4;
