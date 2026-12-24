@@ -296,7 +296,7 @@ describe("crew chiefs", () => {
     const p = all(input({ teams, crewChiefs: [chief("free", { laterTenure: { teamName: "Team X", startYear: 1960 } })] }));
     expect(p.length).toBeGreaterThan(0);
     expect(p[0]!.change).toEqual({ lineup: "CREW_CHIEF_MOVE", season: 1956, personId: "free", fromTeamId: null, toTeamId: "good" });
-    expect(p[0]!.rationale).toMatch(/In real life he joined Team X for 1960; in this universe that happens only if he is free by then/);
+    expect(p[0]!.rationale).toMatch(/The register has him joining Team X for 1960/);
     expect(all(input({ teams, crewChiefs: [chief("free"), chief("busy", { teamId: "good", since: 1950 })] }))).toEqual([]);
   });
 

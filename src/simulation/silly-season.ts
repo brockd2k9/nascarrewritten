@@ -700,7 +700,7 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
       .filter((t) => t.id !== except && !withChief.has(t.id) && !used.has(`chief-team:${t.id}`) && !used.has(t.id) && t.nextCars.length && t.universe.starts >= regular && formOf(t.universe) >= minForm)
       .sort((a, b) => formOf(b.universe) - formOf(a.universe) || a.id.localeCompare(b.id))[0];
   const ratingText = (c: SillyChief) => (c.rating ? `${c.rating > 0 ? "+" : ""}${c.rating} preparation points (his rating from this universe's results)` : "no change yet (he has no rating from this universe's results)");
-  const laterText = (c: SillyChief) => (c.laterTenure ? ` In real life he joined ${c.laterTenure.teamName} for ${c.laterTenure.startYear}; in this universe that happens only if he is free by then.` : "");
+  const laterText = (c: SillyChief) => (c.laterTenure ? ` The register has him joining ${c.laterTenure.teamName} for ${c.laterTenure.startYear}.` : "");
   for (const c of chiefs) {
     if (chiefChanges >= MAX_CHIEF_CHANGES) break;
     if (used.has(c.id)) continue;
@@ -737,7 +737,7 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
         kind: "CREW_CHIEF_CHANGE",
         title: `${c.name} joins ${to.name} for ${season}`,
         whatHappened: `${c.name} has no team after ${year}; ${to.name} had a good ${year} in this universe (${line(to.universe)}) and has no crew chief on record.`,
-        rationale: `A team that did well hires an experienced crew chief who is free. A difference from reality unless the history agrees: check it before approving.${laterText(c)}`,
+        rationale: `A team that did well hires an experienced crew chief who is free.${laterText(c)}`,
         immediateEffects: `${c.name} is ${to.name}'s crew chief from ${season}; he is put on the team's entries in races still to be run.`,
         futureEffects: `In simulations, ${to.name} gains ${ratingText(c)}. A news article is published when it is approved.`,
         personId: c.id, person2Id: null, teamId: to.id,

@@ -54,7 +54,7 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
   const count = (s: (typeof STATUSES)[number]) => counts.find((c) => c.status === s)?._count._all ?? 0;
   // Each crew chief once, with every job; a search keeps those with a matching job.
   const careers = new Map(careerJobs.map((c) => [c.tenureId, c]));
-  const stands = new Set(happening.map((t) => t.id));
+  const stands = new Map(happening.map((t) => [t.id, t]));
   const hits = new Set(matching.map((m) => m.id));
   const byChief = new Map<string, typeof all>();
   for (const t of all) {
@@ -102,16 +102,16 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
       <SavedNotice saved={saved} />
       <div className="mb-4 max-w-3xl">
         <Notice>
-          A crew chief&apos;s career is what has happened in this universe: the seasons already run, with his cars&apos; results. A job you approve goes in back to its
-          start if those seasons are already run. The real-life years are only the starting point for seasons still to come. If he moves in this universe, the
-          real-life jobs that would have started while he is with that team do not happen; the same goes for a job at a team that has closed. The simulator only
-          uses jobs you approve. The starter list comes from Wikipedia and the NASCAR Hall of Fame and has gaps, most of all before 1978. {lastRun ? `Seasons with results so far go up to ${lastRun.year}. ` : "No season has results yet. "}
+          Only what crew chiefs do in this universe counts here. The starter list gives each real crew chief the season and team he comes into the sport with, and
+          nothing after that. He stays with that team until he moves here, or until the team closes or enters no more cars. If its cars already have crew chiefs, he
+          starts out free and a team can hire him. His career is the seasons already run, with his cars&apos; results, and goes in back to his start. The simulator only uses
+          crew chiefs you approve. {lastRun ? `Seasons with results so far go up to ${lastRun.year}. ` : "No season has results yet. "}
           After a season, the silly season may propose a crew chief leaving a team after a poor season (sometimes hired by a team that did
           well and has none on record), and a free crew chief joining a team. You can propose your own on the Silly Season page. Each waits for your approval.
           A crew chief&apos;s rating comes from the top-five finishes of his teams in this universe over the three seasons before (at least {CHIEF_MIN_STARTS}{" "}
           starts): from {CHIEF_MIN} to +{CHIEF_MAX} preparation points (setup and pit work, out of 100). A team he joins in this universe gains it; a team he
           leaves early loses it.
-          {starter.noTeam > 0 && ` ${starter.noTeam} jobs in the starter list are left out because their team is not in the register.`}
+          {starter.noTeam > 0 && ` ${starter.noTeam} crew chiefs in the starter list are left out because their teams are not in the register.`}
         </Notice>
       </div>
 
@@ -152,7 +152,7 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
             <ul className="space-y-1">
               {c.jobs.map((t) => {
                 const done = careers.get(t.id);
-                const plan = t.proposalId ? "In this universe" : t.personSlug ? "Real life" : "You entered";
+                const job = stands.get(t.id);
                 const fixed = Boolean(t.proposalId || t.endedByProposalId);
                 return (
                   <li key={t.id} className="flex flex-wrap items-start gap-x-3 gap-y-1">
@@ -161,18 +161,18 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
                       <summary className="cursor-pointer"><span className="font-semibold">{t.team.name}</span>
                         <span className="block text-xs text-ink-2">
                           {done && <>{done.starts} starts, {done.wins} wins, {done.top5} top fives. </>}
-                          {t.status === "APPROVED" && !stands.has(t.id) ? "Does not happen here: he or the team had moved on by then." : `${plan}: ${years(t.startYear, t.endYear)}${done || t.status !== "APPROVED" ? "" : t.startYear > reached ? ", still to come" : ", no results yet"}`}
+                          {t.status !== "APPROVED" ? `To start in ${t.startYear}` : !job ? `Free from ${t.startYear}: the team had no car for him` : done ? (job.endYear == null || job.endYear > reached ? "Still there." : `Left after ${job.endYear}.`) : job.startYear > reached ? `Starts in ${job.startYear}` : "No results yet"}
                         </span>
                       </summary>
                       <div className="py-2 max-w-xl">
-                        {t.source && <p className="text-xs text-ink-2 mb-1">{t.source}</p>}
+                        {t.source && !t.personSlug && <p className="text-xs text-ink-2 mb-1">{t.source}</p>}
                         {t.notes && <p className="text-xs text-ink-2 mb-1">{t.notes}</p>}
                         <p className="mb-2"><Link className="link" href={`/admin/teams/${t.team.id}`}>Open the team</Link></p>
                         {!fixed && (
                           <AdminForm action={updateTenureAction.bind(null, t.id)} submitLabel="Save years" compact>
                             <FieldRow>
-                              <NumberField name="startYear" label="First planned season" required defaultValue={t.startYear} />
-                              <NumberField name="endYear" label="Last planned season" hint="Blank = no end." defaultValue={t.endYear} />
+                              <NumberField name="startYear" label="First season" required defaultValue={t.startYear} />
+                              <NumberField name="endYear" label="Last season" hint="Blank = until he moves here." defaultValue={t.endYear} />
                             </FieldRow>
                             <input type="hidden" name="source" value={t.source ?? ""} />
                           </AdminForm>

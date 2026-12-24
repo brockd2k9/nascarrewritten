@@ -27,15 +27,23 @@ export interface StarterCrewChief {
  * The starter list: each crew chief once, with the teams he worked for. Read
  * from Wikipedia's Cup season articles, the articles about the people, and
  * the NASCAR Hall of Fame. Added to the register as PROPOSED: the owner
- * checks each job before it is used, and a person not in the register is
+ * checks each one before it is used, and a person not in the register is
  * added only when approved. How it was made: scripts/research/crew-chiefs.
  */
 export const STARTER_CREW_CHIEFS = register as unknown as StarterCrewChief[];
 
 export type StarterJob = Pick<StarterCrewChief, "firstName" | "lastName" | "slug"> & StarterCrewChief["jobs"][number];
 
-/** The starter list job by job. */
+/** Every researched job. Only where a crew chief comes in is used (`starterEntries`); the rest is research. */
 export const starterJobs = (): StarterJob[] => STARTER_CREW_CHIEFS.flatMap(({ firstName, lastName, slug, jobs }) => jobs.map((j) => ({ firstName, lastName, slug, ...j })));
+
+/** The first job of each crew chief at a team that `known` has: where he comes into the sport. */
+export function starterEntries(known: (team: string) => boolean): StarterJob[] {
+  return STARTER_CREW_CHIEFS.flatMap(({ firstName, lastName, slug, jobs }) => {
+    const first = [...jobs].sort((a, b) => a.startYear - b.startYear).find((j) => known(j.team));
+    return first ? [{ firstName, lastName, slug, ...first }] : [];
+  });
+}
 
 const active = (from: number, to: number | null, year: number) => from <= year && (to == null || to >= year);
 
@@ -50,20 +58,43 @@ export interface JobRow {
 }
 
 /**
- * The jobs that happen in this universe (the owner's rule, 2026-12-24: a
- * career follows how the universe plays out). A job from real life is only
- * the default. It does not happen if, when it would begin, this universe has
- * put him with a team, or its own team has closed. Jobs this universe made,
- * and those the owner typed in, always stand.
+ * The jobs as they happen in this universe (the owner's rule, 2026-12-24:
+ * only what crew chiefs do here matters). A starter-list row (`personSlug`
+ * set, no proposal) says only where he comes into the sport: he starts in the
+ * team's first season with a car from then on, if one of its cars has no crew
+ * chief; otherwise he is free to be hired. After that he stays until a move
+ * made here, or until the team closes or enters no more cars. Rows this
+ * universe made and those the owner typed in always stand.
+ *
+ * `cars` holds each team's cars per race by season; `closedAfter` its closure.
  */
-export function jobsInUniverse<T extends JobRow>(rows: T[], closedAfter: Map<string, number | null> = new Map()): T[] {
-  return rows.filter((r) => {
-    if (r.proposalId || !r.personSlug) return true;
-    const closed = closedAfter.get(r.teamId);
-    if (closed != null && closed < r.startYear) return false;
-    return !rows.some((u) => u.proposalId && u.personId === r.personId && active(u.startYear, u.endYear, r.startYear));
+export function jobsInUniverse<T extends JobRow>(rows: T[], cars: Map<string, Map<number, number>> = new Map(), closedAfter: Map<string, number | null> = new Map()): T[] {
+  const lastSeason = Math.max(...[...cars.values()].flatMap((m) => [...m.keys()]));
+  const clip = (r: T): T => {
+    const last = cars.has(r.teamId) ? Math.max(...cars.get(r.teamId)!.keys()) : Infinity;
+    const teamEnd = Math.min(closedAfter.get(r.teamId) ?? Infinity, last < lastSeason ? last : Infinity);
+    const next = isStarter(r) ? Math.min(...rows.filter((u) => u.proposalId && u.personId === r.personId && u.startYear > r.startYear).map((u) => u.startYear - 1)) : Infinity;
+    const end = Math.min(r.endYear ?? Infinity, next, teamEnd >= r.startYear ? teamEnd : Infinity);
+    return end === (r.endYear ?? Infinity) ? r : { ...r, endYear: end };
+  };
+  const out = new Map<string, T>(rows.filter((r) => !isStarter(r)).map((r) => [r.id, clip(r)]));
+  const starters = rows.filter(isStarter).flatMap((r) => {
+    const seasons = cars.get(r.teamId);
+    const first = seasons ? Math.min(...[...seasons.keys()].filter((y) => y >= r.startYear)) : r.startYear;
+    return Number.isFinite(first) ? [{ ...r, startYear: first }] : [];
   });
+  for (const r of starters.sort((a, b) => a.startYear - b.startYear)) {
+    if ((closedAfter.get(r.teamId) ?? Infinity) < r.startYear) continue;
+    const now = [...out.values()].filter((u) => active(u.startYear, u.endYear, r.startYear));
+    if (now.some((u) => u.personId === r.personId)) continue;
+    const room = cars.get(r.teamId)?.get(r.startYear) ?? Infinity;
+    const job = clip(r);
+    if ((job.endYear ?? Infinity) >= job.startYear && now.filter((u) => u.teamId === r.teamId).length < room) out.set(r.id, job);
+  }
+  return rows.flatMap((r) => out.get(r.id) ?? []);
 }
+
+export const isStarter = (r: Pick<JobRow, "personSlug" | "proposalId">) => Boolean(r.personSlug) && !r.proposalId;
 
 const CARS = new Map(starterJobs().flatMap((j) => Object.entries(j.cars).map(([year, cars]) => [`${j.slug}|${j.team}|${year}`, cars] as const)));
 
