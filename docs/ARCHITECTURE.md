@@ -1200,26 +1200,27 @@ crew chief register plus suggested pairings, and a small effect on results.
 
 - **Register** (`CrewChiefTenure`): a real crew chief with a team from
   `startYear` to `endYear`. Simulation Center → Crew Chiefs. "Add the
-  starter list" adds `STARTER_CREW_CHIEFS` (`data/crew-chiefs.json`; see
-  `scripts/research/crew-chiefs`): each crew chief once, with every job begun
-  by 1991 and its real first and last year, from Wikipedia and the NASCAR Hall
-  of Fame, only where the team is in the register, as PROPOSED. One that
-  overlaps a pairing on record for the same person and team is not offered.
+  starter list" adds each crew chief of `STARTER_CREW_CHIEFS`
+  (`data/crew-chiefs.json`; see `scripts/research/crew-chiefs`) once, with the
+  first of his teams that is in the register, as PROPOSED; nobody already on
+  record is offered. The rest of the researched careers is not used.
   "Approve all proposed" approves them in one recorded change. A person not in
-  the people register is created only when the owner approves. The page lists
-  each crew chief once with the jobs inside; years can be edited unless an
-  approved proposal set them. `scripts/crew-chiefs-join.ts` (every deploy, but
-  it only touches rows still as the first list made them) joined that list's
-  rows into one per job.
+  the people register is created only when the owner approves. Years can be
+  edited unless an approved proposal set them. `scripts/crew-chiefs-join.ts`
+  (every deploy, but only rows still as the starter list made them) joined the
+  first list's rows and took out real-life ends and later jobs.
   Pairings the owner adds are approved.
 - **Careers follow the universe** (owner's rule, 2026-12-24): a career is only
   the seasons already run, worked out each time from published results
   (`chiefCareers`), so an approved job goes in back to its start. It is shown
-  on the Crew Chiefs page and the person's public page. A real-life job
-  (`personSlug` set) is only the default for seasons to come:
-  `jobsInUniverse` drops it if he is with a team by a move made here when it
-  would begin, or if its team has closed. Crew chiefs of one team split its
-  cars by the numbers the source names (`cars`), else share them.
+  on the Crew Chiefs page and the person's public page. Real life gives only
+  the season and team a crew chief comes into the sport with
+  (`starterEntries`, `endYear` null). `jobsInUniverse` starts him in the
+  team's first season with a car, if one of its cars has no crew chief
+  (otherwise he is free for the silly season), and keeps him there until a
+  move made here, or until the team closes or enters no more cars. Crew chiefs
+  of one team split its cars by the numbers the source names (`cars`), else
+  share them.
 - **Silly season step 11** (kind CREW_CHIEF_CHANGE, lineup CREW_CHIEF_MOVE):
   a crew chief may leave his team after a poor season (form < 30: 25%,
   < 40: 12%; 8+ seasons: 4%), 40% of those hired by the best team (form 55+)

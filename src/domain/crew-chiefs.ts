@@ -3,7 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { DomainError } from "@/lib/validation/form";
-import { chiefRating, jobRecords, jobsInUniverse, starterJobs, type ChiefRecord, type StarterJob } from "@/simulation/crew-chiefs";
+import { chiefRating, isStarter, jobRecords, jobsInUniverse, STARTER_CREW_CHIEFS, starterEntries, starterJobs, type ChiefRecord, type StarterJob } from "@/simulation/crew-chiefs";
 import { audited, type Actor, type ChangeLog } from "./audit";
 
 /**
@@ -37,33 +37,20 @@ async function ensureCrewChiefRole(tx: Tx, log: ChangeLog, personId: string) {
 }
 
 /**
- * Starter pairings whose team is in the register and that are not there yet.
- * One that overlaps a pairing already on record for the same person and team
- * (whatever was decided about it) is not offered again.
+ * Crew chiefs of the starter list not in the register yet, each with the team
+ * he comes into the sport with. What he does after that is up to this
+ * universe, so nobody already on record is offered again, whatever was
+ * decided about him.
  */
 export async function starterLeft(): Promise<{ add: (StarterJob & { teamId: string })[]; noTeam: number }> {
-  const list = starterJobs();
   const [teamRows, have] = await Promise.all([
-    db.team.findMany({ where: { slug: { in: [...new Set(list.map((s) => s.team))] } }, select: { id: true, slug: true } }),
-    db.crewChiefTenure.findMany({ select: { teamId: true, startYear: true, endYear: true, realEndYear: true, personSlug: true, person: { select: { slug: true } } } }),
+    db.team.findMany({ where: { slug: { in: [...new Set(starterJobs().map((s) => s.team))] } }, select: { id: true, slug: true } }),
+    db.crewChiefTenure.findMany({ select: { personSlug: true, person: { select: { slug: true } } } }),
   ]);
   const teams = new Map(teamRows.map((t) => [t.slug, t.id]));
-  const onRecord = new Map<string, { from: number; to: number }[]>();
-  for (const h of have) {
-    // A pairing that ended early in this universe still covers the years the register gave it.
-    const to = h.endYear == null ? Infinity : Math.max(h.endYear, h.realEndYear ?? h.endYear);
-    for (const slug of new Set([h.person?.slug, h.personSlug])) {
-      if (slug) onRecord.set(`${slug}|${h.teamId}`, [...(onRecord.get(`${slug}|${h.teamId}`) ?? []), { from: h.startYear, to }]);
-    }
-  }
-  const add = [];
-  let noTeam = 0;
-  for (const s of list) {
-    const teamId = teams.get(s.team);
-    if (!teamId) noTeam++;
-    else if (!onRecord.get(`${s.slug}|${teamId}`)?.some((r) => r.from <= (s.endYear) && r.to >= s.startYear)) add.push({ ...s, teamId });
-  }
-  return { add, noTeam };
+  const onRecord = new Set(have.flatMap((h) => [h.person?.slug, h.personSlug]));
+  const entries = starterEntries((t) => teams.has(t));
+  return { add: entries.filter((s) => !onRecord.has(s.slug)).map((s) => ({ ...s, teamId: teams.get(s.team)! })), noTeam: STARTER_CREW_CHIEFS.length - entries.length };
 }
 
 /** Add the starter pairings, each PROPOSED for the owner to check. People not in the register are added only on approval. */
@@ -76,7 +63,7 @@ export async function addStarterCrewChiefs(actor: Actor): Promise<number> {
     `Proposed ${add.length} crew chief pairings from the starter list`,
     async (tx, log) => {
       const rows = await tx.crewChiefTenure.createManyAndReturn({
-        data: add.map((s) => ({ personId: people.get(s.slug) ?? null, firstName: s.firstName, lastName: s.lastName, personSlug: s.slug, teamId: s.teamId, startYear: s.startYear, endYear: s.endYear, source: s.source, status: "PROPOSED" as const })),
+        data: add.map((s) => ({ personId: people.get(s.slug) ?? null, firstName: s.firstName, lastName: s.lastName, personSlug: s.slug, teamId: s.teamId, startYear: s.startYear, endYear: null, source: s.source, status: "PROPOSED" as const })),
       });
       await log.createdMany("CrewChiefTenure", rows);
     },
@@ -221,6 +208,43 @@ export async function joinFirstListRows(actor: Actor, firstList: Set<string>, co
   return result;
 }
 
+/**
+ * The register used to hold every real-life job with its real-life end. Keep
+ * only where each crew chief comes in, without an end, and drop the later
+ * jobs: what he does next is up to this universe (the owner's rule,
+ * 2026-12-24). Only rows still exactly as the starter list made them are
+ * touched, and a rejected row stays rejected.
+ */
+export async function keepOnlyEntries(actor: Actor, commit = true): Promise<{ opened: number; removed: number }> {
+  const list = new Set(starterJobs().map((j) => `${j.slug}|${j.team}|${j.startYear}|${j.endYear}`));
+  const all = (await db.crewChiefTenure.findMany({ include: { team: { select: { slug: true } }, person: { select: { slug: true } } }, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] })).map(({ team, person, ...row }) => ({ row, who: person?.slug ?? row.personSlug, team: team.slug }));
+  const open: (typeof all)[number]["row"][] = [];
+  const gone: (typeof all)[number]["row"][] = [];
+  const seen = new Set<string>();
+  for (const { row, who, team } of all) {
+    if (!who || row.status === "REJECTED") continue;
+    const later = seen.has(who);
+    seen.add(who);
+    if (!isStarter(row) || row.endedByProposalId || !list.has(`${row.personSlug}|${team}|${row.startYear}|${row.endYear}`)) continue;
+    (later ? gone : open).push(row);
+  }
+  const result = { opened: open.length, removed: gone.length };
+  if (!commit || (!open.length && !gone.length)) return result;
+  await audited(
+    actor,
+    "Took real-life careers out of the crew chief register",
+    async (tx, log) => {
+      await tx.crewChiefTenure.updateMany({ where: { id: { in: open.map((r) => r.id) } }, data: { endYear: null } });
+      const after = new Map((await tx.crewChiefTenure.findMany({ where: { id: { in: open.map((r) => r.id) } } })).map((r) => [r.id, r]));
+      for (const row of open) await log.updated("CrewChiefTenure", row, after.get(row.id)!);
+      for (const row of gone) await log.deleted("CrewChiefTenure", row);
+      await tx.crewChiefTenure.deleteMany({ where: { id: { in: gone.map((r) => r.id) } } });
+    },
+    { long: true, reason: "The owner's rule: only what crew chiefs do in this universe matters" },
+  );
+  return result;
+}
+
 export async function deleteTenure(actor: Actor, id: string) {
   const before = await db.crewChiefTenure.findUnique({ where: { id } });
   if (!before) throw new DomainError("That pairing is no longer in the register.");
@@ -267,14 +291,30 @@ export async function moveCrewChief(tx: Tx, log: ChangeLog, c: { season: number;
   }
 }
 
-/** Approved jobs that happen in this universe (see `jobsInUniverse`), of these people or of everyone. */
+const JOB_INCLUDE = { team: { select: { name: true, slug: true, closedAfterYear: true } }, person: { select: { slug: true, firstName: true, lastName: true, suffix: true, deathDate: true } } } as const;
+
+/** Approved jobs as they happen in this universe (see `jobsInUniverse`), of these people or of everyone. */
 export async function universeJobs(client: Client, personIds?: string[]) {
-  const rows = await client.crewChiefTenure.findMany({
-    where: { status: "APPROVED", personId: personIds ? { in: personIds } : { not: null } },
-    include: { team: { select: { name: true, slug: true, closedAfterYear: true } }, person: { select: { slug: true, firstName: true, lastName: true, suffix: true, deathDate: true } } },
-    orderBy: { startYear: "asc" },
-  });
-  return jobsInUniverse(rows, new Map(rows.map((r) => [r.teamId, r.team.closedAfterYear]))).filter((r) => !(r.person!.deathDate && r.person!.deathDate.getUTCFullYear() < r.startYear));
+  return (await universeRegister(client)).jobs.filter((r) => !personIds || personIds.includes(r.personId!));
+}
+
+/** The jobs that happen, and the approved crew chiefs who found no place at the team they were to come in with. */
+async function universeRegister(client: Client) {
+  // Everyone's, since a team's cars are shared out among its crew chiefs.
+  const rows = await client.crewChiefTenure.findMany({ where: { status: "APPROVED", personId: { not: null } }, include: JOB_INCLUDE, orderBy: [{ startYear: "asc" }, { createdAt: "asc" }] });
+  const cars = new Map<string, Map<number, number>>();
+  if (rows.length) {
+    const seasons = await client.$queryRaw<{ teamId: string; year: number; entries: number; races: number }[]>`
+      SELECT e."teamId", s.year, count(*)::int AS entries, count(DISTINCT e."raceId")::int AS races
+      FROM "RaceEntry" e JOIN "Race" r ON r.id = e."raceId" JOIN "Season" s ON s.id = r."seasonId" JOIN "Series" x ON x.id = s."seriesId"
+      WHERE x."isPremier" AND e."teamId" IS NOT NULL AND e."entryOutcome"::text <> 'WITHDRAWN'
+      GROUP BY 1, 2`;
+    for (const c of seasons) cars.set(c.teamId, (cars.get(c.teamId) ?? new Map<number, number>()).set(c.year, Math.max(1, Math.round(c.entries / c.races))));
+  }
+  const alive = rows.filter((r) => !(r.person!.deathDate && r.person!.deathDate.getUTCFullYear() < r.startYear));
+  const jobs = jobsInUniverse(alive, cars, new Map(rows.map((r) => [r.teamId, r.team.closedAfterYear])));
+  const placed = new Set(jobs.map((j) => j.id));
+  return { jobs, free: alive.filter((r) => !placed.has(r.id)) };
 }
 
 /** Each job's record by season in the races already run (published results). */
@@ -343,10 +383,14 @@ export async function chiefCareers(client: Client, personIds?: string[]): Promis
 export async function chiefsForOffseason(client: Client, year: number) {
   const season = year + 1;
   const yearEnd = new Date(Date.UTC(year, 11, 31));
-  const rows = (await universeJobs(client)).filter((r) => r.startYear <= season + 10 && !(r.person!.deathDate && r.person!.deathDate <= yearEnd));
+  const living = (r: { startYear: number; person: { deathDate: Date | null } | null }) => r.startYear <= season + 10 && !(r.person!.deathDate && r.person!.deathDate <= yearEnd);
+  const register = await universeRegister(client);
+  const rows = register.jobs.filter(living);
   const byPerson = new Map<string, typeof rows>();
   for (const r of rows) byPerson.set(r.personId!, [...(byPerson.get(r.personId!) ?? []), r]);
   const ratings = await chiefRatings(client, [...byPerson.keys()], season);
+  // A crew chief who came into the sport lately and found no place is free too.
+  const free = register.free.filter((r) => living(r) && r.startYear <= season && r.startYear >= year - 4);
   const out: { id: string; name: string; teamId: string | null; since: number | null; rating: number; laterTenure: { teamName: string; startYear: number } | null }[] = [];
   for (const [id, list] of byPerson) {
     const now = list.find((t) => t.startYear <= season && (t.endYear == null || t.endYear >= season));
@@ -354,9 +398,10 @@ export async function chiefsForOffseason(client: Client, year: number) {
     if (now && now.startYear === season) continue;
     const past = list.filter((t) => t.endYear != null && t.endYear <= year);
     // A free crew chief: one who worked as one in the last five seasons.
-    if (!now && !past.some((t) => t.endYear! >= year - 4)) continue;
+    if (!now && !past.some((t) => t.endYear! >= year - 4) && !free.some((f) => f.personId === id)) continue;
     const later = list.find((t) => t.startYear > season);
     out.push({ id, name: displayName(list[0]!.person!), teamId: now?.teamId ?? null, since: now?.startYear ?? null, rating: ratings.get(id) ?? 0, laterTenure: later ? { teamName: later.team.name, startYear: later.startYear } : null });
   }
+  for (const f of free) if (!byPerson.has(f.personId!)) out.push({ id: f.personId!, name: displayName(f.person!), teamId: null, since: null, rating: 0, laterTenure: null });
   return out;
 }

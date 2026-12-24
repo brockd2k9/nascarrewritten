@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { jobRecords, jobsInUniverse, STARTER_CREW_CHIEFS, starterJobs } from "./crew-chiefs";
+import { jobRecords, jobsInUniverse, STARTER_CREW_CHIEFS, starterEntries, starterJobs } from "./crew-chiefs";
 
 describe("the crew chief starter list", () => {
   it("names each crew chief once, with a career that covers every job", () => {
@@ -55,11 +55,33 @@ describe("the crew chief starter list", () => {
 describe("careers in this universe", () => {
   const job = (id: string, teamId: string, startYear: number, endYear: number | null, over = {}) => ({ id, personId: "p", personSlug: "p" as string | null, teamId, startYear, endYear, proposalId: null as string | null, ...over });
 
-  it("drops a real-life job that would begin while he is elsewhere here, or after its team closed", () => {
-    const moved = job("moved", "b", 1980, 1984, { personSlug: null, proposalId: "x" });
-    const rows = [job("before", "a", 1975, 1979), moved, job("during", "c", 1982, 1990), job("after", "d", 1985, 1990), job("typed", "e", 1982, 1983, { personSlug: null })];
-    expect(jobsInUniverse(rows).map((r) => r.id)).toEqual(["before", "moved", "after", "typed"]);
-    expect(jobsInUniverse(rows, new Map([["d", 1984]])).map((r) => r.id)).toEqual(["before", "moved", "typed"]);
+  const seasons = (from: number, to: number, cars = 1) => new Map(Array.from({ length: to - from + 1 }, (_, i) => [from + i, cars] as const));
+  const span = (rows: ReturnType<typeof jobsInUniverse>) => rows.map((r) => [r.id, r.startYear, r.endYear]);
+
+  it("starts a crew chief with his team and keeps him there until it closes or stops entering", () => {
+    const all = seasons(1949, 1991);
+    expect(span(jobsInUniverse([job("a", "t", 1953, null)], new Map([["t", all]])))).toEqual([["a", 1953, null]]);
+    expect(span(jobsInUniverse([job("a", "t", 1953, null)], new Map([["t", seasons(1955, 1970)], ["u", all]])))).toEqual([["a", 1955, 1970]]);
+    expect(span(jobsInUniverse([job("a", "t", 1953, null)], new Map([["t", all]]), new Map([["t", 1960]])))).toEqual([["a", 1953, 1960]]);
+    expect(jobsInUniverse([job("a", "t", 1961, null)], new Map([["t", all]]), new Map([["t", 1960]]))).toEqual([]);
+  });
+
+  it("has no place for him when every car of the team has a crew chief", () => {
+    const first = job("first", "t", 1960, null);
+    const second = job("second", "t", 1965, null, { personId: "q", personSlug: "q" });
+    expect(span(jobsInUniverse([first, second], new Map([["t", seasons(1949, 1991)]])))).toEqual([["first", 1960, null]]);
+    expect(jobsInUniverse([first, second], new Map([["t", seasons(1949, 1991, 2)]]))).toHaveLength(2);
+    // A move made here opened the place, or filled it.
+    expect(jobsInUniverse([{ ...first, endYear: 1964 }, second], new Map([["t", seasons(1949, 1991)]]))).toHaveLength(2);
+    const hired = job("hired", "t", 1962, null, { personId: "h", personSlug: null, proposalId: "x" });
+    expect(span(jobsInUniverse([second, hired], new Map([["t", seasons(1949, 1991)]])))).toEqual([["hired", 1962, null]]);
+  });
+
+  it("offers each crew chief once, with his first team in the register", () => {
+    const all = starterEntries(() => true);
+    expect(all).toHaveLength(STARTER_CREW_CHIEFS.length);
+    expect(all.find((e) => e.slug === "dale-inman")).toMatchObject({ team: "petty-enterprises", startYear: 1958 });
+    expect(starterEntries((t) => t === "hagan-enterprises").find((e) => e.slug === "dale-inman")).toMatchObject({ team: "hagan-enterprises", startYear: 1983 });
   });
 
   it("counts only seasons run, and gives crew chiefs of one team their own cars where known", () => {

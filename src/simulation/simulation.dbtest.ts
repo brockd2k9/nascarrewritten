@@ -1224,11 +1224,12 @@ describe("crew chiefs", () => {
     const race87 = await db.race.findUniqueOrThrow({ where: { id: ids.race1! } });
     // Suggested pairings: only those whose team is in the register.
     const petty = await db.team.create({ data: { slug: "petty-enterprises", name: "Petty Enterprises" } });
-    const { starterJobs } = await import("@/simulation/crew-chiefs");
-    const pettys = starterJobs().filter((s) => s.team === "petty-enterprises").length;
+    const { starterEntries } = await import("@/simulation/crew-chiefs");
+    const known = new Set((await db.team.findMany({ select: { slug: true } })).map((t) => t.slug));
+    const pettys = starterEntries((t) => known.has(t)).length;
     expect(await addStarterCrewChiefs(actor)).toBe(pettys);
     const inman = await db.crewChiefTenure.findFirstOrThrow({ where: { teamId: petty.id, startYear: 1958 } });
-    expect(inman).toMatchObject({ status: "PROPOSED", personId: null, personSlug: "dale-inman" });
+    expect(inman).toMatchObject({ status: "PROPOSED", endYear: null, personId: null, personSlug: "dale-inman" });
     expect(await db.person.findUnique({ where: { slug: "dale-inman" } })).toBeNull();
     await decideTenure(actor, inman.id, "APPROVED");
     const dale = await db.person.findUniqueOrThrow({ where: { slug: "dale-inman" } });
@@ -1253,7 +1254,8 @@ describe("crew chiefs", () => {
     const expected = chiefRating({ starts: rows.length, top5: rows.filter((e) => e.finishPosition! <= 5).length, wins: rows.filter((e) => e.finishPosition === 1).length });
     expect((await chiefRatings(db, [chief.id], 1988)).get(chief.id)).toBe(expected);
     expect(mine.rating).toBe(expected);
-    expect(offseason.some((c) => c.id === dale.id)).toBe(false);
+    // Nothing here made him leave, so he is still with the team he came in with.
+    expect(offseason.find((c) => c.id === dale.id)).toMatchObject({ teamId: petty.id, since: 1958 });
 
     // He moves for 1988: the old pairing ends (its real end kept), a new one starts, and the 1988 entries follow.
     const move = await proposeOwnMove(actor, { season: 1988, move: "CREW_CHIEF_MOVE", crewChiefId: chief.id, teamId: other.id, driverId: null, otherDriverId: null, carNumber: null, reason: "Test" });
@@ -1370,7 +1372,7 @@ describe("crew chief list import", () => {
 
 describe("crew chief rows of the first list", () => {
   it("become one per job with the full years, once, leaving the owner's own rows alone", async () => {
-    const { joinFirstListRows, starterLeft, updateTenure } = await import("@/domain/crew-chiefs");
+    const { joinFirstListRows, keepOnlyEntries, starterLeft, updateTenure } = await import("@/domain/crew-chiefs");
     const team = async (slug: string, name: string) => (await db.team.upsert({ where: { slug }, create: { slug, name }, update: {} })).id;
     const [petty, johnson, wood, ellington] = [await team("petty-enterprises", "Petty Enterprises"), await team("junior-johnson-and-associates", "Junior Johnson & Associates"), await team("wood-brothers-racing", "Wood Brothers Racing"), await team("ellington-racing", "Ellington Racing")];
     const person = async (slug: string, firstName: string, lastName: string) => (await db.person.upsert({ where: { slug }, create: { slug, firstName, lastName, roles: ["CREW_CHIEF"] }, update: {} })).id;
@@ -1404,6 +1406,16 @@ describe("crew chief rows of the first list", () => {
     await updateTenure(actor, kept.id, { startYear: 1955, endYear: 1990, source: null });
     expect(await joinFirstListRows(actor, first)).toEqual({ jobs: 0, removed: 0 });
     expect(await db.crewChiefTenure.findUniqueOrThrow({ where: { id: kept.id } })).toMatchObject({ startYear: 1955, endYear: 1990 });
+    // Then the real-life ends and later jobs go; edited, typed and rejected rows stay.
+    const inman = [await row("dale-inman", petty, 1958, 1981, "APPROVED"), await row("dale-inman", petty, 1986, 1990, "APPROVED")];
+    expect((await keepOnlyEntries(actor, false)).removed).toBe(2); // and Runt Pittman, whom the owner put at Petty earlier
+    await keepOnlyEntries(actor);
+    expect(await db.crewChiefTenure.findMany({ where: { personSlug: "dale-inman" } })).toMatchObject([{ id: inman[0]!.id, startYear: 1958, endYear: null, status: "APPROVED" }]);
+    expect(await db.crewChiefTenure.findUniqueOrThrow({ where: { id: kept.id } })).toMatchObject({ startYear: 1955, endYear: 1990 });
+    for (const r of [own, edited]) expect(await db.crewChiefTenure.findUnique({ where: { id: r.id } })).toEqual(r);
+    expect((await db.crewChiefTenure.findFirstOrThrow({ where: { personSlug: "steve-hmiel" } })).status).toBe("REJECTED");
+    expect(await keepOnlyEntries(actor)).toEqual({ opened: 0, removed: 0 });
+    expect(await joinFirstListRows(actor, first)).toEqual({ jobs: 0, removed: 0 });
     await expect(updateTenure(actor, kept.id, { startYear: 1960, endYear: 1950, source: null })).rejects.toThrow(/before the first/);
     await db.crewChiefTenure.deleteMany({});
   });
