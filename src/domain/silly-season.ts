@@ -1,5 +1,5 @@
 import "server-only";
-import { assertAliveFor, retireDriver } from "./death";
+import { assertAliveFor, rejoinData, retireDriver, wronglyWithdrawn } from "./death";
 import { assertTeamOpen, closeTeam, sellTeam } from "./team-changes";
 import { joinSponsor, leaveSponsor } from "./sponsors";
 import { enterFactory, switchTeamMake, withdrawFactory } from "./factories";
@@ -375,7 +375,9 @@ export async function applyLineupChange(tx: Tx, log: ChangeLog, c: LineupChange,
   type Entry = (typeof races)[number]["entries"][number];
   const drive = async (e: Entry, driverId: string) => {
     await assertAliveFor(tx, e.raceId, [driverId]);
-    const after = await tx.raceEntry.update({ where: { id: e.id }, data: { driverId, recordedDriverName: null, substituteForId: null, ...altered } });
+    // A car withdrawn because its last driver died or retired races again with its new driver.
+    const rejoin = e.driverId !== driverId ? rejoinData(e) : null;
+    const after = await tx.raceEntry.update({ where: { id: e.id }, data: { driverId, recordedDriverName: null, substituteForId: null, ...rejoin, ...altered } });
     await log.updated("RaceEntry", e, after);
     changes++;
   };
@@ -651,4 +653,27 @@ export async function proposeOwnMove(actor: Actor, m: OwnMove) {
     await log.created("ConsequenceProposal", row);
     return row;
   });
+}
+
+/**
+ * Put back in their races the entries of a season that are still withdrawn for
+ * a driver who died or retired although another driver now drives the car.
+ * Races with published results get the driver back without a result: simulate
+ * the season again and approve it to give them one.
+ */
+export async function restoreWithdrawnEntries(actor: Actor, year: number): Promise<number> {
+  const rows = await wronglyWithdrawn(db, year);
+  if (!rows.length) return 0;
+  if (rows.some((e) => e.race.season.isLocked)) throw new DomainError(`The ${year} season is locked. Unlock it (with a reason) first.`);
+  const names = [...new Set(rows.map((e) => `${e.driver!.firstName} ${e.driver!.lastName}`))];
+  await audited(actor, `Put ${names.join(", ")} back in ${rows.length} ${year} ${rows.length === 1 ? "entry" : "entries"} withdrawn for an earlier driver`, async (tx, log) => {
+    for (const e of rows) {
+      const before = await tx.raceEntry.findUniqueOrThrow({ where: { id: e.id } });
+      const data = rejoinData(before);
+      if (!data) continue;
+      const after = await tx.raceEntry.update({ where: { id: e.id }, data: { ...data, canonStatus: before.canonStatus === "INVENTED" ? "INVENTED" : "ALTERED" } });
+      await log.updated("RaceEntry", before, after);
+    }
+  });
+  return rows.length;
 }

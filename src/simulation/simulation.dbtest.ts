@@ -1370,3 +1370,41 @@ describe("sponsor list import", () => {
     await db.sponsor.updateMany({ where: { id: { in: proposed.map((p) => p.id) } }, data: { status: "PROPOSED" } });
   });
 });
+
+describe("a car withdrawn for its earlier driver", () => {
+  it("races again when another driver takes it, and stranded entries can be put back", async () => {
+    const { proposeOwnMove, applyLineupChange, restoreWithdrawnEntries } = await import("@/domain/silly-season");
+    const { wronglyWithdrawn } = await import("@/domain/death");
+    const season87 = await db.season.findUniqueOrThrow({ where: { id: ids.season! } });
+    const race87 = await db.race.findUniqueOrThrow({ where: { id: ids.race1! } });
+    const season88 = (await db.season.findFirst({ where: { year: 1988, seriesId: season87.seriesId } })) ?? (await db.season.create({ data: { seriesId: season87.seriesId, year: 1988 } }));
+    const race = await db.race.create({ data: { seasonId: season88.id, sequence: 96, slug: "seat-test-88", name: "Seat Test 300", trackId: race87.trackId, layoutId: race87.layoutId, date: new Date("1988-06-01"), scheduledLaps: 300, round: 1 } });
+    const teamId = ids.team!;
+    const entry = await db.raceEntry.create({ data: { raceId: race.id, driverId: ids.dewey!, teamId, carNumber: "11", sortOrder: 0 } });
+    const p = await proposeOwnMove(actor, { season: 1988, move: "RETIRE", driverId: ids.dewey!, otherDriverId: null, teamId: null, carNumber: null, reason: "Test retirement" });
+    await decideConsequence(actor, p.id, "APPROVE", null);
+    expect((await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } })).entryOutcome).toBe("WITHDRAWN");
+    // The retired driver's own withdrawn entry is right as it is.
+    expect(await wronglyWithdrawn(db, 1988)).toEqual([]);
+
+    // Before the fix: the new driver took the car and it stayed withdrawn.
+    await db.raceEntry.update({ where: { id: entry.id }, data: { driverId: ids.lyle! } });
+    expect((await wronglyWithdrawn(db, 1988)).map((e) => e.id)).toEqual([entry.id]);
+    expect(await restoreWithdrawnEntries(actor, 1988)).toBe(1);
+    let after = await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } });
+    expect(after.entryOutcome).toBe("UNKNOWN");
+    expect(after.notes ?? "").not.toMatch(/Withdrawn/);
+    expect(await wronglyWithdrawn(db, 1988)).toEqual([]);
+
+    // Now: seating a driver in the withdrawn car puts it back in the race.
+    await db.raceEntry.update({ where: { id: entry.id }, data: { driverId: ids.dewey!, entryOutcome: "WITHDRAWN", notes: "Withdrawn: the driver retired after the 1987 season." } });
+    const noop = { created: async () => {}, updated: async () => {}, deleted: async () => {} } as never;
+    await db.$transaction((tx) => applyLineupChange(tx, noop, { lineup: "SEAT", season: 1988, driverId: ids.lyle!, teamId, carNumber: "11" } as never));
+    after = await db.raceEntry.findUniqueOrThrow({ where: { id: entry.id } });
+    expect(after).toMatchObject({ driverId: ids.lyle!, entryOutcome: "UNKNOWN", notes: null });
+
+    await db.person.update({ where: { id: ids.dewey! }, data: { retiredAfterYear: null } });
+    await db.raceEntry.delete({ where: { id: entry.id } });
+    await db.race.delete({ where: { id: race.id } });
+  });
+});
