@@ -1,6 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { removeDriver } from "@/domain/driver-removal";
+import { followUpRideChange } from "@/domain/season-rides";
 import { addRelief, deleteRelief, publishResults, quickCreateDriver, quickCreateTeam, saveResults, unpublishResults } from "@/domain/results";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
 import { requireAdmin } from "@/lib/auth/guard";
@@ -95,4 +98,15 @@ export async function quickCreateTeamAction(name: string): Promise<QuickResult> 
   } catch (e) {
     return { ok: false, message: e instanceof DomainError ? e.message : "Could not create the team." };
   }
+}
+
+/** Take one driver out of this race; the cars behind move up. */
+export async function removeDriverFromRaceAction(raceId: string, _p: ActionState, fd: FormData) {
+  return handleCommand(async (actor) => {
+    const personId = String(fd.get("personId") ?? "");
+    if (!personId) throw new DomainError("Choose the driver to remove.");
+    const next = await removeDriver(actor, { raceId }, personId, String(fd.get("_reason") ?? "").trim() || null);
+    after(() => followUpRideChange(actor, next).catch((e) => console.error("Articles after removing a driver:", e)));
+    return `${here(raceId)}?saved=removed`;
+  });
 }

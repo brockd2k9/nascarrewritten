@@ -108,11 +108,13 @@ function eventsOf(report: SimulationReport, key: string, entryPerson: Map<string
   const sim = report.races.find((r) => r.key === key);
   if (!sim) return [];
   const person = (carKey: string) => (carKey.startsWith("e") ? (entryPerson.get(carKey.slice(1)) ?? null) : null);
-  return sim.events.map((e) => ({
+  // A driver taken out of the race since then was not part of it.
+  const entered = new Set(entryPerson.values());
+  return sim.events.filter((e) => !e.personIds.length || e.personIds.some((id) => entered.has(id))).map((e) => ({
     lap: e.lap,
     type: e.type,
     classification: e.classification,
-    personIds: e.personIds,
+    personIds: e.personIds.filter((id) => entered.has(id)),
     reason: typeof e.context.reason === "string" ? e.context.reason : null,
     retired: (Array.isArray(e.effects.retired) ? (e.effects.retired as string[]) : e.effects.retired === true ? e.carKeys : []).map(person).filter((x): x is string => !!x),
   }));

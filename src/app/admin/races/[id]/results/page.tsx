@@ -11,13 +11,14 @@ import { displayName, fmtDecimal } from "@/lib/format";
 import { DATA_CATEGORY_LABELS, type ResultStatus } from "@/lib/validation/results";
 import { analyzeOneRace } from "@/stats/db";
 import { DATA_CATEGORIES } from "@/stats/types";
-import { addReliefAction, deleteReliefAction, publishResultsAction, quickCreateDriverAction, quickCreateTeamAction, saveResultsAction, unpublishResultsAction } from "./actions";
+import { addReliefAction, deleteReliefAction, publishResultsAction, removeDriverFromRaceAction, quickCreateDriverAction, quickCreateTeamAction, saveResultsAction, unpublishResultsAction } from "./actions";
 import { ResultsGrid, type GridRow } from "./ResultsGrid";
 
 export const metadata = { title: "Results" };
 
 const SAVED: Record<string, string> = {
   "1": "Saved. The change has been recorded in the change history.",
+  removed: "The driver was removed from this race.",
   published: "Results published. All statistics, standings and records were recalculated.",
   withdrawn: "Results withdrawn to draft. Statistics were recalculated without this race.",
 };
@@ -162,6 +163,24 @@ export default async function ResultsPage({ params, searchParams }: { params: Pr
         quickDriver={quickCreateDriverAction}
         quickTeam={quickCreateTeamAction}
       />
+
+      {!race.season.isLocked && race.entries.some((e) => e.driverId) && (
+        <div className="mt-8 max-w-2xl">
+          <Card title="Remove a Driver">
+            <p className="text-sm mb-3">
+              Takes a driver out of this race as if they had not been there. Cars behind move up a place. Save any changes in the grid first. To take them out of every race,
+              use the <Link className="link" href={`/admin/seasons/${race.seasonId}/drivers`}>season&apos;s drivers</Link>.
+            </p>
+            <ActionButton action={removeDriverFromRaceAction.bind(null, id)} label="Remove from this race" confirm="Remove this driver from the race?">
+              <select name="personId" required defaultValue="" className="field-input" aria-label="Driver to remove">
+                <option value="" disabled>— Choose a driver —</option>
+                {race.entries.filter((e) => e.driverId).map((e) => <option key={e.id} value={e.driverId!}>{entryLabel(e)}</option>)}
+              </select>
+              <input name="_reason" defaultValue="Did not race" className="field-input" aria-label="Reason" />
+            </ActionButton>
+          </Card>
+        </div>
+      )}
 
       <div className="mt-8 grid gap-6 xl:grid-cols-2">
         <Card title={`Validation — ${errors.length} error${errors.length === 1 ? "" : "s"}, ${warnings.length} warning${warnings.length === 1 ? "" : "s"}`}>

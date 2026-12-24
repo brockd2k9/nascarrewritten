@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { resetDatabase } from "@/test/db-helpers";
 import { analyzeBatch, approveBatch, createBatch } from "@/import/service";
 import { verifyStats } from "@/stats/db";
+import { removeDriver } from "./driver-removal";
 import { changeSeasonRide, rideKey, seasonRides, type SeasonRideChange } from "./season-rides";
 
 const SEASON = readFileSync("e2e/fixtures/import/test-season-1987.json", "utf8");
@@ -58,5 +59,43 @@ describe("changing a driver's number and team for a season", () => {
     expect(after.slice(1).map((e) => e.carNumber)).toEqual(rest.map((e) => e.carNumber));
     await db.season.update({ where: { id: seasonId }, data: { isLocked: true, lockReason: "done" } });
     await expect(changeSeasonRide(actor, seasonId, d.id, change({ carNumber: "903" }), "x")).rejects.toThrow(/locked/);
+  });
+});
+
+describe("removing a driver", () => {
+  const field = (raceId: string) => db.raceEntry.findMany({ where: { raceId, finishPosition: { not: null } }, orderBy: { finishPosition: "asc" } });
+
+  it("from one race: the cars behind move up and the statistics follow", async () => {
+    const race = await db.race.findFirstOrThrow({ where: { seasonId, resultsState: "PUBLISHED" } });
+    const before = await field(race.id);
+    const winner = before[0]!;
+    const others = (await entries(winner.driverId!)).length - 1;
+    await expect(removeDriver(actor, { raceId: race.id }, winner.driverId!, null)).rejects.toThrow(/Give a reason/);
+    await removeDriver(actor, { raceId: race.id }, winner.driverId!, "Did not race");
+    const after = await field(race.id);
+    expect(after.map((e) => [e.id, e.finishPosition])).toEqual(before.slice(1).map((e, i) => [e.id, i + 1]));
+    expect(after.map((e) => e.prizeMoney?.toString())).toEqual(before.slice(0, -1).map((e, i) => (e.prizeMoney ?? before[i + 1]!.prizeMoney)?.toString()));
+    const starts = after.map((e) => e.startPosition).filter((x): x is number => x != null).sort((a, b) => a - b);
+    expect(new Set(starts).size).toBe(starts.length);
+    expect(await entries(winner.driverId!)).toHaveLength(others);
+    expect((await db.entryStat.findFirstOrThrow({ where: { raceId: race.id, isWin: true } })).driverId).toBe(after[0]!.driverId);
+    expect((await verifyStats(db)).ok).toBe(true);
+    await expect(removeDriver(actor, { raceId: race.id }, winner.driverId!, "Again")).rejects.toThrow(/is not in the 1987/);
+  });
+
+  it("from the whole season, whoever it is, but never from a locked one", async () => {
+    const people = (await seasonRides(seasonId)).map((d) => d.id);
+    await db.season.update({ where: { id: seasonId }, data: { isLocked: true, lockReason: "done" } });
+    await expect(removeDriver(actor, { seasonId }, people[0]!, "x")).rejects.toThrow(/locked/);
+    await db.season.update({ where: { id: seasonId }, data: { isLocked: false, lockReason: null } });
+    for (const id of people.slice(0, 3)) {
+      await removeDriver(actor, { seasonId }, id, "Did not race");
+      expect(await db.raceEntry.count({ where: { race: { seasonId }, OR: [{ driverId: id }, { substituteForId: id }, { reliefDrivers: { some: { personId: id } } }] } })).toBe(0);
+      expect(await db.cautionDriver.count({ where: { personId: id, caution: { race: { seasonId } } } })).toBe(0);
+      expect(await db.entryStat.count({ where: { driverId: id, seasonId } })).toBe(0);
+      expect(await db.person.count({ where: { id } })).toBe(1);
+      expect((await verifyStats(db)).ok).toBe(true);
+    }
+    expect((await seasonRides(seasonId)).map((d) => d.id)).toEqual(expect.arrayContaining(people.slice(3)));
   });
 });

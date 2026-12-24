@@ -504,6 +504,17 @@ not touched; when any race is published a reason is required and the statistics
 are rebuilt. After the save, newsroom articles naming the old number, team or
 make are rewritten, and edited ones flagged. Other seasons are not changed.
 
+A driver can also be removed from a season or from one race
+(`src/domain/driver-removal.ts`; the same pages, and the race's results page).
+The entries go, with their relief stints, laps led, caution involvement and
+hand-made points adjustments. In a race with results the cars behind move up,
+on the grid too, and take the prize of their new place; gaps are measured to
+the new winner; the pole passes to the next qualifier. Laps the driver led are
+left without a leader. Published races need a reason, must still validate, and
+rebuild the statistics; their newsroom articles are rewritten and other
+articles naming the driver flagged. Deploys do not bring the driver back:
+`schedules-enter.ts` enters each season once.
+
 ## 9. Historical data import (Phase 3)
 
 All code is in `src/import/`. Every source is converted into one intermediate

@@ -8,6 +8,8 @@ import { addRating, createEra, deleteRating, updateRating } from "@/domain/sim-c
 import { addRelationshipEvent, createRelationship, decideRelationship, decideRelationships, setRelationshipStatus, type RelationshipInput } from "@/domain/relationships";
 import { createConsequence, decideConsequence, decideConsequences, modifyConsequence } from "@/domain/consequences";
 import { applyApprovedRun, archiveRun, cancelRun, claimNextJob, createRun, decideRun, drainQueue, executeJob, recoverStaleJobs, reproduceRun, rerunWithCurrentData, retryRun, submitForReview } from "@/domain/simulation";
+import { removeDriver } from "@/domain/driver-removal";
+import { followUpRideChange } from "@/domain/season-rides";
 import { missingSeconds } from "@/domain/sim-intervals";
 import { createResearch } from "@/domain/canon";
 import { researchSchema } from "@/lib/validation/canon";
@@ -1426,5 +1428,27 @@ describe("a car withdrawn for its earlier driver", () => {
     await db.person.update({ where: { id: ids.dewey! }, data: { retiredAfterYear: null } });
     await db.raceEntry.delete({ where: { id: entry.id } });
     await db.race.delete({ where: { id: race.id } });
+  });
+});
+
+describe("removing a driver after an approved simulation", () => {
+  it("rewrites the generated articles without the driver", async () => {
+    const run = await runToCompletion(seasonConfig({ seed: "REMOVE-1" }));
+    await submitForReview(actor, run.id);
+    await decideRun(actor, run.id, "APPROVED", null);
+    const race = await db.race.findFirstOrThrow({ where: { seasonId: ids.season!, resultsState: "PUBLISHED" }, orderBy: { sequence: "asc" }, include: { entries: { where: { finishPosition: 1 }, include: { driver: true } } } });
+    const winner = race.entries[0]!.driver!;
+    const name = `${winner.firstName} ${winner.lastName}`;
+    const recap = async () => (await db.contentDocument.findFirstOrThrow({ where: { kind: "RACE_RECAP", raceId: race.id }, include: { publishedRevision: true } })).publishedRevision!.body;
+    expect(await recap()).toContain(name);
+    const done = await followUpRideChange(actor, await removeDriver(actor, { seasonId: ids.season! }, winner.id, "Did not race"));
+    expect(done.rewritten).toBeGreaterThan(0);
+    expect(await recap()).not.toContain(name);
+    const second = await db.raceEntry.findFirstOrThrow({ where: { raceId: race.id, finishPosition: 1 }, include: { driver: true } });
+    expect(await recap()).toContain(second.driver!.lastName);
+    // Whatever still names the driver is marked for the owner.
+    const left = await db.contentDocument.findMany({ where: { publishedRevisionId: { not: null }, needsReview: false, OR: [{ seasonId: ids.season! }, { race: { seasonId: ids.season! } }] }, include: { publishedRevision: true } });
+    expect(left.filter((d) => `${d.title}\n${d.publishedRevision!.body}`.includes(name)).map((d) => d.title)).toEqual([]);
+    expect((await verifyStats(db)).ok).toBe(true);
   });
 });
