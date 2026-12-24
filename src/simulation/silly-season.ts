@@ -127,19 +127,16 @@ export interface SillyInput {
   rules?: RuleRow[];
   /** The next season's schedule and the tracks that could join or leave it. */
   schedule?: SillySchedule;
-  /** Approved crew chiefs: their team at the end of the season (null = free) and their rating. */
+  /** Approved crew chiefs with a team at the end of the season, and their rating. */
   crewChiefs?: SillyChief[];
 }
 
 export interface SillyChief {
   id: string;
   name: string;
-  teamId: string | null;
+  teamId: string;
   since: number | null;
-  /** Preparation points (from this universe's results; 0 = no rating yet). */
   rating: number;
-  /** A tenure the register gives him later (research only, not changed). */
-  laterTenure: { teamName: string; startYear: number } | null;
 }
 
 export interface SillySchedule {
@@ -448,7 +445,7 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
           kind: "SPONSORSHIP",
           title: `${sp.name} leaves ${t.name} after ${year}`,
           whatHappened: `${why}.`,
-          rationale: `Sponsors pay for results and exposure; ${form < 35 ? "a poor season" : "a long deal ending"} is a reason to leave. A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)`,
+          rationale: `Sponsors pay for results and exposure; ${form < 35 ? "a poor season" : "a long deal ending"} is a reason to leave.. (Chance ${Math.round(p * 100)}%.)`,
           immediateEffects: `${sp.name} no longer backs ${t.name} from ${season}; its name comes off the team's entries in races still to be run.`,
           futureEffects: `Without a sponsor, the team's equipment is ${SPONSOR_LOSS_TEXT} for two seasons in simulations, unless another sponsor joins. A news article is published when it is approved.`,
           personId: null, person2Id: null, teamId: t.id,
@@ -510,7 +507,7 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
               kind: "MANUFACTURER_CHANGE",
               title: `${m.name} withdraws its factory support after ${year}`,
               whatHappened: endsBefore ? `${m.name}'s years in the sport end with ${m.lastYear} in the manufacturer register.` : `${m.name} had a poor ${year} in this universe (${fmt(m)}).`,
-              rationale: `${endsBefore ? "The make leaves the sport." : "A factory spends money on racing to win; a poor season is a reason to stop."} A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)`,
+              rationale: `${endsBefore ? "The make leaves the sport." : "A factory spends money on racing to win; a poor season is a reason to stop."}. (Chance ${Math.round(p * 100)}%.)`,
               immediateEffects: `From ${season}, ${m.name} cars have no factory backing in simulations. Teams may still run the make as privateers; their entries are unchanged.`,
               futureEffects: `In simulations from ${season}, ${m.name}'s engine performance and strength are ${FACTORY_EFFECT.strength} points lower and its reliability ${FACTORY_EFFECT.reliability} lower, until a factory return is approved. A news article is published when it is approved.`,
               personId: null, person2Id: null, teamId: null,
@@ -542,7 +539,7 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
           kind: "MANUFACTURER_CHANGE",
           title: signed ? `${m.name} enters with ${signed.name} for ${season}` : withdrawn ? `${m.name} returns with factory support for ${season}` : `${m.name} starts a factory program for ${season}`,
           whatHappened: signed ? `${signed.name} did well in ${year} in this universe (${line(signed.universe)}); ${m.name} did not race.` : `${m.name} in ${year} in this universe: ${fmt(m)}.${withdrawn ? ` It withdrew after ${m.state!.since - 1}.` : ""}`,
-          rationale: `${signed ? `${m.name} is a real make in the register with years that cover ${season}.` : "A make that wins without factory money is a reason for the factory to invest."} A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)`,
+          rationale: `${signed ? `${m.name} is a real make in the register with years that cover ${season}.` : "A make that wins without factory money is a reason for the factory to invest."}. (Chance ${Math.round(p * 100)}%.)`,
           immediateEffects: signed ? `${signed.name}'s cars run ${m.name}s from ${season} on (races still to be run).` : `${m.name}'s teams keep their cars; the factory backs the make from ${season}.`,
           futureEffects: `In simulations from ${season}, ${m.name}'s engine performance and strength are ${FACTORY_EFFECT.strength} points higher and its reliability ${FACTORY_EFFECT.reliability} higher, until a withdrawal is approved. A news article is published when it is approved.`,
           personId: null, person2Id: null, teamId: signed?.id ?? null,
@@ -676,7 +673,7 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
         whatHappened: withdrawn
           ? `${cur!.name}'s factory program withdrew in this universe (from ${cur!.state!.since}).`
           : `${t.name} had a poor ${year} in this universe (${line(t.universe)}); ${cur!.name} ran ${line(cur!.universe)}, ${best.name} ${line(best.universe)}.`,
-        rationale: `${withdrawn ? "Without factory support, a team looks for a make that has it" : "A struggling team may change to the make that is winning"}. A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)`,
+        rationale: `${withdrawn ? "Without factory support, a team looks for a make that has it" : "A struggling team may change to the make that is winning"}.. (Chance ${Math.round(p * 100)}%.)`,
         immediateEffects: `${t.name}'s cars run as ${best.name}s in races still to be run from ${season}${cur ? ` (instead of ${cur.name}s)` : ""}.`,
         futureEffects: `In simulations the team's cars use ${best.name}'s ratings. Later seasons whose entries are already in the archive switch too. A news article is published when it is approved.`,
         personId: null, person2Id: null, teamId: t.id,
@@ -689,63 +686,40 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
   }
 
   // 11. Crew chiefs: one may leave a team after a poor season (and may be
-  // hired by a team that did well and has none on record); an approved crew
-  // chief without a team may join one. Only real people from the register.
-  // Proposals only.
+  // hired by a team that did well and has none on record). Only real people from
+  // the register. Proposals only. Free crew chiefs are hired in
+  // crew-chief-hiring.ts.
   const chiefs = [...(input.crewChiefs ?? [])].sort((a, b) => a.id.localeCompare(b.id));
-  const withChief = new Set(chiefs.map((c) => c.teamId).filter((x): x is string => !!x));
+  const withChief = new Set(chiefs.map((c) => c.teamId));
   let chiefChanges = 0;
   const hiring = (except: string | null, minForm: number) =>
     sorted
       .filter((t) => t.id !== except && !withChief.has(t.id) && !used.has(`chief-team:${t.id}`) && !used.has(t.id) && t.nextCars.length && t.universe.starts >= regular && formOf(t.universe) >= minForm)
       .sort((a, b) => formOf(b.universe) - formOf(a.universe) || a.id.localeCompare(b.id))[0];
   const ratingText = (c: SillyChief) => (c.rating ? `${c.rating > 0 ? "+" : ""}${c.rating} preparation points (his rating from this universe's results)` : "no change yet (he has no rating from this universe's results)");
-  const laterText = (c: SillyChief) => (c.laterTenure ? ` The register has him joining ${c.laterTenure.teamName} for ${c.laterTenure.startYear}.` : "");
   for (const c of chiefs) {
     if (chiefChanges >= MAX_CHIEF_CHANGES) break;
     if (used.has(c.id)) continue;
-    if (c.teamId) {
-      const from = teams.get(c.teamId);
-      if (!from || used.has(from.id)) continue;
-      const form = formOf(from.universe);
-      const p = chiefLeaveChance({ form, starts: from.universe.starts, regular, seasons: c.since != null ? season - c.since : 0 });
-      if (p <= 0 || !rng.chance(p)) continue;
-      const to = rng.chance(0.4) ? hiring(from.id, 55) : undefined;
-      add(
-        {
-          kind: "CREW_CHIEF_CHANGE",
-          title: to ? `${c.name} moves from ${from.name} to ${to.name} for ${season}` : `${c.name} leaves ${from.name} after ${year}`,
-          whatHappened: form < 40 ? `${from.name} had a poor ${year} in this universe (${line(from.universe)}).` : `${c.name} had been ${from.name}'s crew chief since ${c.since}.`,
-          rationale: `A poor season, or a long time in one place, is a reason for a team and its crew chief to part${to ? `; ${to.name} did well (${line(to.universe)}) and has no crew chief on record` : ""}. A difference from reality unless the history agrees: check it before approving. (Chance ${Math.round(p * 100)}%.)${laterText(c)}`,
-          immediateEffects: `${c.name} is no longer ${from.name}'s crew chief from ${season}${to ? ` and is ${to.name}'s` : ""}; the crew chief on the teams' entries in races still to be run is updated.`,
-          futureEffects: `In simulations, ${from.name} loses ${ratingText(c)}${to ? `, and ${to.name} gains it` : ""}. A news article is published when it is approved.`,
-          personId: c.id, person2Id: null, teamId: to?.id ?? from.id,
-          influences: { [from.name]: { [`${year} in this universe`]: line(from.universe) }, ...(to ? { [to.name]: { [`${year} in this universe`]: line(to.universe) } } : {}), crewChief: { name: c.name, since: c.since, rating: c.rating } },
-          change: { lineup: "CREW_CHIEF_MOVE", season, personId: c.id, fromTeamId: from.id, toTeamId: to?.id ?? null },
-        },
-        c.id,
-        to ? `chief-team:${to.id}` : null,
-      );
-      chiefChanges++;
-      continue;
-    }
-    if (!rng.chance(0.25)) continue;
-    const to = hiring(null, 50);
-    if (!to) continue;
+    const from = teams.get(c.teamId);
+    if (!from || used.has(from.id)) continue;
+    const form = formOf(from.universe);
+    const p = chiefLeaveChance({ form, starts: from.universe.starts, regular, seasons: c.since != null ? season - c.since : 0 });
+    if (p <= 0 || !rng.chance(p)) continue;
+    const to = rng.chance(0.4) ? hiring(from.id, 55) : undefined;
     add(
       {
         kind: "CREW_CHIEF_CHANGE",
-        title: `${c.name} joins ${to.name} for ${season}`,
-        whatHappened: `${c.name} has no team after ${year}; ${to.name} had a good ${year} in this universe (${line(to.universe)}) and has no crew chief on record.`,
-        rationale: `A team that did well hires an experienced crew chief who is free.${laterText(c)}`,
-        immediateEffects: `${c.name} is ${to.name}'s crew chief from ${season}; he is put on the team's entries in races still to be run.`,
-        futureEffects: `In simulations, ${to.name} gains ${ratingText(c)}. A news article is published when it is approved.`,
-        personId: c.id, person2Id: null, teamId: to.id,
-        influences: { [to.name]: { [`${year} in this universe`]: line(to.universe) }, crewChief: { name: c.name, rating: c.rating } },
-        change: { lineup: "CREW_CHIEF_MOVE", season, personId: c.id, fromTeamId: null, toTeamId: to.id },
+        title: to ? `${c.name} moves from ${from.name} to ${to.name} for ${season}` : `${c.name} leaves ${from.name} after ${year}`,
+        whatHappened: form < 40 ? `${from.name} had a poor ${year} in this universe (${line(from.universe)}).` : `${c.name} had been ${from.name}'s crew chief since ${c.since}.`,
+        rationale: `A poor season, or a long time in one place, is a reason for a team and its crew chief to part${to ? `; ${to.name} did well (${line(to.universe)}) and has no crew chief on record` : ""}. (Chance ${Math.round(p * 100)}%.)`,
+        immediateEffects: `${c.name} is no longer ${from.name}'s crew chief from ${season}${to ? ` and is ${to.name}'s` : ""}; the crew chief on the teams' entries in races still to be run is updated.`,
+        futureEffects: `In simulations, ${from.name} loses ${ratingText(c)}${to ? `, and ${to.name} gains it` : ""}. A news article is published when it is approved.`,
+        personId: c.id, person2Id: null, teamId: to?.id ?? from.id,
+        influences: { [from.name]: { [`${year} in this universe`]: line(from.universe) }, ...(to ? { [to.name]: { [`${year} in this universe`]: line(to.universe) } } : {}), crewChief: { name: c.name, since: c.since, rating: c.rating } },
+        change: { lineup: "CREW_CHIEF_MOVE", season, personId: c.id, fromTeamId: from.id, toTeamId: to?.id ?? null },
       },
       c.id,
-      `chief-team:${to.id}`,
+      to ? `chief-team:${to.id}` : null,
     );
     chiefChanges++;
   }

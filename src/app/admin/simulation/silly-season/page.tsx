@@ -49,7 +49,7 @@ export default async function SillySeasonPage({ searchParams }: { searchParams: 
   const [pointsSystems, tracks, chiefs] = await Promise.all([
     db.pointsSystem.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.track.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
-    db.person.findMany({ where: { crewChiefTenures: { some: { status: "APPROVED" } } }, select: { id: true, firstName: true, lastName: true, suffix: true }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] }),
+    db.person.findMany({ where: { roles: { has: "CREW_CHIEF" } }, select: { id: true, firstName: true, lastName: true, suffix: true }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] }),
   ]);
   const sponsors = await db.sponsor.findMany({ where: { status: "APPROVED" }, select: { id: true, name: true, firstYear: true }, orderBy: { name: "asc" } });
   const inLineup = new Set(cars.map((c) => c.driverId));

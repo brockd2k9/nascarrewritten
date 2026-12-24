@@ -2611,6 +2611,8 @@ model CrewChiefTenure {
   notes             String?
   proposalId        String?      @unique
   endedByProposalId String?      @unique
+  /// Worked out by the hiring in this universe (src/simulation/crew-chief-hiring.ts).
+  hired             Boolean      @default(false)
   createdAt         DateTime     @default(now())
 
   @@index([personId])

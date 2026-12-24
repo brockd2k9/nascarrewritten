@@ -20,4 +20,5 @@ one with the most races is used. `SKIP` in `build.py` lists entries left out
 because the article is garbled there or the Hall of Fame contradicts it.
 
 Racing-Reference and driver-database sites that block or disallow automated
-access were not used. Every job is imported as PROPOSED for the owner to check.
+access were not used. The universe uses only who they
+are and `careerFrom` (from when someone can be hired); the jobs are research.

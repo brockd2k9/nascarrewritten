@@ -168,7 +168,6 @@ export const tenureSchema = z.object({
   endYear: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(1900).max(2100).nullable()),
   source: optText(2000),
 });
-export const tenureYearsSchema = tenureSchema.omit({ personId: true, teamId: true });
 
 export const rippleDecisionSchema = z.object({
   option: reqText(200),

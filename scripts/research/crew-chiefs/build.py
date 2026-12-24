@@ -104,7 +104,6 @@ for title, text in articles(sys.argv[1]):
     if m and int(m[1]) >= 1949:
         seasons[int(m[1])] = text
 
-numbers = collections.defaultdict(set)  # (chief, team slug, year) -> car numbers
 jobs = collections.defaultdict(dict)  # chief -> team slug -> set of years
 career = collections.defaultdict(set)  # chief -> years named in any season table
 elsewhere = collections.defaultdict(set)  # chief -> (team, year) of jobs begun after 1991
@@ -135,7 +134,6 @@ for y in sorted(seasons):
             t = slugify(hit.most_common(1)[0][0])
             jobs[who].setdefault(t, set()).add(y)
             career[who].add(y)
-            numbers[(who, t, y)].add(no)
             names[who][key(team)] = t
 
 # What the people's own articles and the NASCAR Hall of Fame say (read by hand).
@@ -162,7 +160,7 @@ for who in sorted(set(jobs) | set(documented)):
     years = career[who] | {y for r in runs for y in r[1:3]} | set(doc.get("career", []))
     first, last = who.split(" ", 1) if who.endswith(" Sr.") else who.rsplit(" ", 1)
     out.append(dict(firstName=first, lastName=last, slug=SLUGS.get(who, slugify(who)), careerFrom=min(years), careerTo=max(years),
-                    jobs=[dict(team=t, startYear=a, endYear=b, source=src, cars={str(y): sorted(numbers[(who, t, y)]) for y in range(a, b + 1) if numbers.get((who, t, y))}) for t, a, b, src in runs]))
+                    jobs=[dict(team=t, startYear=a, endYear=b, source=src) for t, a, b, src in runs]))
 out.sort(key=lambda c: (c["careerFrom"], c["slug"]))
 with open(f"{ROOT}/src/simulation/data/crew-chiefs.json", "w") as f:
     f.write("[\n" + ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in out) + "\n]\n")
