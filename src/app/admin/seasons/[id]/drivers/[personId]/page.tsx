@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminForm } from "@/components/admin/AdminForm";
 import { FieldRow, Select, TextField } from "@/components/admin/fields";
 import { Card, Notice, PageHeader, SavedNotice } from "@/components/admin/ui";
 import { rideLabel, seasonRides } from "@/domain/season-rides";
 import { manufacturerOptions, teamOptions } from "@/lib/admin-options";
 import { db } from "@/lib/db";
-import { changeSeasonRideAction } from "../../../actions";
+import { changeSeasonRideAction, removeDriverAction } from "../../../actions";
 
-export const metadata = { title: "Change number or team" };
+export const metadata = { title: "Change or remove a driver" };
 
 export default async function SeasonDriverPage({ params, searchParams }: { params: Promise<{ id: string; personId: string }>; searchParams: Promise<{ saved?: string }> }) {
   const [{ id, personId }, { saved }] = await Promise.all([params, searchParams]);
@@ -22,10 +23,11 @@ export default async function SeasonDriverPage({ params, searchParams }: { param
   const published = driver.entries.some((e) => e.race.resultsState === "PUBLISHED");
   return (
     <>
-      <PageHeader title={`${driver.name}, ${season.year}`} kicker="Number and team" back={{ href: `/admin/seasons/${id}/drivers`, label: `${season.year} Numbers & Teams` }} />
+      <PageHeader title={`${driver.name}, ${season.year}`} kicker="Driver in the season" back={{ href: `/admin/seasons/${id}/drivers`, label: `${season.year} Drivers, Numbers & Teams` }} />
       <SavedNotice saved={saved} />
       {season.isLocked && <div className="mb-4"><Notice tone="warn">This season is <strong>locked</strong>. Unlock it on the season page before changing it.</Notice></div>}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <div className="space-y-6 min-w-0">
         <Card title="Change">
           <AdminForm action={changeSeasonRideAction.bind(null, id, personId)} submitLabel="Save change" reasonField>
             <Select
@@ -52,10 +54,29 @@ export default async function SeasonDriverPage({ params, searchParams }: { param
             {published && " Some of these races have published results, so a reason is required."}
           </p>
         </Card>
+        {!season.isLocked && (
+          <Card title="Remove from the season">
+            <p className="text-sm mb-3">
+              Takes {driver.name} out of every {season.year} race, as if they had not raced. To remove them from one race only, use Remove next to that race.
+            </p>
+            <ActionButton
+              action={removeDriverAction.bind(null, id, personId, null)}
+              label={`Remove from all ${driver.entries.length} ${season.year} ${driver.entries.length === 1 ? "race" : "races"}`}
+              confirm={`Remove ${driver.name} from all ${driver.entries.length} ${season.year} races? There is no undo button.`}
+            >
+              <input name="_reason" defaultValue="Did not race" className="field-input" aria-label="Reason" />
+            </ActionButton>
+            <p className="text-xs text-ink-3 mt-3">
+              In races with results, cars behind move up a place and take that place&apos;s prize money, and points, standings and statistics are recalculated. Laps they led are left
+              without a leader. Other seasons and the driver&apos;s own page stay. Race articles are rewritten shortly after; ones you edited are marked for review.
+            </p>
+          </Card>
+        )}
+        </div>
         <Card title="Races">
           <div className="overflow-x-auto">
           <table className="agate" aria-label="Races this season">
-            <thead><tr><th className="r">#</th><th>Race</th><th className="r">Car</th><th>Team</th><th>Make</th><th className="r">Fin</th></tr></thead>
+            <thead><tr><th className="r">#</th><th>Race</th><th className="r">Car</th><th>Team</th><th>Make</th><th className="r">Fin</th><th /></tr></thead>
             <tbody>
               {driver.entries.map((e) => (
                 <tr key={e.id}>
@@ -65,6 +86,7 @@ export default async function SeasonDriverPage({ params, searchParams }: { param
                   <td className="text-xs">{e.team?.name ?? "—"}</td>
                   <td className="text-xs">{e.manufacturer?.name ?? "—"}</td>
                   <td className="r">{e.finishPosition ?? "—"}</td>
+                  <td>{!season.isLocked && <ActionButton action={removeDriverAction.bind(null, id, personId, e.race.id)} label="Remove" confirm={`Remove ${driver.name} from the ${e.race.name}?`} hidden={{ _reason: "Did not race" }} />}</td>
                 </tr>
               ))}
             </tbody>

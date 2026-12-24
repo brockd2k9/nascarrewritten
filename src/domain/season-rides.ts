@@ -68,7 +68,7 @@ export async function seasonRides(seasonId: string, personId?: string) {
 export const rideLabel = (r: { carNumber: string | null; teamName: string | null; races: number }) => `${r.carNumber ? `#${r.carNumber}` : "No number"}, ${r.teamName ?? "no team"} (${r.races} ${r.races === 1 ? "race" : "races"})`;
 
 /** What the articles still need after a change is saved. */
-export interface RideFollowUp { changeSetId: string; raceIds: string[]; /** Numbers, teams and makes that were replaced. */ words: string[] }
+export interface RideFollowUp { changeSetId: string; raceIds: string[]; /** Numbers, teams and makes that were replaced. */ words: string[]; /** A driver was removed: places changed too, in the season as well. */ removed?: boolean; seasonId?: string }
 
 export async function changeSeasonRide(actor: Actor, seasonId: string, personId: string, c: SeasonRideChange, reason: string | null): Promise<RideFollowUp> {
   const [person, season] = await Promise.all([db.person.findUnique({ where: { id: personId } }), db.season.findUnique({ where: { id: seasonId }, select: { year: true } })]);
@@ -151,38 +151,49 @@ export async function followUpRideChange(actor: Actor, f: RideFollowUp): Promise
   let flagged = 0;
   if (!f.raceIds.length) return { rewritten, flagged };
   const docs = await db.contentDocument.findMany({
-    where: { publishedRevisionId: { not: null }, OR: [{ raceId: { in: f.raceIds } }, { relations: { some: { raceId: { in: f.raceIds } } } }] },
+    where: { publishedRevisionId: { not: null }, OR: [{ raceId: { in: f.raceIds } }, { relations: { some: { raceId: { in: f.raceIds } } } }, ...(f.removed && f.seasonId ? [{ seasonId: f.seasonId }, { relations: { some: { seasonId: f.seasonId } } }] : [])] },
     select: { id: true, title: true, subtitle: true, publishedRevision: { select: { body: true, aiContext: true } } },
   });
+  const flag = async (documentId: string) => {
+    const reason = f.removed ? `${f.words[0]} was removed from these results. This article still names them.` : "A driver's number, team or make was changed for the season. This article may name the old one.";
+    await db.$transaction([
+      db.contentReviewFlag.create({ data: { documentId, reason, details: [], changeSetId: f.changeSetId } }),
+      db.contentDocument.update({ where: { id: documentId }, data: { needsReview: true } }),
+    ]);
+    flagged++;
+  };
   const names = f.words.map((w) => new RegExp(`(?<![\\w])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w])`));
+  const isNamed = (d: (typeof docs)[number]) => names.some((n) => n.test([d.title, d.subtitle ?? "", d.publishedRevision?.body ?? ""].join("\n")));
   const byRun = new Map<string, Map<string, (typeof docs)[number]>>();
   for (const d of docs) {
-    const text = [d.title, d.subtitle ?? "", d.publishedRevision?.body ?? ""].join("\n");
-    if (!names.some((n) => n.test(text))) continue;
+    const named = isNamed(d);
+    if (!named && !f.removed) continue;
     const ai = d.publishedRevision?.aiContext as { provider?: string; runId?: string; articleKey?: string; raceId?: string | null } | null;
     if (ai?.provider === "newsroom" && ai.runId && ai.articleKey) {
       byRun.set(ai.runId, (byRun.get(ai.runId) ?? new Map()).set(ai.articleKey, d));
       continue;
     }
-    await db.$transaction([
-      db.contentReviewFlag.create({ data: { documentId: d.id, reason: "A driver's number, team or make was changed for the season. This article may name the old one.", details: [], changeSetId: f.changeSetId } }),
-      db.contentDocument.update({ where: { id: d.id }, data: { needsReview: true } }),
-    ]);
-    flagged++;
+    if (named) await flag(d.id);
   }
   for (const [runId, wanted] of byRun) {
     const run = await db.simulationRun.findUnique({ where: { id: runId }, select: { inputSnapshot: true, report: true } });
-    if (!run) continue;
+    if (!run) {
+      if (f.removed) for (const d of wanted.values()) if (isNamed(d)) await flag(d.id);
+      continue;
+    }
     const snap = run.inputSnapshot as unknown as SimulationSnapshot;
     const keys = new Map(snap.races.filter((r) => r.config.archiveRaceId).map((r) => [r.config.archiveRaceId!, r.config.key]));
     for (const d of await newsFor([...keys.keys()].filter((id) => f.raceIds.includes(id)), run.report as unknown as SimulationReport, keys)) {
       const old = wanted.get(d.key);
+      wanted.delete(d.key);
       if (!old || (old.publishedRevision?.body === composeBody(d.kind, d.sections) && old.title === d.title && old.subtitle === d.subtitle)) continue;
       const a = await analyzeDocument(db, docInput(d, old.id));
       const ok = !a.check.issues.some((i) => i.level === "error");
       await writeDocument(actor, { runId }, d, ok, checksJson(a.check), a.snapshot);
       rewritten++;
     }
+    // Articles there is no longer a reason to write (about the driver, say) are for the owner to look at.
+    if (f.removed) for (const d of wanted.values()) if (isNamed(d)) await flag(d.id);
   }
   flagged += (await flagStaleContent(db, { changeSetId: f.changeSetId })).flagged.length;
   return { rewritten, flagged };

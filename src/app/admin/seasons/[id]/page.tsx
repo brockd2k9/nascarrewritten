@@ -44,7 +44,7 @@ export default async function EditSeasonPage({ params, searchParams }: { params:
         back={{ href: "/admin/seasons", label: "Seasons" }}
         actions={
           <>
-            <Link className="btn btn-secondary" href={`/admin/seasons/${id}/drivers`}>Numbers &amp; Teams</Link>
+            <Link className="btn btn-secondary" href={`/admin/seasons/${id}/drivers`}>Drivers, Numbers &amp; Teams</Link>
             <Link className="btn btn-secondary" href={`/seasons/${season.year}`} target="_blank">Public page ↗</Link>
             <ActionButton action={deleteSeasonAction.bind(null, id)} label="Delete" confirm={`Delete the ${season.year} season${season.races.length ? `, its ${season.races.length} race(s) and all their results (${entryCount} entries)` : ""}?\n\nIts points adjustments are deleted too, and the statistics are recalculated. Written recaps and summaries are kept as unpublished documents.`} />
           </>

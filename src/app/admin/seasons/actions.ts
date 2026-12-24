@@ -3,7 +3,9 @@
 import { createAdjustment, deleteAdjustment } from "@/domain/adjustments";
 import { after } from "next/server";
 import { changeSeasonRide, followUpRideChange, seasonRideSchema } from "@/domain/season-rides";
+import { removeDriver } from "@/domain/driver-removal";
 import { createSeason, deleteSeason, updateSeason } from "@/domain/seasons";
+import { db } from "@/lib/db";
 import { handleCommand, handleForm } from "@/lib/admin-actions";
 import { seasonSchema } from "@/lib/validation/entities";
 import type { ActionState } from "@/lib/validation/form";
@@ -43,5 +45,15 @@ export async function changeSeasonRideAction(seasonId: string, personId: string,
     const next = await changeSeasonRide(actor, seasonId, personId, d, reason);
     after(() => followUpRideChange(actor, next).catch((e) => console.error("Articles after a ride change:", e)));
     return `/admin/seasons/${seasonId}/drivers/${personId}?saved=1`;
+  });
+}
+
+/** Take a driver out of the whole season, or of one of its races (`raceId`). */
+export async function removeDriverAction(seasonId: string, personId: string, raceId: string | null, _p: ActionState, fd: FormData) {
+  return handleCommand(async (actor) => {
+    const next = await removeDriver(actor, raceId ? { raceId } : { seasonId }, personId, String(fd.get("_reason") ?? "").trim() || null);
+    after(() => followUpRideChange(actor, next).catch((e) => console.error("Articles after removing a driver:", e)));
+    const more = raceId && (await db.raceEntry.count({ where: { driverId: personId, race: { seasonId } } })) > 0;
+    return more ? `/admin/seasons/${seasonId}/drivers/${personId}?saved=1` : `/admin/seasons/${seasonId}/drivers?saved=1`;
   });
 }
