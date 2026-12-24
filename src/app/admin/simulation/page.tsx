@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Card, EmptyRow, PageHeader } from "@/components/admin/ui";
-import { Planned, ProgressBar, SimulatedBanner, StatusPill } from "@/components/admin/simulation";
+import { ProgressBar, SimulatedBanner, StatusPill } from "@/components/admin/simulation";
 import { db } from "@/lib/db";
 import { getUniverse } from "@/lib/universe";
 import { MODEL_VERSION } from "@/simulation/types";
@@ -16,7 +16,13 @@ const MODULES: { href: string; title: string; text: string }[] = [
   { href: "/admin/simulation/ratings/manufacturer", title: "Manufacturer Management", text: "Season-specific make performance and reliability." },
   { href: "/admin/simulation/ratings/track", title: "Tracks", text: "Track layout characteristics the engine reads." },
   { href: "/admin/simulation/eras", title: "Historical Eras", text: "Era settings with their basis; unknown settings stay unknown." },
-  { href: "/admin/simulation/silly-season", title: "Silly Season", text: "Between seasons: driver and team moves suggested by what happened in this universe." },
+  { href: "/admin/simulation/silly-season", title: "Silly Season", text: "Between seasons: driver moves, retirements, team entries, sales and closures, sponsors, manufacturer changes, rule and schedule changes and crew chief moves, proposed from what happened in this universe. Nothing changes until you approve it." },
+  { href: "/admin/simulation/safety", title: "Safety", text: "Deaths and the safety measures that follow them, for approval." },
+  { href: "/admin/simulation/sponsors", title: "Sponsors", text: "The sponsor register the silly season draws from." },
+  { href: "/admin/simulation/factories", title: "Factory Programs", text: "Manufacturers entering and leaving, and the teams they back." },
+  { href: "/admin/simulation/rules", title: "Rules & Schedule", text: "Rule changes and tracks joining or leaving the schedule." },
+  { href: "/admin/simulation/crew-chiefs", title: "Crew Chiefs", text: "Crew chiefs and their moves between teams." },
+  { href: "/admin/simulation/ripples", title: "Ripple Effects", text: "Knock-on questions from approved changes, each with options to choose from." },
   { href: "/admin/simulation/consequences", title: "Consequence Review", text: "Approve, reject, modify, defer or send for research." },
   { href: "/admin/simulation/runs", title: "Simulation History", text: "Every run: inspect, compare, reproduce, export, review, archive." },
   { href: "/admin/simulation/settings", title: "Simulation Settings", text: "Model version, attribute definitions, defaults and the worker." },
@@ -87,11 +93,6 @@ export default async function SimulationOverview() {
               </tbody>
             </table>
             <div className="mt-3 space-y-2">
-              <Planned title="World Simulation">
-                Offseason developments (driver moves, retirements, team entries and closures, manufacturer changes, sponsors, rule changes) between seasons.
-                Not built: it needs the race and season engines to be calibrated and reviewed first. When built it will respect the universe date and only
-                produce proposals for the consequence queue.
-              </Planned>
               <p className="text-sm text-ink-2">
                 <strong>Storylines and rivalries.</strong> Approved <Link className="link" href="/admin/storylines">storylines</Link> and{" "}
                 <Link className="link" href="/admin/simulation/relationships">driver relationships</Link> feed the simulator: rival drivers race as rivals, and
