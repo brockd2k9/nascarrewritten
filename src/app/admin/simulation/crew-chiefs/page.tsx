@@ -3,11 +3,11 @@ import { ActionButton } from "@/components/admin/ActionButton";
 import { AdminForm } from "@/components/admin/AdminForm";
 import { FieldRow, NumberField, Select, TextArea } from "@/components/admin/fields";
 import { EmptyRow, Notice, PageHeader, Pill, SavedNotice } from "@/components/admin/ui";
-import { starterLeft } from "@/domain/crew-chiefs";
+import { chiefCareers, starterLeft, universeJobs } from "@/domain/crew-chiefs";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
-import { CHIEF_MAX, CHIEF_MIN, CHIEF_MIN_STARTS, STARTER_CREW_CHIEFS } from "@/simulation/crew-chiefs";
+import { CHIEF_MAX, CHIEF_MIN, CHIEF_MIN_STARTS } from "@/simulation/crew-chiefs";
 import { addStarterCrewChiefsAction, approveAllTenuresAction, createTenureAction, decideTenureAction, deleteTenureAction, updateTenureAction } from "../actions";
 
 export const metadata = { title: "Crew Chiefs" };
@@ -35,7 +35,7 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
       ...(year ? [{ startYear: { lte: year }, OR: [{ endYear: null }, { endYear: { gte: year } }] }] : []),
     ],
   };
-  const [counts, matching, all, proposals, people, teams, starter] = await Promise.all([
+  const [counts, matching, all, proposals, people, teams, starter, careerJobs, happening, lastRun] = await Promise.all([
     db.crewChiefTenure.groupBy({ by: ["status"], _count: { _all: true } }),
     db.crewChiefTenure.findMany({ where, select: { id: true } }),
     db.crewChiefTenure.findMany({
@@ -46,10 +46,15 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
     db.person.findMany({ select: { id: true, firstName: true, lastName: true, suffix: true }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] }),
     db.team.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
     starterLeft(),
+    chiefCareers(db),
+    universeJobs(db),
+    db.season.findFirst({ where: { series: { isPremier: true }, races: { some: { resultsState: "PUBLISHED" } } }, orderBy: { year: "desc" }, select: { year: true } }),
   ]);
+  const reached = lastRun?.year ?? 0;
   const count = (s: (typeof STATUSES)[number]) => counts.find((c) => c.status === s)?._count._all ?? 0;
   // Each crew chief once, with every job; a search keeps those with a matching job.
-  const careers = new Map(STARTER_CREW_CHIEFS.map((c) => [c.slug, c]));
+  const careers = new Map(careerJobs.map((c) => [c.tenureId, c]));
+  const stands = new Set(happening.map((t) => t.id));
   const hits = new Set(matching.map((m) => m.id));
   const byChief = new Map<string, typeof all>();
   for (const t of all) {
@@ -60,15 +65,16 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
     .filter(([, jobs]) => jobs.some((t) => hits.has(t.id)))
     .map(([key, jobs]) => {
       const person = jobs.find((t) => t.person)?.person ?? null;
-      const real = careers.get(key);
+      const career = jobs.map((t) => careers.get(t.id)).filter((c) => c != null);
       return {
         key,
         person,
         jobs,
         name: person ? displayName(person) : `${jobs[0]!.firstName} ${jobs[0]!.lastName}`,
         sort: person ? `${person.lastName} ${person.firstName}` : `${jobs[0]!.lastName} ${jobs[0]!.firstName}`,
-        from: Math.min(...jobs.map((t) => t.startYear), real?.careerFrom ?? Infinity),
-        to: jobs.some((t) => t.endYear == null) ? null : Math.max(...jobs.map((t) => t.endYear!), real?.careerTo ?? 0),
+        career,
+        from: Math.min(...career.map((c) => c.from)),
+        to: Math.max(...career.map((c) => c.to)),
       };
     })
     .sort((a, b) => a.sort.localeCompare(b.sort));
@@ -96,10 +102,11 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
       <SavedNotice saved={saved} />
       <div className="mb-4 max-w-3xl">
         <Notice>
-          The crew chief register lists real crew chiefs and the teams and seasons they worked for. The simulator only uses pairings you approve. Each crew
-          chief is listed once, with his whole career and the teams he worked for; open a team to see the source or change the years. The starter list comes from
-          Wikipedia and the NASCAR Hall of Fame. A job begun after 1991 is not listed, but counts in the career years. Before 1978 few crew chiefs are documented,
-          so there are gaps. A crew chief not yet in the people register is added only when you approve. After a season, the silly season may propose a crew chief leaving a team after a poor season (sometimes hired by a team that did
+          A crew chief&apos;s career is what has happened in this universe: the seasons already run, with his cars&apos; results. A job you approve goes in back to its
+          start if those seasons are already run. The real-life years are only the starting point for seasons still to come. If he moves in this universe, the
+          real-life jobs that would have started while he is with that team do not happen; the same goes for a job at a team that has closed. The simulator only
+          uses jobs you approve. The starter list comes from Wikipedia and the NASCAR Hall of Fame and has gaps, most of all before 1978. {lastRun ? `Seasons with results so far go up to ${lastRun.year}. ` : "No season has results yet. "}
+          After a season, the silly season may propose a crew chief leaving a team after a poor season (sometimes hired by a team that did
           well and has none on record), and a free crew chief joining a team. You can propose your own on the Silly Season page. Each waits for your approval.
           A crew chief&apos;s rating comes from the top-five finishes of his teams in this universe over the three seasons before (at least {CHIEF_MIN_STARTS}{" "}
           starts): from {CHIEF_MIN} to +{CHIEF_MAX} preparation points (setup and pit work, out of 100). A team he joins in this universe gains it; a team he
@@ -138,18 +145,25 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
             <div className="mb-1">
               {c.person ? <Link className="link font-semibold" href={`/admin/people/${c.person.id}`}>{c.name}</Link> : <span className="font-semibold">{c.name}</span>}
               <div className="text-xs text-ink-2">
-                Career on record {years(c.from, c.to)}
+                {c.career.length ? `Career ${years(c.from, c.to)}` : "No seasons yet"}
                 {!c.person && <><br />Added to the people register on approval</>}
               </div>
             </div>
             <ul className="space-y-1">
               {c.jobs.map((t) => {
+                const done = careers.get(t.id);
+                const plan = t.proposalId ? "In this universe" : t.personSlug ? "Real life" : "You entered";
                 const fixed = Boolean(t.proposalId || t.endedByProposalId);
                 return (
                   <li key={t.id} className="flex flex-wrap items-start gap-x-3 gap-y-1">
-                    <span className="num text-sm w-24 shrink-0">{years(t.startYear, t.endYear)}</span>
+                    <span className="num text-sm w-24 shrink-0">{done ? years(done.from, done.to) : "—"}</span>
                     <details className="grow basis-48 text-sm">
-                      <summary className="cursor-pointer"><span className="font-semibold">{t.team.name}</span>{fixed && <span className="text-xs text-ink-2"> · in this universe</span>}</summary>
+                      <summary className="cursor-pointer"><span className="font-semibold">{t.team.name}</span>
+                        <span className="block text-xs text-ink-2">
+                          {done && <>{done.starts} starts, {done.wins} wins, {done.top5} top fives. </>}
+                          {t.status === "APPROVED" && !stands.has(t.id) ? "Does not happen here: he or the team had moved on by then." : `${plan}: ${years(t.startYear, t.endYear)}${done || t.status !== "APPROVED" ? "" : t.startYear > reached ? ", still to come" : ", no results yet"}`}
+                        </span>
+                      </summary>
                       <div className="py-2 max-w-xl">
                         {t.source && <p className="text-xs text-ink-2 mb-1">{t.source}</p>}
                         {t.notes && <p className="text-xs text-ink-2 mb-1">{t.notes}</p>}
@@ -157,8 +171,8 @@ export default async function CrewChiefsPage({ searchParams }: { searchParams: P
                         {!fixed && (
                           <AdminForm action={updateTenureAction.bind(null, t.id)} submitLabel="Save years" compact>
                             <FieldRow>
-                              <NumberField name="startYear" label="First season" required defaultValue={t.startYear} />
-                              <NumberField name="endYear" label="Last season" hint="Blank = no end." defaultValue={t.endYear} />
+                              <NumberField name="startYear" label="First planned season" required defaultValue={t.startYear} />
+                              <NumberField name="endYear" label="Last planned season" hint="Blank = no end." defaultValue={t.endYear} />
                             </FieldRow>
                             <input type="hidden" name="source" value={t.source ?? ""} />
                           </AdminForm>

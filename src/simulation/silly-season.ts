@@ -700,7 +700,7 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
       .filter((t) => t.id !== except && !withChief.has(t.id) && !used.has(`chief-team:${t.id}`) && !used.has(t.id) && t.nextCars.length && t.universe.starts >= regular && formOf(t.universe) >= minForm)
       .sort((a, b) => formOf(b.universe) - formOf(a.universe) || a.id.localeCompare(b.id))[0];
   const ratingText = (c: SillyChief) => (c.rating ? `${c.rating > 0 ? "+" : ""}${c.rating} preparation points (his rating from this universe's results)` : "no change yet (he has no rating from this universe's results)");
-  const laterText = (c: SillyChief) => (c.laterTenure ? ` The register has him at ${c.laterTenure.teamName} from ${c.laterTenure.startYear}; that is research only and is not changed.` : "");
+  const laterText = (c: SillyChief) => (c.laterTenure ? ` In real life he joined ${c.laterTenure.teamName} for ${c.laterTenure.startYear}; in this universe that happens only if he is free by then.` : "");
   for (const c of chiefs) {
     if (chiefChanges >= MAX_CHIEF_CHANGES) break;
     if (used.has(c.id)) continue;

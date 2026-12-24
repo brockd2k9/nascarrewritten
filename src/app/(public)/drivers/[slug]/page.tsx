@@ -12,6 +12,7 @@ import { loadTimeline } from "@/editorial/timeline";
 import { articlesAbout, photosFor } from "@/lib/queries/editorial";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { db } from "@/lib/db";
+import { chiefCareers } from "@/domain/crew-chiefs";
 import { ageOn, formatPartialDate } from "@/lib/dates";
 import { displayName, fullName, humanize } from "@/lib/format";
 import { findRedirect, publishedContent } from "@/lib/queries/public";
@@ -48,11 +49,12 @@ export default async function DriverPage({ params }: Props) {
     notFound();
   }
 
-  const [bio, timeline, photos, articles] = await Promise.all([
+  const [bio, timeline, photos, articles, chiefJobs] = await Promise.all([
     publishedContent(u, { kind: "BIOGRAPHY", personId: person.id }),
     loadTimeline(u, { personId: person.id }),
     photosFor(u, { personId: person.id }),
     articlesAbout(u, { personId: person.id }),
+    chiefCareers(db, [person.id]),
   ]);
   const portrait = photos.find((p) => p.role === "PRIMARY") ?? null;
   const alive = !person.deathDate || person.deathDate > u.currentDate;
@@ -79,6 +81,26 @@ export default async function DriverPage({ params }: Props) {
 
           <DriverStatistics personId={person.id} slug={person.slug} />
           <CrownJewelStatistics subject="driverId" id={person.id} />
+
+          {chiefJobs.length > 0 && (
+            <section>
+              <SectionHeading>Crew Chief Career</SectionHeading>
+              <div className="overflow-x-auto">
+                <table className="agate">
+                  <thead><tr><th>Seasons</th><th>Team</th><th className="num">Starts</th><th className="num">Wins</th><th className="num">Top 5</th></tr></thead>
+                  <tbody>
+                    {chiefJobs.map((j) => (
+                      <tr key={j.tenureId}>
+                        <td className="num">{j.from === j.to ? j.from : `${j.from}–${j.to}`}</td>
+                        <td><Link className="link" href={`/teams/${j.team.slug}`}>{j.team.name}</Link></td>
+                        <td className="num">{j.starts}</td><td className="num">{j.wins}</td><td className="num">{j.top5}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
 
           {timeline.length > 0 && (
             <section>

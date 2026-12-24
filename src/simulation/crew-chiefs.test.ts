@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { STARTER_CREW_CHIEFS, starterJobs } from "./crew-chiefs";
+import { jobRecords, jobsInUniverse, STARTER_CREW_CHIEFS, starterJobs } from "./crew-chiefs";
 
 describe("the crew chief starter list", () => {
   it("names each crew chief once, with a career that covers every job", () => {
@@ -49,5 +49,27 @@ describe("the crew chief starter list", () => {
       for (const t of new Set(races.flatMap((r) => (r.entries ?? []).map((e) => slug(e[1] ?? ""))))) teams.set(t, [...(teams.get(t) ?? []), y]);
     }
     for (const j of starterJobs()) expect(teams.get(j.team)?.some((y) => y >= j.startYear && y <= j.endYear), `${j.slug} ${j.team} ${j.startYear}`).toBe(true);
+  });
+});
+
+describe("careers in this universe", () => {
+  const job = (id: string, teamId: string, startYear: number, endYear: number | null, over = {}) => ({ id, personId: "p", personSlug: "p" as string | null, teamId, startYear, endYear, proposalId: null as string | null, ...over });
+
+  it("drops a real-life job that would begin while he is elsewhere here, or after its team closed", () => {
+    const moved = job("moved", "b", 1980, 1984, { personSlug: null, proposalId: "x" });
+    const rows = [job("before", "a", 1975, 1979), moved, job("during", "c", 1982, 1990), job("after", "d", 1985, 1990), job("typed", "e", 1982, 1983, { personSlug: null })];
+    expect(jobsInUniverse(rows).map((r) => r.id)).toEqual(["before", "moved", "after", "typed"]);
+    expect(jobsInUniverse(rows, new Map([["d", 1984]])).map((r) => r.id)).toEqual(["before", "moved", "typed"]);
+  });
+
+  it("counts only seasons run, and gives crew chiefs of one team their own cars where known", () => {
+    const starter = STARTER_CREW_CHIEFS.flatMap((c) => c.jobs.map((j) => ({ slug: c.slug, ...j })));
+    // Two crew chiefs of one team in one season, each with cars the source names.
+    const [a, b, year] = starter.flatMap((x) => starter.filter((y) => y.slug > x.slug && y.team === x.team).flatMap((y) => Object.keys(x.cars).filter((k) => y.cars[k] && !y.cars[k]!.some((n) => x.cars[k]!.includes(n))).map((k) => [x, y, k] as const)))[0]!;
+    const jobs = [a, b].map((j) => ({ ...job(j.slug, "t", j.startYear, j.endYear), slug: j.slug }));
+    const car = (carNumber: string, finish: number) => ({ teamId: "t", teamSlug: a.team, year: Number(year), carNumber, finish });
+    const rec = jobRecords(jobs, [car(a.cars[year]![0]!, 1), car(b.cars[year]![0]!, 20)]);
+    expect([...rec.get(a.slug)!]).toEqual([[Number(year), { starts: 1, top5: 1, wins: 1 }]]);
+    expect([...rec.get(b.slug)!]).toEqual([[Number(year), { starts: 1, top5: 0, wins: 0 }]]);
   });
 });

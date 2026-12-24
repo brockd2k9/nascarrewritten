@@ -1212,6 +1212,14 @@ crew chief register plus suggested pairings, and a small effect on results.
   it only touches rows still as the first list made them) joined that list's
   rows into one per job.
   Pairings the owner adds are approved.
+- **Careers follow the universe** (owner's rule, 2026-12-24): a career is only
+  the seasons already run, worked out each time from published results
+  (`chiefCareers`), so an approved job goes in back to its start. It is shown
+  on the Crew Chiefs page and the person's public page. A real-life job
+  (`personSlug` set) is only the default for seasons to come:
+  `jobsInUniverse` drops it if he is with a team by a move made here when it
+  would begin, or if its team has closed. Crew chiefs of one team split its
+  cars by the numbers the source names (`cars`), else share them.
 - **Silly season step 11** (kind CREW_CHIEF_CHANGE, lineup CREW_CHIEF_MOVE):
   a crew chief may leave his team after a poor season (form < 30: 25%,
   < 40: 12%; 8+ seasons: 4%), 40% of those hired by the best team (form 55+)
