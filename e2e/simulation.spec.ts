@@ -57,7 +57,8 @@ test("every Simulation Center page renders; planned modules are marked unavailab
     expect(res?.status(), p).toBe(200);
   }
   await page.goto("/admin/simulation");
-  await expect(page.getByText("World Simulation")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Simulation Center modules" }).getByRole("link", { name: "Silly Season" })).toBeVisible();
+  await page.goto("/admin/simulation/season");
   await expect(page.getByText("not available").first()).toBeVisible();
   await expect(page.getByRole("navigation").getByRole("link", { name: "Race Simulator" })).toBeVisible();
 });
