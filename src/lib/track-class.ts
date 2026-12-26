@@ -19,9 +19,10 @@ export const TRACK_CLASS_LABEL: Record<TrackClass, string> = {
   UNKNOWN: "Unclassified",
 };
 
-export function classifyTrack(layout: { lengthMiles: number | null; shape: string | null }): TrackClass {
+export function classifyTrack(layout: { lengthMiles: number | { toNumber(): number } | null; shape: string | null } | null): TrackClass {
+  if (!layout) return "UNKNOWN";
   if (layout.shape && /ROAD_COURSE|STREET_COURSE/.test(layout.shape)) return "ROAD_COURSE";
-  const m = layout.lengthMiles;
+  const m = layout.lengthMiles == null ? null : typeof layout.lengthMiles === "number" ? layout.lengthMiles : layout.lengthMiles.toNumber();
   if (m == null) return "UNKNOWN";
   if (m < 1) return "SHORT_TRACK";
   if (m < 2) return "INTERMEDIATE";

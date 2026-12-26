@@ -53,3 +53,20 @@ export function saturdayBefore(sunday: string): string {
   d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().slice(0, 10);
 }
+
+/** The prefix of a series' derived stat-line and event keys ("" for the premier series). */
+export const statKeyPrefix = (s: Pick<SeriesRef, "id" | "isPremier">) => (s.isPremier ? "" : `${s.id}|`);
+
+/**
+ * Competition ranks over one list (ties share a rank). Used for All Series,
+ * where each row is still one series' figure: nothing is added together.
+ */
+export function rerank<T extends { value: number }>(rows: T[], lowerIsBetter: boolean): (T & { rank: number })[] {
+  const sorted = [...rows].sort((a, b) => (lowerIsBetter ? a.value - b.value : b.value - a.value));
+  let rank = 0;
+  return sorted.map((r, i) => {
+    if (i === 0 || sorted[i - 1]!.value !== r.value) rank = i + 1;
+    return { ...r, rank };
+  });
+}
+

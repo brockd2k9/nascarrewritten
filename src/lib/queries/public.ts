@@ -51,3 +51,8 @@ export async function getSeriesBySlug(slug: string) {
   const all = await getAllSeries();
   return all.find((s) => s.slug === slug) ?? (slug === "cup" ? (all.find((s) => s.isPremier) ?? null) : null);
 }
+
+/** The series a public page shows: the given slug, else the premier series. */
+export async function seriesFor(slug?: string) {
+  return slug ? getSeriesBySlug(slug) : getPremierSeries();
+}
