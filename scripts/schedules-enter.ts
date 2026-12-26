@@ -1,5 +1,5 @@
 /**
- * Enter the 1949–1991 schedules and lineups (docs/canon/schedules): seasons,
+ * Enter the 1949–1986 schedules and lineups (docs/canon/schedules): seasons,
  * races, and each race's real entry list, with any tracks, drivers, teams and
  * makes they need. No results; nothing published, approved or locked. The
  * entries are UNREVIEWED: a default the silly season can change, not canon.
@@ -22,10 +22,13 @@ import { db, type Tx } from "@/lib/db";
 import { audited, type ChangeLog } from "@/domain/audit";
 import { slugify } from "@/lib/slug";
 import type { TrackShape, TrackSurface } from "@/generated/prisma/enums";
+import { personName } from "./schedules-enter-lib";
 
 const DIR = "docs/canon/schedules";
 const FIRST = 1949;
-const LAST = 1991;
+// 1987–1991 are entered by scripts/expansion-1987-1991-enter.ts (Texas World
+// Speedway, Sunday dates, the Grand National Series), not from the real lineups here.
+const LAST = 1986;
 
 interface LayoutDef { name: string; miles: number | null; surface: TrackSurface; shape: TrackShape; from: number | null; to: number | null }
 interface TrackDef { name: string; city: string; state: string; country: string; layouts: LayoutDef[] }
@@ -37,26 +40,6 @@ const read = <T,>(file: string) => JSON.parse(readFileSync(`${DIR}/${file}`, "ut
 const commit = process.argv.includes("--commit");
 const REASON = "Schedules and real lineups for 1949–1991, requested by the administrator on December 21, 2026";
 const summaryOf = (year: number) => `Entered the ${year} schedule and lineups`;
-
-/** "Ebenezer "Slick" Smith Jr." and "Jim Clark (Texas)" into the fields of a Person. */
-function personName(name: string) {
-  const place = /\s*\(([^)]+)\)$/.exec(name);
-  let rest = place ? name.slice(0, place.index) : name;
-  const nick = /\s"([^"]+)"/.exec(rest);
-  if (nick) rest = rest.replace(nick[0], "");
-  const suffix = /,?\s(Jr\.?|Sr\.?|II|III|IV)$/.exec(rest);
-  if (suffix) rest = rest.slice(0, suffix.index);
-  const words = rest.trim().split(/\s+/);
-  const particle = words.findIndex((w, i) => i > 0 && /^(Van|Von|De|Del|La|Le|St\.?)$/i.test(w));
-  const at = particle > 0 ? particle : words.length - 1;
-  return {
-    firstName: words.slice(0, at).join(" ") || words[at]!,
-    lastName: words.slice(at).join(" "),
-    suffix: suffix ? suffix[1]!.replace(/^(Jr|Sr)$/, "$1.") : null,
-    nickname: nick?.[1] ?? null,
-    notes: place ? `Listed as "${name}" to tell this driver from another of the same name.` : null,
-  };
-}
 
 /** Existing records by slug, plus the ones created on the way. */
 class Register {

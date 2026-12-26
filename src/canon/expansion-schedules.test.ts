@@ -1,0 +1,116 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { classifyTrack } from "@/lib/track-class";
+import { exclusion, universeDeath } from "@/lib/expansion";
+
+/**
+ * The 1987–1991 expansion schedules (docs/canon/expansion-1987-1991), checked
+ * against the administrator's rules: Texas World Speedway on the Cup schedule
+ * at the end of July every year, a 26-race Grand National Series on Saturdays,
+ * mostly short tracks, Cup on Sundays, shared and standalone weekends.
+ */
+const YEARS = [1987, 1988, 1989, 1990, 1991];
+interface Race { name: string; date: string; track: string; layout: string; laps: number; exhibition?: boolean; entries: [string, string | null, string | null, string | null][]; sharedWithCup?: string | null }
+const load = (f: string) => JSON.parse(readFileSync(`docs/canon/expansion-1987-1991/${f}`, "utf8")) as { year: number; races: Race[] };
+const tracks = (JSON.parse(readFileSync("docs/canon/schedules/tracks.json", "utf8")) as { tracks: { name: string; layouts: { name: string; miles: number | null; shape: string }[] }[] }).tracks;
+const layout = (r: Race) => tracks.find((t) => t.name === r.track)?.layouts.find((l) => l.name === r.layout);
+const day = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
+const TWS = "Texas World Speedway";
+
+describe.each(YEARS)("%i schedules", (year) => {
+  const cup = load(`cup-${year}.json`).races;
+  const gn = load(`gn-${year}.json`).races;
+  const points = cup.filter((r) => !r.exhibition);
+
+  it("every race runs on a track and layout in the verified register", () => {
+    for (const r of [...cup, ...gn]) expect(layout(r), `${r.name} at ${r.track} / ${r.layout}`).toBeDefined();
+  });
+
+  it("Cup: Texas World Speedway once, on the last Sunday of July", () => {
+    const tws = points.filter((r) => r.track === TWS);
+    expect(tws).toHaveLength(1);
+    const d = new Date(`${tws[0]!.date}T00:00:00Z`);
+    expect(d.getUTCMonth()).toBe(6);
+    expect(d.getUTCDay()).toBe(0);
+    expect(d.getUTCDate()).toBeGreaterThan(31 - 7);
+    expect(tws[0]!.laps * 2).toBe(400);
+  });
+
+  it("Cup points races run on Sundays, never two on one day", () => {
+    for (const r of points) expect(day(r.date), `${r.name} ${r.date}`).toBe(0);
+    expect(new Set(points.map((r) => r.date)).size).toBe(points.length);
+  });
+
+  it("Grand National: exactly 26 races, all on Saturdays, one per Saturday", () => {
+    expect(gn).toHaveLength(26);
+    for (const r of gn) expect(day(r.date), `${r.name} ${r.date}`).toBe(6);
+    expect(new Set(gn.map((r) => r.date)).size).toBe(26);
+    expect(gn.every((r) => !r.exhibition)).toBe(true);
+  });
+
+  it("Grand National: a majority of short tracks", () => {
+    const short = gn.filter((r) => classifyTrack({ lengthMiles: layout(r)!.miles, shape: layout(r)!.shape }) === "SHORT_TRACK").length;
+    expect(short / gn.length).toBeGreaterThan(0.5);
+  });
+
+  it("Grand National: no Cup schedule copy, Texas World the Saturday before the Cup race", () => {
+    const tws = gn.filter((r) => r.track === TWS);
+    expect(tws).toHaveLength(1);
+    const cupTws = points.find((r) => r.track === TWS)!;
+    expect(tws[0]!.sharedWithCup).toBe(cupTws.date);
+    const venuesCup = new Set(points.map((r) => r.track));
+    expect(gn.filter((r) => !venuesCup.has(r.track)).length).toBeGreaterThan(0);
+    expect(gn.map((r) => r.track)).not.toEqual(points.slice(0, 26).map((r) => r.track));
+  });
+
+  it("shared weekends pair a Grand National Saturday with a Cup Sunday at the same track; standalone weekends exist", () => {
+    const shared = gn.filter((r) => r.sharedWithCup);
+    expect(shared.length).toBeGreaterThan(0);
+    for (const g of shared) {
+      const c = points.find((r) => r.date === g.sharedWithCup && r.track === g.track);
+      expect(c, `${g.name} ${g.date}`).toBeDefined();
+      expect(new Date(`${g.sharedWithCup}T00:00:00Z`).getTime() - new Date(`${g.date}T00:00:00Z`).getTime()).toBe(86_400_000);
+    }
+    expect(gn.filter((r) => !r.sharedWithCup).length).toBeGreaterThan(0);
+  });
+
+  it("Grand National races carry no entries yet (participation needs approval)", () => {
+    expect(gn.every((r) => r.entries.length === 0)).toBe(true);
+  });
+
+  it("the Talladega summer race no longer meets Texas World", () => {
+    const tws = points.find((r) => r.track === TWS)!;
+    const tal = points.filter((r) => r.track.startsWith("Talladega"));
+    for (const r of tal) expect(r.date).not.toBe(tws.date);
+  });
+});
+
+describe("track classification", () => {
+  it("goes by length and shape, unknown stays unknown", () => {
+    expect(classifyTrack({ lengthMiles: 0.526, shape: "OVAL" })).toBe("SHORT_TRACK");
+    expect(classifyTrack({ lengthMiles: 1, shape: "OVAL" })).toBe("INTERMEDIATE");
+    expect(classifyTrack({ lengthMiles: 1.5, shape: "TRI_OVAL" })).toBe("INTERMEDIATE");
+    expect(classifyTrack({ lengthMiles: 2, shape: "OVAL" })).toBe("SUPERSPEEDWAY");
+    expect(classifyTrack({ lengthMiles: 2.45, shape: "ROAD_COURSE" })).toBe("ROAD_COURSE");
+    expect(classifyTrack({ lengthMiles: null, shape: "OVAL" })).toBe("UNKNOWN");
+  });
+});
+
+describe("lineup exclusions", () => {
+  it("rules out the dead, the retired and closed teams; keeps everyone else", () => {
+    expect(exclusion("1987-02-15", 1987, { deathDate: new Date("1983-06-01"), retiredAfterYear: null }, undefined)).toMatch(/died in 1983/);
+    expect(exclusion("1987-02-15", 1987, { deathDate: null, retiredAfterYear: 1986 }, undefined)).toMatch(/retired after 1986/);
+    expect(exclusion("1987-02-15", 1987, { deathDate: null, retiredAfterYear: 1987 }, undefined)).toBeNull();
+    expect(exclusion("1987-02-15", 1987, undefined, { closedAfterYear: 1986 })).toMatch(/closed after 1986/);
+    expect(exclusion("1987-02-15", 1987, { deathDate: new Date("1987-06-01"), retiredAfterYear: null }, undefined)).toBeNull();
+  });
+
+  it("Kyle Petty's 1983 death carries into every expansion lineup", () => {
+    const death = universeDeath("kyle-petty", null);
+    expect(death?.getUTCFullYear()).toBe(1983);
+    for (const year of YEARS)
+      for (const r of load(`cup-${year}.json`).races)
+        for (const e of r.entries.filter((x) => x[0] === "Kyle Petty")) expect(exclusion(r.date, year, { deathDate: death, retiredAfterYear: null }, undefined)).not.toBeNull();
+    expect(universeDeath("richard-petty", null)).toBeNull();
+  });
+});

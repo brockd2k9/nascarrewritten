@@ -495,7 +495,7 @@ async function assemble(
 
   // Points: the chosen system, else the season's, else the approved plan's.
   let points: SimulationSnapshot["points"] = { driver: null, owner: null, systemName: null };
-  const plan = await client.seasonPlan.findUnique({ where: { year: a.year }, include: { pointsSystem: true, standings: { where: { position: 1 }, select: { personId: true } } } });
+  const plan = await client.seasonPlan.findUnique({ where: { year: a.year }, include: { pointsSystem: true, standings: { where: { position: 1, seriesId: null }, select: { personId: true } } } });
   const toRules = (p: { kind: string; rules: unknown } | null): PointsRules | null => (p ? normalizeRules(p.kind, p.rules) : null);
   if (a.pointsSystemId) {
     const ps = await client.pointsSystem.findUnique({ where: { id: a.pointsSystemId } });

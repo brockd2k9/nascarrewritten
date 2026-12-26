@@ -268,17 +268,19 @@ model UniverseSetting {
 // ───────────────────────────── Series & seasons ─────────────────────────────
 
 model Series {
-  id          String       @id @default(cuid())
-  slug        String       @unique
-  name        String
-  shortName   String?
-  isPremier   Boolean      @default(false)
-  description String?
-  sortOrder   Int          @default(0)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  names       SeriesName[]
-  seasons     Season[]
+  id            String               @id @default(cuid())
+  slug          String               @unique
+  name          String
+  shortName     String?
+  isPremier     Boolean              @default(false)
+  description   String?
+  sortOrder     Int                  @default(0)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  names         SeriesName[]
+  seasons       Season[]
+  planStandings SeasonPlanStanding[]
+  planItems     SeasonPlanItem[]
 }
 
 /// A race weekend at one venue. It only groups races of different series
@@ -1790,13 +1792,18 @@ model SeasonPlanStanding {
   id       String     @id @default(cuid())
   planId   String
   plan     SeasonPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  /// The championship this row plans: null = the premier (Cup) series.
+  seriesId String?
+  series   Series?    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
   position Int
   personId String
   person   Person     @relation(fields: [personId], references: [id], onDelete: Restrict)
   notes    String?
 
-  @@unique([planId, position])
-  @@unique([planId, personId])
+  // Premier rows (seriesId null) are kept unique by partial indexes in the
+  // multi-series plans migration; Postgres treats nulls as distinct here.
+  @@unique([planId, seriesId, position])
+  @@unique([planId, seriesId, personId])
 }
 
 /// Important drivers, teams, makes, tracks, storylines, rivalries, events and changes.
@@ -1804,6 +1811,9 @@ model SeasonPlanItem {
   id               String          @id @default(cuid())
   planId           String
   plan             SeasonPlan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  /// The series the item concerns: null = the premier (Cup) series.
+  seriesId         String?
+  series           Series?         @relation(fields: [seriesId], references: [id], onDelete: Cascade)
   kind             PlanItemKind
   title            String?
   description      String?
@@ -2679,43 +2689,43 @@ enum HistoricalStatus {
 /// never canon, never read by the statistics engine and never written to
 /// race results. Unknown values stay null.
 model HistoricalStatLine {
-  id              String             @id @default(cuid())
-  personId        String?
+  id             String             @id @default(cuid())
+  personId       String?
   /// The name as the source records it (kept even when matched).
-  driverName      String
+  driverName     String
   /// The NASCAR Rewritten series this real-world series corresponds to.
-  seriesId        String?
+  seriesId       String?
   /// The series as it was named in real life that year ("NASCAR Winston Cup Series").
-  seriesLabel     String
+  seriesLabel    String
   /// Null = career total in that series.
-  year            Int?
-  starts          Int?
-  wins            Int?
-  poles           Int?
-  top5            Int?
-  top10           Int?
-  lapsLed         Int?
-  dnf             Int?
-  championships   Int?
-  finalPosition   Int?
-  points          Int?
-  team            String?
-  carNumber       String?
-  manufacturer    String?
-  sourceTitle     String
-  sourceUrl       String?
-  confidence      ResearchConfidence
+  year           Int?
+  starts         Int?
+  wins           Int?
+  poles          Int?
+  top5           Int?
+  top10          Int?
+  lapsLed        Int?
+  dnf            Int?
+  championships  Int?
+  finalPosition  Int?
+  points         Int?
+  team           String?
+  carNumber      String?
+  manufacturer   String?
+  sourceTitle    String
+  sourceUrl      String?
+  confidence     ResearchConfidence
   /// Which fields the source documents completely, e.g. "starts,wins,poles".
-  completeFields  String[]           @default([])
-  notes           String?
-  lastVerifiedAt  DateTime?          @db.Date
-  status          HistoricalStatus   @default(PENDING)
-  approvedAt      DateTime?
-  approvedById    String?
-  importId        String?
-  import          HistoricalImport?  @relation(fields: [importId], references: [id], onDelete: SetNull)
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
+  completeFields String[]           @default([])
+  notes          String?
+  lastVerifiedAt DateTime?          @db.Date
+  status         HistoricalStatus   @default(PENDING)
+  approvedAt     DateTime?
+  approvedById   String?
+  importId       String?
+  import         HistoricalImport?  @relation(fields: [importId], references: [id], onDelete: SetNull)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
 
   @@index([personId, seriesId, year])
   @@index([status])

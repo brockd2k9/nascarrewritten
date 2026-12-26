@@ -7,7 +7,8 @@
  *   1. the approved 1949 season    (scripts/canon-1949-enter.ts --commit)
  *   2. the approved 1949 storylines (scripts/canon-1949-storylines.ts --commit)
  *   3. the unpublished 1949 drafts  (scripts/canon-1949-editorial.ts --commit)
- *   4. the 1949–1991 schedules      (scripts/schedules-enter.ts --commit)
+ *   4. the 1949–1986 schedules      (scripts/schedules-enter.ts --commit)
+ *      and the 1987–1991 expansion (scripts/expansion-1987-1991-enter.ts --commit)
  *
  * If an administrator has deleted the 1949 season, it stays deleted:
  * steps 1–3 do not run, and step 4 enters only its schedule.
@@ -36,6 +37,7 @@ async function main() {
   run("scripts/series-names-enter.ts", "--commit");
   run("scripts/points-systems-enter.ts", "--commit");
   run("scripts/schedules-enter.ts", "--commit");
+  run("scripts/expansion-1987-1991-enter.ts", "--commit");
   run("scripts/crew-chiefs-pool.ts", "--commit");
   run("scripts/ratings-enter.ts", "--commit");
   run("scripts/eras-enter.ts", "--commit");

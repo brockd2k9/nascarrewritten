@@ -1,0 +1,365 @@
+/**
+ * Enter the 1987–1991 expansion (docs/canon/expansion-1987-1991): the Cup
+ * schedules with Texas World Speedway in late July, the NASCAR Grand National
+ * Series and its 26-race schedules, the shared race weekends, the decisions
+ * and research tasks behind them, and a draft season plan for each year.
+ *
+ *   npx tsx --conditions=react-server scripts/expansion-1987-1991-enter.ts            # say what would be entered
+ *   npx tsx --conditions=react-server scripts/expansion-1987-1991-enter.ts --commit   # enter
+ *
+ * No results, nothing published, approved, completed or locked. Cup entries
+ * are the real lineups less anyone the universe has already ruled out (dead,
+ * retired, or on a team that has closed); the seats they leave are listed in
+ * the plan, never filled. Grand National seasons get schedules only: their
+ * entries need team research and the administrator's approval.
+ *
+ * Runs on every production deploy, so it never touches work already there:
+ * - a season that already has races, or is locked, is left alone (and said so);
+ * - a step entered before is never entered again, even if since changed;
+ * - existing tracks, layouts, people, teams and makes are reused, never edited.
+ */
+import "dotenv/config";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { db, type Tx } from "@/lib/db";
+import { audited, type ChangeLog } from "@/domain/audit";
+import { slugify } from "@/lib/slug";
+import { GRAND_NATIONAL_NAME, GRAND_NATIONAL_SLUG } from "@/lib/series";
+import type { TrackShape, TrackSurface } from "@/generated/prisma/enums";
+import { personName } from "./schedules-enter-lib";
+import { exclusion, universeDeath } from "@/lib/expansion";
+
+const DIR = "docs/canon/expansion-1987-1991";
+const YEARS = [1987, 1988, 1989, 1990, 1991];
+const commit = process.argv.includes("--commit");
+const REASON = "1987–1991 expansion with Texas World Speedway and the Grand National Series, requested by the administrator on December 26, 2026";
+
+interface LayoutDef { name: string; miles: number | null; surface: TrackSurface; shape: TrackShape; from: number | null; to: number | null }
+interface TrackDef { name: string; city: string; state: string; country: string; layouts: LayoutDef[] }
+type EntryDef = [string, string | null, string | null, string | null];
+interface RaceDef {
+  name: string; date: string; track: string; layout: string; laps: number; miles: number | null; purse: number | null;
+  purseSource: "RECORDED" | "ESTIMATED" | "UNKNOWN"; exhibition?: true; entries: EntryDef[];
+  /** The universe's own race (Texas World; Grand National fill dates). */
+  alternateHistory?: boolean; scheduleNote?: string; entriesFrom?: string;
+  basis?: string; distanceBasis?: string; sharedWithCup?: string | null; trackClass?: string;
+}
+interface Report { researchTasks: { venue: string; realSeasons?: number[]; task: string }[] }
+/** A Cup date moved from the real one (a proposal). */
+const moved = (r: RaceDef) => !!r.scheduleNote && !r.alternateHistory;
+
+const read = <T,>(file: string) => JSON.parse(readFileSync(file, "utf8")) as T;
+export const summaries = {
+  series: "Established the NASCAR Grand National Series",
+  decisions: "Recorded the 1987–1991 expansion decisions",
+  cup: (y: number) => `Entered the ${y} Cup schedule (1987–1991 expansion)`,
+  gn: (y: number) => `Entered the ${y} Grand National schedule (1987–1991 expansion)`,
+  weekends: (y: number) => `Linked the ${y} shared race weekends`,
+  plan: (y: number) => `Drafted the ${y} Cup and Grand National plans`,
+};
+
+interface Known { id: string; deathDate: Date | null; retiredAfterYear: number | null }
+interface KnownTeam { id: string; closedAfterYear: number | null; foundedYear: number | null }
+
+class Register {
+  readonly people = new Map<string, Known>();
+  readonly teams = new Map<string, KnownTeam>();
+  readonly makes = new Map<string, string>();
+  async load() {
+    for (const p of await db.person.findMany({ select: { id: true, slug: true, deathDate: true, retiredAfterYear: true } })) this.people.set(p.slug, { ...p, deathDate: universeDeath(p.slug, p.deathDate) });
+    for (const t of await db.team.findMany({ select: { id: true, slug: true, name: true, closedAfterYear: true, foundedYear: true } })) this.teams.set(t.slug, t).set(slugify(t.name), t);
+    for (const m of await db.manufacturer.findMany({ select: { id: true, slug: true, name: true } })) this.makes.set(m.slug, m.id).set(slugify(m.name), m.id);
+  }
+  person = (name: string) => this.people.get(slugify(name));
+  team = (name: string | null) => (name ? this.teams.get(slugify(name)) : undefined);
+  async ensure(tx: Tx, log: ChangeLog, entries: EntryDef[]) {
+    const fresh = <T,>(map: Map<string, T>, names: (string | null)[]) => {
+      const out = new Map<string, { id: string; slug: string; name: string }>();
+      for (const name of names) {
+        const slug = name && slugify(name);
+        if (name && slug && !map.has(slug)) out.set(slug, { id: randomUUID(), slug, name });
+      }
+      return [...out.values()];
+    };
+    const people = fresh(this.people, entries.map((e) => e[0])).map(({ id, slug, name }) => ({ id, slug, ...personName(name), roles: ["DRIVER" as const], canonStatus: "HISTORICAL" as const }));
+    const teams = fresh(this.teams, entries.map((e) => e[1])).map((t) => ({ ...t, canonStatus: "HISTORICAL" as const }));
+    const makes = fresh(this.makes, entries.map((e) => e[3]));
+    if (people.length) await tx.person.createMany({ data: people });
+    if (teams.length) await tx.team.createMany({ data: teams });
+    if (makes.length) await tx.manufacturer.createMany({ data: makes });
+    await log.createdMany("Person", people);
+    await log.createdMany("Team", teams);
+    await log.createdMany("Manufacturer", makes);
+    for (const p of people) this.people.set(p.slug, { id: p.id, deathDate: universeDeath(p.slug, null), retiredAfterYear: null });
+    for (const t of teams) this.teams.set(t.slug, { id: t.id, closedAfterYear: null, foundedYear: null });
+    for (const m of makes) this.makes.set(m.slug, m.id);
+  }
+}
+
+async function layoutFor(tx: Tx, log: ChangeLog, tracks: TrackDef[], trackName: string, layoutName: string) {
+  const def = tracks.find((t) => t.name === trackName);
+  const layoutDef = def?.layouts.find((l) => l.name === layoutName);
+  if (!def || !layoutDef) throw new Error(`tracks.json: no track "${trackName}" with layout "${layoutName}"`);
+  const slug = slugify(def.name);
+  let track = await tx.track.findFirst({ where: { OR: [{ slug }, { name: { equals: def.name, mode: "insensitive" } }] } });
+  if (!track) {
+    track = await tx.track.create({ data: { slug, name: def.name, city: def.city, state: def.state, country: def.country, canonStatus: "HISTORICAL" } });
+    await log.created("Track", track);
+  }
+  let layout = await tx.trackLayout.findFirst({ where: { trackId: track.id, name: layoutDef.name } });
+  if (!layout) {
+    layout = await tx.trackLayout.create({ data: { trackId: track.id, name: layoutDef.name, lengthMiles: layoutDef.miles, surface: layoutDef.surface, shape: layoutDef.shape, validFrom: layoutDef.from, validTo: layoutDef.to } });
+    await log.created("TrackLayout", layout);
+  }
+  return { trackId: track.id, layoutId: layout.id };
+}
+
+/** Race notes: where a figure is an estimate, a date moved, or the race is the universe's own. */
+function notesOf(r: RaceDef): string | null {
+  const n: string[] = [];
+  if (r.scheduleNote) n.push(r.scheduleNote.endsWith(".") ? r.scheduleNote : `${r.scheduleNote}.`);
+  else if (r.alternateHistory) n.push("Added in this universe to fill the schedule (proposal, needs approval).");
+  if (r.entriesFrom) n.push(`Entries copied from the ${r.entriesFrom} as a starting point.`);
+  if (r.purseSource === "ESTIMATED") n.push("The purse is an estimate, not a recorded figure.");
+  if (r.purseSource === "UNKNOWN") n.push("Purse not yet researched.");
+  if (r.basis) n.push(`Schedule basis: ${r.basis}.`);
+  if (r.distanceBasis && r.distanceBasis !== "the real race distance") n.push(`Distance: ${r.distanceBasis}.`);
+  return n.length ? n.join(" ") : null;
+}
+
+export interface Excluded { race: string; date: string; driver: string; team: string | null; carNumber: string | null; reason: string }
+
+async function enterSeason(
+  actor: { id: string },
+  summary: string,
+  seriesId: string,
+  year: number,
+  races: RaceDef[],
+  tracks: TrackDef[],
+  register: Register,
+  points: { driver: string | null; owner: string | null },
+  decisionFor: (r: RaceDef) => string | null,
+) {
+  const excluded: Excluded[] = [];
+  await audited(
+    actor,
+    summary,
+    async (tx, log) => {
+      let season = await tx.season.findUnique({ where: { seriesId_year: { seriesId, year } } });
+      if (!season) {
+        season = await tx.season.create({
+          data: { seriesId, year, scheduledRaceCount: races.filter((r) => !r.exhibition).length, driverPointsSystemId: points.driver, ownerPointsSystemId: points.owner, notes: "Points system carried forward from the previous Cup season; no new system without the administrator's approval." },
+        });
+        await log.created("Season", season);
+      }
+      await register.ensure(tx, log, races.flatMap((r) => r.entries));
+      const venues = new Map<string, Awaited<ReturnType<typeof layoutFor>>>();
+      const slugs = new Set<string>();
+      let round = 0;
+      const entries = [];
+      const links = [];
+      for (const [i, r] of races.entries()) {
+        const key = `${r.track}|${r.layout}`;
+        if (!venues.has(key)) venues.set(key, await layoutFor(tx, log, tracks, r.track, r.layout));
+        const base = slugify(r.name);
+        let slug = base;
+        for (let n = 2; slugs.has(slug); n++) slug = `${base}-${n}`;
+        slugs.add(slug);
+        const counts = !r.exhibition;
+        const race = await tx.race.create({
+          data: {
+            seasonId: season.id, sequence: i + 1, round: counts ? ++round : null, slug, name: r.name,
+            date: new Date(`${r.date}T00:00:00Z`), ...venues.get(key)!,
+            type: counts ? "POINTS" : "EXHIBITION", countsForPoints: counts, countsForWins: counts, countsForStats: counts,
+            scheduledLaps: r.laps, scheduledDistanceMiles: r.miles, totalPurse: r.purse,
+            canonStatus: r.alternateHistory ? "INVENTED" : moved(r) ? "ALTERED" : "UNREVIEWED",
+            notes: notesOf(r),
+          },
+        });
+        await log.created("Race", race);
+        const note = decisionFor(r);
+        if (note) links.push({ id: randomUUID(), noteId: note, raceId: race.id });
+        let order = 0;
+        for (const [driver, teamName, carNumber, makeName] of r.entries) {
+          const who = register.person(driver);
+          const team = register.team(teamName);
+          const why = exclusion(r.date, year, who, team);
+          if (why) {
+            excluded.push({ race: r.name, date: r.date, driver, team: teamName, carNumber, reason: why });
+            continue;
+          }
+          if (!who) throw new Error(`${year} ${r.name}: no person for "${driver}"`);
+          entries.push({ id: randomUUID(), raceId: race.id, driverId: who.id, teamId: team?.id ?? null, carNumber, manufacturerId: makeName ? (register.makes.get(slugify(makeName)) ?? null) : null, sortOrder: order++ });
+        }
+      }
+      for (let i = 0; i < entries.length; i += 1000) {
+        const rows = entries.slice(i, i + 1000);
+        await tx.raceEntry.createMany({ data: rows });
+        await log.createdMany("RaceEntry", rows);
+      }
+      if (links.length) {
+        await tx.divergenceLink.createMany({ data: links });
+        await log.createdMany("DivergenceLink", links);
+      }
+    },
+    { reason: REASON, rebuildStats: async () => false },
+  );
+  return excluded;
+}
+
+async function main() {
+  const admin = await db.adminUser.findFirst({ where: { role: "ADMIN", isActive: true }, orderBy: { createdAt: "asc" } });
+  const cup = await db.series.findFirst({ where: { isPremier: true }, orderBy: { sortOrder: "asc" } });
+  if (!admin || !cup) throw new Error("Needs an administrator and the premier series (npm run db:seed).");
+  const actor = { id: admin.id };
+  const done = new Set((await db.changeSet.findMany({ where: { summary: { in: [summaries.series, summaries.decisions, ...YEARS.flatMap((y) => [summaries.cup(y), summaries.gn(y), summaries.weekends(y), summaries.plan(y)])] } }, select: { summary: true } })).map((c) => c.summary));
+  const say = (s: string) => console.log(`${commit ? "" : "Would: "}${s}`);
+  const report = read<Report>(`${DIR}/schedule-report.json`);
+  const { tracks } = read<{ tracks: TrackDef[] }>("docs/canon/schedules/tracks.json");
+
+  // 1. The series.
+  let gn = await db.series.findUnique({ where: { slug: GRAND_NATIONAL_SLUG } });
+  if (!gn && !done.has(summaries.series)) {
+    say(`establish the ${GRAND_NATIONAL_NAME}`);
+    if (commit)
+      gn = await audited(actor, summaries.series, async (tx, log) => {
+        const row = await tx.series.create({ data: { slug: GRAND_NATIONAL_SLUG, name: GRAND_NATIONAL_NAME, shortName: "Grand National", isPremier: false, sortOrder: 1, description: "NASCAR's second national series from 1987: a separate championship, run on Saturdays and mostly on short tracks." } });
+        await log.created("Series", row);
+        return row;
+      }, { reason: REASON });
+  }
+
+  // 2. The decisions behind the expansion (requested ones approved, the rest proposed).
+  const decisions = new Map<string, string>();
+  const TWS = "Texas World Speedway joins the Cup schedule, 1987–1991";
+  if (!done.has(summaries.decisions)) {
+    say("record the expansion decisions and research tasks");
+    if (commit)
+      await audited(actor, summaries.decisions, async (tx, log) => {
+        const now = new Date();
+        const requested = { decision: "APPROVED" as const, decidedAt: now, decidedById: admin.id, decisionNote: "Required by the administrator's 1987–1991 expansion request of December 26, 2026." };
+        const notes = [
+          { title: TWS, alternateOutcome: "A 400-mile Cup race at Texas World Speedway (College Station) on the last Sunday of July in each season, with a Grand National race the Saturday before.", realWorldOutcome: "Texas World Speedway held no Cup race after 1981.", status: "INVENTED" as const, consequences: "The summer Talladega race moves to the first Sunday of August so the two never meet.", ...requested },
+          { title: "The NASCAR Grand National Series, 1987–1991", alternateOutcome: "A separate national series with its own 26-race championship, run on Saturdays, mostly on short tracks.", realWorldOutcome: "The real second series was the NASCAR Busch Grand National Series.", status: "ALTERED" as const, consequences: "Drivers may run both series with separate entries; their records never combine.", ...requested },
+          { title: "Summer Talladega race moved to early August, 1987–1991", alternateOutcome: "The Talladega 500 runs on the first Sunday of August.", realWorldOutcome: "It ran in late July, on the Texas World weekend.", status: "ALTERED" as const, decision: "PROPOSED" as const },
+          { title: "Cup points races held on Sundays, 1987–1991", alternateOutcome: "Saturday night and Monday points races are listed on the Sunday of their weekend, leaving Saturdays to the Grand National Series.", realWorldOutcome: "Several Cup races ran on Saturdays (Daytona in July, Bristol in August) or were postponed to Mondays.", status: "ALTERED" as const, decision: "PROPOSED" as const },
+          { title: "Grand National schedules, 1987–1991", alternateOutcome: "Each schedule follows that year's real second-series calendar on the venues on file, moved to Saturdays, filled to 26 races on Cup weekends and short tracks.", realWorldOutcome: "The real calendars ran 27–31 races, including venues not yet researched here.", status: "ALTERED" as const, decision: "PROPOSED" as const },
+        ];
+        for (const n of notes) {
+          const row = await tx.divergenceNote.create({ data: { ...n, year: 1987, affectedYears: YEARS, rationale: "1987–1991 expansion." } });
+          await log.created("DivergenceNote", row);
+          decisions.set(n.title, row.id);
+        }
+        const research = [
+          ...YEARS.filter((y) => y > 1987).map((y) => ({ kind: "SOURCE" as const, title: `${y} NASCAR Busch Series`, publisher: "Wikipedia", url: `https://en.wikipedia.org/wiki/${y}_NASCAR_Busch_Series`, supports: `The real ${y} second-series calendar, top-ten finishers and standings: research only, not canon.`, confidence: "SINGLE_SOURCE" as const, seasonYear: y })),
+          { kind: "NOTE" as const, title: "R-GN-1987: the real 1987 second-series calendar", supports: "No source on file. The 1987 Grand National schedule is the 1988 pattern moved back a year with neutral race names until a calendar is researched.", confidence: "UNVERIFIED" as const, seasonYear: 1987 },
+          ...report.researchTasks.filter((t) => t.realSeasons).map((t) => ({ kind: "NOTE" as const, title: `Track data needed: ${t.venue}`, supports: `The real second-series calendar raced here in ${t.realSeasons!.join(", ")}. ${t.task} Until then it is left off the Grand National schedule.`, confidence: "UNVERIFIED" as const, seasonYear: t.realSeasons![0] ?? null })),
+        ];
+        for (const r of research) {
+          const row = await tx.researchReference.create({ data: { ...r, createdById: admin.id } });
+          await log.created("ResearchReference", row);
+        }
+      }, { reason: REASON });
+  }
+  if (commit) for (const n of await db.divergenceNote.findMany({ where: { affectedYears: { has: 1987 }, title: { contains: "1987–1991" } }, select: { id: true, title: true } })) decisions.set(n.title, n.id);
+  const decisionFor = (r: RaceDef) => (r.track === "Texas World Speedway" ? decisions.get(TWS) ?? null : r.alternateHistory ? decisions.get("Grand National schedules, 1987–1991") ?? null : moved(r) ? decisions.get(r.track.startsWith("Talladega") ? "Summer Talladega race moved to early August, 1987–1991" : "Cup points races held on Sundays, 1987–1991") ?? null : null);
+
+  // 3. The seasons, year by year.
+  const register = new Register();
+  await register.load();
+  const existing = async (seriesId: string, year: number) => db.season.findUnique({ where: { seriesId_year: { seriesId, year } }, select: { id: true, isLocked: true, _count: { select: { races: true } } } });
+  for (const year of YEARS) {
+    const cupDef = read<{ races: RaceDef[] }>(`${DIR}/cup-${year}.json`).races;
+    const gnDef = read<{ races: RaceDef[] }>(`${DIR}/gn-${year}.json`).races;
+    const prev = await db.season.findUnique({ where: { seriesId_year: { seriesId: cup.id, year: year - 1 } }, select: { driverPointsSystemId: true, ownerPointsSystemId: true } });
+    const points = { driver: prev?.driverPointsSystemId ?? null, owner: prev?.ownerPointsSystemId ?? null };
+    let excluded: Excluded[] = [];
+
+    const c = await existing(cup.id, year);
+    if (done.has(summaries.cup(year))) console.log(`✓ ${year} Cup schedule already entered`);
+    else if (c?.isLocked || c?._count.races) console.log(`! ${year} Cup season already has races or is locked: left alone (Texas World and the date moves NOT applied; review in the admin)`);
+    else {
+      say(`enter ${year} Cup: ${cupDef.filter((r) => !r.exhibition).length} points races, ${cupDef.filter((r) => r.exhibition).length} exhibitions`);
+      if (commit) excluded = await enterSeason(actor, summaries.cup(year), cup.id, year, cupDef, tracks, register, points, decisionFor);
+      if (excluded.length) console.log(`  ${excluded.length} real entries left out: ${[...new Set(excluded.map((e) => `${e.driver} (${e.reason})`))].join("; ")}`);
+    }
+
+    if (gn) {
+      const g = await existing(gn.id, year);
+      if (done.has(summaries.gn(year))) console.log(`✓ ${year} Grand National schedule already entered`);
+      else if (g?.isLocked || g?._count.races) console.log(`! ${year} Grand National season already has races or is locked: left alone`);
+      else {
+        say(`enter ${year} Grand National: ${gnDef.length} races, no entries`);
+        const cupNow = await db.season.findUnique({ where: { seriesId_year: { seriesId: cup.id, year } }, select: { driverPointsSystemId: true, ownerPointsSystemId: true } });
+        if (commit) await enterSeason(actor, summaries.gn(year), gn.id, year, gnDef, tracks, register, { driver: cupNow?.driverPointsSystemId ?? points.driver, owner: cupNow?.ownerPointsSystemId ?? points.owner }, decisionFor);
+      }
+
+      // Shared weekends: a Grand National Saturday before a Cup Sunday at the same track.
+      if (commit && !done.has(summaries.weekends(year))) {
+        const races = await db.race.findMany({ where: { season: { year, seriesId: { in: [cup.id, gn.id] } }, weekendId: null }, select: { id: true, date: true, trackId: true, season: { select: { seriesId: true } }, track: { select: { slug: true } } } });
+        const pairs = races
+          .filter((r) => r.season.seriesId === gn!.id && r.date)
+          .flatMap((g) => {
+            const sunday = new Date(g.date!.getTime() + 86_400_000);
+            const c = races.find((r) => r.season.seriesId === cup.id && r.trackId === g.trackId && r.date?.getTime() === sunday.getTime());
+            return c ? [{ g, c }] : [];
+          });
+        if (pairs.length)
+          await audited(actor, summaries.weekends(year), async (tx, log) => {
+            for (const { g, c } of pairs) {
+              const w = await tx.raceWeekend.create({ data: { slug: `${year}-${g.track.slug}-${g.date!.toISOString().slice(5, 10)}`, trackId: g.trackId, startDate: g.date!, notes: "Grand National on Saturday, Cup on Sunday: two separate races." } });
+              await log.created("RaceWeekend", w);
+              for (const id of [g.id, c.id]) {
+                const before = await tx.race.findUniqueOrThrow({ where: { id } });
+                const after = await tx.race.update({ where: { id }, data: { weekendId: w.id } });
+                await log.updated("Race", before, after);
+              }
+            }
+          }, { reason: REASON, rebuildStats: async () => false });
+        console.log(`  ${pairs.length} shared weekends`);
+      }
+    }
+
+    // 4. A draft plan: what the schedule implies, nothing decided.
+    if (!done.has(summaries.plan(year))) {
+      say(`draft the ${year} plan`);
+      if (commit)
+        await audited(actor, summaries.plan(year), async (tx, log) => {
+          let plan = await tx.seasonPlan.findUnique({ where: { year } });
+          if (plan && plan.status !== "DRAFT") return; // approved canon is never touched
+          if (!plan) {
+            plan = await tx.seasonPlan.create({ data: { year, plannedRaceCount: cupDef.filter((r) => !r.exhibition).length, summary: `Cup with Texas World Speedway in late July; the ${year} Grand National championship runs alongside.`, notes: "Drafted by the 1987–1991 expansion. Champions, storylines and lineups are for the administrator to decide." } });
+            await log.created("SeasonPlan", plan);
+          }
+          const tws = cupDef.find((r) => r.track === "Texas World Speedway");
+          const twsRace = tws && (await tx.race.findFirst({ where: { season: { year, seriesId: cup.id }, name: tws.name }, select: { id: true, trackId: true } }));
+          const items: Parameters<typeof tx.seasonPlanItem.create>[0]["data"][] = [
+            { planId: plan.id, kind: "EVENT", title: `Texas World Speedway, ${tws?.date ?? "late July"}`, description: "The universe's own Cup race (approved decision). Entries are copied from the Pocono race before it as a starting point.", raceId: twsRace?.id, trackId: twsRace?.trackId, divergenceNoteId: decisions.get(TWS) },
+            ...(gn ? [
+              { planId: plan.id, seriesId: gn.id, kind: "EVENT" as const, title: `${year} Grand National championship`, description: "26 races. Champion, contenders and entries are undecided: plan the participating drivers, teams and makes, and which Cup drivers also run here (each with a separate entry, team and number)." },
+              { planId: plan.id, seriesId: gn.id, kind: "CHANGE" as const, title: "Grand National entries need research", description: "No entry lists are entered. The real second-series top finishers are on file as research only (docs/canon/expansion-1987-1991/real-busch-grand-national.json)." },
+            ] : []),
+            ...[...new Map(excluded.map((e) => [`${e.driver}|${e.team}`, e])).values()].map((e) => ({
+              planId: plan.id, kind: "CHANGE" as const, title: `Open seat: ${e.team ?? "unknown team"}${e.carNumber ? ` #${e.carNumber}` : ""}`,
+              description: `The real lineup had ${e.driver} here; left out because ${e.reason}. The seat is not filled: decide who, if anyone, drives it.`,
+              personId: register.person(e.driver)?.id, teamId: register.team(e.team)?.id,
+            })),
+          ];
+          const count = await tx.seasonPlanItem.count({ where: { planId: plan.id } });
+          for (const [i, data] of items.entries()) {
+            const row = await tx.seasonPlanItem.create({ data: { ...data, sortOrder: count + i } });
+            await log.created("SeasonPlanItem", row);
+          }
+        }, { reason: REASON });
+    }
+  }
+  if (!commit) console.log("Run with --commit to enter them.");
+}
+
+if (process.argv[1]?.endsWith("expansion-1987-1991-enter.ts"))
+  main()
+    .catch((e) => {
+      console.error(e);
+      process.exit(1);
+    })
+    .finally(() => db.$disconnect());

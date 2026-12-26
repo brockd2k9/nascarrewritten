@@ -73,6 +73,10 @@ export type EntityType =
   | "DriverRelationshipEvent"
   | "SimulationRun"
   | "SimulationJob"
+  | "RaceWeekend"
+  | "HistoricalStatLine"
+  | "HistoricalImport"
+  | "ContentBackup"
   | "ConsequenceProposal";
 
 export interface Actor {

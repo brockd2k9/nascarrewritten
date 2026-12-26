@@ -62,14 +62,18 @@ export async function saveSeasonPlan(actor: Actor, year: number, input: z.infer<
   });
 }
 
-export async function setPlanStandings(actor: Actor, year: number, rows: { position: number; personId: string }[]) {
-  return audited(actor, `Set planned ${year} standings`, async (tx, log) => {
+/**
+ * Set one championship's planned order. `seriesId` null (the default) is the
+ * premier series; another series' plan is kept apart and never touched here.
+ */
+export async function setPlanStandings(actor: Actor, year: number, rows: { position: number; personId: string }[], seriesId: string | null = null) {
+  return audited(actor, `Set planned ${year} ${seriesId ? "Grand National " : ""}standings`, async (tx, log) => {
     const plan = await draftPlan(tx, year);
-    const old = await tx.seasonPlanStanding.findMany({ where: { planId: plan.id } });
+    const old = await tx.seasonPlanStanding.findMany({ where: { planId: plan.id, seriesId } });
     for (const o of old) await log.deleted("SeasonPlanStanding", o);
-    await tx.seasonPlanStanding.deleteMany({ where: { planId: plan.id } });
+    await tx.seasonPlanStanding.deleteMany({ where: { planId: plan.id, seriesId } });
     for (const r of rows) {
-      const row = await tx.seasonPlanStanding.create({ data: { planId: plan.id, position: r.position, personId: r.personId } });
+      const row = await tx.seasonPlanStanding.create({ data: { planId: plan.id, seriesId, position: r.position, personId: r.personId } });
       await log.created("SeasonPlanStanding", row);
     }
   });
@@ -105,7 +109,7 @@ export async function approveSeasonPlan(actor: Actor, year: number, note: string
     `Approved ${year} canon`,
     async (tx, log) => {
       const plan = await draftPlan(tx, year);
-      const champion = await tx.seasonPlanStanding.findFirst({ where: { planId: plan.id, position: 1 } });
+      const champion = await tx.seasonPlanStanding.findFirst({ where: { planId: plan.id, seriesId: null, position: 1 } });
       if (!champion) throw new DomainError("Decide the champion (position 1) before approving the canon. Leave anything not yet established blank.");
       const res = await runChecks(tx, year, year);
       const blocking = res.findings.filter((f) => !f.excepted && f.year === year && f.code === "PLANNED_DRIVER_INELIGIBLE");

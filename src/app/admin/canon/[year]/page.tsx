@@ -41,16 +41,18 @@ export default async function SeasonWorkspace({ params, searchParams }: { params
   const u = await getUniverse();
   if (!Number.isInteger(year) || year < ARCHIVE_FIRST_YEAR || year > u.lastCompletedYear) notFound();
 
+  const otherSeries = await db.series.findMany({ where: { isPremier: false, seasons: { some: { year } } }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true, shortName: true } });
   const [{ progress, facts }, plan, season, systems, decisions, research, exceptions, check, people, teams, makes, tracks, carry, storylineOpts] = await Promise.all([
     loadArchiveProgress(db, { years: [year] }),
     db.seasonPlan.findUnique({
       where: { year },
       include: {
         pointsSystem: { select: { name: true } },
-        standings: { orderBy: { position: "asc" }, include: { person: { select: { id: true, firstName: true, lastName: true, suffix: true } } } },
+        standings: { orderBy: { position: "asc" }, include: { series: { select: { id: true, name: true, isPremier: true } }, person: { select: { id: true, firstName: true, lastName: true, suffix: true } } } },
         items: {
           orderBy: [{ kind: "asc" }, { sortOrder: "asc" }],
           include: {
+            series: { select: { id: true, shortName: true, name: true } },
             person: { select: { id: true, firstName: true, lastName: true, suffix: true } },
             person2: { select: { id: true, firstName: true, lastName: true, suffix: true } },
             team: { select: { id: true, name: true } },
@@ -234,38 +236,45 @@ export default async function SeasonWorkspace({ params, searchParams }: { params
             )}
           </Card>
 
-          <Card title="Planned Final Standings">
-            {!plan ? (
-              <p className="text-sm text-ink-3">Start the plan first.</p>
-            ) : approved ? (
-              <table className="agate">
-                <thead><tr><th className="r">Pos</th><th>Driver</th></tr></thead>
-                <tbody>
-                  {plan.standings.length === 0 && <tr><td colSpan={2} className="text-ink-3 italic">None.</td></tr>}
-                  {plan.standings.map((s) => <tr key={s.id}><td className="r">{s.position}</td><td><Link className="link" href={`/admin/people/${s.person.id}`}>{displayName(s.person)}</Link></td></tr>)}
-                </tbody>
-              </table>
-            ) : (
-              <AdminForm action={savePlanStandingsAction.bind(null, year)} submitLabel="Save standings" compact>
-                <p className="text-xs text-ink-3">Position 1 is the champion, 2 the runner-up. Leave positions that are not yet decided blank — they stay unknown.</p>
-                <div className="grid gap-2 md:grid-cols-2">
-                  {Array.from({ length: PLAN_POSITIONS }, (_, i) => (
-                    <Select key={i} name={`pos${i + 1}`} label={i === 0 ? "1st — Champion" : i === 1 ? "2nd — Runner-up" : ordinal(i + 1)} options={peopleOpts} placeholder="— Unknown —" defaultValue={plan.standings.find((s) => s.position === i + 1)?.personId} />
-                  ))}
-                </div>
-              </AdminForm>
-            )}
-          </Card>
+          {[{ id: null as string | null, name: "Cup" }, ...otherSeries.map((x) => ({ id: x.id as string | null, name: x.shortName ?? x.name }))].map((ch) => {
+            const rows = plan?.standings.filter((st) => st.seriesId === ch.id) ?? [];
+            return (
+              <Card key={ch.id ?? "premier"} title={ch.id ? `Planned ${ch.name} Standings` : "Planned Final Standings"}>
+                {ch.id && <p className="mb-2 text-xs text-ink-3">A separate championship: its plan never mixes with the Cup plan, and approval of the year's canon still turns on the Cup champion.</p>}
+                {!plan ? (
+                  <p className="text-sm text-ink-3">Start the plan first.</p>
+                ) : approved ? (
+                  <table className="agate">
+                    <thead><tr><th className="r">Pos</th><th>Driver</th></tr></thead>
+                    <tbody>
+                      {rows.length === 0 && <tr><td colSpan={2} className="text-ink-3 italic">None.</td></tr>}
+                      {rows.map((st) => <tr key={st.id}><td className="r">{st.position}</td><td><Link className="link" href={`/admin/people/${st.person.id}`}>{displayName(st.person)}</Link></td></tr>)}
+                    </tbody>
+                  </table>
+                ) : (
+                  <AdminForm action={savePlanStandingsAction.bind(null, year, ch.id)} submitLabel="Save standings" compact>
+                    <p className="text-xs text-ink-3">Position 1 is the champion, 2 the runner-up. Leave positions that are not yet decided blank — they stay unknown.</p>
+                    <div className="grid gap-2 md:grid-cols-2">
+                      {Array.from({ length: PLAN_POSITIONS }, (_, i) => (
+                        <Select key={i} name={`pos${i + 1}`} label={i === 0 ? "1st — Champion" : i === 1 ? "2nd — Runner-up" : ordinal(i + 1)} options={peopleOpts} placeholder="— Unknown —" defaultValue={rows.find((st) => st.position === i + 1)?.personId} />
+                      ))}
+                    </div>
+                  </AdminForm>
+                )}
+              </Card>
+            );
+          })}
         </div>
 
         <div className="mt-6">
           <Card title="Drivers, Teams, Makes, Tracks, Storylines & Events">
             <table className="agate">
-              <thead><tr><th>Kind</th><th>Item</th><th>Linked</th><th></th></tr></thead>
+              <thead><tr><th>Series</th><th>Kind</th><th>Item</th><th>Linked</th><th></th></tr></thead>
               <tbody>
-                {(!plan || plan.items.length === 0) && <tr><td colSpan={4} className="text-ink-3 italic">Nothing planned yet.</td></tr>}
+                {(!plan || plan.items.length === 0) && <tr><td colSpan={5} className="text-ink-3 italic">Nothing planned yet.</td></tr>}
                 {plan?.items.map((it) => (
                   <tr key={it.id}>
+                    <td className="text-xs whitespace-nowrap">{it.series ? (it.series.shortName ?? it.series.name) : "Cup"}</td>
                     <td className="text-xs whitespace-nowrap">{it.kind.toLowerCase()}</td>
                     <td>{it.title && <strong>{it.title}</strong>}{it.description && <div className="text-xs text-ink-2 whitespace-pre-line">{it.description}</div>}</td>
                     <td className="text-xs">
@@ -293,6 +302,7 @@ export default async function SeasonWorkspace({ params, searchParams }: { params
                       <Select name="kind" label="Kind" options={enumOptions(CANON_ENUMS.planItemKind)} defaultValue="DRIVER" />
                       <TextField name="title" label="Title" className="md:col-span-2" />
                     </FieldRow>
+                    {otherSeries.length > 0 && <Select name="seriesId" label="Series" options={otherSeries.map((x) => ({ value: x.id, label: x.name }))} placeholder="Cup (premier series)" />}
                     <TextArea name="description" label="Description" rows={2} />
                     <FieldRow cols={3}>
                       <Select name="personId" label="Driver / person" options={peopleOpts} placeholder="—" />
