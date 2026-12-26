@@ -31,7 +31,7 @@ import type { EngineInput, EngineOutput, EntryInput, EntryStatOut, RaceInput, Se
  * Bump ENGINE_VERSION whenever a definition changes; `stats:verify` reports
  * stored output from another version as stale.
  */
-export const ENGINE_VERSION = "2.2.0";
+export const ENGINE_VERSION = "2.3.0";
 
 export function ownerKey(teamId: string | null, carNumber: string | null) {
   return teamId && carNumber ? `${teamId}#${carNumber}` : null;
@@ -273,8 +273,8 @@ export function computeAll(input: EngineInput): EngineOutput {
     raceStats: races.map((r) => analyses.get(r.id)!.stat),
     standings,
     statLines,
-    eventAggregates,
-    records,
+    eventAggregates: eventAggregates.map((e) => ({ ...e, seriesId: input.seriesId })),
+    records: records.map((r) => ({ ...r, seriesId: input.seriesId })),
   };
 }
 
@@ -345,4 +345,25 @@ function applyWinningSeasonStreaks(lines: Map<string, StatLineOut>, seasons: Sea
     const won = winsBy.get(l.subjectId);
     l.winningSeasonStreak = won ? longestRun(ordered.map((s) => won.has(s.id))) : 0;
   }
+}
+
+/**
+ * Run the engine for every series and merge the rows. Keys of a non-premier
+ * series are prefixed with its id, so the same driver's Cup career line and
+ * Grand National career line are two different rows. The premier series
+ * keeps its keys unchanged.
+ */
+export function computeSeries(inputs: readonly EngineInput[]): EngineOutput {
+  const out: EngineOutput = { entryStats: [], raceStats: [], standings: [], statLines: [], eventAggregates: [], records: [] };
+  for (const input of inputs) {
+    const o = computeAll(input);
+    const p = input.keyPrefix ?? "";
+    out.entryStats.push(...o.entryStats);
+    out.raceStats.push(...o.raceStats);
+    out.standings.push(...o.standings);
+    out.statLines.push(...(p ? o.statLines.map((l) => ({ ...l, key: p + l.key })) : o.statLines));
+    out.eventAggregates.push(...(p ? o.eventAggregates.map((e) => ({ ...e, key: p + e.key })) : o.eventAggregates));
+    out.records.push(...o.records);
+  }
+  return out;
 }

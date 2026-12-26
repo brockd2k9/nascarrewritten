@@ -39,7 +39,7 @@ async function main() {
   if (!admin) throw new Error("No active administrator account. Create one with npm run admin:create.");
   const actor = { id: admin.id };
 
-  if ((await db.season.count({ where: { year: 1949 } })) > 0) throw new Error("1949 already exists in the archive; nothing was done.");
+  if ((await db.season.count({ where: { year: 1949, series: { isPremier: true } } })) > 0) throw new Error("1949 already exists in the archive; nothing was done.");
 
   // 1. Points system, exactly as approved (S1–S10).
   let ps = await db.pointsSystem.findFirst({ where: { name: POINTS_NAME } });
@@ -140,7 +140,7 @@ function summarize(report: ImportReport) {
 
 /** Final standings in the archive (after a commit) or approved claims check (dry run via the report). */
 async function compareStandings(): Promise<string[]> {
-  const season = await db.season.findFirst({ where: { year: 1949 } });
+  const season = await db.season.findFirst({ where: { year: 1949, series: { isPremier: true } } });
   if (!season) return []; // dry run: the import's own STANDINGS_MISMATCH check covers it
   const approved = JSON.parse(readFileSync(APPROVED, "utf8"));
   const rows = await db.standingsRow.findMany({ where: { seasonId: season.id, isFinal: true } });

@@ -51,7 +51,7 @@ async function approved1949() {
     return;
   }
 
-  if ((await db.season.count({ where: { year: 1949 } })) === 0) {
+  if ((await db.season.count({ where: { year: 1949, series: { isPremier: true } } })) === 0) {
     console.log("→ Entering the approved 1949 season");
     run("scripts/canon-1949-enter.ts", "--commit");
   } else console.log("✓ 1949 season present");

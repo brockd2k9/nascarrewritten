@@ -1,3 +1,4 @@
+import { getAllSeries } from "@/lib/queries/public";
 import { notFound, permanentRedirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FactBox } from "@/components/ui/FactBox";
@@ -56,7 +57,9 @@ export default async function ManufacturerPage({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
           {history ? <EditorialDoc doc={history} /> : <EmptyState title="A manufacturer history has not been published yet." />}
-          <SubjectStatistics subjectType="MANUFACTURER" subjectId={make.id} />
+          {(await getAllSeries()).map((s) => (
+            <SubjectStatistics key={s.id} subjectType="MANUFACTURER" subjectId={make.id} series={s} />
+          ))}
           <CrownJewelStatistics subject="manufacturerId" id={make.id} />
           <section>
             <SectionHeading>Models</SectionHeading>

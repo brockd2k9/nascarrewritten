@@ -76,7 +76,7 @@ export async function formRunStorylines(actor: Actor, runId: string): Promise<nu
     if (first && raceIds.includes(first.raceId)) firstWins[d] = first.raceId;
   }
 
-  const earlierSeasonIds = (await db.season.findMany({ where: { year: { lt: year } }, select: { id: true } })).map((x) => x.id);
+  const earlierSeasonIds = (await db.season.findMany({ where: { year: { lt: year }, series: { isPremier: true } }, select: { id: true } })).map((x) => x.id);
   const starts = await db.entryStat.groupBy({ by: ["driverId"], where: { isStart: true, driverId: { in: Object.keys(firstWins) }, seasonId: { in: earlierSeasonIds } }, _count: { _all: true } });
   const earlierStarts: Record<string, number> = Object.fromEntries(starts.map((x) => [x.driverId!, x._count._all]));
 
@@ -84,7 +84,7 @@ export async function formRunStorylines(actor: Actor, runId: string): Promise<nu
   const finals = seasonComplete ? await db.standingsRow.findMany({ where: { seasonId, championship: "DRIVER", isFinal: true, driverId: { not: null } }, orderBy: { position: "asc" }, take: 10 }) : [];
   const people = new Map((await db.person.findMany({ where: { id: { in: finals.map((f) => f.driverId!) } }, select: { id: true, firstName: true, lastName: true, suffix: true } })).map((p) => [p.id, displayName(p)]));
   const standings: FormStanding[] = finals.map((f) => ({ personId: f.driverId!, name: people.get(f.driverId!) ?? "Unknown driver", position: f.position, points: Number(f.points), wins: f.wins }));
-  const earlierSeasons = await db.season.findMany({ where: { year: { lt: year }, status: "COMPLETE" }, select: { id: true } });
+  const earlierSeasons = await db.season.findMany({ where: { year: { lt: year }, status: "COMPLETE", series: { isPremier: true } }, select: { id: true } });
   const earlier = await db.standingsRow.findMany({ where: { championship: "DRIVER", isFinal: true, position: 1, driverId: { not: null }, seasonId: { in: earlierSeasons.map((x) => x.id) } }, select: { driverId: true } });
   const seasonRaces = await db.race.count({ where: { seasonId, resultsState: "PUBLISHED", status: "COMPLETED" } });
 

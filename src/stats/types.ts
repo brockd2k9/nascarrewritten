@@ -101,6 +101,8 @@ export interface EntryInput {
 
 export interface EngineInput {
   seriesId: string;
+  /** Prefix for stat-line and event keys (empty for the premier series). */
+  keyPrefix?: string;
   seasons: SeasonInput[];
   races: RaceInput[];
   entries: EntryInput[];
@@ -261,6 +263,8 @@ export interface Issue {
 
 export interface EventAggregateOut {
   key: string;
+  /** Set by computeAll: the series the aggregate belongs to. */
+  seriesId?: string;
   scope: "ALL" | "SEASON" | "TRACK" | "LAYOUT";
   scopeId: string | null;
   races: number;
@@ -289,6 +293,8 @@ export interface EventAggregateOut {
 }
 
 export interface RecordEntryOut {
+  /** Set by computeAll: the series that produced the record. */
+  seriesId?: string;
   recordKey: string;
   period: string;
   trackId: string | null;

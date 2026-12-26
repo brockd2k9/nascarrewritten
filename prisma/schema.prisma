@@ -281,6 +281,22 @@ model Series {
   seasons     Season[]
 }
 
+/// A race weekend at one venue. It only groups races of different series
+/// (Saturday Grand National, Sunday Cup); it never merges them.
+model RaceWeekend {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  trackId   String
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  /// The Saturday of the weekend (first day the weekend runs).
+  startDate DateTime @db.Date
+  notes     String?
+  createdAt DateTime @default(now())
+  races     Race[]
+
+  @@index([trackId, startDate])
+}
+
 /// What the series was called in a span of years (inclusive).
 model SeriesName {
   id        String  @id @default(cuid())
@@ -398,6 +414,7 @@ model Track {
   research         ResearchReference[]
   storylineLinks   StorylineLink[]
   scheduleChanges  ScheduleChange[]
+  weekends         RaceWeekend[]
 }
 
 model TrackName {
@@ -546,9 +563,15 @@ model Race {
   storylineBeats     StorylineBeat[]
   relationshipEvents DriverRelationshipEvent[]
   simulationRuns     SimulationRun[]
+  /// The race weekend this race belongs to. Grand National on Saturday and
+  /// Cup on Sunday at one venue share a weekend but are two separate races,
+  /// each with its own entries, results, points and statistics.
+  weekendId          String?
+  weekend            RaceWeekend?              @relation(fields: [weekendId], references: [id], onDelete: SetNull)
 
   @@unique([seasonId, slug])
   @@unique([seasonId, round])
+  @@index([weekendId])
   @@index([seasonId, sequence])
   @@index([trackId])
   @@index([date])
@@ -1253,6 +1276,8 @@ model StandingsRow {
 /// cautions, red flags, leaders.
 model EventAggregate {
   key                 String  @id
+  /// The series these races belong to; aggregates never mix series.
+  seriesId            String
   /// "ALL", "SEASON", "TRACK", "LAYOUT"
   scope               String
   scopeId             String?
@@ -1280,6 +1305,8 @@ model EventAggregate {
 /// A ranked record-book line. Ties share a rank.
 model RecordEntry {
   id          String  @id @default(cuid())
+  /// The series that produced the record; records never mix series.
+  seriesId    String
   recordKey   String
   /// "ALL" or a decade like "1960s" (track records by period).
   period      String  @default("ALL")
@@ -1294,7 +1321,7 @@ model RecordEntry {
   raceId      String?
   detail      Json?
 
-  @@index([recordKey, trackId, layoutId, period, rank])
+  @@index([seriesId, recordKey, trackId, layoutId, period, rank])
   @@index([subjectType, subjectId])
 }
 
@@ -2636,4 +2663,95 @@ model TeamMakeSwitch {
 
   @@unique([teamId, year])
   @@index([year])
+}
+
+// ───────────────────────────── Real-life reference data ─────────────────────────────
+
+enum HistoricalStatus {
+  /// Imported, waiting for an administrator's approval. Never shown publicly.
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// A driver's documented REAL-WORLD statistics for one series and season
+/// (or a career total when `year` is null). Reference material only: it is
+/// never canon, never read by the statistics engine and never written to
+/// race results. Unknown values stay null.
+model HistoricalStatLine {
+  id              String             @id @default(cuid())
+  personId        String?
+  /// The name as the source records it (kept even when matched).
+  driverName      String
+  /// The NASCAR Rewritten series this real-world series corresponds to.
+  seriesId        String?
+  /// The series as it was named in real life that year ("NASCAR Winston Cup Series").
+  seriesLabel     String
+  /// Null = career total in that series.
+  year            Int?
+  starts          Int?
+  wins            Int?
+  poles           Int?
+  top5            Int?
+  top10           Int?
+  lapsLed         Int?
+  dnf             Int?
+  championships   Int?
+  finalPosition   Int?
+  points          Int?
+  team            String?
+  carNumber       String?
+  manufacturer    String?
+  sourceTitle     String
+  sourceUrl       String?
+  confidence      ResearchConfidence
+  /// Which fields the source documents completely, e.g. "starts,wins,poles".
+  completeFields  String[]           @default([])
+  notes           String?
+  lastVerifiedAt  DateTime?          @db.Date
+  status          HistoricalStatus   @default(PENDING)
+  approvedAt      DateTime?
+  approvedById    String?
+  importId        String?
+  import          HistoricalImport?  @relation(fields: [importId], references: [id], onDelete: SetNull)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([personId, seriesId, year])
+  @@index([status])
+}
+
+/// One upload of real-life statistics: preview, matching, approval, audit.
+model HistoricalImport {
+  id           String               @id @default(cuid())
+  fileName     String
+  content      String
+  /// The stored preview: matches, warnings, errors.
+  report       Json
+  status       String               @default("PREVIEWED")
+  createdById  String?
+  createdAt    DateTime             @default(now())
+  approvedAt   DateTime?
+  approvedById String?
+  changeSetId  String?
+  lines        HistoricalStatLine[]
+}
+
+/// A backup of a deleted editorial document, kept so it can be restored.
+model ContentBackup {
+  id          String    @id @default(cuid())
+  documentId  String
+  kind        String
+  title       String
+  slug        String?
+  /// Why it was deleted (e.g. "1987–1991 article cleanup").
+  batch       String
+  /// The document, every revision, relations, media links and timeline/feature references.
+  snapshot    Json
+  deletedAt   DateTime  @default(now())
+  deletedById String?
+  changeSetId String?
+  restoredAt  DateTime?
+
+  @@index([batch])
 }

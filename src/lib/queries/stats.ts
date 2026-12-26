@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
 import { getUniverse } from "@/lib/universe";
 import { visible } from "./visibility";
+import { racePath, seasonPath, seriesLabel } from "@/lib/series";
 
 /**
  * Read helpers for public pages. All numbers come from the derived tables the
@@ -26,8 +27,8 @@ export const resolveRefs = cache(async (key: string) => {
     db.team.findMany({ where: { id: { in: ids.teams } }, select: { id: true, name: true, slug: true } }),
     db.manufacturer.findMany({ where: { id: { in: ids.makes } }, select: { id: true, name: true, slug: true } }),
     db.track.findMany({ where: { id: { in: ids.tracks } }, select: { id: true, name: true, slug: true } }),
-    db.race.findMany({ where: { id: { in: ids.races } }, select: { id: true, name: true, slug: true, season: { select: { year: true } } } }),
-    db.season.findMany({ where: { id: { in: ids.seasons } }, select: { id: true, year: true } }),
+    db.race.findMany({ where: { id: { in: ids.races } }, select: { id: true, name: true, slug: true, season: { select: { year: true, series: { select: { slug: true, isPremier: true, name: true, shortName: true } } } } } }),
+    db.season.findMany({ where: { id: { in: ids.seasons } }, select: { id: true, year: true, series: { select: { slug: true, isPremier: true, name: true, shortName: true } } } }),
     db.trackLayout.findMany({ where: { id: { in: ids.layouts } }, select: { id: true, name: true, lengthMiles: true } }),
   ]);
   const pub = new Set(visiblePeople.map((p) => p.id));
@@ -36,8 +37,9 @@ export const resolveRefs = cache(async (key: string) => {
   for (const t of teams) m.set(`TEAM:${t.id}`, { name: t.name, href: `/teams/${t.slug}` });
   for (const x of makes) m.set(`MANUFACTURER:${x.id}`, { name: x.name, href: `/manufacturers/${x.slug}` });
   for (const t of tracks) m.set(`TRACK:${t.id}`, { name: t.name, href: `/tracks/${t.slug}` });
-  for (const r of races) m.set(`RACE:${r.id}`, { name: `${r.season.year} ${r.name}`, href: `/seasons/${r.season.year}/races/${r.slug}` });
-  for (const s of seasons) m.set(`SEASON:${s.id}`, { name: `${s.year} season`, href: `/seasons/${s.year}` });
+  // Races and seasons of a series other than the premier one name their series.
+  for (const r of races) m.set(`RACE:${r.id}`, { name: `${r.season.year} ${r.name}${r.season.series.isPremier ? "" : ` (${seriesLabel(r.season.series)})`}`, href: racePath(r.season.series, r.season.year, r.slug) });
+  for (const s of seasons) m.set(`SEASON:${s.id}`, { name: `${s.year} ${s.series.isPremier ? "season" : `${seriesLabel(s.series)} season`}`, href: seasonPath(s.series, s.year) });
   for (const l of layouts) m.set(`LAYOUT:${l.id}`, { name: `${l.name}${l.lengthMiles ? ` (${Number(l.lengthMiles)} mi)` : ""}`, href: null });
   return m;
 });

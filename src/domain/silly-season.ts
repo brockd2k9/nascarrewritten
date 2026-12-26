@@ -131,7 +131,7 @@ export async function buildSillyInput(client: Client, year: number, seed: string
     select: { id: true, slug: true, firstName: true, lastName: true, suffix: true, birthDate: true, birthDatePrecision: true },
   });
   const seasonsBy = new Map(
-    (await client.entryStat.groupBy({ by: ["driverId", "seasonId"], where: { isStart: true, driverId: { in: people.map((p) => p.id) }, seasonId: { in: (await client.season.findMany({ where: { year: { lte: year } }, select: { id: true } })).map((x) => x.id) } } }))
+    (await client.entryStat.groupBy({ by: ["driverId", "seasonId"], where: { isStart: true, driverId: { in: people.map((p) => p.id) }, seasonId: { in: (await client.season.findMany({ where: { year: { lte: year }, series: { isPremier: true } }, select: { id: true } })).map((x) => x.id) } } }))
       .reduce((m, r) => m.set(r.driverId!, (m.get(r.driverId!) ?? 0) + 1), new Map<string, number>()),
   );
   const teams = await client.team.findMany({

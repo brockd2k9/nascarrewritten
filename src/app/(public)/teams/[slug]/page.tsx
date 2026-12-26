@@ -1,3 +1,4 @@
+import { getAllSeries } from "@/lib/queries/public";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -63,7 +64,9 @@ export default async function TeamPage({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="space-y-8 min-w-0">
           {history ? <EditorialDoc doc={history} /> : <EmptyState title="A team history has not been published yet." />}
-          <SubjectStatistics subjectType="TEAM" subjectId={team.id} />
+          {(await getAllSeries()).map((s) => (
+            <SubjectStatistics key={s.id} subjectType="TEAM" subjectId={team.id} series={s} />
+          ))}
           <CrownJewelStatistics subject="teamId" id={team.id} />
           {lineups.length > 0 && (
             <section>
