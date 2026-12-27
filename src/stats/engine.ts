@@ -354,16 +354,24 @@ function applyWinningSeasonStreaks(lines: Map<string, StatLineOut>, seasons: Sea
  * keeps its keys unchanged.
  */
 export function computeSeries(inputs: readonly EngineInput[]): EngineOutput {
+  // A single series (the archive before other series existed) passes through untouched.
+  if (inputs.length === 1 && !inputs[0]!.keyPrefix) return computeAll(inputs[0]!);
   const out: EngineOutput = { entryStats: [], raceStats: [], standings: [], statLines: [], eventAggregates: [], records: [] };
   for (const input of inputs) {
     const o = computeAll(input);
     const p = input.keyPrefix ?? "";
-    out.entryStats.push(...o.entryStats);
-    out.raceStats.push(...o.raceStats);
-    out.standings.push(...o.standings);
-    out.statLines.push(...(p ? o.statLines.map((l) => ({ ...l, key: p + l.key })) : o.statLines));
-    out.eventAggregates.push(...(p ? o.eventAggregates.map((e) => ({ ...e, key: p + e.key })) : o.eventAggregates));
-    out.records.push(...o.records);
+    // Appended one by one: push(...rows) passes every row as an argument and
+    // overflows the call stack once a series has a few hundred thousand rows.
+    append(out.entryStats, o.entryStats);
+    append(out.raceStats, o.raceStats);
+    append(out.standings, o.standings);
+    append(out.statLines, p ? o.statLines.map((l) => ({ ...l, key: p + l.key })) : o.statLines);
+    append(out.eventAggregates, p ? o.eventAggregates.map((e) => ({ ...e, key: p + e.key })) : o.eventAggregates);
+    append(out.records, o.records);
   }
   return out;
+}
+
+export function append<T>(target: T[], rows: readonly T[]) {
+  for (const r of rows) target.push(r);
 }

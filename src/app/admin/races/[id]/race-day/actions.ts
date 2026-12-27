@@ -1,5 +1,6 @@
 "use server";
 
+import { technicalDetail } from "@/lib/admin-actions";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { saveCautions, saveDataStatuses, saveRedFlags, saveWeatherDelays, updateRaceDay } from "@/domain/race-details";
@@ -46,7 +47,7 @@ async function saveRows<S extends z.ZodType>(
   } catch (e) {
     if (e instanceof DomainError) return { ok: false, message: e.message, fieldErrors: e.fieldErrors, submission: Date.now() };
     console.error(e);
-    return { ok: false, message: "Something went wrong while saving. Nothing was changed.", submission: Date.now() };
+    return { ok: false, message: `Something went wrong while saving. Nothing was changed. (${technicalDetail(e)})`, submission: Date.now() };
   }
   redirect(here(raceId));
 }
@@ -72,7 +73,7 @@ export async function saveDataStatusAction(raceId: string, _p: ActionState, fd: 
   } catch (e) {
     if (e instanceof DomainError) return { ok: false, message: e.message, fieldErrors: e.fieldErrors, submission: Date.now() };
     console.error(e);
-    return { ok: false, message: "Something went wrong while saving. Nothing was changed.", submission: Date.now() };
+    return { ok: false, message: `Something went wrong while saving. Nothing was changed. (${technicalDetail(e)})`, submission: Date.now() };
   }
   redirect(here(raceId));
 }

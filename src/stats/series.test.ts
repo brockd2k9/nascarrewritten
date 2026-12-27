@@ -3,7 +3,7 @@
  * engine keeps every series apart (Cup and Grand National).
  */
 import { describe, expect, it } from "vitest";
-import { computeAll, computeSeries } from "./engine";
+import { append, computeAll, computeSeries } from "./engine";
 import { entries, input, race, season } from "./test-fixtures";
 import type { EngineInput } from "./types";
 
@@ -61,5 +61,19 @@ describe("series independence", () => {
     const cupRows = (o: typeof out) => JSON.stringify(o.statLines.filter((l) => l.seriesId === "cup"));
     expect(cupRows(out)).toBe(cupRows(alone));
     expect(JSON.stringify(out.standings.filter((s) => s.seasonId === "cup-1988"))).toBe(JSON.stringify(alone.standings));
+  });
+});
+
+describe("merging very large series outputs", () => {
+  it("appends a million rows without overflowing the call stack", () => {
+    // push(...rows) threw "Maximum call stack size exceeded" once the archive's
+    // standings passed a few hundred thousand rows, and every save that
+    // rebuilt statistics failed.
+    const rows = Array.from({ length: 1_000_000 }, (_, i) => i);
+    expect(() => [].push(...(rows as never[]))).toThrow(RangeError);
+    const out: number[] = [1];
+    append(out, rows);
+    expect(out.length).toBe(1_000_001);
+    expect(out[1_000_000]).toBe(999_999);
   });
 });
