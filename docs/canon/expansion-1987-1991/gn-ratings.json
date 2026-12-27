@@ -1,0 +1,1416 @@
+{
+ "drivers": {
+  "kenny-burks": {
+   "name": "Kenny Burks",
+   "rawSpeed": [
+    [
+     1987,
+     42
+    ],
+    [
+     1990,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     49
+    ]
+   ]
+  },
+  "ed-berrier": {
+   "name": "Ed Berrier",
+   "rawSpeed": [
+    [
+     1987,
+     46
+    ],
+    [
+     1991,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     50
+    ]
+   ]
+  },
+  "elton-sawyer": {
+   "name": "Elton Sawyer",
+   "rawSpeed": [
+    [
+     1987,
+     44
+    ],
+    [
+     1989,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     49
+    ],
+    [
+     1988,
+     51
+    ],
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "ronnie-silver": {
+   "name": "Ronnie Silver",
+   "rawSpeed": [
+    [
+     1987,
+     41
+    ],
+    [
+     1988,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     48
+    ],
+    [
+     1990,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "billy-standridge": {
+   "name": "Billy Standridge",
+   "rawSpeed": [
+    [
+     1987,
+     41
+    ],
+    [
+     1988,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     49
+    ],
+    [
+     1991,
+     47
+    ]
+   ]
+  },
+  "merv-treichler": {
+   "name": "Merv Treichler",
+   "rawSpeed": [
+    [
+     1987,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     50
+    ]
+   ]
+  },
+  "robert-ingram": {
+   "name": "Robert Ingram",
+   "rawSpeed": [
+    [
+     1987,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     50
+    ]
+   ]
+  },
+  "brett-hearn": {
+   "name": "Brett Hearn",
+   "rawSpeed": [
+    [
+     1987,
+     41
+    ],
+    [
+     1988,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     49
+    ]
+   ]
+  },
+  "max-prestwood": {
+   "name": "Max Prestwood",
+   "rawSpeed": [
+    [
+     1987,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     50
+    ]
+   ]
+  },
+  "tommy-sigmon": {
+   "name": "Tommy Sigmon",
+   "rawSpeed": [
+    [
+     1987,
+     41
+    ],
+    [
+     1988,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     49
+    ]
+   ]
+  },
+  "bob-shreeves": {
+   "name": "Bob Shreeves",
+   "rawSpeed": [
+    [
+     1987,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     50
+    ]
+   ]
+  },
+  "jimmy-lawson": {
+   "name": "Jimmy Lawson",
+   "rawSpeed": [
+    [
+     1987,
+     40
+    ],
+    [
+     1988,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     49
+    ]
+   ]
+  },
+  "don-kreitz-jr": {
+   "name": "Don Kreitz Jr.",
+   "rawSpeed": [
+    [
+     1987,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     48
+    ]
+   ]
+  },
+  "bobby-dragon": {
+   "name": "Bobby Dragon",
+   "rawSpeed": [
+    [
+     1987,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     49
+    ],
+    [
+     1990,
+     51
+    ]
+   ]
+  },
+  "joey-kourafas": {
+   "name": "Joey Kourafas",
+   "rawSpeed": [
+    [
+     1987,
+     41
+    ],
+    [
+     1988,
+     44
+    ],
+    [
+     1990,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     49
+    ],
+    [
+     1990,
+     51
+    ]
+   ]
+  },
+  "kelly-moore": {
+   "name": "Kelly Moore",
+   "rawSpeed": [
+    [
+     1987,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     49
+    ],
+    [
+     1990,
+     51
+    ]
+   ]
+  },
+  "mike-weeden": {
+   "name": "Mike Weeden",
+   "rawSpeed": [
+    [
+     1987,
+     41
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     48
+    ]
+   ]
+  },
+  "dave-davis": {
+   "name": "Dave Davis",
+   "rawSpeed": [
+    [
+     1987,
+     39
+    ],
+    [
+     1990,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1987,
+     48
+    ],
+    [
+     1990,
+     50
+    ]
+   ]
+  },
+  "mike-swaim": {
+   "name": "Mike Swaim",
+   "rawSpeed": [
+    [
+     1988,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "dale-shaw": {
+   "name": "Dale Shaw",
+   "rawSpeed": [
+    [
+     1988,
+     42
+    ],
+    [
+     1990,
+     45
+    ],
+    [
+     1991,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ],
+    [
+     1990,
+     51
+    ],
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "bobby-dotter": {
+   "name": "Bobby Dotter",
+   "rawSpeed": [
+    [
+     1988,
+     44
+    ],
+    [
+     1990,
+     46
+    ],
+    [
+     1991,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "billy-hicks": {
+   "name": "Billy Hicks",
+   "rawSpeed": [
+    [
+     1988,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ]
+   ]
+  },
+  "ronald-cooper": {
+   "name": "Ronald Cooper",
+   "rawSpeed": [
+    [
+     1988,
+     44
+    ],
+    [
+     1989,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     50
+    ]
+   ]
+  },
+  "bill-gratton": {
+   "name": "Bill Gratton",
+   "rawSpeed": [
+    [
+     1988,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ]
+   ]
+  },
+  "jeff-burton": {
+   "name": "Jeff Burton",
+   "rawSpeed": [
+    [
+     1988,
+     44
+    ],
+    [
+     1990,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     51
+    ]
+   ]
+  },
+  "ed-ferree": {
+   "name": "Ed Ferree",
+   "rawSpeed": [
+    [
+     1988,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     48
+    ],
+    [
+     1990,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "jamie-aube": {
+   "name": "Jamie Aube",
+   "rawSpeed": [
+    [
+     1988,
+     46
+    ],
+    [
+     1989,
+     43
+    ],
+    [
+     1990,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ]
+   ]
+  },
+  "jeff-mcclure": {
+   "name": "Jeff McClure",
+   "rawSpeed": [
+    [
+     1988,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ]
+   ]
+  },
+  "pete-silva": {
+   "name": "Pete Silva",
+   "rawSpeed": [
+    [
+     1988,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     50
+    ]
+   ]
+  },
+  "joe-bessey": {
+   "name": "Joe Bessey",
+   "rawSpeed": [
+    [
+     1988,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ]
+   ]
+  },
+  "tom-harrington": {
+   "name": "Tom Harrington",
+   "rawSpeed": [
+    [
+     1988,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ],
+    [
+     1990,
+     51
+    ]
+   ]
+  },
+  "tom-peck": {
+   "name": "Tom Peck",
+   "rawSpeed": [
+    [
+     1988,
+     43
+    ],
+    [
+     1990,
+     47
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ],
+    [
+     1990,
+     51
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "dave-rezendes": {
+   "name": "Dave Rezendes",
+   "rawSpeed": [
+    [
+     1988,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ]
+   ]
+  },
+  "rickie-smith": {
+   "name": "Rickie Smith",
+   "rawSpeed": [
+    [
+     1988,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     49
+    ]
+   ]
+  },
+  "donny-ling-jr": {
+   "name": "Donny Ling Jr.",
+   "rawSpeed": [
+    [
+     1988,
+     43
+    ],
+    [
+     1989,
+     41
+    ],
+    [
+     1991,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     51
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "andy-petree": {
+   "name": "Andy Petree",
+   "rawSpeed": [
+    [
+     1988,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1988,
+     50
+    ]
+   ]
+  },
+  "dave-simpson": {
+   "name": "Dave Simpson",
+   "rawSpeed": [
+    [
+     1989,
+     41
+    ],
+    [
+     1990,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     49
+    ]
+   ]
+  },
+  "wayne-patterson": {
+   "name": "Wayne Patterson",
+   "rawSpeed": [
+    [
+     1989,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     51
+    ],
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "brandon-baker": {
+   "name": "Brandon Baker",
+   "rawSpeed": [
+    [
+     1989,
+     41
+    ],
+    [
+     1991,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     48
+    ],
+    [
+     1990,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "martin-truex-sr": {
+   "name": "Martin Truex Sr.",
+   "rawSpeed": [
+    [
+     1989,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     50
+    ]
+   ]
+  },
+  "jeff-spraker": {
+   "name": "Jeff Spraker",
+   "rawSpeed": [
+    [
+     1989,
+     40
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     49
+    ],
+    [
+     1991,
+     47
+    ]
+   ]
+  },
+  "robert-pressley": {
+   "name": "Robert Pressley",
+   "rawSpeed": [
+    [
+     1989,
+     46
+    ],
+    [
+     1991,
+     48
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     51
+    ]
+   ]
+  },
+  "ron-lamell": {
+   "name": "Ron Lamell",
+   "rawSpeed": [
+    [
+     1989,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "robert-powell": {
+   "name": "Robert Powell",
+   "rawSpeed": [
+    [
+     1989,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     51
+    ],
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "bobby-moon": {
+   "name": "Bobby Moon",
+   "rawSpeed": [
+    [
+     1989,
+     45
+    ],
+    [
+     1991,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     52
+    ],
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "jay-fogleman": {
+   "name": "Jay Fogleman",
+   "rawSpeed": [
+    [
+     1989,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1989,
+     52
+    ],
+    [
+     1991,
+     50
+    ]
+   ]
+  },
+  "joe-nemechek": {
+   "name": "Joe Nemechek",
+   "rawSpeed": [
+    [
+     1990,
+     44
+    ],
+    [
+     1991,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ]
+   ]
+  },
+  "clifford-allison": {
+   "name": "Clifford Allison",
+   "rawSpeed": [
+    [
+     1990,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "davey-johnson": {
+   "name": "Davey Johnson",
+   "rawSpeed": [
+    [
+     1990,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "frank-fleming": {
+   "name": "Frank Fleming",
+   "rawSpeed": [
+    [
+     1990,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "mike-mclaughlin": {
+   "name": "Mike McLaughlin",
+   "rawSpeed": [
+    [
+     1990,
+     47
+    ],
+    [
+     1991,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "jack-sprague": {
+   "name": "Jack Sprague",
+   "rawSpeed": [
+    [
+     1990,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     51
+    ]
+   ]
+  },
+  "ward-burton": {
+   "name": "Ward Burton",
+   "rawSpeed": [
+    [
+     1990,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ]
+   ]
+  },
+  "todd-bodine": {
+   "name": "Todd Bodine",
+   "rawSpeed": [
+    [
+     1990,
+     47
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     51
+    ]
+   ]
+  },
+  "randy-porter": {
+   "name": "Randy Porter",
+   "rawSpeed": [
+    [
+     1990,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ]
+   ]
+  },
+  "todd-cray": {
+   "name": "Todd Cray",
+   "rawSpeed": [
+    [
+     1990,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ]
+   ]
+  },
+  "cecil-eunice": {
+   "name": "Cecil Eunice",
+   "rawSpeed": [
+    [
+     1990,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ],
+    [
+     1991,
+     47
+    ]
+   ]
+  },
+  "hal-goodson": {
+   "name": "Hal Goodson",
+   "rawSpeed": [
+    [
+     1990,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     50
+    ],
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "billy-clark": {
+   "name": "Billy Clark",
+   "rawSpeed": [
+    [
+     1990,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1990,
+     51
+    ]
+   ]
+  },
+  "richard-lasater": {
+   "name": "Richard Lasater",
+   "rawSpeed": [
+    [
+     1991,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "david-green": {
+   "name": "David Green",
+   "rawSpeed": [
+    [
+     1991,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     50
+    ]
+   ]
+  },
+  "jeff-gordon": {
+   "name": "Jeff Gordon",
+   "rawSpeed": [
+    [
+     1991,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     50
+    ]
+   ]
+  },
+  "barney-mcrae": {
+   "name": "Barney McRae",
+   "rawSpeed": [
+    [
+     1991,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     47
+    ]
+   ]
+  },
+  "jeff-green": {
+   "name": "Jeff Green",
+   "rawSpeed": [
+    [
+     1991,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "rich-burgess": {
+   "name": "Rich Burgess",
+   "rawSpeed": [
+    [
+     1991,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "lonnie-rush-jr": {
+   "name": "Lonnie Rush Jr.",
+   "rawSpeed": [
+    [
+     1991,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "mike-oliver": {
+   "name": "Mike Oliver",
+   "rawSpeed": [
+    [
+     1991,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "kenny-gragg": {
+   "name": "Kenny Gragg",
+   "rawSpeed": [
+    [
+     1991,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "jeff-barry": {
+   "name": "Jeff Barry",
+   "rawSpeed": [
+    [
+     1991,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "tony-hirschman": {
+   "name": "Tony Hirschman",
+   "rawSpeed": [
+    [
+     1991,
+     44
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "robert-huffman": {
+   "name": "Robert Huffman",
+   "rawSpeed": [
+    [
+     1991,
+     41
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "shawna-robinson": {
+   "name": "Shawna Robinson",
+   "rawSpeed": [
+    [
+     1991,
+     42
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     48
+    ]
+   ]
+  },
+  "mike-rowe": {
+   "name": "Mike Rowe",
+   "rawSpeed": [
+    [
+     1991,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     49
+    ]
+   ]
+  },
+  "stub-fadden": {
+   "name": "Stub Fadden",
+   "rawSpeed": [
+    [
+     1991,
+     43
+    ]
+   ],
+   "qualifying": [
+    [
+     1991,
+     48
+    ]
+   ]
+  }
+ },
+ "scale": {
+  "rawSpeed": {
+   "1987": {
+    "intercept": 42.83,
+    "slope": 15.84,
+    "fittedOn": 24
+   },
+   "1988": {
+    "intercept": 43.95,
+    "slope": 12.07,
+    "fittedOn": 31
+   },
+   "1989": {
+    "intercept": 43.76,
+    "slope": 14.03,
+    "fittedOn": 35
+   },
+   "1990": {
+    "intercept": 44.3,
+    "slope": 12.5,
+    "fittedOn": 32
+   },
+   "1991": {
+    "intercept": 43.88,
+    "slope": 11.54,
+    "fittedOn": 38
+   }
+  },
+  "qualifying": {
+   "1987": {
+    "intercept": 49.62,
+    "slope": 3.92,
+    "fittedOn": 24
+   },
+   "1988": {
+    "intercept": 50.25,
+    "slope": 5.25,
+    "fittedOn": 31
+   },
+   "1989": {
+    "intercept": 50.71,
+    "slope": 5.12,
+    "fittedOn": 35
+   },
+   "1990": {
+    "intercept": 50.99,
+    "slope": 3.68,
+    "fittedOn": 32
+   },
+   "1991": {
+    "intercept": 49.36,
+    "slope": 5.14,
+    "fittedOn": 38
+   }
+  }
+ },
+ "typicalRawSpeed": 43,
+ "source": "Estimated from DriverAverages.com second-series results, 1987-1991 (real-gn-results.json). Simulation inputs, never public statistics."
+}

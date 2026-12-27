@@ -11,6 +11,7 @@ import { approveHistoricalImport, previewHistoricalImport, rejectHistoricalImpor
 import { compareRows, seasonFinishes } from "@/lib/queries/compare";
 import { bySeries } from "@/stats/compare";
 import { GRAND_NATIONAL_SLUG } from "@/lib/series";
+import { buildSillyInput } from "@/domain/silly-season";
 
 /**
  * The 1987–1991 expansion against a real database: a second series beside the
@@ -67,6 +68,18 @@ describe("a second series", () => {
     expect(gnStandings.length).toBeGreaterThan(0);
     expect(cupStandings.length).toBeGreaterThan(0);
   }, 120_000);
+
+  it("weighs Grand National seasons for Cup opportunities without mixing them into Cup form", async () => {
+    const input = await buildSillyInput(db, 1987, "test-seed");
+    const gnSeason = await db.season.findFirstOrThrow({ where: { seriesId: gnId, year: 1987 } });
+    const champion = await db.standingsRow.findFirstOrThrow({ where: { seasonId: gnSeason.id, championship: "DRIVER", isFinal: true, position: 1 } });
+    const prospect = input.prospects!.find((p) => p.id === champion.driverId);
+    expect(prospect).toMatchObject({ position: 1, races: 1, series: "Grand National" });
+    expect(prospect!.form.starts).toBe(1);
+    // The same driver's Cup form counts only Cup races.
+    const cupStarts = await db.raceEntry.count({ where: { driverId: champion.driverId, finishPosition: { not: null }, race: { season: { seriesId: cupId, year: 1987 }, countsForPoints: true, resultsState: "PUBLISHED" } } });
+    expect(input.drivers.find((d) => d.id === champion.driverId)?.universe.starts ?? 0).toBe(cupStarts);
+  }, 60_000);
 
   it("compares drivers per series, never combined; a shared weekend is not a shared race", async () => {
     const series = await db.series.findMany({ orderBy: { sortOrder: "asc" } });

@@ -14,8 +14,256 @@
    "basis": "real 1988 race (Goody's 300 powered by Sprite, February 13), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1987-02-15",
-   "entries": [],
-   "trackClass": "SUPERSPEEDWAY"
+   "entries": [
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Hendrick Motorsports",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Allison",
+     null,
+     "33",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "77",
+     "Buick"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Merv Treichler",
+     null,
+     "58",
+     "Buick"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Tommy Riggins",
+     null,
+     "29",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Jimmy Horton",
+     null,
+     "85",
+     "Buick"
+    ],
+    [
+     "Brett Hearn",
+     null,
+     "20",
+     "Ford"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Haskell Willingham",
+     null,
+     "90",
+     "Buick"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "89",
+     "Ford"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Neil Bonnett",
+     null,
+     "51",
+     "Pontiac"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Rodney Combs",
+     null,
+     "67",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "68",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Goldberg",
+     null,
+     "93",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Ron Bouchard",
+     null,
+     "97",
+     "Buick"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SUPERSPEEDWAY",
+   "entriesFrom": "real 1987 race (Goody's 300, February 14, 1987): its starting field"
   },
   {
    "name": "Hickory 400",
@@ -29,8 +277,166 @@
    "basis": "real 1988 race (Mountain Dew 400, February 28), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Lawson",
+     null,
+     "16",
+     "Pontiac"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Don Kreitz Jr.",
+     null,
+     "69",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Tim Nooner",
+     null,
+     "95",
+     "Buick"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Mountain Dew 400, March 15, 1987): its starting field"
   },
   {
    "name": "Rockingham 200",
@@ -44,8 +450,202 @@
    "basis": "real 1988 race (Goodwrench 200, March 5), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "77",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Mountain Dew 400, March 15, 1987 and Goody's 300, February 14, 1987)"
   },
   {
    "name": "Martinsville 200",
@@ -59,8 +659,202 @@
    "basis": "real 1988 race (Miller Classic, March 13), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "estimated: 200 laps",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Tommy Ellis",
+     "Eddie Falk (Owner)",
+     "04",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Merv Treichler",
+     null,
+     "58",
+     "Chevrolet"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Paul Radford",
+     null,
+     "91",
+     "Pontiac"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Daryl Lacks",
+     null,
+     "64",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Lawson",
+     null,
+     "16",
+     "Pontiac"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Pontiac"
+    ],
+    [
+     "Reggie Ruggiero",
+     null,
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Pontiac"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Miller 500, March 22, 1987): its starting field"
   },
   {
    "name": "Darlington 200",
@@ -74,8 +868,238 @@
    "basis": "real 1988 race (Country Squire 200, March 26), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1987-03-29",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Geoff Bodine",
+     "Hendrick Motorsports",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Bobby Allison",
+     null,
+     "33",
+     "Buick"
+    ],
+    [
+     "Rodney Combs",
+     null,
+     "67",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Horton",
+     null,
+     "85",
+     "Buick"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Tommy Riggins",
+     null,
+     "29",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dragon",
+     null,
+     "71",
+     "Buick"
+    ],
+    [
+     "Reggie Ruggiero",
+     null,
+     "90",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "Mike Skinner",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1987 race (Country Squire 200, March 28, 1987): its starting field"
   },
   {
    "name": "North Wilkesboro 200",
@@ -90,8 +1114,208 @@
    "distanceBasis": "estimated: 200 laps",
    "sharedWithCup": "1987-04-05",
    "alternateHistory": true,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Country Squire 200, March 28, 1987 and Budweiser 200, April 11, 1987)"
   },
   {
    "name": "Bristol 200",
@@ -105,8 +1329,202 @@
    "basis": "real 1988 race (Budweiser 200, April 9), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": "1987-04-12",
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Bobby Dragon",
+     null,
+     "71",
+     "Buick"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Jimmy Lawson",
+     null,
+     "16",
+     "Pontiac"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "09",
+     "Oldsmobile"
+    ],
+    [
+     "Robbie Faggert",
+     null,
+     "40",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Budweiser 200, April 11, 1987): its starting field"
   },
   {
    "name": "Hampton 200",
@@ -120,8 +1538,160 @@
    "basis": "real 1988 race (Hampton 200, April 30), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Jimmy Lawson",
+     null,
+     "16",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Pontiac"
+    ],
+    [
+     "Don Kreitz Jr.",
+     null,
+     "69",
+     "Pontiac"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Hampton 200, May 2, 1987): its starting field"
   },
   {
    "name": "South Boston 200",
@@ -135,8 +1705,166 @@
    "basis": "real 1988 race (Busch 200, May 14), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     "Eddie Falk (Owner)",
+     "04",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Lawson",
+     null,
+     "16",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Busch 200, May 16, 1987): its starting field"
   },
   {
    "name": "Nashville 200",
@@ -150,8 +1878,185 @@
    "basis": "real 1988 race (CarQuest 200, May 21), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Buick"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     "Eddie Falk (Owner)",
+     "04",
+     "Pontiac"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Busch 200, May 16, 1987 and Budweiser 200, May 30, 1987)",
+   "entryNote": "Car number repeated in the real field: 90."
   },
   {
    "name": "Charlotte 300",
@@ -165,8 +2070,262 @@
    "basis": "real 1988 race (Winn-Dixie 300, May 28), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Geoff Bodine",
+     "Hendrick Motorsports",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Buick"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Chevrolet"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Merv Treichler",
+     null,
+     "58",
+     "Buick"
+    ],
+    [
+     "Jimmy Horton",
+     null,
+     "85",
+     "Buick"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Jimmy Spencer",
+     "Frank Cicci Racing",
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "68",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "89",
+     "Ford"
+    ],
+    [
+     "Rodney Combs",
+     null,
+     "67",
+     "Pontiac"
+    ],
+    [
+     "Tommy Riggins",
+     null,
+     "29",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Ron Bouchard",
+     null,
+     "90",
+     "Buick"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "39",
+     "Oldsmobile"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Tom Usry",
+     null,
+     "49",
+     "Oldsmobile"
+    ],
+    [
+     "Randy Couch",
+     null,
+     "0",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "93",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1987 race (Winn-Dixie 300, May 23, 1987): its starting field"
   },
   {
    "name": "Dover 200",
@@ -180,8 +2339,214 @@
    "basis": "real 1988 race (Budweiser 200, June 4), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Chevrolet"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Rodney Combs",
+     null,
+     "67",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dragon",
+     null,
+     "71",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Brett Hearn",
+     null,
+     "20",
+     "Ford"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "John Linville",
+     null,
+     "95",
+     "Buick"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Joey Kourafas",
+     null,
+     "33",
+     "Buick"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Lawson",
+     null,
+     "16",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "56",
+     "Pontiac"
+    ],
+    [
+     "Gregg Lessard",
+     null,
+     "92",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1987 race (Budweiser 200, May 30, 1987): its starting field"
   },
   {
    "name": "Oxford 250",
@@ -195,8 +2560,274 @@
    "basis": "real 1988 race (Oxford 250, July 10), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Billy Clark",
+     null,
+     "8",
+     "Ford"
+    ],
+    [
+     "Dave Dion",
+     null,
+     "29",
+     "Ford"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "68",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Buzzie Bezanson",
+     null,
+     "66",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jamie Aube",
+     "Jamie Aube (Owner)",
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Dick McCabe",
+     "Dick McCabe (Owner)",
+     "0",
+     "Chevrolet"
+    ],
+    [
+     "Robbie Crouch",
+     null,
+     "58",
+     "Buick"
+    ],
+    [
+     "Ricky Craven",
+     null,
+     "09",
+     "Buick"
+    ],
+    [
+     "Mike Johnson",
+     null,
+     "83",
+     "Buick"
+    ],
+    [
+     "Joey Kourafas",
+     null,
+     "33",
+     "Buick"
+    ],
+    [
+     "Dale Shaw",
+     null,
+     "60",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Babb Jr.",
+     null,
+     "91",
+     "Buick"
+    ],
+    [
+     "Bobby Dragon",
+     null,
+     "71",
+     "Buick"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Yvon Bedard",
+     null,
+     "78",
+     "Chevrolet"
+    ],
+    [
+     "Leo Cleary",
+     null,
+     "48",
+     "Ford"
+    ],
+    [
+     "Jimmy Spencer",
+     "Frank Cicci Racing",
+     "24",
+     "Oldsmobile"
+    ],
+    [
+     "Randy MacDonald",
+     null,
+     "86",
+     "Pontiac"
+    ],
+    [
+     "Leland Kangas",
+     null,
+     "72",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Jeff Stevens",
+     null,
+     "44",
+     "Pontiac"
+    ],
+    [
+     "Don Kreitz Jr.",
+     null,
+     "69",
+     "Pontiac"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Kelly Moore",
+     null,
+     "47",
+     "Buick"
+    ],
+    [
+     "Darren Bernier",
+     null,
+     "26",
+     "Pontiac"
+    ],
+    [
+     "Bruce Haley",
+     null,
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "7",
+     "Pontiac"
+    ],
+    [
+     "Mike Weeden",
+     null,
+     "45",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Davis",
+     null,
+     "12",
+     "Buick"
+    ],
+    [
+     "Bobby Gahan",
+     null,
+     "50",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Stub Fadden",
+     "Stub Fadden (Owner)",
+     "16",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Oxford 250, July 12, 1987): its starting field"
   },
   {
    "name": "South Boston 200",
@@ -210,8 +2841,166 @@
    "basis": "real 1988 race (Coors 200, July 16), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "John Linville",
+     null,
+     "08",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Coors 200, July 18, 1987): its starting field"
   },
   {
    "name": "Texas World 200",
@@ -226,8 +3015,203 @@
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1987-07-26",
    "alternateHistory": true,
-   "entries": [],
-   "trackClass": "SUPERSPEEDWAY"
+   "entries": [
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Chevrolet"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "08",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ]
+   ],
+   "trackClass": "SUPERSPEEDWAY",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Coors 200, July 18, 1987 and Amoco 300, August 2, 1987)",
+   "entryNote": "Car number repeated in the real field: 90."
   },
   {
    "name": "Hampton 200",
@@ -241,8 +3225,166 @@
    "basis": "real 1988 race (Busch 200, July 30), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Eddie Falk",
+     null,
+     "04",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "7",
+     "Oldsmobile"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Busch 200, August 9, 1987): its starting field"
   },
   {
    "name": "Hickory 200",
@@ -256,8 +3398,166 @@
    "basis": "real 1988 race (Pepsi 200, July 23), moved to the matching 1987 weekend; the real 1987 race is not verified; moved from 1987-07-25 to 1987-08-08 to make room for Texas World Speedway",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Pontiac"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Chevrolet"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Bobby Isaac Memorial 200, July 25, 1987): its starting field"
   },
   {
    "name": "Bristol 200",
@@ -271,8 +3571,202 @@
    "basis": "real 1988 race (Tri-City Pontiac 200, August 26), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": "1987-08-23",
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Geoff Bodine",
+     "Hendrick Motorsports",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "77",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Mike Alexander",
+     null,
+     "03",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "53",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Tri-City Pontiac 200, August 21, 1987): its starting field"
   },
   {
    "name": "Darlington 200",
@@ -286,8 +3780,262 @@
    "basis": "real 1988 race (Gatorade 200, September 3), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1987-09-06",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Buick"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "9",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Neil Bonnett",
+     null,
+     "51",
+     "Pontiac"
+    ],
+    [
+     "Tommy Riggins",
+     null,
+     "29",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Buick"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Bobby Dragon",
+     null,
+     "71",
+     "Buick"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "55",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "68",
+     "Pontiac"
+    ],
+    [
+     "Robbie Faggert",
+     null,
+     "40",
+     "Oldsmobile"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "96",
+     "Pontiac"
+    ],
+    [
+     "Terry Cannon",
+     null,
+     "78",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "13",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Oldsmobile"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "26",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "86",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1987 race (Gatorade 200, September 5, 1987): its starting field"
   },
   {
    "name": "Richmond 200",
@@ -301,8 +4049,202 @@
    "basis": "real 1988 race (Commonwealth 200, September 10), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": "1987-09-13",
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Geoff Bodine",
+     "Hendrick Motorsports",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     "Eddie Falk (Owner)",
+     "04",
+     "Pontiac"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Chevrolet"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "77",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Freedlander 200, September 12, 1987): its starting field"
   },
   {
    "name": "Dover 200",
@@ -316,8 +4258,232 @@
    "basis": "real 1988 race (Grand National 200, September 17), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1987-09-20",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Buick"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Buick"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Randy LaJoie",
+     "LaJoie Racing",
+     "04",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "56",
+     "Pontiac"
+    ],
+    [
+     "Kelly Moore",
+     null,
+     "47",
+     "Buick"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "26",
+     "Pontiac"
+    ],
+    [
+     "Bobby Dragon",
+     null,
+     "71",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "96",
+     "Pontiac"
+    ],
+    [
+     "Larry Caron",
+     null,
+     "88",
+     "Buick"
+    ],
+    [
+     "Dave Davis",
+     null,
+     "72",
+     "Buick"
+    ],
+    [
+     "Brett Hearn",
+     null,
+     "20",
+     "Ford"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Joey Kourafas",
+     null,
+     "41",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1987 race (Grand National 200, September 19, 1987): its starting field"
   },
   {
    "name": "Martinsville 150",
@@ -331,8 +4497,202 @@
    "basis": "real 1988 race (Advance Auto 150, September 24), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": "1987-09-27",
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Oldsmobile"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "09",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Nationwise 150, September 26, 1987): its starting field"
   },
   {
    "name": "North Wilkesboro 200",
@@ -347,8 +4707,214 @@
    "distanceBasis": "estimated: 200 laps",
    "sharedWithCup": "1987-10-04",
    "alternateHistory": true,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Oldsmobile"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "09",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Nationwise 150, September 26, 1987 and All Pro 300, October 10, 1987)"
   },
   {
    "name": "Charlotte 300",
@@ -362,8 +4928,274 @@
    "basis": "real 1988 race (All Pro 300, October 8), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1987-10-11",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Allison",
+     null,
+     "33",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Buick"
+    ],
+    [
+     "Geoff Bodine",
+     "Hendrick Motorsports",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "9",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Tommy Riggins",
+     null,
+     "29",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Buick"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Neil Bonnett",
+     null,
+     "51",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Chevrolet"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "68",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "26",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "03",
+     "Buick"
+    ],
+    [
+     "Joey Kourafas",
+     null,
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dragon",
+     null,
+     "71",
+     "Buick"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "01",
+     "Pontiac"
+    ],
+    [
+     "Joe Cudmore",
+     null,
+     "96",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "95",
+     "Buick"
+    ],
+    [
+     "John Linville",
+     null,
+     "93",
+     "Chevrolet"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1987 race (All Pro 300, October 10, 1987): its starting field"
   },
   {
    "name": "Rockingham 200",
@@ -377,8 +5209,250 @@
    "basis": "real 1988 race (AC-Delco 200, October 22), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1987-10-25",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Hendrick Motorsports",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "8",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Tommy Riggins",
+     null,
+     "29",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "90",
+     "Buick"
+    ],
+    [
+     "Bobby Allison",
+     null,
+     "33",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Buick"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "45",
+     "Ford"
+    ],
+    [
+     "Bill Ingle",
+     null,
+     "78",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Glenn Jarrett",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "55",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Oldsmobile"
+    ],
+    [
+     "Bosco Lowe",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "70",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Chevrolet"
+    ],
+    [
+     "Mike Bonicelli",
+     null,
+     "38",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "John Linville",
+     null,
+     "26",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Weeden",
+     null,
+     "28",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "96",
+     "Chevrolet"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1987 race (ACDelco 200, October 24, 1987): its starting field"
   },
   {
    "name": "Martinsville 200",
@@ -392,8 +5466,203 @@
    "basis": "real 1988 race (Winston Classic, October 30), moved to the matching 1987 weekend; the real 1987 race is not verified",
    "distanceBasis": "estimated: 200 laps",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Jimmy Hensley",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Brett Bodine",
+     "Thomas Brothers Racing",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "21",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Hendrick Motorsports",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Buick"
+    ],
+    [
+     "Robert Ingram",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "90",
+     "Chevrolet"
+    ],
+    [
+     "Pete Silva",
+     null,
+     "01",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Bruce Lawmaster (Owner)",
+     "31",
+     "Ford"
+    ],
+    [
+     "Larry Pollard",
+     "Hensley Racing",
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Bob Shreeves",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Paul Radford",
+     null,
+     "05",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Joe Harrison",
+     null,
+     "57",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "37",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Mike Alexander",
+     "Mike Alexander (Owner)",
+     "84",
+     "Buick"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Max Berrier (Owner)",
+     "12",
+     "Oldsmobile"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "07",
+     "Pontiac"
+    ],
+    [
+     "Billy Hicks",
+     null,
+     "76",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "62",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "4",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1987 race (Winston Classic, November 1, 1987): its starting field"
   }
- ]
+ ],
+ "fictionalDrivers": []
 }

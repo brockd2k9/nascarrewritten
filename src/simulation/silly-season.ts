@@ -79,6 +79,24 @@ export interface SillyDriver {
   /** Premier-series seasons with a start, this one included. */
   seasons?: number;
 }
+/** A driver's season in the second series (Grand National), weighed for a Cup opportunity. */
+export interface SillyProspect {
+  id: string;
+  name: string;
+  /** This universe's season in the second series. */
+  form: Form;
+  /** Final points position there (null = not known). */
+  position: number | null;
+  /** Points races run there this season. */
+  races: number;
+  /** Main ride there, and its team's name. */
+  ride: Ride | null;
+  teamName: string | null;
+  /** Cup races already entered next season. */
+  cupNextRaces: number;
+  /** The second series' name, for the proposals' wording. */
+  series: string;
+}
 export interface SillyOwner { id: string; name: string; age: number | null; dead: boolean }
 export interface SillyTeam {
   id: string;
@@ -129,6 +147,8 @@ export interface SillyInput {
   schedule?: SillySchedule;
   /** Approved crew chiefs with a team at the end of the season, and their rating. */
   crewChiefs?: SillyChief[];
+  /** Second-series (Grand National) drivers who might earn a Cup opportunity. */
+  prospects?: SillyProspect[];
 }
 
 export interface SillyChief {
@@ -173,6 +193,9 @@ export const formOf = (f: Form): number => (f.score + 45 * 5) / (f.starts + 5);
 
 const MIN_STARTS = 5;
 const MAX_RIDE_CHANGES = 8;
+const MAX_PROMOTIONS = 3;
+/** Part-time Cup schedule offered when no seat opens up. */
+export const PROMOTION_RACES = 6;
 const MAX_CHIEF_CHANGES = 3;
 const MAX_MAKE_SWITCHES = 3;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -293,6 +316,56 @@ export function proposeSillySeason(input: SillyInput): SillyProposal[] {
       d.id, other.id,
     );
     changes++;
+  }
+
+  // 3b. Grand National drivers earn Cup opportunities: a seat a struggling Cup driver leaves, or a part-time schedule.
+  let promotions = 0;
+  const ranked = (input.prospects ?? [])
+    .map((p) => ({ p, strength: promotionStrength(p) }))
+    .filter(({ p, strength }) => strength > 0 && !used.has(p.id) && p.cupNextRaces < Math.max(MIN_STARTS, Math.ceil(input.races * 0.5)))
+    .sort((a, b) => b.strength - a.strength || a.p.id.localeCompare(b.p.id));
+  for (const { p, strength } of ranked) {
+    if (promotions >= MAX_PROMOTIONS) break;
+    if (!rng.chance(promotionChance(strength, p.position))) continue;
+    const record = `${line(p.form)}${p.position ? `, ${ordinal(p.position)} in the ${p.series} standings` : ""}`;
+    const seats = drivers
+      .filter((o) => o.id !== p.id && !used.has(o.id) && o.next?.teamId && o.nextRaces >= MIN_STARTS && o.universe.starts >= MIN_STARTS)
+      .filter((o) => formOf(o.universe) < 40 && surprise(o) < 0 && !ownsRide(o, o.next))
+      .map((o) => ({ item: o, weight: 45 - formOf(o.universe) + teamForm(o.next!.teamId) / 5 }));
+    const other = seats.length ? rng.weighted(seats) : null;
+    if (other) {
+      add(
+        {
+          kind: "DRIVER_TEAM_CHANGE",
+          title: `${p.name} moves up to Cup with ${teamName(other.next!.teamId)} for ${season}`,
+          whatHappened: `${p.name} had a strong ${year} ${p.series} season in this universe (${record}). ${other.name} struggled in Cup (${line(other.universe)}; in reality ${line(other.real)}).`,
+          rationale: `Success in the ${p.series} Series is how a driver earns a Cup chance. ${teamName(other.next!.teamId)} had reason to try the driver in form.`,
+          immediateEffects: `${p.name} takes ${other.name}'s ${teamName(other.next!.teamId)} car${other.next!.carNumber ? ` (No. ${other.next!.carNumber})` : ""} for ${season}; ${other.name} loses those entries. ${p.name}'s ${p.series} entries stay: remove them separately if the move is full-time.`,
+          futureEffects: `The ${season} offseason asks whether ${p.name} keeps the ride.`,
+          personId: p.id, person2Id: other.id, teamId: other.next!.teamId,
+          influences: { [p.name]: { [`${year} ${p.series}`]: record }, [other.name]: { [`${year} in this universe`]: line(other.universe), [`${year} in reality`]: line(other.real) } },
+          change: { lineup: "SEAT", season, driverId: p.id, teamId: other.next!.teamId!, carNumber: other.next!.carNumber },
+        },
+        p.id, other.id,
+      );
+    } else {
+      const team = p.teamName ?? "an unrecorded team";
+      add(
+        {
+          kind: "TEAM_ENTRY",
+          title: `${p.name} gets a Cup chance: ${PROMOTION_RACES} races in ${season}`,
+          whatHappened: `${p.name} had a strong ${year} ${p.series} season in this universe (${record}).`,
+          rationale: `Success in the ${p.series} Series is how a driver earns a Cup chance. No Cup seat opened up, so the opportunity is a part-time schedule with ${team}.`,
+          immediateEffects: `${p.name} is entered in ${PROMOTION_RACES} ${season} Cup races, spread over the schedule, with ${team}${p.ride?.carNumber ? ` (No. ${p.ride.carNumber})` : ""}. The ${p.series} schedule is unchanged.`,
+          futureEffects: `The ${season} offseason weighs the Cup starts and the ${p.series} season together.`,
+          personId: p.id, person2Id: null, teamId: p.ride?.teamId ?? null,
+          influences: { [p.name]: { [`${year} ${p.series}`]: record, strength: Math.round(strength) } },
+          change: { lineup: "ADD", season, driverId: p.id, teamId: p.ride?.teamId ?? null, carNumber: p.ride?.carNumber ?? null, manufacturerId: p.ride?.manufacturerId ?? null, races: PROMOTION_RACES },
+        },
+        p.id,
+      );
+    }
+    promotions++;
   }
 
   // 4. Teams that fell well short of their real season cut a car or close.
@@ -733,6 +806,26 @@ const SPONSOR_GAIN_TEXT = `${SPONSOR_GAIN} points better (out of 100)`;
 const SPONSOR_LOSS_TEXT = `${SPONSOR_LOSS} points worse (out of 100)`;
 
 /** The chance a sponsor leaves a team this offseason. */
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+
+/**
+ * How strongly a second-series season argues for a Cup chance: form above 55
+ * (a solid regular runs about 45-50), more for a title or a top-three finish.
+ * 0 = no case (too few starts or ordinary results).
+ */
+export function promotionStrength(p: Pick<SillyProspect, "form" | "position" | "races">): number {
+  if (p.form.starts < Math.max(MIN_STARTS, Math.ceil(p.races * 0.4))) return 0;
+  const bonus = p.position === 1 ? 12 : p.position != null && p.position <= 3 ? 6 : p.position != null && p.position <= 5 ? 3 : 0;
+  const s = formOf(p.form) + bonus + Math.min(p.form.wins, 5) * 1.5 - 55;
+  return s > 0 ? s : 0;
+}
+
+/** The chance a Cup team acts on it this offseason: a champion's case is hard to ignore. */
+export function promotionChance(strength: number, position: number | null): number {
+  const c = Math.min(0.9, strength / 20);
+  return position === 1 ? Math.max(0.6, c) : c;
+}
+
 export function sponsorLeaveChance(s: { sponsorEnds: boolean; form: number; starts: number; regular: number; seasons: number }): number {
   if (s.sponsorEnds) return 1;
   let p = 0;

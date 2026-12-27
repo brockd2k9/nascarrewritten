@@ -26,6 +26,7 @@ import { audited, type ChangeLog } from "@/domain/audit";
 import { slugify } from "@/lib/slug";
 import { GRAND_NATIONAL_NAME, GRAND_NATIONAL_SLUG } from "@/lib/series";
 import type { TrackShape, TrackSurface } from "@/generated/prisma/enums";
+import type { Prisma } from "@/generated/prisma/client";
 import { personName } from "./schedules-enter-lib";
 import { exclusion, universeDeath } from "@/lib/expansion";
 
@@ -56,6 +57,20 @@ export const summaries = {
   gn: (y: number) => `Entered the ${y} Grand National schedule (1987–1991 expansion)`,
   weekends: (y: number) => `Linked the ${y} shared race weekends`,
   plan: (y: number) => `Drafted the ${y} Cup and Grand National plans`,
+  blake: "Created Blake Roberts, the administrator's fictional driver",
+  gnLineup: (y: number) => `Entered the ${y} Grand National lineups`,
+  gnRatings: "Entered Grand National starting ratings",
+};
+const GN_REASON = "Grand National lineups from the real fields, with the administrator's fictional driver Blake Roberts, requested on December 27, 2026";
+/** The administrator's fictional driver (December 27, 2026). */
+const BLAKE = {
+  slug: "blake-roberts",
+  firstName: "Blake",
+  lastName: "Roberts",
+  firstSeason: 1989,
+  why: "Created by the administrator on December 27, 2026: Fireball Roberts's son, a driver of big potential working his way up, who enters the Grand National Series in 1989.",
+  /** Rising ratings for a driver of big potential (Grand National regulars rate about 43). */
+  ratings: { rawSpeed: [[1989, 47], [1990, 51], [1991, 54]], qualifying: [[1989, 49], [1990, 52], [1991, 55]] } as Record<string, [number, number][]>,
 };
 
 interface Known { id: string; deathDate: Date | null; retiredAfterYear: number | null }
@@ -207,12 +222,144 @@ async function enterSeason(
   return excluded;
 }
 
+/** Blake Roberts: the person, his family link to Fireball Roberts, the decision and his ratings. */
+async function createBlake(actor: { id: string }, register: Register) {
+  await audited(actor, summaries.blake, async (tx, log) => {
+    let blake = await tx.person.findUnique({ where: { slug: BLAKE.slug } });
+    if (blake) throw new Error(`A person "${BLAKE.slug}" already exists: check it before creating the fictional driver.`);
+    blake = await tx.person.create({
+      data: { slug: BLAKE.slug, firstName: BLAKE.firstName, lastName: BLAKE.lastName, roles: ["DRIVER"], canonStatus: "INVENTED", notes: `Fictional. ${BLAKE.why} Birth date, hometown and ride are not decided.` },
+    });
+    await log.created("Person", blake);
+    const fireball = await tx.person.findUnique({ where: { slug: "fireball-roberts" }, select: { id: true } });
+    if (fireball) {
+      const link = await tx.personLink.create({ data: { personAId: fireball.id, personBId: blake.id, type: "PARENT_OF", status: "APPROVED", source: "The administrator's decision of December 27, 2026 (fictional: Fireball Roberts had no son in reality)." } });
+      await log.created("PersonLink", link);
+    }
+    const note = await tx.divergenceNote.create({
+      data: {
+        title: "Blake Roberts, Fireball Roberts's son, enters the Grand National Series in 1989",
+        alternateOutcome: "Blake Roberts, a driver of big potential, races in the Grand National Series from 1989 and works his way up; Grand National success can earn him a Cup opportunity in the silly season.",
+        realWorldOutcome: "No such driver: Fireball Roberts had a daughter, Pam.",
+        status: "INVENTED", decision: "APPROVED", decidedAt: new Date(), decidedById: actor.id, decisionNote: "The administrator's own decision (December 27, 2026).",
+        year: 1989, affectedYears: [1989, 1990, 1991], entityType: "Person", entityId: blake.id, rationale: BLAKE.why,
+        consequences: "Enters every 1989 Grand National race; his team, car number and make are undecided. Later seasons keep him unless the silly season moves him.",
+      },
+    });
+    await log.created("DivergenceNote", note);
+    const noteLink = await tx.divergenceLink.create({ data: { noteId: note.id, personId: blake.id } });
+    await log.created("DivergenceLink", noteLink);
+    const rows = Object.entries(BLAKE.ratings).flatMap(([attribute, periods]) =>
+      periods.map(([seasonFrom, value], i) => ({
+        id: randomUUID(), subjectType: "DRIVER" as const, subjectId: blake.id, personId: blake.id, attribute, value, seasonFrom,
+        seasonTo: i + 1 < periods.length ? periods[i + 1]![0] - 1 : null, basis: "ALTERNATE_HISTORY" as const,
+        explanation: "The administrator's fictional driver: big potential, improving each season as he works his way up.", createdById: actor.id,
+      })),
+    );
+    await tx.simRating.createMany({ data: rows });
+    await log.createdMany("SimRating", rows);
+  }, { reason: GN_REASON });
+  void register;
+}
+
+/** Enter one season's Grand National lineups into races still open (no results, no entries). */
+async function enterLineups(actor: { id: string }, seriesId: string, year: number, defs: RaceDef[], register: Register) {
+  const excluded: Excluded[] = [];
+  let entered = 0;
+  let skipped = 0;
+  await audited(actor, summaries.gnLineup(year), async (tx, log) => {
+    await register.ensure(tx, log, defs.flatMap((r) => r.entries));
+    const races = await tx.race.findMany({ where: { season: { seriesId, year } }, select: { id: true, name: true, date: true, notes: true, resultsState: true, track: { select: { name: true } }, _count: { select: { entries: true } } } });
+    const rows = [];
+    for (const r of defs) {
+      const race = races.find((x) => x.date?.toISOString().slice(0, 10) === r.date && x.track.name === r.track);
+      if (!race || race._count.entries || race.resultsState === "PUBLISHED") {
+        skipped++;
+        continue;
+      }
+      let order = 0;
+      for (const [driver, teamName, carNumber, makeName] of r.entries) {
+        const who = register.person(driver);
+        const team = register.team(teamName);
+        const why = exclusion(r.date, year, who, team);
+        if (why) {
+          excluded.push({ race: r.name, date: r.date, driver, team: teamName, carNumber, reason: why });
+          continue;
+        }
+        if (!who) throw new Error(`${year} ${r.name}: no person for "${driver}"`);
+        rows.push({ id: randomUUID(), raceId: race.id, driverId: who.id, teamId: team?.id ?? null, carNumber, manufacturerId: makeName ? (register.makes.get(slugify(makeName)) ?? null) : null, sortOrder: order++ });
+      }
+      if (r.entriesFrom) {
+        const after = await tx.race.update({ where: { id: race.id }, data: { notes: [race.notes, `Entries copied from the ${r.entriesFrom} as a starting point.`].filter(Boolean).join(" ") } });
+        await log.updated("Race", race, after);
+      }
+    }
+    for (let i = 0; i < rows.length; i += 1000) {
+      const chunk = rows.slice(i, i + 1000);
+      await tx.raceEntry.createMany({ data: chunk });
+      await log.createdMany("RaceEntry", chunk);
+    }
+    entered = rows.length;
+    // The draft plan says where the lineups came from, and lists the seats left open.
+    const plan = await tx.seasonPlan.findUnique({ where: { year } });
+    if (plan?.status === "DRAFT") {
+      const old = await tx.seasonPlanItem.findFirst({ where: { planId: plan.id, seriesId, title: "Grand National entries need research" } });
+      if (old) {
+        const after = await tx.seasonPlanItem.update({ where: { id: old.id }, data: { title: "Grand National lineups entered from the real fields", description: "Each race has the real field of the matching second-series race; races added in this universe have the season's regulars racing either side of the date. About half the cars have no team in the source and stay unknown. A starting point, not canon." } });
+        await log.updated("SeasonPlanItem", old, after);
+      }
+      const blake = register.person("Blake Roberts");
+      const items = [
+        ...(year === BLAKE.firstSeason && blake ? [{ planId: plan.id, seriesId, kind: "CHANGE" as const, title: "Blake Roberts's first Grand National season", description: "The administrator's fictional driver enters every race. Decide his team, car number and make.", personId: blake.id }] : []),
+        ...[...new Map(excluded.map((e) => [`${e.driver}|${e.team}`, e])).values()].map((e) => ({
+          planId: plan.id, seriesId, kind: "CHANGE" as const, title: `Open seat: ${e.team ?? "unknown team"}${e.carNumber ? ` #${e.carNumber}` : ""} (Grand National)`,
+          description: `The real field had ${e.driver} here; left out because ${e.reason}. The seat is not filled: decide who, if anyone, drives it.`,
+          personId: register.person(e.driver)?.id, teamId: register.team(e.team)?.id,
+        })),
+      ];
+      const count = await tx.seasonPlanItem.count({ where: { planId: plan.id } });
+      for (const [i, data] of items.entries()) {
+        const row = await tx.seasonPlanItem.create({ data: { ...data, sortOrder: count + i } });
+        await log.created("SeasonPlanItem", row);
+      }
+    }
+  }, { reason: GN_REASON, rebuildStats: async () => false });
+  return { entered, excluded, skipped };
+}
+
+/** Grand National drivers' starting ratings (gn-ratings.json); a value already on file is kept. */
+async function enterGnRatings(actor: { id: string }) {
+  const file = read<{ drivers: Record<string, Record<string, [number, number][] | string>> }>(`${DIR}/gn-ratings.json`);
+  const people = new Map((await db.person.findMany({ select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
+  const kept = new Set((await db.simRating.findMany({ where: { subjectType: "DRIVER" }, select: { subjectId: true, attribute: true } })).map((r) => `${r.subjectId}|${r.attribute}`));
+  const rows: (Prisma.SimRatingCreateManyInput & { id: string })[] = [];
+  for (const [slug, attrs] of Object.entries(file.drivers)) {
+    const id = people.get(slug);
+    if (!id) continue;
+    for (const [attribute, periods] of Object.entries(attrs)) {
+      if (typeof periods === "string" || kept.has(`${id}|${attribute}`)) continue;
+      for (const [i, [seasonFrom, value]] of periods.entries())
+        rows.push({
+          id: randomUUID(), subjectType: "DRIVER" as const, subjectId: id, personId: id, attribute, value, seasonFrom,
+          seasonTo: i + 1 < periods.length ? periods[i + 1]![0] - 1 : null, basis: "ESTIMATED" as const,
+          explanation: attribute === "rawSpeed" ? "Real second-series finishes, put on the Cup scale through drivers rated in both" : "Real second-series starting positions, put on the Cup scale through drivers rated in both",
+          createdById: actor.id,
+        });
+    }
+  }
+  await audited(actor, summaries.gnRatings, async (tx, log) => {
+    await tx.simRating.createMany({ data: rows });
+    await log.createdMany("SimRating", rows);
+  }, { reason: GN_REASON });
+  return rows.length;
+}
+
 async function main() {
   const admin = await db.adminUser.findFirst({ where: { role: "ADMIN", isActive: true }, orderBy: { createdAt: "asc" } });
   const cup = await db.series.findFirst({ where: { isPremier: true }, orderBy: { sortOrder: "asc" } });
   if (!admin || !cup) throw new Error("Needs an administrator and the premier series (npm run db:seed).");
   const actor = { id: admin.id };
-  const done = new Set((await db.changeSet.findMany({ where: { summary: { in: [summaries.series, summaries.decisions, ...YEARS.flatMap((y) => [summaries.cup(y), summaries.gn(y), summaries.weekends(y), summaries.plan(y)])] } }, select: { summary: true } })).map((c) => c.summary));
+  const done = new Set((await db.changeSet.findMany({ where: { summary: { in: [summaries.series, summaries.decisions, summaries.blake, summaries.gnRatings, ...YEARS.flatMap((y) => [summaries.cup(y), summaries.gn(y), summaries.weekends(y), summaries.plan(y), summaries.gnLineup(y)])] } }, select: { summary: true } })).map((c) => c.summary));
   const say = (s: string) => console.log(`${commit ? "" : "Would: "}${s}`);
   const report = read<Report>(`${DIR}/schedule-report.json`);
   const { tracks } = read<{ tracks: TrackDef[] }>("docs/canon/schedules/tracks.json");
@@ -267,6 +414,13 @@ async function main() {
   // 3. The seasons, year by year.
   const register = new Register();
   await register.load();
+  if (!done.has(summaries.blake)) {
+    say("create Blake Roberts (fictional), Fireball Roberts's son");
+    if (commit) {
+      await createBlake(actor, register);
+      await register.load();
+    }
+  }
   const existing = async (seriesId: string, year: number) => db.season.findUnique({ where: { seriesId_year: { seriesId, year } }, select: { id: true, isLocked: true, _count: { select: { races: true } } } });
   for (const year of YEARS) {
     const cupDef = read<{ races: RaceDef[] }>(`${DIR}/cup-${year}.json`).races;
@@ -289,9 +443,10 @@ async function main() {
       if (done.has(summaries.gn(year))) console.log(`✓ ${year} Grand National schedule already entered`);
       else if (g?.isLocked || g?._count.races) console.log(`! ${year} Grand National season already has races or is locked: left alone`);
       else {
-        say(`enter ${year} Grand National: ${gnDef.length} races, no entries`);
+        say(`enter ${year} Grand National: ${gnDef.length} races`);
         const cupNow = await db.season.findUnique({ where: { seriesId_year: { seriesId: cup.id, year } }, select: { driverPointsSystemId: true, ownerPointsSystemId: true } });
-        if (commit) await enterSeason(actor, summaries.gn(year), gn.id, year, gnDef, tracks, register, { driver: cupNow?.driverPointsSystemId ?? points.driver, owner: cupNow?.ownerPointsSystemId ?? points.owner }, decisionFor);
+        // Entries go in through the lineup step below, so a fresh archive and one entered before it end the same.
+        if (commit) await enterSeason(actor, summaries.gn(year), gn.id, year, gnDef.map((r) => ({ ...r, entries: [], entriesFrom: undefined })), tracks, register, { driver: cupNow?.driverPointsSystemId ?? points.driver, owner: cupNow?.ownerPointsSystemId ?? points.owner }, decisionFor);
       }
 
       // Shared weekends: a Grand National Saturday before a Cup Sunday at the same track.
@@ -317,6 +472,14 @@ async function main() {
             }
           }, { reason: REASON, rebuildStats: async () => false });
         console.log(`  ${pairs.length} shared weekends`);
+      }
+
+      // Lineups: the real fields, and the administrator's fictional drivers.
+      if (done.has(summaries.gnLineup(year))) console.log(`✓ ${year} Grand National lineups already entered`);
+      else if (!commit) say(`enter the ${year} Grand National lineups: ${gnDef.reduce((n, r) => n + r.entries.length, 0)} entries`);
+      else if (done.has(summaries.gn(year)) || (await db.changeSet.count({ where: { summary: summaries.gn(year) } }))) {
+        const out = await enterLineups(actor, gn.id, year, gnDef, register);
+        console.log(`  ${out.entered} Grand National entries${out.excluded.length ? `; left out: ${[...new Set(out.excluded.map((e) => `${e.driver} (${e.reason})`))].join("; ")}` : ""}${out.skipped ? `; ${out.skipped} races skipped (results or entries already there)` : ""}`);
       }
     }
 
@@ -352,6 +515,10 @@ async function main() {
           }
         }, { reason: REASON });
     }
+  }
+  if (!done.has(summaries.gnRatings)) {
+    say("enter Grand National starting ratings");
+    if (commit) console.log(`  ${await enterGnRatings(actor)} Grand National ratings`);
   }
   if (!commit) console.log("Run with --commit to enter them.");
 }

@@ -386,9 +386,11 @@ The schedules come from `docs/canon/expansion-1987-1991/`, where its README is
 the working paper: every Grand National race, every Cup date moved, research
 tasks and continuity notes. Cup lineups leave out anyone the universe rules out
 (Kyle Petty, who died in 1983). Their seats are marked open in the plan, never
-filled. Grand National seasons have no entries and no season has results:
-plan, simulate and approve them through **Canon** and the **Simulation
-Center**.
+filled. Grand National lineups are the real second-series fields, plus
+**Blake Roberts**, your fictional driver (Fireball Roberts's son), in every
+race from 1989. No season has results: plan, simulate and approve them through
+**Canon** and the **Simulation Center**. In the silly season, a strong Grand
+National season can earn a driver a Cup seat or a part-time Cup schedule.
 
 - **Record Book:** `?series=cup|gn|all`. All Series lists each series' records
   side by side.

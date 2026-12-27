@@ -74,8 +74,22 @@ describe.each(YEARS)("%i schedules", (year) => {
     expect(gn.filter((r) => !r.sharedWithCup).length).toBeGreaterThan(0);
   });
 
-  it("Grand National races carry no entries yet (participation needs approval)", () => {
-    expect(gn.every((r) => r.entries.length === 0)).toBe(true);
+  it("Grand National lineups come from real fields, say where from, and repeat no driver in a race", () => {
+    for (const r of gn) {
+      expect(r.entries.length, `${r.date} ${r.name}`).toBeGreaterThanOrEqual(20);
+      expect((r as Race & { entriesFrom?: string }).entriesFrom, `${r.date} ${r.name}`).toBeTruthy();
+      const drivers = r.entries.map((e) => e[0]);
+      expect(new Set(drivers).size, `${r.date} ${r.name}`).toBe(drivers.length);
+    }
+    // Races held in reality take that race's field.
+    expect(gn.filter((r) => (r as Race & { entriesFrom?: string }).entriesFrom!.startsWith(`real ${year} race`)).length).toBeGreaterThanOrEqual(19);
+  });
+
+  it("Blake Roberts, the administrator's fictional driver, races every Grand National race from 1989, and in no Cup race", () => {
+    const blake = (r: Race) => r.entries.some((e) => e[0] === "Blake Roberts");
+    expect(gn.every(blake)).toBe(year >= 1989);
+    expect(gn.some(blake)).toBe(year >= 1989);
+    expect(cup.some(blake)).toBe(false);
   });
 
   it("the Talladega summer race no longer meets Texas World", () => {

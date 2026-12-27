@@ -126,13 +126,31 @@ Race names: the real title where the real race exists; otherwise a neutral
 elsewhere. Distances are the standard ones at the big tracks, otherwise the
 real lap count or 200 laps. Every estimate is said so in the race's notes.
 
-### Entries and championship: not yet planned
+### Entries
 
-The Grand National seasons have **no entries**. Who runs the series is a
-decision for the administrator: drivers, teams, numbers, makes, and which Cup
-drivers also run Saturdays (each with a separate entry, team and number). Each
-year's plan has a separate Grand National section for its championship order
-and items. Until entries exist, the series cannot be simulated.
+Each race's lineup is the starting field of its real counterpart, from
+`real-gn-results.json` (DriverAverages.com, research only):
+
+| Season | Entries | Real fields used | Drivers | Cars with no team in the source |
+|---|---|---|---|---|
+| 1987 | 869 | 21 of 26 | 99 | 487 |
+| 1988 | 852 | 23 of 26 | 116 | 377 |
+| 1989 | 885 | 20 of 26 | 100 | 619 |
+| 1990 | 927 | 21 of 26 | 103 | 485 |
+| 1991 | 917 | 20 of 26 | 97 | 473 |
+
+- **Races added in this universe** (Texas World, North Wilkesboro and Atlanta
+  Saturdays, and a few fill dates) take the season's regulars from the real
+  races either side of the date.
+- **Teams:** where the source gives none, the driver's team with the same
+  number that season fills in; otherwise the team stays unknown.
+- **Exclusions:** Kyle Petty's real entries are left out (1988–1990), and his
+  seats are listed as open in the plan.
+- **Blake Roberts**, the administrator's fictional driver and Fireball
+  Roberts's son, runs every race from 1989. His team, number and make are
+  undecided.
+- **Not canon:** these are starting points. Each year's plan keeps a separate
+  Grand National championship section.
 
 
 ### 1987 Grand National Series (26 races)

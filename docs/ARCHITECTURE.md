@@ -1691,12 +1691,60 @@ seasons is `docs/canon/expansion-1987-1991/README.md`.
 
 Cup lineups are the real ones less anyone the universe rules out (dead,
 retired, team closed: `src/lib/expansion.ts`). Their seats are listed in the
-plan as open, never filled. Grand National seasons have no entries until the
-administrator plans them. The Texas World race and the Grand National Series
+plan as open, never filled. The Texas World race and the Grand National Series
 are approved decisions (the administrator's requirements); every other change
 is a proposal. Each season keeps the previous Cup season's points systems: no
 new system. Missing venues are research tasks. `scripts/schedules-enter.ts`
 now stops at 1986.
+
+**Grand National lineups** (added December 27, 2026, with the same loader).
+`real-gn-results.json` holds every real second-series result for 1987–1991,
+from DriverAverages.com; it is research, never canon.
+`scripts/research/expansion-1987-1991/build-gn-entries.py` writes each race's
+lineup into `gn-YYYY.json`:
+
+- A race held in reality takes that race's starting field, with real numbers
+  and makes. It is matched by date, or else by the same track within 45 days.
+- A race added in this universe takes the season's regulars (35% of the starts
+  or more) from the real races either side of its date.
+- The source names a team for about a third of the cars. Others take the team
+  the same driver ran with the same number that season; otherwise the team stays
+  unknown.
+
+The loader enters the lineups into races still open (no results, no entries).
+It applies the same exclusions as Cup and lists open seats in the plan's Grand
+National section.
+
+**Blake Roberts** is the administrator's fictional driver: Fireball Roberts's
+son, of big potential, in every Grand National race from 1989.
+
+- **In the archive:** a Person marked INVENTED, an approved family link to
+  Fireball Roberts, and an approved decision.
+- **Ratings:** ALTERNATE_HISTORY, rising each season. Raw speed is 47, 51 and
+  54 for 1989–1991, where Grand National regulars rate about 43.
+- **Still open:** his team, number, make and birth date are not decided.
+
+**Ratings for Grand National drivers** with no Cup estimate come from
+`build-gn-ratings.py`:
+
+- Finishes give raw speed and starts give qualifying, as for Cup.
+- The values are put on the Cup scale by a straight line through the drivers
+  rated in both series.
+- Drivers with fewer than 3 starts stay unknown.
+
+**Cup opportunities.** The silly season (`proposeSillySeason`, step 3b) weighs
+each second-series driver's season: form, wins and the final standings. With
+6 or more starts (and at least 40% of the races), it calls a season strong
+enough when its form, plus 12 for a title, 6 for the top three and 3 for the
+top five, and up to 7.5 for wins, passes 55. A champion's case is acted on at
+least 60% of the time.
+
+- **Seat:** the driver takes the seat of a struggling Cup driver: form under
+  40, below their real season, not the car's owner.
+- **Part-time:** when no seat opens, the driver gets a 6-race Cup schedule with
+  their Grand National team.
+- At most 3 a year. Each is a proposal for approval, and the driver's Grand
+  National entries stay.
 
 ### 14.5 Comparisons
 

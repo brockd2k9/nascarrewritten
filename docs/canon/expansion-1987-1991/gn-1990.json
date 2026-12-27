@@ -14,8 +14,268 @@
    "basis": "real 1990 race (Goody's 300, February 17)",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-02-18",
-   "entries": [],
-   "trackClass": "SUPERSPEEDWAY"
+   "entries": [
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Dick Trickle",
+     "Pharo Racing",
+     "92",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Frank Fleming",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     null,
+     "46",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Oldsmobile"
+    ],
+    [
+     "Sterling Marlin",
+     "Triad Motorsports",
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Mike McLaughlin",
+     "Mike Greci (Owner)",
+     "51",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Don Jenkins",
+     null,
+     "89",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "4",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Kelly Moore",
+     null,
+     "74",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Purvis",
+     "Phoenix Racing",
+     "15",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "28",
+     "Buick"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "41",
+     "Buick"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Jeff McClure",
+     null,
+     "83",
+     "Chevrolet"
+    ],
+    [
+     "Clifford Allison",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SUPERSPEEDWAY",
+   "entriesFrom": "real 1990 race (Goody's 300, February 17, 1990): its starting field"
   },
   {
    "name": "Pontiac 200",
@@ -29,8 +289,232 @@
    "basis": "real 1990 race (Pontiac 200, February 24)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": "1990-02-25",
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "4",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Todd Taylor",
+     null,
+     "29",
+     "Pontiac"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Jeff Purvis",
+     "Phoenix Racing",
+     "15",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "66",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Randy LaJoie",
+     "LaJoie Racing",
+     "71",
+     "Ford"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Kelly Moore",
+     null,
+     "47",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Ron Lamell",
+     null,
+     "98",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Ford"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Pontiac 200, February 24, 1990): its starting field"
   },
   {
    "name": "Goodwrench 200",
@@ -44,8 +528,262 @@
    "basis": "real 1990 race (Goodwrench 200, March 3)",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-03-04",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "58",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Ron Lamell",
+     null,
+     "98",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Clifford Allison",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "4",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Ben Hess",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Ford"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Kirk Bryant",
+     null,
+     "50",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Randy Baker",
+     null,
+     "88",
+     "Pontiac"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Randy LaJoie",
+     "LaJoie Racing",
+     "71",
+     "Ford"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Randy MacDonald",
+     null,
+     "16",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Jeff Spraker",
+     null,
+     "69",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1990 race (Goodwrench 200, March 3, 1990): its starting field"
   },
   {
    "name": "Miller Classic",
@@ -59,8 +797,208 @@
    "basis": "real 1990 race (Miller Classic, March 11)",
    "distanceBasis": "estimated: 200 laps",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Donny Ling Jr.",
+     "Ling Racing",
+     "66",
+     "Oldsmobile"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Davis",
+     null,
+     "21",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Ben Hess",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Pontiac"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Clifford Allison",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Martin Truex Sr.",
+     "Truex Motorsports",
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "1",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Miller Classic, March 11, 1990): its starting field"
   },
   {
    "name": "Atlanta 300",
@@ -75,8 +1013,190 @@
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-03-18",
    "alternateHistory": true,
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "77",
+     "Oldsmobile"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Miller Classic, March 11, 1990 and Mountain Dew 400, March 25, 1990)"
   },
   {
    "name": "Mountain Dew 400",
@@ -90,8 +1210,196 @@
    "basis": "real 1990 race (Mountain Dew 400, March 25)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Sigmon",
+     "Jack Ingram Racing",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "77",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Ben Hess",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "David Green",
+     "Day Enterprises",
+     "16",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Frank Fleming",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Mountain Dew 400, March 25, 1990): its starting field"
   },
   {
    "name": "Pontiac 200",
@@ -105,8 +1413,262 @@
    "basis": "real 1990 race (Pontiac 200, March 31)",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-04-01",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "4",
+     "Buick"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Frank Fleming",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Henry Shaw (Owner)",
+     "01",
+     "Ford"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Ben Hess",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Todd Taylor",
+     null,
+     "29",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "39",
+     "Pontiac"
+    ],
+    [
+     "Clifford Allison",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1990 race (Pontiac 200, March 31, 1990): its starting field"
   },
   {
    "name": "Budweiser 250",
@@ -120,8 +1682,196 @@
    "basis": "real 1990 race (Budweiser 250, April 7)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": "1990-04-08",
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Clifford Allison",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Rick Wilson",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Budweiser 250, April 7, 1990): its starting field"
   },
   {
    "name": "North Wilkesboro 200",
@@ -136,8 +1886,190 @@
    "distanceBasis": "estimated: 200 laps",
    "sharedWithCup": "1990-04-22",
    "alternateHistory": true,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     "Mike Swaim (Owner)",
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (U-Can-Rent 200, April 28, 1990 and Budweiser 250, April 7, 1990)"
   },
   {
    "name": "Roses Stores 200",
@@ -151,8 +2083,196 @@
    "basis": "real 1990 race (Roses Stores 200, May 5)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     "Mike Swaim (Owner)",
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Jay Fogleman",
+     null,
+     "77",
+     "Buick"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Todd Bodine",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Frank Fleming",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Roses Stores 200, May 5, 1990): its starting field"
   },
   {
    "name": "Granger Select 200",
@@ -166,8 +2286,196 @@
    "basis": "real 1990 race (Granger Select 200, May 19)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Rich Burgess",
+     null,
+     "37",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Spencer",
+     "Henderson Motorsports",
+     "77",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Sigmon",
+     "Sigmon Racing",
+     "21",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     "Mike Swaim (Owner)",
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Frank Fleming",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Granger Select 200, May 19, 1990): its starting field"
   },
   {
    "name": "Champion 300",
@@ -181,8 +2489,268 @@
    "basis": "real 1990 race (Champion 300, May 26)",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-05-27",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Dick Trickle",
+     "Pharo Racing",
+     "92",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Sterling Marlin",
+     "Triad Motorsports",
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Chevrolet"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Randy Baker",
+     null,
+     "88",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Greg Sacks",
+     null,
+     "46",
+     "Chevrolet"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Rodney Combs",
+     null,
+     "49",
+     "Pontiac"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jeff Purvis",
+     "Phoenix Racing",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Donny Ling Jr.",
+     "Ling Racing",
+     "66",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1990 race (Champion 300, May 26, 1990): its starting field"
   },
   {
    "name": "Budweiser 200",
@@ -196,8 +2764,232 @@
    "basis": "real 1990 race (Budweiser 200, June 2)",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-06-03",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Ron Lamell",
+     null,
+     "98",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Jeff Spraker",
+     null,
+     "69",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1990 race (Budweiser 200, June 2, 1990): its starting field"
   },
   {
    "name": "True Value Oxford 250",
@@ -211,8 +3003,274 @@
    "basis": "real 1990 race (True Value Oxford 250, July 8)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Joey Kourafas",
+     "Harry Franssen (Owner)",
+     "01",
+     "Pontiac"
+    ],
+    [
+     "Billy Clark",
+     "Quint Boisvert (Owner)",
+     "7",
+     "Pontiac"
+    ],
+    [
+     "Ricky Craven",
+     null,
+     "25",
+     "Pontiac"
+    ],
+    [
+     "Kelly Moore",
+     null,
+     "47",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Dale Shaw",
+     null,
+     "60",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Weeden",
+     null,
+     "35",
+     "Pontiac"
+    ],
+    [
+     "Ron Moon",
+     null,
+     "19",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Randy LaJoie",
+     "LaJoie Racing",
+     "71",
+     "Buick"
+    ],
+    [
+     "Dave Dion",
+     null,
+     "29",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Rowe",
+     null,
+     "15",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "28",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Dragon",
+     null,
+     "77",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Donny Ling Jr.",
+     "Ling Racing",
+     "66",
+     "Oldsmobile"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Dick McCabe",
+     "Dick McCabe (Owner)",
+     "0",
+     "Buick"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Ron Lamell",
+     null,
+     "98",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Jeff Spraker",
+     null,
+     "69",
+     "Oldsmobile"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Davis",
+     null,
+     "21",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Stub Fadden",
+     "Stub Fadden (Owner)",
+     "16",
+     "Buick"
+    ],
+    [
+     "Bobby Gada",
+     null,
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Geoff Bodine",
+     "Henry Shaw (Owner)",
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (True Value Oxford 250, July 8, 1990): its starting field"
   },
   {
    "name": "Coors 200",
@@ -226,8 +3284,184 @@
    "basis": "real 1990 race (Coors 200, July 21)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     "Mike Swaim (Owner)",
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Tommy Sigmon",
+     "Sigmon Racing",
+     "21",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Gary Neice",
+     "Beard Motorsports",
+     "00",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Coors 200, July 21, 1990): its starting field"
   },
   {
    "name": "Texas World 200",
@@ -242,8 +3476,215 @@
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-07-29",
    "alternateHistory": true,
-   "entries": [],
-   "trackClass": "SUPERSPEEDWAY"
+   "entries": [
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     "Mike Swaim (Owner)",
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Davey Johnson",
+     null,
+     "26",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SUPERSPEEDWAY",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Coors 200, July 21, 1990 and Kroger 200, August 4, 1990)",
+   "entryNote": "Car number repeated in the real field: 9."
   },
   {
    "name": "Jay Johnson 250",
@@ -257,8 +3698,208 @@
    "basis": "real 1990 race (Jay Johnson 250, August 24)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": "1990-08-26",
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ernie Irvan",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Chevrolet"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Jeff Purvis",
+     "Phoenix Racing",
+     "15",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Jay Johnson 250, August 24, 1990): its starting field"
   },
   {
    "name": "Gatorade 200",
@@ -272,8 +3913,262 @@
    "basis": "real 1990 race (Gatorade 200, September 1)",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-09-02",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Greg Sacks",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     null,
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Waltrip",
+     null,
+     "92",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Sterling Marlin",
+     "Triad Motorsports",
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Gary Balough",
+     null,
+     "4",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Henderson Motorsports",
+     "77",
+     "Buick"
+    ],
+    [
+     "Hal Goodson",
+     null,
+     "98",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1990 race (Gatorade 200, September 1, 1990): its starting field"
   },
   {
    "name": "Autolite 200",
@@ -287,8 +4182,220 @@
    "basis": "real 1990 race (Autolite 200, September 8)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": "1990-09-09",
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Jeff Green",
+     "John Boatman (Owner)",
+     "81",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Mike McLaughlin",
+     "Mike Greci (Owner)",
+     "51",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "David Green",
+     "Day Enterprises",
+     "16",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Autolite 200, September 8, 1990): its starting field"
   },
   {
    "name": "Ames/Splitfire 200",
@@ -302,8 +4409,256 @@
    "basis": "real 1990 race (Ames/Splitfire 200, September 15)",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-09-16",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Team SABCO",
+     "81",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Sterling Marlin",
+     "Triad Motorsports",
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Greg Sacks",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Ron Lamell",
+     null,
+     "98",
+     "Buick"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Gary Balough",
+     null,
+     "4",
+     "Buick"
+    ],
+    [
+     "Kyle Petty",
+     "Team SABCO",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Billy Clark",
+     "Quint Boisvert (Owner)",
+     "77",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Randy LaJoie",
+     "LaJoie Racing",
+     "71",
+     "Buick"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "65",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1990 race (Ames / Splitfire 200, September 15, 1990): its starting field"
   },
   {
    "name": "Zerex 150",
@@ -317,8 +4672,208 @@
    "basis": "real 1990 race (Zerex 150, September 22)",
    "distanceBasis": "the race title's lap count",
    "sharedWithCup": "1990-09-23",
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "77",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Jimmy Spencer",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Cecil Eunice",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Jay Fogleman",
+     null,
+     "29",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Sigmon",
+     "Sigmon Racing",
+     "21",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "35",
+     "Oldsmobile"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Zerex 150, September 22, 1990): its starting field"
   },
   {
    "name": "North Wilkesboro 200",
@@ -333,8 +4888,214 @@
    "distanceBasis": "estimated: 200 laps",
    "sharedWithCup": "1990-09-30",
    "alternateHistory": true,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Ward Burton",
+     "Mike Swaim (Owner)",
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "97",
+     "Ford"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Zerex 150, September 22, 1990 and All Pro 300, October 6, 1990)"
   },
   {
    "name": "All Pro 300",
@@ -348,8 +5109,256 @@
    "basis": "real 1990 race (All Pro 300, October 6)",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-10-07",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     "Mike Swaim (Owner)",
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Chevrolet"
+    ],
+    [
+     "Sterling Marlin",
+     "Triad Motorsports",
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Greg Sacks",
+     null,
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Cecil Eunice",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Mike McLaughlin",
+     "Mike Greci (Owner)",
+     "51",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Stanley Smith",
+     null,
+     "94",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "97",
+     "Ford"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1990 race (All Pro 300, October 6, 1990): its starting field"
   },
   {
    "name": "AC-Delco 200",
@@ -363,8 +5372,256 @@
    "basis": "real 1990 race (AC-Delco 200, October 20)",
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-10-21",
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Hugh Connerty Racing",
+     "67",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Tim Bender",
+     null,
+     "57",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "97",
+     "Ford"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     null,
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     "Mike Swaim (Owner)",
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Jeff Green",
+     "John Boatman (Owner)",
+     "81",
+     "Chevrolet"
+    ],
+    [
+     "Gary Balough",
+     null,
+     "4",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Stanley Smith",
+     null,
+     "94",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Larry Pollard",
+     null,
+     "95",
+     "Oldsmobile"
+    ],
+    [
+     "Cecil Eunice",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Hal Goodson",
+     null,
+     "98",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1990 race (ACDelco 200, October 20, 1990): its starting field"
   },
   {
    "name": "Winston Classic",
@@ -378,8 +5635,208 @@
    "basis": "real 1990 race (Winston Classic, October 28)",
    "distanceBasis": "estimated: 200 laps",
    "sharedWithCup": null,
-   "entries": [],
-   "trackClass": "SHORT_TRACK"
+   "entries": [
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Jimmy Spencer",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "40",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     null,
+     "81",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Chevrolet"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Mike McLaughlin",
+     "Mike Greci (Owner)",
+     "51",
+     "Oldsmobile"
+    ],
+    [
+     "Donny Ling Jr.",
+     "Ling Racing",
+     "66",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1990 race (Winston Classic, October 28, 1990): its starting field"
   },
   {
    "name": "Atlanta 300",
@@ -394,8 +5851,174 @@
    "distanceBasis": "standard distance at the track",
    "sharedWithCup": "1990-11-18",
    "alternateHistory": true,
-   "entries": [],
-   "trackClass": "INTERMEDIATE"
+   "entries": [
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     "Ron Parker (Owner)",
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     "Mast Racing",
+     "22",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "A.G. Dillard Motorsports",
+     "27",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Ard Motorsports",
+     "12",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     "Jack Ingram Racing",
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     "Ard Motorsports",
+     "5",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "9",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Pharo Racing",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Laughlin Racing",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jack Sprague",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     null,
+     null,
+     null
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Winston Classic, October 28, 1990)"
+  }
+ ],
+ "fictionalDrivers": [
+  {
+   "name": "Blake Roberts",
+   "firstSeason": 1989,
+   "lastSeason": null,
+   "why": "The administrator's fictional driver (December 27, 2026): Fireball Roberts's son, a driver of big potential working his way up, entering the Grand National Series in 1989."
   }
  ]
 }

@@ -6,7 +6,7 @@ import { enterFactory, switchTeamMake, withdrawFactory } from "./factories";
 import { chiefsForOffseason, moveCrewChief, proposeHirings, universeJobs } from "./crew-chiefs";
 import { addMakeLimit, addParityRule, changePointsSystem, trackJoins, trackLeaves } from "./rules-tracks";
 import { scheduleDate } from "@/simulation/rules";
-import type { SillySchedule } from "@/simulation/silly-season";
+import type { SillyProspect, SillySchedule } from "@/simulation/silly-season";
 import { factoryState } from "@/simulation/factories";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
@@ -245,7 +245,58 @@ export async function buildSillyInput(client: Client, year: number, seed: string
     changedDriverIds: [...changed],
     settledIds: [...settled],
     sponsors: freeSponsors,
+    prospects: await prospectsFor(client, year, nextBy),
   };
+}
+
+/**
+ * Second-series (Grand National) drivers' seasons, for Cup opportunities:
+ * published points races only, alive and not retired at the end of the year.
+ */
+async function prospectsFor(client: Client, year: number, cupNext: Map<string | null, unknown[]>): Promise<SillyProspect[]> {
+  const out: SillyProspect[] = [];
+  for (const series of await client.series.findMany({ where: { isPremier: false }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true, shortName: true } })) {
+    const season = await client.season.findUnique({ where: { seriesId_year: { seriesId: series.id, year } }, select: { id: true } });
+    if (!season) continue;
+    const ran = await client.raceEntry.findMany({
+      where: { driverId: { not: null }, finishPosition: { not: null }, race: { seasonId: season.id, countsForPoints: true, resultsState: "PUBLISHED" } },
+      select: entrySelect,
+    });
+    if (!ran.length) continue;
+    const field = new Map<string, number>();
+    for (const e of ran) field.set(e.raceId, Math.max(field.get(e.raceId) ?? 0, e.finishPosition!));
+    const [people, standings] = await Promise.all([
+      client.person.findMany({
+        where: {
+          id: { in: [...new Set(ran.map((e) => e.driverId!))] },
+          OR: [{ deathDate: null }, { deathDate: { gte: new Date(Date.UTC(year + 1, 0, 1)) } }],
+          AND: [{ OR: [{ retiredAfterYear: null }, { retiredAfterYear: { gt: year } }] }],
+        },
+        select: { id: true, firstName: true, lastName: true, suffix: true },
+      }),
+      client.standingsRow.findMany({ where: { seasonId: season.id, championship: "DRIVER", isFinal: true, driverId: { not: null } }, select: { driverId: true, position: true } }),
+    ]);
+    const position = new Map(standings.map((r) => [r.driverId!, r.position]));
+    const by = group(ran, (e) => e.driverId);
+    const rides = new Map(people.map((p) => [p.id, mainRide(by.get(p.id) ?? [])]));
+    const teamNames = new Map((await client.team.findMany({ where: { id: { in: [...rides.values()].map((r) => r?.teamId).filter((x): x is string => !!x) } }, select: { id: true, name: true } })).map((t) => [t.id, t.name]));
+    for (const p of people) {
+      const rows = by.get(p.id) ?? [];
+      const ride = rides.get(p.id) ?? null;
+      out.push({
+        id: p.id,
+        name: displayName(p),
+        form: { starts: rows.length, wins: rows.filter((e) => e.finishPosition === 1).length, score: rows.reduce((n, e) => n + finishScore(e.finishPosition!, field.get(e.raceId)!), 0) },
+        position: position.get(p.id) ?? null,
+        races: field.size,
+        ride,
+        teamName: ride?.teamId ? (teamNames.get(ride.teamId) ?? null) : null,
+        cupNextRaces: cupNext.get(p.id)?.length ?? 0,
+        series: series.shortName ?? series.name,
+      });
+    }
+  }
+  return out;
 }
 
 /** The next season's schedule, this season's fatal accidents by track, and the real tracks that could join. */
