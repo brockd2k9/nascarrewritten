@@ -42,6 +42,7 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
       { href: "/admin/divergence", label: "Decisions & Divergence" },
       { href: "/admin/storylines", label: "Storylines & Rivalries" },
       { href: "/admin/research", label: "Research" },
+      { href: "/admin/historical", label: "Real-Life Reference Data" },
       { href: "/admin/history", label: "Change History" },
     ],
   },
