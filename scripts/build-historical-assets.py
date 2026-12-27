@@ -19,7 +19,7 @@ for folder in ("teams", "manufacturers", "tracks"):
 S = requests.Session()
 S.headers.update({"User-Agent": "NASCARRewrittenPersonalArchive/1.0 (historical image collection; contact via repository)"})
 API = "https://commons.wikimedia.org/w/api.php"
-TIMEOUT = 25
+TIMEOUT = 12
 
 def slug_title(s):
     return re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()
@@ -54,16 +54,16 @@ def commons_candidates(query, category):
     params = {"action":"query","generator":"search","gsrsearch":q,"gsrnamespace":6,
               "gsrlimit":8,"prop":"imageinfo","iiprop":"url|size|mime","iiurlwidth":900,
               "format":"json"}
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             r = S.get(API, params=params, timeout=TIMEOUT)
             if r.status_code in (429, 503):
-                time.sleep(3 * (attempt + 1)); continue
+                time.sleep(1 * (attempt + 1)); continue
             r.raise_for_status()
             pages = list(r.json().get("query", {}).get("pages", {}).values())
             return pages
         except Exception:
-            time.sleep(2 * (attempt + 1))
+            time.sleep(1 * (attempt + 1))
     return []
 
 def score(name, title):
@@ -113,13 +113,13 @@ items = ([ (x,"drivers") for x in drivers ] +
          [ (x,"teams") for x in teams ] +
          [ (x,"manufacturers") for x in makes ] +
          [ (x,"tracks") for x in tracks ])
-print(f"Inventory: {len(drivers)} drivers, {len(teams)} teams, {len(makes)} manufacturers, {len(tracks)} tracks; {len(items)} searches.")
+print(f"Inventory: {len(drivers)} drivers, {len(teams)} teams, {len(makes)} manufacturers, {len(tracks)} tracks; {len(items)} searches.", flush=True)
 results = []
 # Keep concurrency moderate; Wikimedia API may throttle. Every item gets an explicit result.
-with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
     for i, result in enumerate(pool.map(process, items), 1):
         results.append(result)
-        if i % 100 == 0: print(f"Processed {i}/{len(items)}")
+        if i % 25 == 0: print(f"Processed {i}/{len(items)}", flush=True)
 manifest = {
     "project":"NASCAR Rewritten",
     "inventory_basis":"Committed season schedules (1949-1991) and track catalog in the repository branch used for this run.",
