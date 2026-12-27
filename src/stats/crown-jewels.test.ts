@@ -6,7 +6,7 @@ const race = (over: Partial<JewelRace>): JewelRace => ({ id: "r", seasonId: "s",
 
 describe("which races are crown jewels", () => {
   it("finds each one once in every season of the entered schedules", () => {
-    for (let year = 1949; year <= 1991; year++) {
+    for (let year = 1949; year <= 1992; year++) {
       const { races } = JSON.parse(readFileSync(`docs/canon/schedules/${year}.json`, "utf8")) as { races: { name: string; track: string; date: string; exhibition?: boolean }[] };
       const found = [...crownJewelsOf(races.map((r, i) => race({ id: String(i), sequence: i, name: r.name, trackName: r.track, type: r.exhibition ? "EXHIBITION" : "POINTS", date: new Date(r.date) }))).values()].sort();
       const expected = [...(year >= 1959 ? ["DAYTONA_500"] : []), ...(year >= 1950 ? ["SOUTHERN_500"] : []), ...(year >= 1969 ? ["TALLADEGA_500"] : []), ...(year >= 1960 ? ["WORLD_600"] : [])];

@@ -1,0 +1,7861 @@
+{
+ "year": 1992,
+ "series": "cup",
+ "races": [
+  {
+   "name": "Busch Clash",
+   "date": "1992-02-08",
+   "track": "Daytona International Speedway",
+   "layout": "2.5-mile paved tri-oval",
+   "laps": 20,
+   "miles": 50.0,
+   "purse": 300000,
+   "purseSource": "ESTIMATED",
+   "exhibition": true,
+   "entries": [
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Kyle Petty",
+     "Chip Ganassi Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Chad Little",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "Daytona Twin 125 No. 1",
+   "date": "1992-02-13",
+   "track": "Daytona International Speedway",
+   "layout": "2.5-mile paved tri-oval",
+   "laps": 50,
+   "miles": 125.0,
+   "purse": 65000,
+   "purseSource": "ESTIMATED",
+   "exhibition": true,
+   "entries": [
+    [
+     "Delma Cowart",
+     "HL Waters (Owner)",
+     "0",
+     "Ford"
+    ],
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Kerry Teague",
+     "Kerry Teague Racing",
+     "03",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Rick Wilson",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Phil Parsons",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Dave Mader III",
+     "Clint Folsom (Owner)",
+     "13",
+     "Chevrolet"
+    ],
+    [
+     "A.J. Foyt",
+     "Precision Products Racing",
+     "14",
+     "Oldsmobile"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Eddie Bierschwale",
+     "B & B Racing",
+     "23",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "Chip Ganassi Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Ben Hess",
+     "Gray Racing",
+     "62",
+     "Ford"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Phil Barkdoll",
+     "Barkdoll Motorsports",
+     "73",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Chevrolet"
+    ],
+    [
+     "Brad Teague",
+     "Ball Racing",
+     "99",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "Daytona Twin 125 No. 2",
+   "date": "1992-02-13",
+   "track": "Daytona International Speedway",
+   "layout": "2.5-mile paved tri-oval",
+   "laps": 50,
+   "miles": 125.0,
+   "purse": 65000,
+   "purseSource": "ESTIMATED",
+   "exhibition": true,
+   "entries": [
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Mike Skinner",
+     "Mansion Motorsports",
+     "13",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "Darrell Waltrip Motorsports",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Mike Wallace",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Buddy Baker",
+     "Close Racing",
+     "47",
+     "Oldsmobile"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Chevrolet"
+    ],
+    [
+     "Stanley Smith",
+     "Smith Racing",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Clay Young",
+     "Clay Young (Owner)",
+     "50",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Means Motorsports",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Chevrolet"
+    ],
+    [
+     "Chad Little",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dick Trickle",
+     "RahMoc Enterprises",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Chevrolet"
+    ],
+    [
+     "Joe Booher",
+     "Nelson Malloch (Owner)",
+     "88",
+     "Pontiac"
+    ],
+    [
+     "Jim Sauter",
+     "Mueller Brothers Racing",
+     "89",
+     "Pontiac"
+    ],
+    [
+     "Dorsey Schroeder",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Bob Schacht",
+     "Sadler Racing",
+     "95",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Gibson",
+     "John Collins Racing",
+     "97",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Carter-Haas Motorsports",
+     "98",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "Daytona 500",
+   "date": "1992-02-16",
+   "track": "Daytona International Speedway",
+   "layout": "2.5-mile paved tri-oval",
+   "laps": 200,
+   "miles": 500.0,
+   "purse": 2300000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Delma Cowart",
+     "HL Waters (Owner)",
+     "0",
+     "Ford"
+    ],
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Kerry Teague",
+     "Kerry Teague Racing",
+     "03",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Rick Wilson",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Phil Parsons",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "A.J. Foyt",
+     "B & B Racing",
+     "14",
+     "Oldsmobile"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Buddy Baker",
+     "Close Racing",
+     "47",
+     "Oldsmobile"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Chevrolet"
+    ],
+    [
+     "Chad Little",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Phil Barkdoll",
+     "Barkdoll Motorsports",
+     "73",
+     "Oldsmobile"
+    ],
+    [
+     "Dick Trickle",
+     "RahMoc Enterprises",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Chevrolet"
+    ],
+    [
+     "Dorsey Schroeder",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Chevrolet"
+    ],
+    [
+     "Bob Schacht",
+     "Sadler Racing",
+     "95",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Goodwrench 500",
+   "date": "1992-03-01",
+   "track": "North Carolina Motor Speedway",
+   "layout": "1.017-mile paved oval",
+   "laps": 492,
+   "miles": 500.36,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Delma Cowart",
+     "HL Waters (Owner)",
+     "0",
+     "Ford"
+    ],
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Phil Parsons",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Mike Skinner",
+     "Mansion Motorsports",
+     "13",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Johnny McFadden",
+     "Means Racing",
+     "53",
+     "Chevrolet"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Jerry Hill",
+     "Hill Motorsports",
+     "56",
+     "Pontiac"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Randy Baker",
+     "Buck Baker Racing",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Travis Carter Enterprises",
+     "98",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "Pontiac Excitement 400",
+   "date": "1992-03-08",
+   "track": "Richmond International Raceway",
+   "layout": "¾-mile paved oval",
+   "laps": 400,
+   "miles": 300.0,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Chad Little",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Fuller",
+     "Sheba Racing",
+     "88",
+     "Pontiac"
+    ],
+    [
+     "Charlie Glotzbach",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Travis Carter Enterprises",
+     "98",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "Motorcraft 500",
+   "date": "1992-03-15",
+   "track": "Atlanta Motor Speedway",
+   "layout": "1.522-mile paved oval",
+   "laps": 328,
+   "miles": 499.22,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Dorsey Schroeder",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Bob Schacht",
+     "Mansion Motorsports",
+     "13",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Mike Wallace",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Eddie Bierschwale",
+     "B & B Racing",
+     "23",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Buddy Baker",
+     "Close Racing",
+     "47",
+     "Oldsmobile"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Chevrolet"
+    ],
+    [
+     "Chad Little",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Chevrolet"
+    ],
+    [
+     "Charlie Glotzbach",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Travis Carter Enterprises",
+     "98",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "TranSouth 500",
+   "date": "1992-03-29",
+   "track": "Darlington Raceway",
+   "layout": "1.366-mile paved oval",
+   "laps": 367,
+   "miles": 501.32,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Dave Mader III",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Johnny McFadden",
+     "Means Racing",
+     "53",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Pontiac"
+    ],
+    [
+     "Jerry Hill",
+     "Hill Motorsports",
+     "56",
+     "Pontiac"
+    ],
+    [
+     "Chad Little",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Chevrolet"
+    ],
+    [
+     "Kerry Teague",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ],
+    [
+     "Bob Schacht",
+     "Sadler Racing",
+     "95",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Travis Carter Enterprises",
+     "98",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "Food City 500",
+   "date": "1992-04-05",
+   "track": "Bristol International Raceway",
+   "layout": "0.533-mile paved oval",
+   "laps": 500,
+   "miles": 266.5,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Dave Mader III",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Chad Little",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "First Union 400",
+   "date": "1992-04-12",
+   "track": "North Wilkesboro Speedway",
+   "layout": "⅝-mile paved oval",
+   "laps": 400,
+   "miles": 250.0,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Travis Carter Enterprises",
+     "98",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "Hanes 500",
+   "date": "1992-04-26",
+   "track": "Martinsville Speedway",
+   "layout": "0.526-mile paved oval",
+   "laps": 500,
+   "miles": 263.0,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Dave Mader III",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Winston 500",
+   "date": "1992-05-03",
+   "track": "Talladega Superspeedway",
+   "layout": "2.66-mile paved tri-oval",
+   "laps": 188,
+   "miles": 500.08,
+   "purse": 850000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Dave Mader III",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Buddy Baker",
+     "Close Racing",
+     "47",
+     "Chevrolet"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Clay Young",
+     "TTC Motorsports",
+     "50",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Johnny McFadden",
+     "Means Racing",
+     "53",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Charlie Glotzbach",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Ford"
+    ],
+    [
+     "Bob Schacht",
+     "Sadler Racing",
+     "95",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Travis Carter Enterprises",
+     "98",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "The Winston",
+   "date": "1992-05-16",
+   "track": "Charlotte Motor Speedway",
+   "layout": "1.5-mile paved tri-oval",
+   "laps": 70,
+   "miles": 105.0,
+   "purse": 750000,
+   "purseSource": "ESTIMATED",
+   "exhibition": true,
+   "entries": [
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dave Mader III",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "Darrell Waltrip Motorsports",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Davey Allison",
+     "Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Kyle Petty",
+     "Chip Ganassi Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Coca-Cola 600",
+   "date": "1992-05-24",
+   "track": "Charlotte Motor Speedway",
+   "layout": "1.5-mile paved tri-oval",
+   "laps": 400,
+   "miles": 600.0,
+   "purse": 1200000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Dave Mader III",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Joe Ruttman",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Gary Balough",
+     "Linro Motorsports",
+     "27",
+     "Chevrolet"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Randy Porter",
+     "Porter Racing",
+     "61",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Ford"
+    ],
+    [
+     "Jim Sauter",
+     "Mueller Brothers Racing",
+     "89",
+     "Pontiac"
+    ],
+    [
+     "Charlie Glotzbach",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ],
+    [
+     "Bob Schacht",
+     "Sadler Racing",
+     "95",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Travis Carter Enterprises",
+     "98",
+     "Chevrolet"
+    ]
+   ]
+  },
+  {
+   "name": "Budweiser 500",
+   "date": "1992-05-31",
+   "track": "Dover Downs International Speedway",
+   "layout": "1-mile paved oval",
+   "laps": 500,
+   "miles": 500,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Graham Taylor",
+     "Means Racing",
+     "53",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jerry Hill",
+     "Hill Motorsports",
+     "56",
+     "Pontiac"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Jerry O'Neil",
+     "Aroneck Racing",
+     "65",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Chevrolet"
+    ],
+    [
+     "D.K. Ulrich",
+     "Aroneck Racing",
+     "85",
+     "Oldsmobile"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Save Mart 300",
+   "date": "1992-06-07",
+   "track": "Sears Point International Raceway",
+   "layout": "2.523-mile road course",
+   "laps": 74,
+   "miles": 186.7,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Bill Schmitt",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "R.K. Smith",
+     "Dick Midgley Motorsports",
+     "09",
+     "Pontiac"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Butch Gilliland",
+     "Gilliland Racing",
+     "24",
+     "Pontiac"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Carelli",
+     "Chesrown Racing",
+     "37",
+     "Chevrolet"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Jack Sellers",
+     "Adele Emerson",
+     "44",
+     "Buick"
+    ],
+    [
+     "Hershel McGriff",
+     "TTC Motorsports",
+     "50",
+     "Chevrolet"
+    ],
+    [
+     "Rick Scribner",
+     "Rick Scribner",
+     "51",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Kendall",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Chase",
+     "Kaylan Young (Owner)",
+     "60",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Bill Sedgwick",
+     "RahMoc Enterprises",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Ron Hornaday Jr.",
+     "Bob Fisher (Owner)",
+     "92",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ],
+    [
+     "John Krebs",
+     "Diamond Ridge Motorsports",
+     "99",
+     "Pontiac"
+    ],
+    [
+     "Irv Hoerr",
+     "Precision Products Racing",
+     "0W",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Champion SparkPlug 500",
+   "date": "1992-06-14",
+   "track": "Pocono International Raceway",
+   "layout": "2.5-mile paved tri-oval",
+   "laps": 200,
+   "miles": 500.0,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jerry Hill",
+     "Hill Motorsports",
+     "56",
+     "Pontiac"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Mark Thompson",
+     "Gray Racing",
+     "62",
+     "Ford"
+    ],
+    [
+     "Jerry O'Neil",
+     "Aroneck Racing",
+     "65",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Buick"
+    ],
+    [
+     "Bobby Gerhart",
+     "Bobby Gerhart Racing",
+     "85",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Miller 400",
+   "date": "1992-06-21",
+   "track": "Michigan International Speedway",
+   "layout": "2.04-mile paved tri-oval",
+   "laps": 200,
+   "miles": 408.0,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "H.B. Bailey",
+     "Bailey Racing",
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Chevrolet"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Chevrolet"
+    ],
+    [
+     "Jim Sauter",
+     "Mueller Brothers Racing",
+     "89",
+     "Pontiac"
+    ],
+    [
+     "Charlie Glotzbach",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Pepsi 400",
+   "date": "1992-07-05",
+   "track": "Daytona International Speedway",
+   "layout": "2.5-mile paved tri-oval",
+   "laps": 160,
+   "miles": 400.0,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Eddie Bierschwale",
+     "B & B Racing",
+     "23",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Chevrolet"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Chevrolet"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Phil Barkdoll",
+     "Barkdoll Motorsports",
+     "73",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Gerhart",
+     "Bobby Gerhart Racing",
+     "85",
+     "Chevrolet"
+    ],
+    [
+     "Charlie Glotzbach",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Ford"
+    ],
+    [
+     "Brad Teague",
+     "Ball Racing",
+     "99",
+     "Chevrolet"
+    ]
+   ],
+   "scheduleNote": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday (1992-07-04 -> 1992-07-05; proposal, needs approval)."
+  },
+  {
+   "name": "Miller 500",
+   "date": "1992-07-19",
+   "track": "Pocono International Raceway",
+   "layout": "2.5-mile paved tri-oval",
+   "laps": 200,
+   "miles": 500.0,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Bob Schacht",
+     "Linro Motorsports",
+     "27",
+     "Chevrolet"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Jerry O'Neil",
+     "Aroneck Racing",
+     "65",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Chevrolet"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Texas 400",
+   "date": "1992-07-26",
+   "track": "Texas World Speedway",
+   "layout": "2-mile paved oval",
+   "laps": 200,
+   "miles": 400.0,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "alternateHistory": true,
+   "scheduleNote": "Added in this universe: Texas World Speedway returns to the Cup schedule at the end of July (the administrator's requirement, December 26, 2026). 200 laps / 400 miles, the distance of the last Cup races there (1979-1981). Purse estimated from the same season's Michigan 400.",
+   "entriesFrom": "Miller 500 (1992-07-19)",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Bob Schacht",
+     "Linro Motorsports",
+     "27",
+     "Chevrolet"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Jerry O'Neil",
+     "Aroneck Racing",
+     "65",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Chevrolet"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "DieHard 500",
+   "date": "1992-08-02",
+   "track": "Talladega Superspeedway",
+   "layout": "2.66-mile paved tri-oval",
+   "laps": 188,
+   "miles": 500.08,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Delma Cowart",
+     "HL Waters (Owner)",
+     "0",
+     "Ford"
+    ],
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Stan Fox",
+     "Mansion Motorsports",
+     "13",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Randy Porter",
+     "Porter Racing",
+     "37",
+     "Pontiac"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Chevrolet"
+    ],
+    [
+     "T.W. Taylor",
+     "Hill Motorsports",
+     "56",
+     "Pontiac"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Chevrolet"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Gerhart",
+     "Bobby Gerhart Racing",
+     "85",
+     "Chevrolet"
+    ],
+    [
+     "Charlie Glotzbach",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Ford"
+    ]
+   ],
+   "scheduleNote": "Moved from 1992-07-26 to make room for Texas World Speedway (proposal, needs approval)."
+  },
+  {
+   "name": "Budweiser At the Glen",
+   "date": "1992-08-09",
+   "track": "Watkins Glen International",
+   "layout": "2.428-mile road course",
+   "laps": 90,
+   "miles": 218.52,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Bob Schacht",
+     "Linro Motorsports",
+     "27",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Ford"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Ed Ferree",
+     "Ferree Racing",
+     "45",
+     "Chevrolet"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Pontiac"
+    ],
+    [
+     "Scott Sharp",
+     "Jimmy Means Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jerry O'Neil",
+     "Aroneck Racing",
+     "65",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Denny Wilson",
+     "Bahre Racing",
+     "69",
+     "Pontiac"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Buick"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Champion 400",
+   "date": "1992-08-16",
+   "track": "Michigan International Speedway",
+   "layout": "2.04-mile paved tri-oval",
+   "laps": 200,
+   "miles": 408.0,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Ford"
+    ],
+    [
+     "Stan Fox",
+     "Mansion Motorsports",
+     "13",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Eddie Bierschwale",
+     "B & B Racing",
+     "23",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Jeff McClure",
+     "Linro Motorsports",
+     "27",
+     "Chevrolet"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Purvis",
+     "Phoenix Racing",
+     "51",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Chevrolet"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Bud 500",
+   "date": "1992-08-30",
+   "track": "Bristol International Raceway",
+   "layout": "0.533-mile paved oval",
+   "laps": 500,
+   "miles": 266.5,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Ford"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Oldsmobile"
+    ],
+    [
+     "Jim Sauter",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ],
+   "scheduleNote": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday (1992-08-29 -> 1992-08-30; proposal, needs approval)."
+  },
+  {
+   "name": "Mountain Dew Southern 500",
+   "date": "1992-09-06",
+   "track": "Darlington Raceway",
+   "layout": "1.366-mile paved oval",
+   "laps": 367,
+   "miles": 501.32,
+   "purse": 850000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     "Bobby Allison Motorsports",
+     "12",
+     "Ford"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Johnny McFadden",
+     "Means Racing",
+     "53",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Andy Belmont",
+     "Pat Rissi (Owner)",
+     "59",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Jim Sauter",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Buick"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Miller 400",
+   "date": "1992-09-13",
+   "track": "Richmond International Raceway",
+   "layout": "¾-mile paved oval",
+   "laps": 400,
+   "miles": 300.0,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Jeff Purvis",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Buick"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Jim Sauter",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Hut Stricklin",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ],
+   "scheduleNote": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday (1992-09-12 -> 1992-09-13; proposal, needs approval)."
+  },
+  {
+   "name": "Peak 500",
+   "date": "1992-09-20",
+   "track": "Dover Downs International Speedway",
+   "layout": "1-mile paved oval",
+   "laps": 500,
+   "miles": 500,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Jeff Purvis",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "James Hylton",
+     "Hylton Engineering",
+     "48",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Graham Taylor",
+     "Means Racing",
+     "53",
+     "Chevrolet"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Jim Sauter",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Steve Balogh (Owner)",
+     "77",
+     "Buick"
+    ],
+    [
+     "Hut Stricklin",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Goody's 500",
+   "date": "1992-09-27",
+   "track": "Martinsville Speedway",
+   "layout": "0.526-mile paved oval",
+   "laps": 500,
+   "miles": 263.0,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Jeff Purvis",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Jim Sauter",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Hut Stricklin",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ],
+   "scheduleNote": "the real Monday date was a rain postponement; the race returns to its scheduled Sunday (1992-09-28 -> 1992-09-27; proposal, needs approval)."
+  },
+  {
+   "name": "Holly Farms 400",
+   "date": "1992-10-04",
+   "track": "North Wilkesboro Speedway",
+   "layout": "⅝-mile paved oval",
+   "laps": 400,
+   "miles": 250.0,
+   "purse": 420000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Jeff Purvis",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Rich Bickle",
+     "TTC Motorsports",
+     "45",
+     "Ford"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Jim Sauter",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Hut Stricklin",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ],
+   "scheduleNote": "the real Monday date was a rain postponement; the race returns to its scheduled Sunday (1992-10-05 -> 1992-10-04; proposal, needs approval)."
+  },
+  {
+   "name": "Mello Yello 500",
+   "date": "1992-10-11",
+   "track": "Charlotte Motor Speedway",
+   "layout": "1.5-mile paved tri-oval",
+   "laps": 334,
+   "miles": 501.0,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Jimmy Spencer",
+     "Bobby Allison Motorsports",
+     "12",
+     "Ford"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Martin Birrane Racing",
+     "31",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Marcis",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Rich Bickle",
+     "TTC Motorsports",
+     "45",
+     "Ford"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Bob Schacht",
+     "Stringer Motorsports",
+     "57",
+     "Oldsmobile"
+    ],
+    [
+     "Jerry O'Neil",
+     "Aroneck Racing",
+     "65",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Jim Sauter",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Ford"
+    ],
+    [
+     "Pancho Carter",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Chevrolet"
+    ],
+    [
+     "Hut Stricklin",
+     "Junior Johnson & Associates",
+     "97",
+     "Ford"
+    ]
+   ]
+  },
+  {
+   "name": "ACDelco 500",
+   "date": "1992-10-25",
+   "track": "North Carolina Motor Speedway",
+   "layout": "1.017-mile paved oval",
+   "laps": 492,
+   "miles": 500.36,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Jimmy Spencer",
+     "Bobby Allison Motorsports",
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Greg Sacks",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Johnny McFadden",
+     "Means Racing",
+     "53",
+     "Chevrolet"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Jerry O'Neil",
+     "Aroneck Racing",
+     "65",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Mike Potter",
+     "Means Racing",
+     "77",
+     "Pontiac"
+    ],
+    [
+     "Dave Blaney",
+     "Stan Hover Motorsports",
+     "80",
+     "Pontiac"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Ford"
+    ],
+    [
+     "Mike Skinner",
+     "Mansion Motorsports",
+     "85",
+     "Chevrolet"
+    ],
+    [
+     "Mike Wallace",
+     "Barry Owen Racing",
+     "88",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Pyroil 500",
+   "date": "1992-11-01",
+   "track": "Phoenix International Raceway",
+   "layout": "1-mile paved oval",
+   "laps": 312,
+   "miles": 312,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Jimmy Spencer",
+     "Bobby Allison Motorsports",
+     "12",
+     "Ford"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Butch Gilliland",
+     "Gilliland Racing",
+     "24",
+     "Pontiac"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "John Krebs",
+     "Diamond Ridge Motorsports",
+     "29",
+     "Chevrolet"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Carelli",
+     "Chesrown Racing",
+     "37",
+     "Chevrolet"
+    ],
+    [
+     "Hut Stricklin",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Chevrolet"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Jeff Davis",
+     "Jeff Davis",
+     "44",
+     "Ford"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Purvis",
+     "Phoenix Racing",
+     "51",
+     "Chevrolet"
+    ],
+    [
+     "Scott Gaylord",
+     "Jimmy Means Racing",
+     "52",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Rick Scribner",
+     "Rick Scribner",
+     "61",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Bill Schmitt",
+     "Schmitt Racing",
+     "73",
+     "Ford"
+    ],
+    [
+     "Bill Sedgwick",
+     "RahMoc Enterprises",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Ford"
+    ],
+    [
+     "Ron Hornaday Jr.",
+     "Bob Fisher (Owner)",
+     "92",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Oldsmobile"
+    ]
+   ]
+  },
+  {
+   "name": "Hooters 500",
+   "date": "1992-11-15",
+   "track": "Atlanta Motor Speedway",
+   "layout": "1.522-mile paved oval",
+   "laps": 328,
+   "miles": 499.22,
+   "purse": 600000,
+   "purseSource": "ESTIMATED",
+   "entries": [
+    [
+     "Rick Mast",
+     "Precision Products Racing",
+     "1",
+     "Oldsmobile"
+    ],
+    [
+     "Rusty Wallace",
+     "Penske Racing South",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Richard Childress Racing",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     "Morgan-McClure Motorsports",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Rudd",
+     "Hendrick Motorsports",
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Racing",
+     "6",
+     "Ford"
+    ],
+    [
+     "Alan Kulwicki",
+     "Alan Kulwicki Racing",
+     "7",
+     "Ford"
+    ],
+    [
+     "Dick Trickle",
+     "Stavola Brothers Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Chad Little",
+     "Melling Racing",
+     "9",
+     "Ford"
+    ],
+    [
+     "Derrike Cope",
+     "Whitcomb Racing",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     "Junior Johnson & Associates",
+     "11",
+     "Ford"
+    ],
+    [
+     "Jimmy Spencer",
+     "Bobby Allison Motorsports",
+     "12",
+     "Ford"
+    ],
+    [
+     "Geoff Bodine",
+     "Bud Moore Engineering",
+     "15",
+     "Ford"
+    ],
+    [
+     "Wally Dallenbach Jr.",
+     "Roush Racing",
+     "16",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     "DarWal Inc.",
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Joe Gibbs Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Wood Brothers Racing",
+     "21",
+     "Ford"
+    ],
+    [
+     "Sterling Marlin",
+     "Junior Johnson & Associates",
+     "22",
+     "Ford"
+    ],
+    [
+     "Eddie Bierschwale",
+     "B & B Racing",
+     "23",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Gordon",
+     "Hendrick Motorsports",
+     "24",
+     "Chevrolet"
+    ],
+    [
+     "Ken Schrader",
+     "Hendrick Motorsports",
+     "25",
+     "Chevrolet"
+    ],
+    [
+     "Brett Bodine",
+     "King Racing",
+     "26",
+     "Ford"
+    ],
+    [
+     "Davey Allison",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Horton",
+     "Active Motorsports",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Leo Jackson Motorsports",
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Hut Stricklin",
+     "Larry Hedrick Motorsports",
+     "41",
+     "Ford"
+    ],
+    [
+     "Kyle Petty",
+     "SABCO Racing",
+     "42",
+     "Pontiac"
+    ],
+    [
+     "Richard Petty",
+     "Petty Enterprises",
+     "43",
+     "Pontiac"
+    ],
+    [
+     "Rich Bickle",
+     "TTC Motorsports",
+     "45",
+     "Ford"
+    ],
+    [
+     "Stanley Smith",
+     "BS&S Motorsports",
+     "49",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Means",
+     "Jimmy Means Racing",
+     "52",
+     "Ford"
+    ],
+    [
+     "Ted Musgrave",
+     "RaDiUs Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Bob Schacht",
+     "Stringer Motorsports",
+     "57",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     "Cale Yarborough Motorsports",
+     "66",
+     "Ford"
+    ],
+    [
+     "Bobby Hamilton",
+     "TriStar Motorsports",
+     "68",
+     "Ford"
+    ],
+    [
+     "Dave Marcis",
+     "Marcis Auto Racing",
+     "71",
+     "Chevrolet"
+    ],
+    [
+     "Lake Speed",
+     "Lake Speed Racing",
+     "83",
+     "Ford"
+    ],
+    [
+     "Mike Wallace",
+     "Barry Owen Racing",
+     "88",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Donlavey Racing",
+     "90",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Hagan Enterprises",
+     "94",
+     "Chevrolet"
+    ]
+   ]
+  }
+ ]
+}

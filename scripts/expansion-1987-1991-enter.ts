@@ -1,8 +1,10 @@
 /**
- * Enter the 1987–1991 expansion (docs/canon/expansion-1987-1991): the Cup
- * schedules with Texas World Speedway in late July, the NASCAR Grand National
- * Series and its 26-race schedules, the shared race weekends, the decisions
- * and research tasks behind them, and a draft season plan for each year.
+ * Enter the 1987–1991 expansion (docs/canon/expansion-1987-1991), and 1992
+ * on the same rules: the Cup schedules with Texas World Speedway in late July,
+ * the NASCAR Grand National Series and its 26-race schedules, the shared race
+ * weekends, the decisions and research tasks behind them, and a draft season
+ * plan for each year. Cars the administrator added without a driver (OPEN_SEATS)
+ * are entered as open seats, filled later in the silly season.
  *
  *   npx tsx --conditions=react-server scripts/expansion-1987-1991-enter.ts            # say what would be entered
  *   npx tsx --conditions=react-server scripts/expansion-1987-1991-enter.ts --commit   # enter
@@ -28,10 +30,10 @@ import { GRAND_NATIONAL_NAME, GRAND_NATIONAL_SLUG } from "@/lib/series";
 import type { TrackShape, TrackSurface } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { personName } from "./schedules-enter-lib";
-import { exclusion, universeDeath } from "@/lib/expansion";
+import { exclusion, OPEN_SEAT, universeDeath } from "@/lib/expansion";
 
 const DIR = "docs/canon/expansion-1987-1991";
-const YEARS = [1987, 1988, 1989, 1990, 1991];
+const YEARS = [1987, 1988, 1989, 1990, 1991, 1992];
 const commit = process.argv.includes("--commit");
 const REASON = "1987–1991 expansion with Texas World Speedway and the Grand National Series, requested by the administrator on December 26, 2026";
 
@@ -45,7 +47,7 @@ interface RaceDef {
   alternateHistory?: boolean; scheduleNote?: string; entriesFrom?: string;
   basis?: string; distanceBasis?: string; sharedWithCup?: string | null; trackClass?: string;
 }
-interface Report { researchTasks: { venue: string; realSeasons?: number[]; task: string }[] }
+interface Report { researchTasks: { venue: string; realSeasons?: number[]; task: string }[]; years: Record<string, { dropped: { race: string; track: string; why?: string }[] }> }
 /** A Cup date moved from the real one (a proposal). */
 const moved = (r: RaceDef) => !!r.scheduleNote && !r.alternateHistory;
 
@@ -61,8 +63,32 @@ export const summaries = {
   gnLineup: (y: number) => `Entered the ${y} Grand National lineups`,
   gnRatings: "Entered Grand National starting ratings",
   ride: (driver: string, year: number) => `Gave ${driver} a ${year} Grand National ride`,
+  decisions1992: "Extended the expansion decisions to 1992",
+  gnRatings1992: "Entered Grand National ratings for 1992",
+  cupRatings1992: "Entered ratings for the 1992 Cup newcomers",
 };
-interface RideDef { driver: string; team: string; carNumber: string; make: string; why: string; secondCar: boolean; decision: string; displaced: Record<string, number> }
+
+/**
+ * Cars entered with no driver: seats the administrator fills in the silly
+ * season with a SEAT change (team and car number). The simulator leaves an
+ * open seat out of the race until then.
+ */
+interface OpenSeat { year: number; team: string; carNumber: string; make: string; skip: string[]; title: string; realWorld: string; decision: string }
+const OPEN_SEATS: OpenSeat[] = [
+  {
+    year: 1992,
+    team: "Penske Racing South",
+    carNumber: "2",
+    make: "Pontiac",
+    // Invitation events a driver earns (pole winners; race winners): a car with no driver has no place in them.
+    skip: ["Busch Clash", "The Winston"],
+    title: "Penske Racing South's No. 2 Pontiac enters 1992 with an open seat",
+    realWorld: "Rusty Wallace drove the No. 2 in every 1992 race. In this universe he died at North Wilkesboro on October 16, 1988.",
+    decision: "The administrator's decision (December 27, 2026): add the Penske Racing No. 2 and leave the seat open for now, to be filled in the silly season.",
+  },
+];
+const openSeatFor = (year: number, team: string | null, carNumber: string | null) => OPEN_SEATS.find((o) => o.year === year && o.team === team && o.carNumber === carNumber);
+interface RideDef { driver: string; team: string; carNumber: string; make: string; why: string; secondCar: boolean; decision: string; displaced: Record<string, number>; approved?: boolean }
 const GN_REASON = "Grand National lineups from the real fields, with the administrator's fictional driver Blake Roberts, requested on December 27, 2026";
 /** The administrator's fictional driver (December 27, 2026). */
 const BLAKE = {
@@ -173,7 +199,7 @@ async function enterSeason(
       const venues = new Map<string, Awaited<ReturnType<typeof layoutFor>>>();
       const slugs = new Set<string>();
       let round = 0;
-      const entries = [];
+      const entries: (Prisma.RaceEntryCreateManyInput & { id: string })[] = [];
       const links = [];
       for (const [i, r] of races.entries()) {
         const key = `${r.track}|${r.layout}`;
@@ -200,13 +226,20 @@ async function enterSeason(
         for (const [driver, teamName, carNumber, makeName] of r.entries) {
           const who = register.person(driver);
           const team = register.team(teamName);
+          const manufacturerId = makeName ? (register.makes.get(slugify(makeName)) ?? null) : null;
+          const open = openSeatFor(year, teamName, carNumber);
+          if (open) {
+            // The car races without the real driver: an open seat, or no entry in an invitation event.
+            if (!open.skip.includes(r.name)) entries.push({ id: randomUUID(), raceId: race.id, driverId: null, recordedDriverName: OPEN_SEAT, teamId: team?.id ?? null, carNumber, manufacturerId, sortOrder: order++, notes: `Open seat: no driver chosen yet (in reality ${driver}). Fill it in the silly season.` });
+            continue;
+          }
           const why = exclusion(r.date, year, who, team);
           if (why) {
             excluded.push({ race: r.name, date: r.date, driver, team: teamName, carNumber, reason: why });
             continue;
           }
           if (!who) throw new Error(`${year} ${r.name}: no person for "${driver}"`);
-          entries.push({ id: randomUUID(), raceId: race.id, driverId: who.id, teamId: team?.id ?? null, carNumber, manufacturerId: makeName ? (register.makes.get(slugify(makeName)) ?? null) : null, sortOrder: order++ });
+          entries.push({ id: randomUUID(), raceId: race.id, driverId: who.id, teamId: team?.id ?? null, carNumber, manufacturerId, sortOrder: order++ });
         }
       }
       for (let i = 0; i < entries.length; i += 1000) {
@@ -369,8 +402,8 @@ async function setRide(actor: { id: string }, seriesId: string, year: number, ri
         title: `${ride.driver} drives the ${ride.team} No. ${ride.carNumber} ${ride.make} in ${year}`,
         alternateOutcome: `${ride.driver} races the ${ride.team} No. ${ride.carNumber} in every ${year} Grand National race.`,
         realWorldOutcome: Object.keys(ride.displaced).length ? `The car was driven by ${Object.entries(ride.displaced).map(([d, n]) => `${d} (${n} of these races)`).join(" and ")}.` : null,
-        status: "INVENTED", decision: "APPROVED", decidedAt: new Date(), decidedById: actor.id, decisionNote: ride.decision,
-        year, affectedYears: [year], rationale: ride.why,
+        status: "INVENTED", ...(ride.approved === false ? { decision: "PROPOSED" as const } : { decision: "APPROVED" as const, decidedAt: new Date(), decidedById: actor.id, decisionNote: ride.decision }),
+        year, affectedYears: [year], rationale: ride.approved === false ? `${ride.why} ${ride.decision}` : ride.why,
         consequences: `${ride.secondCar ? `The team runs an extra car; nobody loses an entry.` : `${Object.keys(ride.displaced).join(" and ") || "Nobody"} lose${Object.keys(ride.displaced).length === 1 ? "s" : ""} those Grand National entries.`} Whether ${ride.driver} stays with the team after ${year} is decided in that offseason.`,
       },
     });
@@ -429,12 +462,84 @@ async function enterGnRatings(actor: { id: string }) {
   return rows.length;
 }
 
+/**
+ * The 1992 values of gn-ratings.json, for an archive whose Grand National
+ * ratings were entered before 1992 was added: a driver rated only by that step
+ * gets the new period (the open one now ends in 1991); a driver with no rating
+ * gets every period. A rating from anywhere else (Cup estimates, the
+ * administrator's) is kept as it is.
+ */
+async function enterGnRatings1992(actor: { id: string }) {
+  const file = read<{ drivers: Record<string, Record<string, [number, number][] | string>> }>(`${DIR}/gn-ratings.json`);
+  const people = new Map((await db.person.findMany({ select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
+  let n = 0;
+  await audited(actor, summaries.gnRatings1992, async (tx, log) => {
+    for (const [slug, attrs] of Object.entries(file.drivers)) {
+      const id = people.get(slug);
+      if (!id) continue;
+      for (const [attribute, periods] of Object.entries(attrs)) {
+        if (typeof periods === "string") continue;
+        const have = await tx.simRating.findMany({ where: { subjectType: "DRIVER", subjectId: id, attribute }, orderBy: { seasonFrom: "asc" } });
+        const ours = have.length > 0 && have.every((r) => r.basis === "ESTIMATED" && !!r.explanation?.startsWith("Real second-series"));
+        const todo = have.length === 0 ? periods : ours ? periods.filter(([from]) => from >= 1992 && !have.some((r) => r.seasonFrom === from)) : [];
+        if (!todo.length) continue;
+        const open = have.find((r) => r.seasonTo === null);
+        if (open && open.seasonFrom < todo[0]![0]) {
+          const after = await tx.simRating.update({ where: { id: open.id }, data: { seasonTo: todo[0]![0] - 1 } });
+          await log.updated("SimRating", open, after);
+        }
+        const rows = todo.map(([seasonFrom, value], i) => ({
+          id: randomUUID(), subjectType: "DRIVER" as const, subjectId: id, personId: id, attribute, value, seasonFrom,
+          seasonTo: i + 1 < todo.length ? todo[i + 1]![0] - 1 : null, basis: "ESTIMATED" as const,
+          explanation: attribute === "rawSpeed" ? "Real second-series finishes, put on the Cup scale through drivers rated in both" : "Real second-series starting positions, put on the Cup scale through drivers rated in both",
+          createdById: actor.id,
+        }));
+        await tx.simRating.createMany({ data: rows });
+        await log.createdMany("SimRating", rows);
+        n += rows.length;
+      }
+    }
+  }, { reason: GN_REASON });
+  return n;
+}
+
+/** Ratings for 1992 Cup drivers and teams with none on file (cup-ratings-1992.json); a value already on file is kept. */
+async function enterCupRatings1992(actor: { id: string }) {
+  type Group = Record<string, Record<string, [number, number][] | string | number>>;
+  const file = read<{ drivers: Group; teams: Group }>(`${DIR}/cup-ratings-1992.json`);
+  const people = new Map((await db.person.findMany({ select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
+  const teams = new Map((await db.team.findMany({ select: { id: true, slug: true, name: true } })).flatMap((t) => [[slugify(t.name), t.id], [t.slug, t.id]] as const));
+  const kept = new Set((await db.simRating.findMany({ select: { subjectId: true, attribute: true } })).map((r) => `${r.subjectId}|${r.attribute}`));
+  const rows: (Prisma.SimRatingCreateManyInput & { id: string })[] = [];
+  for (const [subjectType, group, ids] of [["DRIVER", file.drivers, people], ["TEAM", file.teams, teams]] as const) {
+    for (const [slug, attrs] of Object.entries(group)) {
+      const id = ids.get(slug);
+      if (!id) continue;
+      for (const [attribute, periods] of Object.entries(attrs)) {
+        if (!Array.isArray(periods) || kept.has(`${id}|${attribute}`)) continue;
+        for (const [i, [seasonFrom, value]] of periods.entries())
+          rows.push({
+            id: randomUUID(), subjectType, subjectId: id, ...(subjectType === "DRIVER" ? { personId: id } : { teamId: id }), attribute, value, seasonFrom,
+            seasonTo: i + 1 < periods.length ? periods[i + 1]![0] - 1 : null, basis: "ESTIMATED" as const,
+            explanation: "Estimated from the real 1992 Cup results (a newcomer with no rating on file), on the Cup scale through drivers and teams rated in both.",
+            createdById: actor.id,
+          });
+      }
+    }
+  }
+  await audited(actor, summaries.cupRatings1992, async (tx, log) => {
+    await tx.simRating.createMany({ data: rows });
+    await log.createdMany("SimRating", rows);
+  }, { reason: REASON });
+  return rows.length;
+}
+
 async function main() {
   const admin = await db.adminUser.findFirst({ where: { role: "ADMIN", isActive: true }, orderBy: { createdAt: "asc" } });
   const cup = await db.series.findFirst({ where: { isPremier: true }, orderBy: { sortOrder: "asc" } });
   if (!admin || !cup) throw new Error("Needs an administrator and the premier series (npm run db:seed).");
   const actor = { id: admin.id };
-  const done = new Set((await db.changeSet.findMany({ where: { summary: { in: [summaries.series, summaries.decisions, summaries.blake, summaries.gnRatings, ...YEARS.flatMap((y) => read<{ rides?: RideDef[] }>(`${DIR}/gn-${y}.json`).rides?.map((r) => summaries.ride(r.driver, y)) ?? []), ...YEARS.flatMap((y) => [summaries.cup(y), summaries.gn(y), summaries.weekends(y), summaries.plan(y), summaries.gnLineup(y)])] } }, select: { summary: true } })).map((c) => c.summary));
+  const done = new Set((await db.changeSet.findMany({ where: { summary: { in: [summaries.series, summaries.decisions, summaries.decisions1992, summaries.blake, summaries.gnRatings, summaries.gnRatings1992, summaries.cupRatings1992, ...YEARS.flatMap((y) => read<{ rides?: RideDef[] }>(`${DIR}/gn-${y}.json`).rides?.map((r) => summaries.ride(r.driver, y)) ?? []), ...YEARS.flatMap((y) => [summaries.cup(y), summaries.gn(y), summaries.weekends(y), summaries.plan(y), summaries.gnLineup(y)])] } }, select: { summary: true } })).map((c) => c.summary));
   const say = (s: string) => console.log(`${commit ? "" : "Would: "}${s}`);
   const report = read<Report>(`${DIR}/schedule-report.json`);
   const { tracks } = read<{ tracks: TrackDef[] }>("docs/canon/schedules/tracks.json");
@@ -480,6 +585,45 @@ async function main() {
         for (const r of research) {
           const row = await tx.researchReference.create({ data: { ...r, createdById: admin.id } });
           await log.created("ResearchReference", row);
+        }
+      }, { reason: REASON });
+  }
+  // 2b. 1992 joins the expansion: the same decisions cover it, with its sources, research tasks and open seats.
+  if (!done.has(summaries.decisions1992) && YEARS.includes(1992)) {
+    say("extend the expansion decisions to 1992 and record its sources and open seats");
+    if (commit)
+      await audited(actor, summaries.decisions1992, async (tx, log) => {
+        for (const n of await tx.divergenceNote.findMany({ where: { affectedYears: { has: 1987 }, title: { contains: "1987–1991" } } })) {
+          if (n.affectedYears.includes(1992)) continue;
+          const after = await tx.divergenceNote.update({ where: { id: n.id }, data: { affectedYears: [...n.affectedYears, 1992] } });
+          await log.updated("DivergenceNote", n, after);
+        }
+        const dropped = report.years["1992"]?.dropped ?? [];
+        const research = [
+          { kind: "SOURCE" as const, title: "1992 NASCAR Busch Series", publisher: "Wikipedia", url: "https://en.wikipedia.org/wiki/1992_NASCAR_Busch_Series", supports: "The real 1992 second-series calendar, top-ten finishers and standings: research only, not canon.", confidence: "SINGLE_SOURCE" as const, seasonYear: 1992 },
+          { kind: "SOURCE" as const, title: "DriverAverages.com 1992 race results", publisher: "DriverAverages.com", url: "https://www.driveraverages.com/nascar/year.php?yr_id=1992", supports: "The real 1992 Cup and second-series fields (drivers, teams, numbers, makes), used as the 1992 starting lineups: research only, not canon.", confidence: "SINGLE_SOURCE" as const, seasonYear: 1992 },
+          ...(dropped.length ? [{ kind: "NOTE" as const, title: "1992 Grand National races left off the schedule", supports: dropped.map((d) => `${d.race} (${d.track}): ${d.why ?? "venue not in the verified track register"}`).join("; ") + ".", confidence: "UNVERIFIED" as const, seasonYear: 1992 }] : []),
+        ];
+        for (const r of research) {
+          const row = await tx.researchReference.create({ data: { ...r, createdById: admin.id } });
+          await log.created("ResearchReference", row);
+        }
+        for (const o of OPEN_SEATS.filter((x) => YEARS.includes(x.year))) {
+          const team = await tx.team.findFirst({ where: { slug: slugify(o.team) }, select: { id: true } });
+          const note = await tx.divergenceNote.create({
+            data: {
+              title: o.title,
+              alternateOutcome: `The ${o.team} No. ${o.carNumber} ${o.make} is entered in the ${o.year} Cup races with no driver; the administrator chooses one in the silly season.`,
+              realWorldOutcome: o.realWorld, status: "ALTERED", decision: "APPROVED", decidedAt: new Date(), decidedById: admin.id, decisionNote: o.decision,
+              year: o.year, affectedYears: [o.year], rationale: o.decision,
+              consequences: `Until a driver is seated the simulator leaves the car out, and approved results record it as did not start. It is not entered in ${o.skip.join(" or ")}, which a driver earns.`,
+            },
+          });
+          await log.created("DivergenceNote", note);
+          if (team) {
+            const link = await tx.divergenceLink.create({ data: { noteId: note.id, teamId: team.id } });
+            await log.created("DivergenceLink", link);
+          }
         }
       }, { reason: REASON });
   }
@@ -570,6 +714,11 @@ async function main() {
               { planId: plan.id, seriesId: gn.id, kind: "EVENT" as const, title: `${year} Grand National championship`, description: "26 races. Champion, contenders and entries are undecided: plan the participating drivers, teams and makes, and which Cup drivers also run here (each with a separate entry, team and number)." },
               { planId: plan.id, seriesId: gn.id, kind: "CHANGE" as const, title: "Grand National entries need research", description: "No entry lists are entered. The real second-series top finishers are on file as research only (docs/canon/expansion-1987-1991/real-busch-grand-national.json)." },
             ] : []),
+            ...OPEN_SEATS.filter((o) => o.year === year).map((o) => ({
+              planId: plan.id, kind: "CHANGE" as const, title: `Open seat: ${o.team} #${o.carNumber}`,
+              description: `${o.decision} The car is entered in every ${year} points race${o.skip.length ? ` (not in ${o.skip.join(" or ")})` : ""} with no driver. Fill it in the Silly Season with a "Driver takes a seat" change (team ${o.team}, car ${o.carNumber}); until then the simulator leaves it out.`,
+              teamId: register.team(o.team)?.id,
+            })),
             ...[...new Map(excluded.map((e) => [`${e.driver}|${e.team}`, e])).values()].map((e) => ({
               planId: plan.id, kind: "CHANGE" as const, title: `Open seat: ${e.team ?? "unknown team"}${e.carNumber ? ` #${e.carNumber}` : ""}`,
               description: `The real lineup had ${e.driver} here; left out because ${e.reason}. The seat is not filled: decide who, if anyone, drives it.`,
@@ -605,6 +754,14 @@ async function main() {
   if (!done.has(summaries.gnRatings)) {
     say("enter Grand National starting ratings");
     if (commit) console.log(`  ${await enterGnRatings(actor)} Grand National ratings`);
+  }
+  if (!done.has(summaries.gnRatings1992) && YEARS.includes(1992)) {
+    say("enter the 1992 Grand National ratings");
+    if (commit) console.log(`  ${await enterGnRatings1992(actor)} Grand National ratings for 1992`);
+  }
+  if (!done.has(summaries.cupRatings1992) && YEARS.includes(1992)) {
+    say("enter ratings for the 1992 Cup newcomers");
+    if (commit) console.log(`  ${await enterCupRatings1992(actor)} ratings for 1992 Cup newcomers`);
   }
   if (!commit) console.log("Run with --commit to enter them.");
 }

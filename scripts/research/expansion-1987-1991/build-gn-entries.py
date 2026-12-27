@@ -1,5 +1,5 @@
 """
-Grand National entry lists, 1987-1991 (docs/canon/expansion-1987-1991/gn-YYYY.json).
+Grand National entry lists, 1987-1992 (docs/canon/expansion-1987-1991/gn-YYYY.json).
 
 Reads the real second-series results (real-gn-results.json, research only) and
 writes each Grand National race's starting lineup into its "entries", in the
@@ -43,13 +43,14 @@ VENUE = {
 NEAR_DAYS = 45
 
 # Rides decided for fictional drivers:
-# (name, season) -> (team, car number, make, why, second car?, who decided).
+# (name, season) -> (team, car number, make, why, second car?, who decided[, approved?]).
 # A ride in a car already in the field takes it over; whoever had it loses
 # those entries. A second car is added to the team and displaces nobody.
 RIDES = {
     ("Blake Roberts", 1989): ("Frank Cicci Racing", "34", "Buick", "In reality the No. 34 had no settled driver in 1989 (Jimmy Spencer in 17 races, then Randy LaJoie in 12), so a team already rotating drivers signs the rookie. A winning car: Spencer won three races in it.", False, "Picked by Claude at the administrator's request (December 27, 2026)."),
     ("Blake Roberts", 1990): ("Frank Cicci Racing", "34", "Buick", "Blake stays with Frank Cicci Racing. In reality the No. 34 again had no settled driver in 1990 (Jack Sprague in 21 races, Clifford Allison in 5), so he keeps it.", False, "The administrator kept him at Cicci (December 27, 2026)."),
     ("Blake Roberts", 1991): ("Cicci-Welliver Racing", "84", "Buick", "Blake stays with the team, which in reality became Cicci-Welliver Racing in 1991 and put Todd Bodine in the No. 34 full-time. Rather than push Bodine out, the team runs a second Buick for Blake as the No. 84, a number it really used for Bodine once that year.", True, "The administrator kept him at Cicci (December 27, 2026); the second car and its number were picked by Claude."),
+    ("Blake Roberts", 1992): ("Cicci-Welliver Racing", "84", "Buick", "Blake keeps the Cicci-Welliver No. 84 Buick, the team's second car beside Todd Bodine's No. 34 (which in reality ran full-time again in 1992). A carry-forward of the 1991 ride; a Cup offer from the silly season would replace it.", True, "Carried forward from the administrator's decision to keep him in the No. 84 (December 27, 2026); 1992 not yet reviewed.", False),
 }
 
 def real_date(s, year):
@@ -59,7 +60,7 @@ def real_date(s, year):
 def main():
     real = json.load(open(f"{DIR}/real-gn-results.json"))["seasons"]
     report = {}
-    for year in range(1987, 1992):
+    for year in range(1987, 1993):
         races = real[str(year)]
         for r in races:
             r["day"] = real_date(r["date"], year)
@@ -137,7 +138,8 @@ def main():
             for e in race["entries"]:
                 if e[1] is None:
                     unknown += 1
-        gn["rides"] = [{"driver": n, "team": r[0], "carNumber": r[1], "make": r[2], "why": r[3], "secondCar": r[4], "decision": r[5], "displaced": dict(displaced)} for (n, y), r in RIDES.items() if y == year]
+        # A seventh field False marks a ride carried forward and not yet reviewed (entered as a proposal).
+        gn["rides"] = [{"driver": n, "team": r[0], "carNumber": r[1], "make": r[2], "why": r[3], "secondCar": r[4], "decision": r[5], "displaced": dict(displaced), **({"approved": False} if len(r) > 6 and not r[6] else {})} for (n, y), r in RIDES.items() if y == year]
         if not gn["rides"]:
             gn.pop("rides")
         gn["fictionalDrivers"] = [{"name": n, "firstSeason": f, "lastSeason": l, "why": w} for n, f, l, w in FICTIONAL if f <= year and (l is None or year <= l)]

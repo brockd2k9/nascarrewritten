@@ -1,6 +1,6 @@
 """
-Real-life reference figures for the 1987-1991 Grand National seasons, as an
-import file for Admin -> Real-Life Reference Data (preview, then approval).
+Real-life reference figures for the 1987-1992 Grand National seasons, as
+import files (1987-1991 and 1992) for Admin -> Real-Life Reference Data (preview, then approval).
 
 Each row is one driver's real season in NASCAR's second series, totalled from
 the race results in real-gn-results.json (DriverAverages.com). Nothing here is
@@ -52,12 +52,16 @@ for year, races in sorted(data["seasons"].items()):
             "notes": f"Totalled from all {len(races)} race results of the real {year} season: poles are starts from first; DNFs are cars not running at the finish. Points and championship not in the source's race results.",
         })
 rows.sort(key=lambda r: (r["year"], -r["wins"], -r["top5"], -r["starts"], r["driver"]))
-out = DIR / "real-life-gn-1987-1991.csv"
-with out.open("w", newline="") as f:
-    w = csv.DictWriter(f, COLUMNS)
-    w.writeheader()
-    w.writerows(rows)
-print(f"{len(rows)} rows -> {out.relative_to(ROOT)}")
+# One import file per batch, so a file already imported never changes: 1992
+# was added later and has its own.
+for name, years in (("real-life-gn-1987-1991.csv", {"1987", "1988", "1989", "1990", "1991"}), ("real-life-gn-1992.csv", {"1992"})):
+    out = DIR / name
+    part = [r for r in rows if r["year"] in years]
+    with out.open("w", newline="") as f:
+        w = csv.DictWriter(f, COLUMNS)
+        w.writeheader()
+        w.writerows(part)
+    print(f"{len(part)} rows -> {out.relative_to(ROOT)}")
 for y in sorted(data["seasons"]):
     top = [r for r in rows if r["year"] == y][:3]
     print(y, len([r for r in rows if r["year"] == y]), "drivers;", "; ".join(f"{r['driver']} {r['wins']}W {r['top5']}T5 {r['starts']}S" for r in top))

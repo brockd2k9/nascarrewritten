@@ -15,7 +15,7 @@ Files:
   `scripts/expansion-1987-1991-enter.ts`, which runs on each deploy.
 - `schedule-report.json`: class counts, moved dates, shared weekends and the
   research tasks, as the generator produced them.
-- `real-busch-grand-national.json`: the real 1988–1991 second-series races,
+- `real-busch-grand-national.json`: the real 1988–1992 second-series races,
   top-ten finishers and standings, from Wikipedia. **Research only.** It is
   never entered as results, and it is not the Grand National canon.
 
@@ -387,3 +387,141 @@ so I can resimulate it". On the next production deploy,
 
 Rusty Wallace stays out: he died at North Wilkesboro on October 16, 1988, in
 the approved 1988 simulation.
+
+## 1992 (added December 27, 2026)
+
+The administrator asked for the 1992 Cup and Grand National seasons, and for
+Penske Racing's No. 2. 1992 is built and entered like 1987–1991, by the same
+generator and loader, with the same rules. As before, **nothing here is canon
+until approved**, except the decisions noted.
+
+Sources (research only, not canon):
+
+- `real-1992-driveraverages.json`: every real 1992 Cup race, exhibition and
+  second-series race (fields, numbers, makes, teams) from DriverAverages.com,
+  fetched by `scripts/research/expansion-1987-1991/fetch-1992.py`. The
+  second-series races are also added to `real-gn-results.json` as 1992.
+- `real-busch-grand-national.json` now has the real 1992 calendar, top tens
+  and standings from Wikipedia (`build-real-gn-1992.py`).
+- `docs/canon/schedules/1992.json`: the real 1992 Cup schedule and lineups in
+  the form of 1949–1991 (`build-cup-1992.py`). Laps and distances are those of
+  the same race in 1991. Purses are the 1991 estimates (marked estimated).
+
+### Cup, 1992
+
+29 real points races plus Texas World, and the Busch Clash, the two Daytona
+125s and The Winston as exhibitions. The same proposals as 1987–1991:
+
+| Race | Real date | 1992 universe | Why |
+|---|---|---|---|
+| Texas 400 (Texas World) | — | 1992-07-26 | The administrator's requirement (approved). Entries copied from the Miller 500 at Pocono. |
+| DieHard 500 (Talladega) | 1992-07-26 | 1992-08-02 | Makes room for Texas World. |
+| Pepsi 400 (Daytona) | Sat 1992-07-04 | 1992-07-05 | Cup races on Sundays. |
+| Bud 500 (Bristol) | Sat 1992-08-29 | 1992-08-30 | Cup races on Sundays. |
+| Miller 400 (Richmond) | Sat 1992-09-12 | 1992-09-13 | Cup races on Sundays. |
+| Goody's 500 (Martinsville) | Mon 1992-09-28 | 1992-09-27 | A rain date returns to its Sunday. |
+| Holly Farms 400 (North Wilkesboro) | Mon 1992-10-05 | 1992-10-04 | A rain date returns to its Sunday. |
+
+The loader leaves out real entries for drivers who have died or retired in the
+universe, as it did for earlier years: Kyle Petty's #42, and anyone else the
+database shows dead or retired when it runs. Each becomes an open seat in the
+1992 plan.
+
+### Penske Racing South No. 2: an open seat (approved)
+
+In reality Rusty Wallace drove the No. 2 Pontiac in every 1992 race. In this
+universe he died at North Wilkesboro on October 16, 1988. The administrator
+chose to add the car and leave the seat open for now (December 27, 2026):
+
+- The No. 2 is entered in all 30 points races and the first Daytona 125 (its
+  real 125) with **no driver**. The entry is recorded as `(open seat)`
+  (`OPEN_SEAT`, `src/lib/expansion.ts`).
+- It is not entered in the Busch Clash or The Winston, which a driver earns.
+- **To fill it:** in the Silly Season, propose "Driver takes a seat" for
+  Penske Racing South, car 2. That puts the driver in every 1992 race still to
+  be run.
+- Until it is filled, the simulator leaves the car out of each race and says
+  why in the run notes. An approved race records the entry as did not start.
+- The decision is recorded as an approved divergence note, and the 1992 plan
+  lists the seat.
+
+### Grand National, 1992 (26 races)
+
+The real 1992 calendar on the venues on file, on Saturdays. The real races
+give their real lap counts (from the DriverAverages results). Ten real races
+are at venues not yet in the track register and are left off, as in earlier
+years.
+
+1992 also had new big-track races: Atlanta, Michigan, Talladega and Watkins
+Glen. Keeping all of them would make short tracks a minority (11 of 26), which
+breaks the series' rule. So the newest big-track dates, Michigan, Talladega
+and Watkins Glen, are given back to short tracks as standalone dates at
+Nashville, Langley and South Boston, placed in the longest gaps in the
+calendar. Atlanta stays. This is a proposal, listed in the research notes.
+
+| Rd | Saturday | Race | Track | Laps | Class | Weekend |
+|---:|---|---|---|---:|---|---|
+| 1 | 1992-02-15 | Goody's 300 | Daytona International Speedway | 120 | SSW | shared (Cup 1992-02-16) |
+| 2 | 1992-02-29 | Goodwrench 200 | North Carolina Motor Speedway | 197 | Inter. | shared (Cup 1992-03-01) |
+| 3 | 1992-03-07 | Hardee's 200 | Richmond International Raceway | 200 | Short | shared (Cup 1992-03-08) |
+| 4 | 1992-03-14 | Atlanta 300 | Atlanta Motor Speedway | 197 | Inter. | shared (Cup 1992-03-15) |
+| 5 | 1992-03-21 | Miller 500 | Martinsville Speedway | 200 | Short | standalone |
+| 6 | 1992-03-28 | Mark III Vans 200 | Darlington Raceway | 147 | Inter. | shared (Cup 1992-03-29) |
+| 7 | 1992-04-04 | Budweiser 250 | Bristol International Raceway | 250 | Short | shared (Cup 1992-04-05) |
+| 8 | 1992-04-11 | North Wilkesboro 200 | North Wilkesboro Speedway | 200 | Short | shared (Cup 1992-04-12) · added |
+| 9 | 1992-04-18 | Mountain Dew 500 | Hickory Speedway | 300 | Short | standalone |
+| 10 | 1992-04-25 | Martinsville 200 | Martinsville Speedway | 200 | Short | shared (Cup 1992-04-26) · added |
+| 11 | 1992-05-09 | Nashville 200 | Fairgrounds Speedway | 200 | Short | standalone · added |
+| 12 | 1992-05-23 | Champion 300 | Charlotte Motor Speedway | 200 | Inter. | shared (Cup 1992-05-24) |
+| 13 | 1992-05-30 | Goodwrench 200 | Dover Downs International Speedway | 200 | Inter. | shared (Cup 1992-05-31) |
+| 14 | 1992-06-13 | Hampton 200 | Langley Field Speedway | 200 | Short | standalone · added |
+| 15 | 1992-07-04 | South Boston 200 | South Boston Speedway | 200 | Short | standalone · added |
+| 16 | 1992-07-25 | Texas World 200 | Texas World Speedway | 100 | SSW | shared (Cup 1992-07-26) · added |
+| 17 | 1992-08-29 | Food City 250 | Bristol International Raceway | 250 | Short | shared (Cup 1992-08-30) |
+| 18 | 1992-09-05 | Gatorade 200 | Darlington Raceway | 147 | Inter. | shared (Cup 1992-09-06) |
+| 19 | 1992-09-12 | Autolite 200 | Richmond International Raceway | 200 | Short | shared (Cup 1992-09-13) |
+| 20 | 1992-09-19 | SplitFire 200 | Dover Downs International Speedway | 200 | Inter. | shared (Cup 1992-09-20) |
+| 21 | 1992-10-03 | North Wilkesboro 200 | North Wilkesboro Speedway | 200 | Short | shared (Cup 1992-10-04) · added |
+| 22 | 1992-10-10 | All Pro 300 | Charlotte Motor Speedway | 200 | Inter. | shared (Cup 1992-10-11) |
+| 23 | 1992-10-17 | Winston Classic | Martinsville Speedway | 200 | Short | standalone |
+| 24 | 1992-10-24 | AC-Delco 200 | North Carolina Motor Speedway | 197 | Inter. | shared (Cup 1992-10-25) |
+| 25 | 1992-11-07 | The Pantry 300 | Hickory Speedway | 300 | Short | standalone |
+| 26 | 1992-11-14 | Atlanta 300 | Atlanta Motor Speedway | 200 | Inter. | shared (Cup 1992-11-15) · added |
+
+Short tracks: 14/26 (53.8%). Shared weekends: 19; standalone: 7.
+
+Lineups come from the real 1992 fields, as in earlier years. Races added in
+this universe take the season's regulars who raced either side of the date.
+
+- **Blake Roberts** keeps the Cicci-Welliver No. 84 Buick, the team's second
+  car beside Todd Bodine's No. 34. This carries forward the administrator's
+  1991 choice and is entered as a **proposed** decision, not an approved one:
+  confirm it, or move him (a Cup offer in the silly season replaces it). His
+  ratings hold at their 1991 values (54 raw speed, 55 qualifying); no 1992
+  step is set.
+- In three races, the real field also had a No. 84 car with no team in the
+  source (Glenn Sullivan; Robert Powell). As in 1991, the lineup notes the
+  repeated number.
+
+### Ratings
+
+- Grand National ratings now run through 1992 (`gn-ratings.json`). Values for
+  1987–1991 are unchanged. Archives that already hold Grand National ratings
+  get only the 1992 values, and only where the rating came from this estimate.
+- 12 Cup drivers and 22 Cup teams in the 1992 lineups had no rating
+  (newcomers such as Joe Gibbs Racing). They get one estimated from their real
+  1992 Cup results (`cup-ratings-1992.json`, `build-cup-ratings-1992.py`).
+  Every other Cup rating holds at its 1991 value.
+
+### Real-life reference figures
+
+`real-life-gn-1992.csv` holds the real 1992 second-series season of 131
+drivers, for Admin → Real-Life Reference Data. It is the same import as
+`real-life-gn-1987-1991.csv`, which is unchanged.
+
+### New research tasks for 1992
+
+Real second-series venues still not in the track register: Indianapolis
+Raceway Park, Lanier Raceway, Myrtle Beach Speedway, Nazareth Speedway, New
+Hampshire International Speedway (2 races), New River Valley Speedway, Orange County
+Speedway (2 races) and Volusia County Speedway.

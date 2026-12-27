@@ -873,6 +873,228 @@
      "date": "1991-10-13"
     }
    ]
+  },
+  "1992": {
+   "cupPointsRaces": 30,
+   "texasWorld": {
+    "date": "1992-07-26",
+    "laps": 200,
+    "miles": 400.0,
+    "layout": "2-mile paved oval"
+   },
+   "cupMoves": [
+    {
+     "race": "DieHard 500",
+     "from": "1992-07-26",
+     "to": "1992-08-02",
+     "why": "Texas World Speedway takes the last Sunday of July; the summer Talladega race moves to the open first Sunday of August, where it ran through 1982."
+    },
+    {
+     "race": "Pepsi 400",
+     "from": "1992-07-04",
+     "to": "1992-07-05",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Bud 500",
+     "from": "1992-08-29",
+     "to": "1992-08-30",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Miller 400",
+     "from": "1992-09-12",
+     "to": "1992-09-13",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Goody's 500",
+     "from": "1992-09-28",
+     "to": "1992-09-27",
+     "why": "the real Monday date was a rain postponement; the race returns to its scheduled Sunday"
+    },
+    {
+     "race": "Holly Farms 400",
+     "from": "1992-10-05",
+     "to": "1992-10-04",
+     "why": "the real Monday date was a rain postponement; the race returns to its scheduled Sunday"
+    }
+   ],
+   "gnRaces": 26,
+   "gnClasses": {
+    "SUPERSPEEDWAY": 2,
+    "INTERMEDIATE": 10,
+    "SHORT_TRACK": 14
+   },
+   "gnShortTrackPct": 53.8,
+   "sharedWeekends": [
+    {
+     "saturday": "1992-02-15",
+     "sunday": "1992-02-16",
+     "track": "Daytona International Speedway"
+    },
+    {
+     "saturday": "1992-02-29",
+     "sunday": "1992-03-01",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1992-03-07",
+     "sunday": "1992-03-08",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1992-03-14",
+     "sunday": "1992-03-15",
+     "track": "Atlanta Motor Speedway"
+    },
+    {
+     "saturday": "1992-03-28",
+     "sunday": "1992-03-29",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1992-04-04",
+     "sunday": "1992-04-05",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1992-04-11",
+     "sunday": "1992-04-12",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1992-04-25",
+     "sunday": "1992-04-26",
+     "track": "Martinsville Speedway"
+    },
+    {
+     "saturday": "1992-05-23",
+     "sunday": "1992-05-24",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1992-05-30",
+     "sunday": "1992-05-31",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1992-07-25",
+     "sunday": "1992-07-26",
+     "track": "Texas World Speedway"
+    },
+    {
+     "saturday": "1992-08-29",
+     "sunday": "1992-08-30",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1992-09-05",
+     "sunday": "1992-09-06",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1992-09-12",
+     "sunday": "1992-09-13",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1992-09-19",
+     "sunday": "1992-09-20",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1992-10-03",
+     "sunday": "1992-10-04",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1992-10-10",
+     "sunday": "1992-10-11",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1992-10-24",
+     "sunday": "1992-10-25",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1992-11-14",
+     "sunday": "1992-11-15",
+     "track": "Atlanta Motor Speedway"
+    }
+   ],
+   "gnSource": "real 1992 schedule",
+   "dropped": [
+    {
+     "race": "Nestle 300",
+     "track": "Lanier Raceway",
+     "date": "1992-04-25"
+    },
+    {
+     "race": "Granger Select 200",
+     "track": "New River Valley Speedway",
+     "date": "1992-05-05"
+    },
+    {
+     "race": "Pontiac 200",
+     "track": "Nazareth Speedway",
+     "date": "1992-05-09"
+    },
+    {
+     "race": "Roses Stores 300",
+     "track": "Orange County Speedway",
+     "date": "1992-06-06"
+    },
+    {
+     "race": "Carolina Pride/Budweiser 250",
+     "track": "Myrtle Beach Speedway",
+     "date": "1992-06-20"
+    },
+    {
+     "race": "Firecracker 200",
+     "track": "Volusia County Speedway",
+     "date": "1992-07-04"
+    },
+    {
+     "race": "Budweiser 300",
+     "track": "New Hampshire International Speedway",
+     "date": "1992-07-12"
+    },
+    {
+     "race": "Kroger 200",
+     "track": "Indianapolis Raceway Park",
+     "date": "1992-08-01"
+    },
+    {
+     "race": "Texas Pete 300",
+     "track": "Orange County Speedway",
+     "date": "1992-08-08"
+    },
+    {
+     "race": "NE Chevy 250",
+     "track": "New Hampshire International Speedway",
+     "date": "1992-08-23"
+    },
+    {
+     "race": "Detroit Gasket 200",
+     "track": "Michigan International Speedway",
+     "date": "1992-08-15",
+     "why": "a big track new to the schedule this season, dropped so that short tracks stay a majority (the administrator's rule)"
+    },
+    {
+     "race": "Fram Filter 500K",
+     "track": "Talladega Superspeedway",
+     "date": "1992-08-01",
+     "why": "a big track new to the schedule this season, dropped so that short tracks stay a majority (the administrator's rule)"
+    },
+    {
+     "race": "Fay's 150",
+     "track": "Watkins Glen International",
+     "date": "1992-06-27",
+     "why": "a big track new to the schedule this season, dropped so that short tracks stay a majority (the administrator's rule)"
+    }
+   ]
   }
  },
  "researchTasks": [
@@ -882,7 +1104,8 @@
     1988,
     1989,
     1990,
-    1991
+    1991,
+    1992
    ],
    "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
   },
@@ -897,7 +1120,8 @@
    "venue": "Lanier Raceway",
    "realSeasons": [
     1989,
-    1991
+    1991,
+    1992
    ],
    "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
   },
@@ -922,7 +1146,8 @@
     1988,
     1989,
     1990,
-    1991
+    1991,
+    1992
    ],
    "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
   },
@@ -931,7 +1156,8 @@
    "realSeasons": [
     1988,
     1989,
-    1990
+    1990,
+    1992
    ],
    "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
   },
@@ -939,7 +1165,8 @@
    "venue": "New Hampshire International Speedway",
    "realSeasons": [
     1990,
-    1991
+    1991,
+    1992
    ],
    "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
   },
@@ -948,7 +1175,8 @@
    "realSeasons": [
     1989,
     1990,
-    1991
+    1991,
+    1992
    ],
    "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
   },
@@ -958,7 +1186,8 @@
     1988,
     1989,
     1990,
-    1991
+    1991,
+    1992
    ],
    "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
   },
@@ -974,7 +1203,8 @@
    "realSeasons": [
     1989,
     1990,
-    1991
+    1991,
+    1992
    ],
    "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
   },

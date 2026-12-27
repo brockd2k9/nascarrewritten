@@ -23,3 +23,13 @@ export const STATED_DEATHS: Record<string, { year: number; date: Date }> = {
 export function universeDeath(slug: string, deathDate: Date | null): Date | null {
   return deathDate ?? STATED_DEATHS[slug]?.date ?? null;
 }
+
+/**
+ * The name recorded on a car entered with no driver yet: a seat the
+ * administrator fills in the silly season (a SEAT change puts a driver in it).
+ * The simulator leaves such a car out of the race.
+ */
+export const OPEN_SEAT = "(open seat)";
+
+/** A car entered with no driver chosen. */
+export const isOpenSeat = (e: { driverId: string | null; recordedDriverName: string | null }) => !e.driverId && e.recordedDriverName === OPEN_SEAT;

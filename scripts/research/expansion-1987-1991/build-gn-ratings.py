@@ -39,7 +39,7 @@ def main():
                 v = x
         return v
     per_year = {}
-    for y in range(1987, 1992):
+    for y in range(1987, 1993):
         speed, qual = collections.defaultdict(list), collections.defaultdict(list)
         for r in real[str(y)]:
             field = len(r["results"])
@@ -54,7 +54,7 @@ def main():
         per_year[y] = (speed, qual)
     out = {"drivers": {}, "scale": {}}
     last = collections.defaultdict(dict)
-    for y in range(1987, 1992):
+    for y in range(1987, 1993):
         eff = {}
         for attr, idx in (("rawSpeed", 0), ("qualifying", 1)):
             tot, n = collections.Counter(), collections.Counter()
@@ -90,7 +90,7 @@ def main():
                     last[s][attr] = v
     regulars = [vals[-1][1] for s, r in out["drivers"].items() for a, vals in r.items() if a == "rawSpeed"]
     out["typicalRawSpeed"] = round(statistics.median(regulars)) if regulars else None
-    out["source"] = "Estimated from DriverAverages.com second-series results, 1987-1991 (real-gn-results.json). Simulation inputs, never public statistics."
+    out["source"] = "Estimated from DriverAverages.com second-series results, 1987-1992 (real-gn-results.json). Simulation inputs, never public statistics."
     json.dump(out, open(f"{DIR}/gn-ratings.json", "w"), indent=1, ensure_ascii=False)
     print("drivers", len(out["drivers"]), "typical raw speed", out["typicalRawSpeed"])
     for attr, ys in out["scale"].items():

@@ -1,5 +1,5 @@
 """
-Build the 1987-1991 Cup and Grand National schedule proposals.
+Build the 1987-1992 Cup and Grand National schedule proposals.
 
   python3 scripts/research/expansion-1987-1991/build-schedules.py
 
@@ -25,7 +25,7 @@ import re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 CANON = os.path.join(ROOT, "docs", "canon")
 OUT = os.path.join(CANON, "expansion-1987-1991")
-YEARS = range(1987, 1992)
+YEARS = range(1987, 1993)
 GN_RACES = 26
 
 tracks = json.load(open(os.path.join(CANON, "schedules", "tracks.json")))["tracks"]
@@ -85,6 +85,11 @@ VENUE = {
     "Nashville Speedway USA": "Fairgrounds Speedway",
     "Richmond International Raceway": "Richmond International Raceway",
     "Oxford Plains Speedway": "Oxford Plains Speedway",
+    # Register tracks that first appear on the real schedule in 1992.
+    "Atlanta Motor Speedway": "Atlanta Motor Speedway",
+    "Michigan International Speedway": "Michigan International Speedway",
+    "Talladega Superspeedway": "Talladega Superspeedway",
+    "Watkins Glen International": "Watkins Glen International",
 }
 # Standard second-division distances at the big tracks (laps). At short
 # tracks the race title's number is its lap count.
@@ -97,6 +102,22 @@ LAPS = {
     "Texas World Speedway": 100,
     "Atlanta Motor Speedway": 200,
 }
+# From 1992 the real race's own distance is known: the laps the winner ran in
+# the DriverAverages results (real-gn-results.json), matched by date.
+real_results = json.load(open(os.path.join(OUT, "real-gn-results.json")))["seasons"]
+MONTHS_ = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], 1)}
+
+
+def real_laps(year, day):
+    if year < 1992 or str(year) not in real_results:
+        return None
+    best = None
+    for r in real_results[str(year)]:
+        m, dd, yy = r["date"].replace(",", "").split()
+        gap = abs((dt.date(int(yy), MONTHS_[m], int(dd)) - day).days)
+        if gap <= 3 and (best is None or gap < best[0]):
+            best = (gap, max(e["laps"] or 0 for e in r["results"]))
+    return best[1] if best else None
 SHORT_NAME = {
     "Daytona International Speedway": "Daytona",
     "North Carolina Motor Speedway": "Rockingham",
@@ -143,6 +164,7 @@ def last_sunday_of_july(y):
 report = {"years": {}, "researchTasks": [], "rules": []}
 missing_venues = {}
 
+prev_gn = []
 for year in YEARS:
     cup = json.load(open(os.path.join(CANON, "schedules", f"{year}.json")))["races"]
     cup = [dict(r) for r in cup]
@@ -221,7 +243,8 @@ for year in YEARS:
             c = min(near, key=lambda c: abs((c - sat).days))
             sat, shared = c - dt.timedelta(days=1), c
         num = re.search(r"(\d{3})", r["title"])
-        laps = LAPS.get(venue) or (int(num.group(1)) if num else 200)
+        known = real_laps(year, real_date) if src_year == year else None
+        laps = known or LAPS.get(venue) or (int(num.group(1)) if num else 200)
         lay = layout_for(venue, year, sat)
         verified_name = src_year == year
         gn.append({
@@ -234,7 +257,7 @@ for year in YEARS:
             "purse": None,
             "purseSource": "UNKNOWN",
             "basis": f"real {src_year} race ({r['title']}, {r['date']})" + ("" if verified_name else f", moved to the matching {year} weekend; the real {year} race is not verified"),
-            "distanceBasis": "standard distance at the track" if venue in LAPS else ("the race title's lap count" if num else "estimated: 200 laps"),
+            "distanceBasis": "the real race's laps (DriverAverages)" if known else "standard distance at the track" if venue in LAPS else ("the race title's lap count" if num else "estimated: 200 laps"),
             "sharedWithCup": iso(shared) if shared else None,
             "entries": [],
         })
@@ -334,6 +357,54 @@ for year in YEARS:
         victim = max(cand, key=lambda g: (counts[g["track"]], g["date"]))
         gn.remove(victim)
         dropped.append({"race": victim["name"], "track": victim["track"], "date": victim["date"], "why": "trimmed to 26 races (most-visited venue)"})
+    # Short tracks must stay a majority. Where the real schedule has moved to
+    # bigger tracks (1992: Atlanta, Michigan, Talladega and Watkins Glen were
+    # new), drop the big-track races at venues new this season, latest first,
+    # and give each date back to a short track: a standalone date at a short
+    # track the register verifies, as above. Earlier seasons never need this.
+    short = lambda g: classify(layout_for(g["track"], year, d(g["date"]))) == "SHORT_TRACK"
+    before = {g["track"] for g in prev_gn}
+    while sum(short(g) for g in gn) * 2 <= GN_RACES:
+        new_venue = [g for g in gn if not short(g) and not g.get("alternateHistory") and g["track"] not in before]
+        assert new_venue, (year, "short tracks are not a majority and no new big-track venue to give back")
+        victim = max(new_venue, key=lambda g: g["date"])
+        gn.remove(victim)
+        taken.discard(victim["date"])
+        per_track[victim["track"]] -= 1
+        dropped.append({"race": victim["name"], "track": victim["track"], "date": victim["date"], "why": "a big track new to the schedule this season, dropped so that short tracks stay a majority (the administrator's rule)"})
+        for tr in sorted(["Fairgrounds Speedway", "Langley Field Speedway", "South Boston Speedway", "Hickory Speedway", "Oxford Plains Speedway"], key=lambda t: per_track.get(t, 0)):
+            if per_track.get(tr, 0) >= 3:
+                continue
+            # The open Saturday (April to September) farthest from any other
+            # race, at least four weeks from this track's other dates.
+            mine = [d(g["date"]) for g in gn if g["track"] == tr]
+            sats = [dt.date(year, 4, 1) + dt.timedelta(days=(5 - dt.date(year, 4, 1).weekday()) % 7 + 7 * k) for k in range(27)]
+            open_sats = [x for x in sats if x.month <= 9 and iso(x) not in taken and all(abs((x - m).days) >= 28 for m in mine)]
+            if not open_sats:
+                continue
+            sat = max(open_sats, key=lambda x: (min(abs((x - d(t)).days) for t in taken), -x.toordinal()))
+            lay = layout_for(tr, year, sat)
+            gn.append({
+                "name": f"{SHORT_NAME[tr]} 200",
+                "date": iso(sat),
+                "track": tr,
+                "layout": lay["name"],
+                "laps": 200,
+                "miles": round(200 * lay["miles"], 2),
+                "purse": None,
+                "purseSource": "UNKNOWN",
+                "basis": f"added in this universe: standalone short-track date in place of the {victim['name']} ({victim['track']}), so that short tracks stay a majority",
+                "distanceBasis": "estimated: 200 laps",
+                "sharedWithCup": None,
+                "alternateHistory": True,
+                "entries": [],
+            })
+            taken.add(iso(sat))
+            per_track[tr] = per_track.get(tr, 0) + 1
+            break
+        else:
+            raise AssertionError((year, "no short track has an open date"))
+    prev_gn = gn
     gn.sort(key=lambda g: g["date"])
     # One race per Saturday.
     seen = set()

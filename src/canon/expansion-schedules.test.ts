@@ -2,15 +2,15 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { classifyTrack } from "@/lib/track-class";
 import { parseHistorical } from "@/historical/parse";
-import { exclusion, universeDeath } from "@/lib/expansion";
+import { exclusion, isOpenSeat, OPEN_SEAT, universeDeath } from "@/lib/expansion";
 
 /**
- * The 1987–1991 expansion schedules (docs/canon/expansion-1987-1991), checked
+ * The 1987–1992 expansion schedules (docs/canon/expansion-1987-1991), checked
  * against the administrator's rules: Texas World Speedway on the Cup schedule
  * at the end of July every year, a 26-race Grand National Series on Saturdays,
  * mostly short tracks, Cup on Sundays, shared and standalone weekends.
  */
-const YEARS = [1987, 1988, 1989, 1990, 1991];
+const YEARS = [1987, 1988, 1989, 1990, 1991, 1992];
 interface Race { name: string; date: string; track: string; layout: string; laps: number; exhibition?: boolean; entries: [string, string | null, string | null, string | null][]; sharedWithCup?: string | null }
 const load = (f: string) => JSON.parse(readFileSync(`docs/canon/expansion-1987-1991/${f}`, "utf8")) as { year: number; races: Race[] };
 const tracks = (JSON.parse(readFileSync("docs/canon/schedules/tracks.json", "utf8")) as { tracks: { name: string; layouts: { name: string; miles: number | null; shape: string }[] }[] }).tracks;
@@ -82,8 +82,9 @@ describe.each(YEARS)("%i schedules", (year) => {
       const drivers = r.entries.map((e) => e[0]);
       expect(new Set(drivers).size, `${r.date} ${r.name}`).toBe(drivers.length);
     }
-    // Races held in reality take that race's field.
-    expect(gn.filter((r) => (r as Race & { entriesFrom?: string }).entriesFrom!.startsWith(`real ${year} race`)).length).toBeGreaterThanOrEqual(19);
+    // Races held in reality take that race's field (1992 gave three big-track
+    // dates back to short tracks, so it keeps one real race fewer).
+    expect(gn.filter((r) => (r as Race & { entriesFrom?: string }).entriesFrom!.startsWith(`real ${year} race`)).length).toBeGreaterThanOrEqual(year === 1992 ? 18 : 19);
   });
 
   it("Blake Roberts, the administrator's fictional driver, races every Grand National race from 1989, and in no Cup race", () => {
@@ -92,14 +93,14 @@ describe.each(YEARS)("%i schedules", (year) => {
     expect(gn.some(blake)).toBe(year >= 1989);
     expect(cup.some(blake)).toBe(false);
     // His Cicci ride: the No. 34 Buick in 1989 and 1990 (nobody else in it),
-    // a second Cicci-Welliver Buick, the No. 84, in 1991.
-    const ride = { 1989: ["Frank Cicci Racing", "34"], 1990: ["Frank Cicci Racing", "34"], 1991: ["Cicci-Welliver Racing", "84"] }[year as 1989];
+    // a second Cicci-Welliver Buick, the No. 84, in 1991 (carried into 1992 as a proposal).
+    const ride = { 1989: ["Frank Cicci Racing", "34"], 1990: ["Frank Cicci Racing", "34"], 1991: ["Cicci-Welliver Racing", "84"], 1992: ["Cicci-Welliver Racing", "84"] }[year as 1989];
     if (ride)
       for (const r of gn) {
         expect(r.entries.find((e) => e[0] === "Blake Roberts"), r.name).toEqual(["Blake Roberts", ...ride, "Buick"]);
         expect(r.entries.filter((e) => e[1] === ride[0] && e[2] === ride[1]).length, r.name).toBe(1);
       }
-    if (year === 1991) for (const r of gn) expect(r.entries.some((e) => e[0] === "Todd Bodine" && e[2] === "34"), r.name).toBe(true);
+    if (year >= 1991) for (const r of gn) expect(r.entries.some((e) => e[0] === "Todd Bodine" && e[2] === "34"), r.name).toBe(true);
   });
 
   it("the Talladega summer race no longer meets Texas World", () => {
@@ -139,10 +140,18 @@ describe("lineup exclusions", () => {
   });
 });
 
-describe("1987-1991 Grand National real-life reference import", () => {
-  const csv = readFileSync("docs/canon/expansion-1987-1991/real-life-gn-1987-1991.csv", "utf8");
-  const real = JSON.parse(readFileSync("docs/canon/expansion-1987-1991/real-gn-results.json", "utf8")) as { seasons: Record<string, { results: { driver: string; finish: number }[] }[]> };
+describe.each([
+  ["1987-1991", [1987, 1988, 1989, 1990, 1991]],
+  ["1992", [1992]],
+] as const)("%s Grand National real-life reference import", (file, years) => {
+  const csv = readFileSync(`docs/canon/expansion-1987-1991/real-life-gn-${file}.csv`, "utf8");
+  const all = JSON.parse(readFileSync("docs/canon/expansion-1987-1991/real-gn-results.json", "utf8")) as { seasons: Record<string, { results: { driver: string; finish: number }[] }[]> };
+  const real = { seasons: Object.fromEntries(Object.entries(all.seasons).filter(([y]) => (years as readonly number[]).includes(Number(y)))) };
   const { lines, errors } = parseHistorical(csv);
+
+  it("holds exactly its own seasons", () => {
+    expect([...new Set(lines.map((l) => l.year))].sort()).toEqual([...years]);
+  });
 
   it("parses with no errors, every line sourced and publishable once approved", () => {
     expect(errors).toEqual([]);
@@ -161,5 +170,36 @@ describe("1987-1991 Grand National real-life reference import", () => {
       expect(ofYear.reduce((n, l) => n + l.values.starts!, 0)).toBe(races.reduce((n, r) => n + r.results.length, 0));
       expect(ofYear.reduce((n, l) => n + l.values.wins!, 0)).toBe(races.length);
     }
+  });
+});
+
+describe("1992", () => {
+  const cup = load("cup-1992.json").races;
+  const points = cup.filter((r) => !r.exhibition);
+
+  it("the real Cup schedule: 29 points races plus Texas World, and the Clash, the 125s and The Winston", () => {
+    expect(points).toHaveLength(30);
+    expect(cup.filter((r) => r.exhibition).map((r) => r.name)).toEqual(["Busch Clash", "Daytona Twin 125 No. 1", "Daytona Twin 125 No. 2", "The Winston"]);
+    expect(points[0]).toMatchObject({ name: "Daytona 500", date: "1992-02-16" });
+    expect(points.at(-1)).toMatchObject({ name: "Hooters 500", date: "1992-11-15", track: "Atlanta Motor Speedway" });
+  });
+
+  it("Penske Racing South's No. 2 Pontiac is in the real field of every points race (the loader enters it as an open seat)", () => {
+    for (const r of points) expect(r.entries.filter((e) => e[1] === "Penske Racing South" && e[2] === "2" && e[3] === "Pontiac"), r.name).toHaveLength(1);
+  });
+
+  it("the Grand National ride carried into 1992 is a proposal, not a decision", () => {
+    const rides = (JSON.parse(readFileSync("docs/canon/expansion-1987-1991/gn-1992.json", "utf8")) as { rides: { driver: string; approved?: boolean }[] }).rides;
+    expect(rides).toEqual([expect.objectContaining({ driver: "Blake Roberts", approved: false })]);
+    for (const y of [1989, 1990, 1991]) {
+      const earlier = (JSON.parse(readFileSync(`docs/canon/expansion-1987-1991/gn-${y}.json`, "utf8")) as { rides: { approved?: boolean }[] }).rides;
+      expect(earlier.every((r) => r.approved === undefined)).toBe(true);
+    }
+  });
+
+  it("an open seat is a car with no driver and the open-seat name; a named driver is never one", () => {
+    expect(isOpenSeat({ driverId: null, recordedDriverName: OPEN_SEAT })).toBe(true);
+    expect(isOpenSeat({ driverId: "p1", recordedDriverName: OPEN_SEAT })).toBe(false);
+    expect(isOpenSeat({ driverId: null, recordedDriverName: "Rusty Wallace" })).toBe(false);
   });
 });
