@@ -1722,7 +1722,13 @@ son, of big potential, in every Grand National race from 1989.
   Fireball Roberts, and an approved decision.
 - **Ratings:** ALTERNATE_HISTORY, rising each season. Raw speed is 47, 51 and
   54 for 1989–1991, where Grand National regulars rate about 43.
-- **Still open:** his team, number, make and birth date are not decided.
+- **1989 ride:** the Frank Cicci Racing No. 34 Buick, picked at the
+  administrator's request. In reality that car had no settled driver in 1989
+  (Jimmy Spencer in 17 races, then Randy LaJoie in 12). It is written into the
+  lineup file (`RIDES` in `build-gn-entries.py`). On an archive whose lineups
+  were already entered, a loader step hands him the car in races still open.
+  The plan lists Spencer's and LaJoie's lost entries as open questions.
+- **Still open:** his rides from 1990 and his birth date are not decided.
 
 **Ratings for Grand National drivers** with no Cup estimate come from
 `build-gn-ratings.py`:

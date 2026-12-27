@@ -147,8 +147,10 @@ Each race's lineup is the starting field of its real counterpart, from
 - **Exclusions:** Kyle Petty's real entries are left out (1988–1990), and his
   seats are listed as open in the plan.
 - **Blake Roberts**, the administrator's fictional driver and Fireball
-  Roberts's son, runs every race from 1989. His team, number and make are
-  undecided.
+  Roberts's son, runs every race from 1989. In 1989 he drives the Frank
+  Cicci Racing No. 34 Buick, which in reality had no settled driver that year
+  (Jimmy Spencer, then Randy LaJoie, who lose those entries here). His rides
+  from 1990 are undecided.
 - **Not canon:** these are starting points. Each year's plan keeps a separate
   Grand National championship section.
 

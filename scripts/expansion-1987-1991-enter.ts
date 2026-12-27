@@ -60,7 +60,9 @@ export const summaries = {
   blake: "Created Blake Roberts, the administrator's fictional driver",
   gnLineup: (y: number) => `Entered the ${y} Grand National lineups`,
   gnRatings: "Entered Grand National starting ratings",
+  ride: (driver: string, year: number) => `Gave ${driver} a ${year} Grand National ride`,
 };
+interface RideDef { driver: string; team: string; carNumber: string; make: string; why: string; displaced: Record<string, number> }
 const GN_REASON = "Grand National lineups from the real fields, with the administrator's fictional driver Blake Roberts, requested on December 27, 2026";
 /** The administrator's fictional driver (December 27, 2026). */
 const BLAKE = {
@@ -327,6 +329,79 @@ async function enterLineups(actor: { id: string }, seriesId: string, year: numbe
   return { entered, excluded, skipped };
 }
 
+/**
+ * A fictional driver's ride for one season: in each race still open, the
+ * driver takes the car (whoever had it loses that entry) or, where the car is
+ * not in the field, races it as an added entry. A fresh archive already has
+ * the ride from the lineup file, so only the decision and plan items are added.
+ */
+async function setRide(actor: { id: string }, seriesId: string, year: number, ride: RideDef, register: Register) {
+  let changed = 0;
+  await audited(actor, summaries.ride(ride.driver, year), async (tx, log) => {
+    await register.ensure(tx, log, [[ride.driver, ride.team, ride.carNumber, ride.make]]);
+    const driver = register.person(ride.driver)!;
+    const team = register.team(ride.team)!;
+    const makeId = register.makes.get(slugify(ride.make)) ?? null;
+    const races = await tx.race.findMany({
+      where: { season: { seriesId, year }, resultsState: { not: "PUBLISHED" }, entries: { none: { finishPosition: { not: null } } } },
+      select: { id: true, entries: { select: { id: true, driverId: true, teamId: true, carNumber: true, manufacturerId: true } } },
+    });
+    for (const race of races) {
+      const mine = race.entries.find((e) => e.driverId === driver.id);
+      if (!mine || (mine.teamId === team.id && mine.carNumber === ride.carNumber)) continue;
+      const car = race.entries.find((e) => e.teamId === team.id && e.carNumber === ride.carNumber && e.driverId !== driver.id);
+      if (car) {
+        // The driver takes the car; his own unassigned entry goes.
+        const before = await tx.raceEntry.findUniqueOrThrow({ where: { id: car.id } });
+        await tx.raceEntry.delete({ where: { id: mine.id } });
+        await log.deleted("RaceEntry", mine);
+        const after = await tx.raceEntry.update({ where: { id: car.id }, data: { driverId: driver.id } });
+        await log.updated("RaceEntry", before, after);
+      } else {
+        const before = await tx.raceEntry.findUniqueOrThrow({ where: { id: mine.id } });
+        const after = await tx.raceEntry.update({ where: { id: mine.id }, data: { teamId: team.id, carNumber: ride.carNumber, manufacturerId: makeId } });
+        await log.updated("RaceEntry", before, after);
+      }
+      changed++;
+    }
+    const note = await tx.divergenceNote.create({
+      data: {
+        title: `${ride.driver} drives the ${ride.team} No. ${ride.carNumber} ${ride.make} in ${year}`,
+        alternateOutcome: `${ride.driver} races the ${ride.team} No. ${ride.carNumber} in every ${year} Grand National race.`,
+        realWorldOutcome: Object.keys(ride.displaced).length ? `The car was driven by ${Object.entries(ride.displaced).map(([d, n]) => `${d} (${n} of these races)`).join(" and ")}.` : null,
+        status: "INVENTED", decision: "APPROVED", decidedAt: new Date(), decidedById: actor.id, decisionNote: "Picked by Claude at the administrator's request (December 27, 2026).",
+        year, affectedYears: [year], rationale: ride.why,
+        consequences: `${Object.keys(ride.displaced).join(" and ") || "Nobody"} lose${Object.keys(ride.displaced).length === 1 ? "s" : ""} those Grand National entries. Whether ${ride.driver} stays with the team after ${year} is decided in that offseason.`,
+      },
+    });
+    await log.created("DivergenceNote", note);
+    const link = await tx.divergenceLink.create({ data: { noteId: note.id, personId: driver.id, teamId: team.id } });
+    await log.created("DivergenceLink", link);
+    const plan = await tx.seasonPlan.findUnique({ where: { year } });
+    if (plan?.status === "DRAFT") {
+      const first = await tx.seasonPlanItem.findFirst({ where: { planId: plan.id, seriesId, personId: driver.id, title: { endsWith: "first Grand National season" } } });
+      if (first) {
+        const after = await tx.seasonPlanItem.update({ where: { id: first.id }, data: { description: `The administrator's fictional driver enters every race, in the ${ride.team} No. ${ride.carNumber} ${ride.make}.` } });
+        await log.updated("SeasonPlanItem", first, after);
+      }
+      const items = [
+        { planId: plan.id, seriesId, kind: "CHANGE" as const, title: `${ride.driver}: ${ride.team} No. ${ride.carNumber} ${ride.make}`, description: ride.why, personId: driver.id, teamId: team.id, divergenceNoteId: note.id },
+        ...Object.entries(ride.displaced).map(([d, n]) => ({
+          planId: plan.id, seriesId, kind: "CHANGE" as const, title: `${d} without the ${ride.team} No. ${ride.carNumber} (Grand National)`,
+          description: `In reality ${d} drove this car in ${n} of the ${year} races; in this universe ${ride.driver} has it. Decide whether ${d} finds another Grand National ride.`,
+          personId: register.person(d)?.id, teamId: team.id, divergenceNoteId: note.id,
+        })),
+      ];
+      const count = await tx.seasonPlanItem.count({ where: { planId: plan.id } });
+      for (const [i, data] of items.entries()) {
+        const row = await tx.seasonPlanItem.create({ data: { ...data, sortOrder: count + i } });
+        await log.created("SeasonPlanItem", row);
+      }
+    }
+  }, { reason: GN_REASON, rebuildStats: async () => false });
+  return changed;
+}
+
 /** Grand National drivers' starting ratings (gn-ratings.json); a value already on file is kept. */
 async function enterGnRatings(actor: { id: string }) {
   const file = read<{ drivers: Record<string, Record<string, [number, number][] | string>> }>(`${DIR}/gn-ratings.json`);
@@ -359,7 +434,7 @@ async function main() {
   const cup = await db.series.findFirst({ where: { isPremier: true }, orderBy: { sortOrder: "asc" } });
   if (!admin || !cup) throw new Error("Needs an administrator and the premier series (npm run db:seed).");
   const actor = { id: admin.id };
-  const done = new Set((await db.changeSet.findMany({ where: { summary: { in: [summaries.series, summaries.decisions, summaries.blake, summaries.gnRatings, ...YEARS.flatMap((y) => [summaries.cup(y), summaries.gn(y), summaries.weekends(y), summaries.plan(y), summaries.gnLineup(y)])] } }, select: { summary: true } })).map((c) => c.summary));
+  const done = new Set((await db.changeSet.findMany({ where: { summary: { in: [summaries.series, summaries.decisions, summaries.blake, summaries.gnRatings, ...YEARS.flatMap((y) => read<{ rides?: RideDef[] }>(`${DIR}/gn-${y}.json`).rides?.map((r) => summaries.ride(r.driver, y)) ?? []), ...YEARS.flatMap((y) => [summaries.cup(y), summaries.gn(y), summaries.weekends(y), summaries.plan(y), summaries.gnLineup(y)])] } }, select: { summary: true } })).map((c) => c.summary));
   const say = (s: string) => console.log(`${commit ? "" : "Would: "}${s}`);
   const report = read<Report>(`${DIR}/schedule-report.json`);
   const { tracks } = read<{ tracks: TrackDef[] }>("docs/canon/schedules/tracks.json");
@@ -474,13 +549,6 @@ async function main() {
         console.log(`  ${pairs.length} shared weekends`);
       }
 
-      // Lineups: the real fields, and the administrator's fictional drivers.
-      if (done.has(summaries.gnLineup(year))) console.log(`✓ ${year} Grand National lineups already entered`);
-      else if (!commit) say(`enter the ${year} Grand National lineups: ${gnDef.reduce((n, r) => n + r.entries.length, 0)} entries`);
-      else if (done.has(summaries.gn(year)) || (await db.changeSet.count({ where: { summary: summaries.gn(year) } }))) {
-        const out = await enterLineups(actor, gn.id, year, gnDef, register);
-        console.log(`  ${out.entered} Grand National entries${out.excluded.length ? `; left out: ${[...new Set(out.excluded.map((e) => `${e.driver} (${e.reason})`))].join("; ")}` : ""}${out.skipped ? `; ${out.skipped} races skipped (results or entries already there)` : ""}`);
-      }
     }
 
     // 4. A draft plan: what the schedule implies, nothing decided.
@@ -514,6 +582,24 @@ async function main() {
             await log.created("SeasonPlanItem", row);
           }
         }, { reason: REASON });
+    }
+
+    // 5. Grand National lineups and decided rides, once the plan exists for their notes.
+    if (gn) {
+      // Lineups: the real fields, and the administrator's fictional drivers.
+      if (done.has(summaries.gnLineup(year))) console.log(`✓ ${year} Grand National lineups already entered`);
+      else if (!commit) say(`enter the ${year} Grand National lineups: ${gnDef.reduce((n, r) => n + r.entries.length, 0)} entries`);
+      else if (done.has(summaries.gn(year)) || (await db.changeSet.count({ where: { summary: summaries.gn(year) } }))) {
+        const out = await enterLineups(actor, gn.id, year, gnDef, register);
+        console.log(`  ${out.entered} Grand National entries${out.excluded.length ? `; left out: ${[...new Set(out.excluded.map((e) => `${e.driver} (${e.reason})`))].join("; ")}` : ""}${out.skipped ? `; ${out.skipped} races skipped (results or entries already there)` : ""}`);
+      }
+
+      // Rides decided for fictional drivers: the car changes hands in races still open.
+      for (const ride of read<{ rides?: RideDef[] }>(`${DIR}/gn-${year}.json`).rides ?? []) {
+        if (done.has(summaries.ride(ride.driver, year))) console.log(`✓ ${ride.driver}'s ${year} ride already set`);
+        else if (!commit) say(`give ${ride.driver} the ${ride.team} No. ${ride.carNumber} for ${year}`);
+        else console.log(`  ${ride.driver}: ${ride.team} No. ${ride.carNumber} in ${await setRide(actor, gn.id, year, ride, register)} races`);
+      }
     }
   }
   if (!done.has(summaries.gnRatings)) {

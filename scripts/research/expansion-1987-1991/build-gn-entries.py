@@ -42,6 +42,12 @@ VENUE = {
 }
 NEAR_DAYS = 45
 
+# Rides decided for fictional drivers: (name, season) -> (team, car number, make, why).
+# The driver takes that car wherever it is in the field; whoever had it loses those entries.
+RIDES = {
+    ("Blake Roberts", 1989): ("Frank Cicci Racing", "34", "Buick", "Picked at the administrator's request (December 27, 2026): in reality the No. 34 had no settled driver in 1989 (Jimmy Spencer in 17 races, then Randy LaJoie in 12), so a team already rotating drivers signs the rookie. A winning car: Spencer won three races in it."),
+}
+
 def real_date(s, year):
     m = re.match(r"([A-Za-z]+) (\d+), (\d{4})", s)
     return datetime.date(int(m.group(3)), MONTHS[m.group(1)], int(m.group(2)))
@@ -74,6 +80,7 @@ def main():
         gn = json.load(open(path))
         used = set()
         inferred = unknown = 0
+        displaced = collections.Counter()
         for race in gn["races"]:
             day = datetime.date.fromisoformat(race["date"])
             race["entries"], race["entriesFrom"] = [], None
@@ -109,7 +116,16 @@ def main():
                 race["entriesFrom"] = "the season's regulars at the real races either side of this date (" + " and ".join(f"{r['name']}, {r['date']}" for r in near) + ")"
             for name, first, last, _ in FICTIONAL:
                 if first <= year and (last is None or year <= last):
-                    race["entries"].append([name, None, None, None])
+                    ride = RIDES.get((name, year))
+                    if ride:
+                        car = [e for e in race["entries"] if e[1] == ride[0] and e[2] == ride[1]]
+                        if car:
+                            displaced[car[0][0]] += 1
+                            car[0][0] = name
+                            continue
+                        race["entries"].append([name, ride[0], ride[1], ride[2]])
+                    else:
+                        race["entries"].append([name, None, None, None])
             numbers = [e[2] for e in race["entries"] if e[2]]
             dup = [n for n, c in collections.Counter(numbers).items() if c > 1]
             if dup:
@@ -117,6 +133,9 @@ def main():
             for e in race["entries"]:
                 if e[1] is None:
                     unknown += 1
+        gn["rides"] = [{"driver": n, "team": r[0], "carNumber": r[1], "make": r[2], "why": r[3], "displaced": dict(displaced)} for (n, y), r in RIDES.items() if y == year]
+        if not gn["rides"]:
+            gn.pop("rides")
         gn["fictionalDrivers"] = [{"name": n, "firstSeason": f, "lastSeason": l, "why": w} for n, f, l, w in FICTIONAL if f <= year and (l is None or year <= l)]
         json.dump(gn, open(path, "w"), indent=1, ensure_ascii=False)
         open(path, "a").write("\n")
