@@ -9,6 +9,8 @@
  *   3. the unpublished 1949 drafts  (scripts/canon-1949-editorial.ts --commit)
  *   4. the 1949–1986 schedules      (scripts/schedules-enter.ts --commit)
  *      and the 1987–1991 expansion (scripts/expansion-1987-1991-enter.ts --commit)
+ *   5. once: back up and delete the 1987–1991 articles, as the administrator
+ *      asked on December 26, 2026 (scripts/articles-1987-1991-cleanup.ts --commit)
  *
  * If an administrator has deleted the 1949 season, it stays deleted:
  * steps 1–3 do not run, and step 4 enters only its schedule.
@@ -38,6 +40,7 @@ async function main() {
   run("scripts/points-systems-enter.ts", "--commit");
   run("scripts/schedules-enter.ts", "--commit");
   run("scripts/expansion-1987-1991-enter.ts", "--commit");
+  run("scripts/articles-1987-1991-cleanup.ts", "--commit");
   run("scripts/crew-chiefs-pool.ts", "--commit");
   run("scripts/ratings-enter.ts", "--commit");
   run("scripts/eras-enter.ts", "--commit");
