@@ -62,7 +62,7 @@ export const summaries = {
   gnRatings: "Entered Grand National starting ratings",
   ride: (driver: string, year: number) => `Gave ${driver} a ${year} Grand National ride`,
 };
-interface RideDef { driver: string; team: string; carNumber: string; make: string; why: string; displaced: Record<string, number> }
+interface RideDef { driver: string; team: string; carNumber: string; make: string; why: string; secondCar: boolean; decision: string; displaced: Record<string, number> }
 const GN_REASON = "Grand National lineups from the real fields, with the administrator's fictional driver Blake Roberts, requested on December 27, 2026";
 /** The administrator's fictional driver (December 27, 2026). */
 const BLAKE = {
@@ -349,7 +349,7 @@ async function setRide(actor: { id: string }, seriesId: string, year: number, ri
     for (const race of races) {
       const mine = race.entries.find((e) => e.driverId === driver.id);
       if (!mine || (mine.teamId === team.id && mine.carNumber === ride.carNumber)) continue;
-      const car = race.entries.find((e) => e.teamId === team.id && e.carNumber === ride.carNumber && e.driverId !== driver.id);
+      const car = ride.secondCar ? undefined : race.entries.find((e) => e.teamId === team.id && e.carNumber === ride.carNumber && e.driverId !== driver.id);
       if (car) {
         // The driver takes the car; his own unassigned entry goes.
         const before = await tx.raceEntry.findUniqueOrThrow({ where: { id: car.id } });
@@ -369,9 +369,9 @@ async function setRide(actor: { id: string }, seriesId: string, year: number, ri
         title: `${ride.driver} drives the ${ride.team} No. ${ride.carNumber} ${ride.make} in ${year}`,
         alternateOutcome: `${ride.driver} races the ${ride.team} No. ${ride.carNumber} in every ${year} Grand National race.`,
         realWorldOutcome: Object.keys(ride.displaced).length ? `The car was driven by ${Object.entries(ride.displaced).map(([d, n]) => `${d} (${n} of these races)`).join(" and ")}.` : null,
-        status: "INVENTED", decision: "APPROVED", decidedAt: new Date(), decidedById: actor.id, decisionNote: "Picked by Claude at the administrator's request (December 27, 2026).",
+        status: "INVENTED", decision: "APPROVED", decidedAt: new Date(), decidedById: actor.id, decisionNote: ride.decision,
         year, affectedYears: [year], rationale: ride.why,
-        consequences: `${Object.keys(ride.displaced).join(" and ") || "Nobody"} lose${Object.keys(ride.displaced).length === 1 ? "s" : ""} those Grand National entries. Whether ${ride.driver} stays with the team after ${year} is decided in that offseason.`,
+        consequences: `${ride.secondCar ? `The team runs an extra car; nobody loses an entry.` : `${Object.keys(ride.displaced).join(" and ") || "Nobody"} lose${Object.keys(ride.displaced).length === 1 ? "s" : ""} those Grand National entries.`} Whether ${ride.driver} stays with the team after ${year} is decided in that offseason.`,
       },
     });
     await log.created("DivergenceNote", note);

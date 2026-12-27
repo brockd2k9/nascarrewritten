@@ -5620,7 +5620,9 @@
    "team": "Frank Cicci Racing",
    "carNumber": "34",
    "make": "Buick",
-   "why": "Picked at the administrator's request (December 27, 2026): in reality the No. 34 had no settled driver in 1989 (Jimmy Spencer in 17 races, then Randy LaJoie in 12), so a team already rotating drivers signs the rookie. A winning car: Spencer won three races in it.",
+   "why": "In reality the No. 34 had no settled driver in 1989 (Jimmy Spencer in 17 races, then Randy LaJoie in 12), so a team already rotating drivers signs the rookie. A winning car: Spencer won three races in it.",
+   "secondCar": false,
+   "decision": "Picked by Claude at the administrator's request (December 27, 2026).",
    "displaced": {
     "Jimmy Spencer": 14,
     "Randy LaJoie": 12

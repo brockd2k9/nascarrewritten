@@ -90,12 +90,15 @@ describe.each(YEARS)("%i schedules", (year) => {
     expect(gn.every(blake)).toBe(year >= 1989);
     expect(gn.some(blake)).toBe(year >= 1989);
     expect(cup.some(blake)).toBe(false);
-    // 1989: the Frank Cicci Racing No. 34 Buick, in every race, and nobody else in it.
-    if (year === 1989)
+    // His Cicci ride: the No. 34 Buick in 1989 and 1990 (nobody else in it),
+    // a second Cicci-Welliver Buick, the No. 84, in 1991.
+    const ride = { 1989: ["Frank Cicci Racing", "34"], 1990: ["Frank Cicci Racing", "34"], 1991: ["Cicci-Welliver Racing", "84"] }[year as 1989];
+    if (ride)
       for (const r of gn) {
-        expect(r.entries.find((e) => e[0] === "Blake Roberts"), r.name).toEqual(["Blake Roberts", "Frank Cicci Racing", "34", "Buick"]);
-        expect(r.entries.filter((e) => e[1] === "Frank Cicci Racing" && e[2] === "34").length, r.name).toBe(1);
+        expect(r.entries.find((e) => e[0] === "Blake Roberts"), r.name).toEqual(["Blake Roberts", ...ride, "Buick"]);
+        expect(r.entries.filter((e) => e[1] === ride[0] && e[2] === ride[1]).length, r.name).toBe(1);
       }
+    if (year === 1991) for (const r of gn) expect(r.entries.some((e) => e[0] === "Todd Bodine" && e[2] === "34"), r.name).toBe(true);
   });
 
   it("the Talladega summer race no longer meets Texas World", () => {

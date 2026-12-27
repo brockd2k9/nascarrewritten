@@ -1728,7 +1728,13 @@ son, of big potential, in every Grand National race from 1989.
   lineup file (`RIDES` in `build-gn-entries.py`). On an archive whose lineups
   were already entered, a loader step hands him the car in races still open.
   The plan lists Spencer's and LaJoie's lost entries as open questions.
-- **Still open:** his rides from 1990 and his birth date are not decided.
+- **1990 and 1991:** the administrator kept him at Cicci. In 1990 he keeps
+  the No. 34, which again had no settled driver in reality (Jack Sprague,
+  Clifford Allison). In 1991 the real team, now Cicci-Welliver Racing, put
+  Todd Bodine in the No. 34 full-time, so instead of pushing Bodine out it
+  runs a second Buick for Blake, the No. 84 (a number it really used once
+  that year). A ride marked `secondCar` displaces nobody.
+- **Still open:** his birth date.
 
 **Ratings for Grand National drivers** with no Cup estimate come from
 `build-gn-ratings.py`:

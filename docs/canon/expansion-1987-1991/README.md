@@ -149,8 +149,10 @@ Each race's lineup is the starting field of its real counterpart, from
 - **Blake Roberts**, the administrator's fictional driver and Fireball
   Roberts's son, runs every race from 1989. In 1989 he drives the Frank
   Cicci Racing No. 34 Buick, which in reality had no settled driver that year
-  (Jimmy Spencer, then Randy LaJoie, who lose those entries here). His rides
-  from 1990 are undecided.
+  (Jimmy Spencer, then Randy LaJoie, who lose those entries here). He stays
+  at Cicci: the No. 34 again in 1990 (in reality Jack Sprague and Clifford
+  Allison), and in 1991 a second Cicci-Welliver Buick, the No. 84, beside
+  Todd Bodine's real No. 34.
 - **Not canon:** these are starting points. Each year's plan keeps a separate
   Grand National championship section.
 

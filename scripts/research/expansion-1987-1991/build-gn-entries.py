@@ -42,10 +42,14 @@ VENUE = {
 }
 NEAR_DAYS = 45
 
-# Rides decided for fictional drivers: (name, season) -> (team, car number, make, why).
-# The driver takes that car wherever it is in the field; whoever had it loses those entries.
+# Rides decided for fictional drivers:
+# (name, season) -> (team, car number, make, why, second car?, who decided).
+# A ride in a car already in the field takes it over; whoever had it loses
+# those entries. A second car is added to the team and displaces nobody.
 RIDES = {
-    ("Blake Roberts", 1989): ("Frank Cicci Racing", "34", "Buick", "Picked at the administrator's request (December 27, 2026): in reality the No. 34 had no settled driver in 1989 (Jimmy Spencer in 17 races, then Randy LaJoie in 12), so a team already rotating drivers signs the rookie. A winning car: Spencer won three races in it."),
+    ("Blake Roberts", 1989): ("Frank Cicci Racing", "34", "Buick", "In reality the No. 34 had no settled driver in 1989 (Jimmy Spencer in 17 races, then Randy LaJoie in 12), so a team already rotating drivers signs the rookie. A winning car: Spencer won three races in it.", False, "Picked by Claude at the administrator's request (December 27, 2026)."),
+    ("Blake Roberts", 1990): ("Frank Cicci Racing", "34", "Buick", "Blake stays with Frank Cicci Racing. In reality the No. 34 again had no settled driver in 1990 (Jack Sprague in 21 races, Clifford Allison in 5), so he keeps it.", False, "The administrator kept him at Cicci (December 27, 2026)."),
+    ("Blake Roberts", 1991): ("Cicci-Welliver Racing", "84", "Buick", "Blake stays with the team, which in reality became Cicci-Welliver Racing in 1991 and put Todd Bodine in the No. 34 full-time. Rather than push Bodine out, the team runs a second Buick for Blake as the No. 84, a number it really used for Bodine once that year.", True, "The administrator kept him at Cicci (December 27, 2026); the second car and its number were picked by Claude."),
 }
 
 def real_date(s, year):
@@ -118,7 +122,7 @@ def main():
                 if first <= year and (last is None or year <= last):
                     ride = RIDES.get((name, year))
                     if ride:
-                        car = [e for e in race["entries"] if e[1] == ride[0] and e[2] == ride[1]]
+                        car = [] if ride[4] else [e for e in race["entries"] if e[1] == ride[0] and e[2] == ride[1]]
                         if car:
                             displaced[car[0][0]] += 1
                             car[0][0] = name
@@ -133,7 +137,7 @@ def main():
             for e in race["entries"]:
                 if e[1] is None:
                     unknown += 1
-        gn["rides"] = [{"driver": n, "team": r[0], "carNumber": r[1], "make": r[2], "why": r[3], "displaced": dict(displaced)} for (n, y), r in RIDES.items() if y == year]
+        gn["rides"] = [{"driver": n, "team": r[0], "carNumber": r[1], "make": r[2], "why": r[3], "secondCar": r[4], "decision": r[5], "displaced": dict(displaced)} for (n, y), r in RIDES.items() if y == year]
         if not gn["rides"]:
             gn.pop("rides")
         gn["fictionalDrivers"] = [{"name": n, "firstSeason": f, "lastSeason": l, "why": w} for n, f, l, w in FICTIONAL if f <= year and (l is None or year <= l)]
