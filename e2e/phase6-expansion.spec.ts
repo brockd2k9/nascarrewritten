@@ -44,6 +44,9 @@ test("two drivers compare head to head, with the method and the races", async ({
 test("real-life figures are shown only when verified", async ({ page }) => {
   await page.goto("/compare/real-life");
   await expect(page.getByRole("heading", { name: "Rewritten vs. Real Life" })).toBeVisible();
+  // Every driver with archive races can be chosen, even with no real figures on file.
+  await expect(page.locator("#real-drivers option[value='alton-brisco']")).toHaveCount(1);
+  await expect(page.getByTestId("no-real-figures")).toBeVisible();
   await page.goto("/compare/real-life?driver=alton-brisco");
   // No approved reference lines in this archive: the archive side shows, the real side says so.
   await expect(page.getByTestId("real-life")).toContainText("Historical data unavailable");

@@ -400,7 +400,9 @@ National season can earn a driver a Cup seat or a part-time Cup schedule.
   career, season or range, with head-to-head results from shared races.
 - **Compare → Rewritten vs. Real Life:** shows real-world figures imported and
   approved in **Admin → Real-Life Reference Data**. Only verified lines are
-  shown, and they are never stored with the archive's results.
+  shown, and they are never stored with the archive's results. Any driver with
+  archive races can be chosen; until real figures are approved for them, the
+  real-life column says "Historical data unavailable".
 - **Article cleanup:** `scripts/articles-1987-1991-cleanup.ts` (dry run;
   `--commit`; run once on deploy) backs up and deletes the 1987–1991 news
   articles. **Admin → Article Backups** lists and restores them.

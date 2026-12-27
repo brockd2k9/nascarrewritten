@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { db } from "@/lib/db";
 import { displayName } from "@/lib/format";
+import { comparableDrivers } from "@/lib/queries/compare";
 import { getAllSeries } from "@/lib/queries/public";
 import { parseSeriesScope, seriesInScope, seriesLabel } from "@/lib/series";
 import { slugify } from "@/lib/slug";
@@ -27,7 +28,15 @@ export default async function RealLifePage({ searchParams }: Props) {
   const scope = parseSeriesScope(sp.series);
   const series = seriesInScope(all, scope);
   const withRefs = await db.historicalStatLine.findMany({ where: { status: "APPROVED", personId: { not: null }, confidence: { in: [...PUBLISHABLE] } }, distinct: ["personId"], select: { personId: true } });
-  const people = await db.person.findMany({ where: { id: { in: withRefs.map((r) => r.personId!) }, isPublic: true }, select: PERSON, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] });
+  // Every driver with a counted archive race can be chosen, plus any with real figures on file;
+  // the real side says so when a driver has none yet.
+  const withReal = new Set(withRefs.map((r) => r.personId!));
+  const [raced, referenced] = await Promise.all([
+    comparableDrivers(u),
+    db.person.findMany({ where: { id: { in: [...withReal] }, isPublic: true }, select: PERSON }),
+  ]);
+  const byId = new Map<string, Person>([...raced, ...referenced].map((p) => [p.id, { id: p.id, slug: p.slug, firstName: p.firstName, lastName: p.lastName, suffix: p.suffix }]));
+  const people = [...byId.values()].sort((a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName));
   const driver = sp.driver
     ? (people.find((p) => p.slug === sp.driver || p.slug === slugify(sp.driver!)) ?? (await db.person.findFirst({ where: { slug: sp.driver, isPublic: true }, select: PERSON })))
     : null;
@@ -40,7 +49,7 @@ export default async function RealLifePage({ searchParams }: Props) {
         change it. The difference column shows how far the two lines of history have drifted apart. It does not say which is right.
       </p>
       <form method="get" action="/compare/real-life" className="mb-6 flex flex-wrap items-end gap-3 border border-ink bg-paper-2/40 p-3">
-        <datalist id="real-drivers">{people.map((p) => <option key={p.id} value={p.slug}>{displayName(p)}</option>)}</datalist>
+        <datalist id="real-drivers">{people.map((p) => <option key={p.id} value={p.slug}>{`${displayName(p)}${withReal.has(p.id) ? " · real figures on file" : ""}`}</option>)}</datalist>
         <label className="text-sm">
           <span className="display tracking-wider block text-xs text-ink-2">Driver</span>
           <input className="field-input w-56" name="driver" list="real-drivers" defaultValue={driver?.slug ?? sp.driver ?? ""} placeholder="Search drivers" autoComplete="off" />
@@ -54,8 +63,16 @@ export default async function RealLifePage({ searchParams }: Props) {
           </select>
         </label>
         <button className="btn btn-sm" type="submit">Compare</button>
-        <span className="ml-auto text-xs text-ink-3">{people.length} drivers have verified real-life figures on file.</span>
+        <span className="ml-auto text-xs text-ink-3">
+          {people.length.toLocaleString("en-US")} drivers to choose from · {withReal.size.toLocaleString("en-US")} with verified real-life figures on file
+        </span>
       </form>
+      {withReal.size === 0 && (
+        <p className="mb-4 border-l-4 border-red bg-paper-2/40 px-3 py-2 text-sm" data-testid="no-real-figures">
+          No real-life figures have been approved yet, so every driver&apos;s real-life column reads &ldquo;Historical data unavailable&rdquo;. Real figures are imported in
+          Admin &rarr; Real-Life Reference Data, from a cited source, and appear here once approved.
+        </p>
+      )}
       {!driver ? (
         <EmptyState title={sp.driver ? "No driver by that name." : "Choose a driver."}>Real-life figures appear only once they are sourced, verified and approved.</EmptyState>
       ) : (

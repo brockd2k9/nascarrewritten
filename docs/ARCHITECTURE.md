@@ -1769,7 +1769,9 @@ least 60% of the time.
   - Figures come from EntryStat (published results only). Unknown figures
     show how many races they rest on.
 - `/compare/real-life` sets archive figures beside real-world reference
-  figures:
+  figures. Its picker offers every driver with a counted archive race plus any
+  driver with approved real figures, and flags the latter; with none approved
+  it says so above the picker:
   - The figures are stored in `HistoricalStatLine`, never in result tables.
   - They are imported in `Admin → Real-Life Reference Data` (preview with
     validation and matching, then audited approval or rejection; history).
