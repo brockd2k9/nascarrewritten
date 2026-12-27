@@ -25,7 +25,14 @@ type Props = { searchParams: Promise<{ year?: string }> };
 export default async function GrandNationalPage({ searchParams }: Props) {
   const u = await getUniverse();
   const [series, cup] = await Promise.all([getSeriesBySlug(GRAND_NATIONAL_SLUG), getPremierSeries()]);
-  if (!series || !cup) notFound();
+  if (!cup) notFound();
+  if (!series)
+    return (
+      <>
+        <SectionHeading as="h1" kicker="Saturday national series · from 1987">NASCAR Grand National Series</SectionHeading>
+        <EmptyState title="The Grand National Series is not in the archive yet." />
+      </>
+    );
   const seasons = await db.season.findMany({
     where: visible.season(u, series.id),
     orderBy: { year: "desc" },

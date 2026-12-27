@@ -176,6 +176,8 @@ to R2 (`src/media/storage.ts`). See `docs/ARCHITECTURE.md` §4.3.
 | `npm run cf:build` / `npm run cf:preview` | Cloudflare build only / build and run it locally with wrangler |
 | `npm run archive:bootstrap` | Load the approved archive into an empty database (each part only if absent) |
 | `npm run stats:verify` | Recalculate in memory and compare with the stored statistics (exit 1 on any difference; `--all` lists every one) |
+| `npx tsx --conditions=react-server scripts/expansion-1987-1991-enter.ts` | Enter the 1987–1991 Cup and Grand National schedules and draft plans (dry run; `--commit`) |
+| `npx tsx --conditions=react-server scripts/articles-1987-1991-cleanup.ts` | Back up and delete the 1987–1991 articles (dry run; `--commit`) |
 | `npm run sim:worker` | Process queued simulations in a separate process (`-- --once` to drain the queue and exit). Optional: the web server also processes them after each request that queues one |
 
 ## End-to-end tests
@@ -358,6 +360,47 @@ estimates, and those races say so in their notes. Only 1949 is given a points
 system. The lineups are starting points: **Simulation Center → Silly Season**
 proposes changes to the next one after each finished season.
 
+Seasons 1987–1991 (Cup and Grand National) are entered by a separate loader;
+see the next section. `schedules-enter.ts` stops at 1986.
+
+## The Grand National Series and the 1987–1991 seasons
+
+The archive has two national series: the **Cup Series** (premier, Sundays,
+`/seasons`) and the **NASCAR Grand National Series** (Saturdays, from 1987,
+`/grand-national`). Each race belongs to one series. Results, points,
+standings, records and statistics are kept per series and never added
+together. A Saturday Grand National race and a Sunday Cup race at the same
+track form a **race weekend**, but they remain two races with separate
+entries.
+
+`scripts/expansion-1987-1991-enter.ts` (dry run; `--commit` to write; run on
+each deploy, each step once) creates:
+
+- the series and the expansion decisions;
+- the five Cup schedules, with Texas World Speedway (College Station) on the
+  last Sunday of July;
+- the five 26-race Grand National schedules;
+- the shared weekends and a **draft** season plan per year.
+
+The schedules come from `docs/canon/expansion-1987-1991/`, where its README is
+the working paper: every Grand National race, every Cup date moved, research
+tasks and continuity notes. Cup lineups leave out anyone the universe rules out
+(Kyle Petty, who died in 1983). Their seats are marked open in the plan, never
+filled. Grand National seasons have no entries and no season has results:
+plan, simulate and approve them through **Canon** and the **Simulation
+Center**.
+
+- **Record Book:** `?series=cup|gn|all`. All Series lists each series' records
+  side by side.
+- **Compare → Driver vs. Driver** (`/compare/drivers`): two drivers by series,
+  career, season or range, with head-to-head results from shared races.
+- **Compare → Rewritten vs. Real Life:** shows real-world figures imported and
+  approved in **Admin → Real-Life Reference Data**. Only verified lines are
+  shown, and they are never stored with the archive's results.
+- **Article cleanup:** `scripts/articles-1987-1991-cleanup.ts` (dry run;
+  `--commit`; run once on deploy) backs up and deletes the 1987–1991 news
+  articles. **Admin → Article Backups** lists and restores them.
+
 `ratings.json` in the same folder holds starting ratings for drivers (raw speed,
 qualifying) and teams (equipment, reliability), entered once by
 `scripts/ratings-enter.ts`. See `docs/ARCHITECTURE.md` §13.5.
@@ -479,6 +522,9 @@ available.
   continuity findings and research references are admin-only.
 - A proposed decision is not canon; only approved decisions start timeline
   events. Warnings never change canon by themselves.
+- Each series is separate: a Grand National start is not a Cup start, and
+  no total adds the two. Real-life reference figures are never archive
+  statistics.
 - Simulations are research material: they never write archive records,
   results or statistics, and nothing they propose applies without approval.
 - Prose never hard-codes a statistic it can take from a token; texts that
