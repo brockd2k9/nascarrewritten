@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judgeArticle, type ArticleFacts } from "./article-cleanup";
+import { judgeArticle, type ArticleFacts } from "@/lib/article-year";
 
 const a = (o: Partial<ArticleFacts>): ArticleFacts => ({ id: "x", title: "T", slug: null, inUniverseDate: null, seasonYear: null, raceYear: null, ...o });
 const d = (s: string) => new Date(`${s}T00:00:00Z`);
