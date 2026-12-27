@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { audited, type Actor } from "@/domain/audit";
 import { slugify } from "@/lib/slug";
@@ -77,18 +78,19 @@ export async function previewHistoricalImport(actor: Actor, fileName: string, co
   return audited(actor, `Previewed real-life reference import "${fileName}"`, async (tx, log) => {
     const imp = await tx.historicalImport.create({ data: { fileName, content, report: JSON.parse(JSON.stringify(report)), createdById: actor.id } });
     await log.created("HistoricalImport", imp);
-    for (const l of report.lines.filter((x) => !x.errors.length)) {
-      const row = await tx.historicalStatLine.create({
-        data: {
-          importId: imp.id, personId: l.personId, driverName: l.driverName, seriesId: l.seriesId, seriesLabel: l.seriesInput, year: l.year, ...l.values,
-          team: l.team, carNumber: l.carNumber, manufacturer: l.manufacturer, sourceTitle: l.sourceTitle, sourceUrl: l.sourceUrl, confidence: l.confidence,
-          completeFields: l.completeFields, notes: [l.notes, ...l.warnings].filter(Boolean).join(" ") || null, lastVerifiedAt: l.lastVerifiedAt ? new Date(`${l.lastVerifiedAt}T00:00:00Z`) : null,
-        },
-      });
-      await log.created("HistoricalStatLine", row);
+    // In batches: a file can hold thousands of lines.
+    const rows = report.lines.filter((x) => !x.errors.length).map((l) => ({
+      id: randomUUID(), importId: imp.id, personId: l.personId, driverName: l.driverName, seriesId: l.seriesId, seriesLabel: l.seriesInput, year: l.year, ...l.values,
+      team: l.team, carNumber: l.carNumber, manufacturer: l.manufacturer, sourceTitle: l.sourceTitle, sourceUrl: l.sourceUrl, confidence: l.confidence,
+      completeFields: l.completeFields, notes: [l.notes, ...l.warnings].filter(Boolean).join(" ") || null, lastVerifiedAt: l.lastVerifiedAt ? new Date(`${l.lastVerifiedAt}T00:00:00Z`) : null,
+    }));
+    for (let i = 0; i < rows.length; i += 1000) {
+      const part = rows.slice(i, i + 1000);
+      await tx.historicalStatLine.createMany({ data: part });
+      await log.createdMany("HistoricalStatLine", part);
     }
     return imp;
-  }, { reason: "Real-life reference figures: preview only, nothing published" });
+  }, { reason: "Real-life reference figures: preview only, nothing published", long: true });
 }
 
 async function decide(actor: Actor, id: string, status: "APPROVED" | "REJECTED", note: string | null) {
@@ -98,14 +100,14 @@ async function decide(actor: Actor, id: string, status: "APPROVED" | "REJECTED",
   if (status === "APPROVED" && !imp.lines.length) throw new DomainError("No valid lines to approve.");
   return audited(actor, `${status === "APPROVED" ? "Approved" : "Rejected"} real-life reference import "${imp.fileName}"`, async (tx, log) => {
     const now = new Date();
-    for (const l of await tx.historicalStatLine.findMany({ where: { importId: id, status: "PENDING" } })) {
-      const after = await tx.historicalStatLine.update({ where: { id: l.id }, data: { status, approvedAt: status === "APPROVED" ? now : null, approvedById: status === "APPROVED" ? actor.id : null } });
-      await log.updated("HistoricalStatLine", l, after);
-    }
+    const pending = await tx.historicalStatLine.findMany({ where: { importId: id, status: "PENDING" } });
+    const change = { status, approvedAt: status === "APPROVED" ? now : null, approvedById: status === "APPROVED" ? actor.id : null };
+    await tx.historicalStatLine.updateMany({ where: { id: { in: pending.map((l) => l.id) } }, data: change });
+    await log.updatedMany("HistoricalStatLine", pending.map((l) => ({ before: l, after: { ...l, ...change } })));
     const after = await tx.historicalImport.update({ where: { id }, data: { status, approvedAt: now, approvedById: actor.id } });
     await log.updated("HistoricalImport", imp, after);
     return after;
-  }, { reason: note });
+  }, { reason: note, long: true });
 }
 
 /** Step 2: approve. Approved lines with VERIFIED or SINGLE_SOURCE confidence become public references. */

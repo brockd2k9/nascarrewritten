@@ -14,6 +14,9 @@
  *   6. once: clear the simulated 1989 Cup season and put Darrell Waltrip back in
  *      the Hendrick No. 17, as the administrator asked on December 27, 2026
  *      (scripts/fix-1989-waltrip.ts --commit)
+ *   7. the real-life reference figures for /compare/real-life, imported and
+ *      approved once, as the administrator asked on December 27, 2026
+ *      (scripts/real-life-enter.ts --commit): a reference only, never results
  *
  * If an administrator has deleted the 1949 season, it stays deleted:
  * steps 1–3 do not run, and step 4 enters only its schedule.
@@ -51,6 +54,7 @@ async function main() {
   run("scripts/sim-intervals-enter.ts", "--commit");
   run("scripts/sim-tension-recalc.ts", "--commit");
   run("scripts/sim-points-enter.ts", "--commit");
+  run("scripts/real-life-enter.ts", "--commit");
 }
 
 async function approved1949() {
