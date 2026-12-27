@@ -402,7 +402,9 @@ National season can earn a driver a Cup seat or a part-time Cup schedule.
   approved in **Admin → Real-Life Reference Data**. Only verified lines are
   shown, and they are never stored with the archive's results. Any driver with
   archive races can be chosen; until real figures are approved for them, the
-  real-life column says "Historical data unavailable".
+  real-life column says "Historical data unavailable". A ready-made import of the real
+  1987–1991 second-series seasons is in
+  `docs/canon/expansion-1987-1991/real-life-gn-1987-1991.csv`.
 - **Article cleanup:** `scripts/articles-1987-1991-cleanup.ts` (dry run;
   `--commit`; run once on deploy) backs up and deletes the 1987–1991 news
   articles. **Admin → Article Backups** lists and restores them.

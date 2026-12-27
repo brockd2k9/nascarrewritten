@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { classifyTrack } from "@/lib/track-class";
+import { parseHistorical } from "@/historical/parse";
 import { exclusion, universeDeath } from "@/lib/expansion";
 
 /**
@@ -135,5 +136,30 @@ describe("lineup exclusions", () => {
       for (const r of load(`cup-${year}.json`).races)
         for (const e of r.entries.filter((x) => x[0] === "Kyle Petty")) expect(exclusion(r.date, year, { deathDate: death, retiredAfterYear: null }, undefined)).not.toBeNull();
     expect(universeDeath("richard-petty", null)).toBeNull();
+  });
+});
+
+describe("1987-1991 Grand National real-life reference import", () => {
+  const csv = readFileSync("docs/canon/expansion-1987-1991/real-life-gn-1987-1991.csv", "utf8");
+  const real = JSON.parse(readFileSync("docs/canon/expansion-1987-1991/real-gn-results.json", "utf8")) as { seasons: Record<string, { results: { driver: string; finish: number }[] }[]> };
+  const { lines, errors } = parseHistorical(csv);
+
+  it("parses with no errors, every line sourced and publishable once approved", () => {
+    expect(errors).toEqual([]);
+    expect(lines.filter((l) => l.errors.length)).toEqual([]);
+    for (const l of lines) {
+      expect(l.confidence).toBe("SINGLE_SOURCE");
+      expect(l.sourceUrl).toMatch(/^https:\/\/www\.driveraverages\.com\//);
+      expect(l.year).toBeGreaterThanOrEqual(1987);
+      expect(l.completeFields).not.toContain("points");
+    }
+  });
+
+  it("totals every real race exactly once", () => {
+    for (const [year, races] of Object.entries(real.seasons)) {
+      const ofYear = lines.filter((l) => l.year === Number(year));
+      expect(ofYear.reduce((n, l) => n + l.values.starts!, 0)).toBe(races.reduce((n, r) => n + r.results.length, 0));
+      expect(ofYear.reduce((n, l) => n + l.values.wins!, 0)).toBe(races.length);
+    }
   });
 });

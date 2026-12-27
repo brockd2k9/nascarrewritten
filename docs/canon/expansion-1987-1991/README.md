@@ -126,6 +126,22 @@ Race names: the real title where the real race exists; otherwise a neutral
 elsewhere. Distances are the standard ones at the big tracks, otherwise the
 real lap count or 200 laps. Every estimate is said so in the race's notes.
 
+### Real-life reference figures
+
+`real-life-gn-1987-1991.csv` holds each driver's real 1987–1991 second-series
+season (561 lines): starts, wins, poles, top fives, top tens, laps led and
+DNFs, totalled from every race in `real-gn-results.json` by
+`scripts/research/expansion-1987-1991/build-gn-real-life.py`. Source:
+DriverAverages.com, confidence SINGLE_SOURCE. Points, points finish and
+championships are blank: the race results do not give them.
+
+It is **not entered** anywhere. To use it, upload it in **Admin → Real-Life
+Reference Data**, check the preview and approve it. Only then do the figures
+appear on `/compare/real-life`, beside the archive's figures and never mixed
+into them. In a preview against the archive, 533 lines match a driver; 28
+name real drivers who ran only races not used in this archive's lineups, so
+they stay unmatched and are not shown.
+
 ### Entries
 
 Each race's lineup is the starting field of its real counterpart, from
