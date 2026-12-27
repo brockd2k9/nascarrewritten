@@ -368,3 +368,22 @@ schedule already entered is then changed in the admin, with audit.
   travel, entries and storylines.
 - Drivers who run both series. Their statistics are kept apart by series
   everywhere (stats engine, Record Book, profiles, comparisons).
+
+### 1989: Darrell Waltrip restored, simulation cleared (December 27, 2026)
+
+The administrator found Darrell Waltrip missing from the simulated 1989 Cup
+season and asked: "put him back in the 17 for 1989 and clear the current sim
+so I can resimulate it". On the next production deploy,
+`scripts/fix-1989-waltrip.ts` (run once by the archive bootstrap):
+
+1. clears the 1989 simulation with `clearSimulatedSeason`
+   (`src/domain/sim-clear.ts`): results and result facts are removed and the
+   races scheduled again; its articles are unpublished (kept); storylines and
+   proposals still waiting are withdrawn or declined; deaths it recorded are
+   undone; the run is archived; statistics are rebuilt;
+2. puts Waltrip back in the Hendrick Motorsports No. 17 Chevrolet in the 33
+   races the real 1989 lineup has him in, undoing a retirement in this
+   universe if one kept him out.
+
+Rusty Wallace stays out: he died at North Wilkesboro on October 16, 1988, in
+the approved 1988 simulation.
