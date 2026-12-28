@@ -1,146 +1,194 @@
 #!/usr/bin/env python3
-"""Build a personal-use historical NASCAR image pack from public Wikimedia media.
-
-Only high-confidence title matches are downloaded. Unmatched records remain in the
-manifest rather than being filled with guessed or fabricated artwork.
-"""
-import concurrent.futures, json, os, re, time, zipfile
+"""Collect historical NASCAR media from team-history archive pages, Wikipedia and Wikimedia Commons."""
+import concurrent.futures, html, json, os, re, time, zipfile
 from pathlib import Path
-from urllib.parse import quote
+from html.parser import HTMLParser
+from urllib.parse import urljoin, quote, urlparse
 import requests
 from difflib import SequenceMatcher
 
 ROOT = Path(".")
 OUT = Path("nascar-assets")
-(OUT / "drivers").mkdir(parents=True, exist_ok=True)
-for folder in ("teams", "manufacturers", "tracks"):
+for folder in ("drivers", "teams", "manufacturers", "tracks"):
     (OUT / folder).mkdir(parents=True, exist_ok=True)
-
 S = requests.Session()
-S.headers.update({"User-Agent": "NASCARRewrittenPersonalArchive/1.0 (historical image collection; contact via repository)"})
-API = "https://commons.wikimedia.org/w/api.php"
-TIMEOUT = 12
+S.headers.update({"User-Agent":"NASCARRewrittenArchive/2.0 (personal historical archive)"})
+COMMONS = "https://commons.wikimedia.org/w/api.php"
+WIKI = "https://en.wikipedia.org/api/rest_v1/page/summary/"
+AA = "https://www.asphaltarchives.com"
+TIMEOUT = 25
 
-def slug_title(s):
-    return re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()
-
-def collect():
-    drivers, teams, makes = set(), set(), set()
-    for p in sorted(Path("docs/canon/schedules").glob("[12][0-9][0-9][0-9].json")):
-        try:
-            data = json.loads(p.read_text())
-        except Exception:
-            continue
-        races = data if isinstance(data, list) else data.get("races", [])
-        for race in races:
-            for entry in race.get("entries", []) or []:
-                if len(entry) > 0 and entry[0]: drivers.add(str(entry[0]).strip())
-                if len(entry) > 1 and entry[1]: teams.add(str(entry[1]).strip())
-                if len(entry) > 3 and entry[3]: makes.add(str(entry[3]).strip())
-    tracks = set()
-    p = Path("docs/canon/schedules/tracks.json")
-    if p.exists():
-        raw = json.loads(p.read_text())
-        for t in raw if isinstance(raw, list) else raw.get("tracks", []):
-            if t.get("name"): tracks.add(t["name"].strip())
-    return sorted(drivers), sorted(teams), sorted(makes), sorted(tracks)
-
-def commons_candidates(query, category):
-    # Wikimedia Commons file namespace only; category-specific terms reduce false matches.
-    q = query
-    if category == "teams": q += " NASCAR racing team logo"
-    elif category == "manufacturers": q += " automobile manufacturer logo"
-    elif category == "tracks": q += " speedway racetrack logo"
-    params = {"action":"query","generator":"search","gsrsearch":q,"gsrnamespace":6,
-              "gsrlimit":8,"prop":"imageinfo","iiprop":"url|size|mime","iiurlwidth":900,
-              "format":"json"}
-    for attempt in range(2):
-        try:
-            r = S.get(API, params=params, timeout=TIMEOUT)
-            if r.status_code in (429, 503):
-                time.sleep(1 * (attempt + 1)); continue
-            r.raise_for_status()
-            pages = list(r.json().get("query", {}).get("pages", {}).values())
-            return pages
-        except Exception:
-            time.sleep(1 * (attempt + 1))
-    return []
-
-def score(name, title):
-    a, b = slug_title(name), slug_title(title)
+def slug(s):
+    return re.sub(r"[^a-z0-9]+","-",str(s).lower()).strip("-")[:90] or "asset"
+def norm(s):
+    return re.sub(r"[^a-z0-9]+"," ",str(s).lower()).strip()
+def score(a,b):
+    a,b=norm(a),norm(b)
     if not a or not b: return 0
-    if a in b: return 1.0
-    at, bt = set(a.split()), set(b.split())
-    overlap = len(at & bt) / max(1, len(at))
-    return max(overlap, SequenceMatcher(None, a, b).ratio())
+    if a in b or b in a: return 1
+    aa,bb=set(a.split()),set(b.split())
+    return max(len(aa&bb)/max(1,len(aa)),SequenceMatcher(None,a,b).ratio())
+def get(url):
+    for i in range(3):
+        try:
+            r=S.get(url,timeout=TIMEOUT)
+            if r.status_code in (429,500,502,503,504):
+                time.sleep(i+1); continue
+            r.raise_for_status()
+            return r
+        except Exception:
+            if i==2: return None
+            time.sleep(i+1)
+    return None
 
-def process(item):
-    name, category = item
-    pages = commons_candidates(name, category)
-    best = None
-    for page in pages:
-        info = (page.get("imageinfo") or [{}])[0]
-        title = page.get("title", "").replace("File:", "")
-        mime = info.get("mime", "")
-        if not mime.startswith("image/"): continue
-        sc = score(name, title)
-        # For portraits, avoid logos and require a near-exact person-name match.
-        if category == "drivers":
-            if sc < 0.82: continue
-            if any(w in title.lower() for w in ("logo", "car number", "race car", "nascar logo")): continue
-        elif sc < 0.68:
-            continue
-        url = info.get("thumburl") or info.get("url")
-        if not url: continue
-        if best is None or sc > best[0]: best = (sc, title, url, info.get("width"), info.get("height"))
-    if not best:
-        return {"category":category,"name":name,"status":"not_found","source":"Wikimedia Commons search"}
-    sc, title, url, width, height = best
-    try:
-        r = S.get(url, timeout=TIMEOUT); r.raise_for_status()
-        ext = {"image/jpeg":".jpg","image/png":".png","image/webp":".webp","image/gif":".gif"}.get(r.headers.get("Content-Type","").split(";")[0], ".img")
-        safe = re.sub(r"[^a-z0-9]+","-",name.lower()).strip("-")[:90] or "asset"
-        path = OUT / category / (safe + ext)
-        path.write_bytes(r.content)
-        return {"category":category,"name":name,"status":"downloaded","file":str(path),
-                "matched_commons_title":title,"match_score":round(sc,3),
-                "source_url":url,"width":width,"height":height}
-    except Exception as e:
-        return {"category":category,"name":name,"status":"download_failed","matched_commons_title":title,"source_url":url,"error":str(e)}
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.links=[]; self.images=[]; self.cur=None
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=="a" and a.get("href"):
+            self.cur={"href":urljoin(AA,a["href"]),"text":""}
+            self.links.append(self.cur)
+        if tag=="img":
+            src=a.get("data-src") or a.get("data-image") or a.get("src")
+            if src and not src.startswith("data:"):
+                self.images.append((urljoin(AA,src),a.get("alt","")))
+            ss=a.get("srcset","")
+            for item in ss.split(","):
+                u=item.strip().split(" ")[0]
+                if u.startswith("http"): self.images.append((u,a.get("alt","")))
+    def handle_data(self,data):
+        if self.cur: self.cur["text"] += data.strip()+" "
+    def handle_endtag(self,tag):
+        if tag=="a": self.cur=None
 
-drivers, teams, makes, tracks = collect()
-items = ([ (x,"drivers") for x in drivers ] +
-         [ (x,"teams") for x in teams ] +
-         [ (x,"manufacturers") for x in makes ] +
-         [ (x,"tracks") for x in tracks ])
-print(f"Inventory: {len(drivers)} drivers, {len(teams)} teams, {len(makes)} manufacturers, {len(tracks)} tracks; {len(items)} searches.", flush=True)
-results = []
-# Keep concurrency moderate; Wikimedia API may throttle. Every item gets an explicit result.
-with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-    for i, result in enumerate(pool.map(process, items), 1):
-        results.append(result)
-        if i % 25 == 0: print(f"Processed {i}/{len(items)}", flush=True)
-manifest = {
-    "project":"NASCAR Rewritten",
-    "inventory_basis":"Committed season schedules (1949-1991) and track catalog in the repository branch used for this run.",
-    "warning":"This is a best-effort personal-use image pack. Every downloaded match is recorded with its source and match score. Review images before publishing; search matches are not editorial verification or a rights clearance.",
-    "counts":{"drivers":len(drivers),"teams":len(teams),"manufacturers":len(makes),"tracks":len(tracks),
-              "downloaded":sum(x["status"]=="downloaded" for x in results),
-              "not_found":sum(x["status"]=="not_found" for x in results),
-              "download_failed":sum(x["status"]=="download_failed" for x in results)},
-    "results":results
-}
-(OUT / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
-(OUT / "README.txt").write_text(
-    "NASCAR REWRITTEN — HISTORICAL IMAGE COLLECTION\n\n"
-    "Folders: drivers, teams, manufacturers, tracks.\n"
-    "manifest.json records every inventory item, match, source URL, score, and miss.\n"
-    "Images are downloaded from Wikimedia Commons. Matches are automated and require review.\n"
-    "This pack is for personal use; verify source terms before public redistribution.\n"
-)
-zip_path = Path("nascar-rewritten-historical-assets.zip")
-with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+def inventory():
+    drivers,teams,makes=set(),set(),set()
+    for p in sorted(Path("docs/canon/schedules").glob("[12][0-9][0-9][0-9].json")):
+        try: data=json.loads(p.read_text())
+        except Exception: continue
+        races=data if isinstance(data,list) else data.get("races",[])
+        for race in races:
+            for e in race.get("entries",[]) or []:
+                if len(e)>0 and e[0]: drivers.add(str(e[0]).strip())
+                if len(e)>1 and e[1]: teams.add(str(e[1]).strip())
+                if len(e)>3 and e[3]: makes.add(str(e[3]).strip())
+    tracks=set()
+    p=Path("docs/canon/schedules/tracks.json")
+    if p.exists():
+        raw=json.loads(p.read_text())
+        for t in raw if isinstance(raw,list) else raw.get("tracks",[]):
+            if t.get("name"): tracks.add(t["name"].strip())
+    return sorted(drivers),sorted(teams),sorted(makes),sorted(tracks)
+
+def ext_for(response,url):
+    ct=response.headers.get("Content-Type","").split(";")[0].lower()
+    ext={ "image/jpeg":".jpg","image/png":".png","image/webp":".webp","image/gif":".gif","image/svg+xml":".svg"}.get(ct)
+    if ext: return ext
+    path=urlparse(url).path
+    e=Path(path).suffix.lower()
+    return e if e in (".jpg",".jpeg",".png",".webp",".gif",".svg") else ".jpg"
+
+def save_url(url,pathbase,record):
+    r=get(url)
+    if not r or not r.headers.get("Content-Type","").startswith("image/"):
+        return None
+    ext=ext_for(r,url); path=pathbase.with_suffix(ext)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if not path.exists(): path.write_bytes(r.content)
+    record["file"]=str(path); record["bytes"]=len(r.content)
+    return record
+
+def scrape_asphalt():
+    """Follow each season's actual team links, then download image assets from team-history pages."""
+    results=[]; seen_pages=set(); page_urls=[]
+    for year in range(1949,1992):
+        url=f"{AA}/{year}cup"
+        r=get(url)
+        if not r: continue
+        p=PageParser(); p.feed(r.text)
+        for link in p.links:
+            href=link["href"].split("?")[0].rstrip("/")
+            if "asphaltarchives.com/" not in href or href==AA: continue
+            tail=href.rsplit("/",1)[-1]
+            if not re.match(r"^\d+-",tail): continue
+            if href not in seen_pages:
+                seen_pages.add(href); page_urls.append((year,href,link["text"].strip()))
+    print(f"Asphalt Archives: found {len(page_urls)} distinct team-history pages from season pages.",flush=True)
+    for i,(year,url,linktext) in enumerate(page_urls,1):
+        r=get(url)
+        if not r: continue
+        p=PageParser(); p.feed(r.text)
+        title=re.search(r"<title[^>]*>(.*?)</title>",r.text,re.I|re.S)
+        team=html.unescape(re.sub(r"\s*[-|].*$","",title.group(1))).strip() if title else linktext
+        team= re.sub(r"\s*[-|].*$","",team).strip() or linktext
+        imgs=[]
+        for u,alt in p.images:
+            if "images.squarespace-cdn.com" in u and u not in imgs: imgs.append(u)
+        for j,u in enumerate(imgs,1):
+            rec={"category":"teams","name":team,"season_page_year":year,"source":"The Asphalt Archives","source_page":url,"source_url":u,"alt":""}
+            saved=save_url(u,OUT/"teams"/(slug(team)+"-"+str(j)),rec)
+            if saved: results.append(saved)
+        if i%25==0: print(f"Team profile pages processed {i}/{len(page_urls)}; images saved {len(results)}",flush=True)
+    return results, len(page_urls)
+
+def commons_image(name,category):
+    terms={"drivers":f'"{name}" NASCAR driver portrait',"teams":f'"{name}" NASCAR team logo',
+           "manufacturers":f'"{name}" automobile logo',"tracks":f'"{name}" speedway race track'}
+    params={"action":"query","generator":"search","gsrsearch":terms[category],"gsrnamespace":6,
+            "gsrlimit":15,"prop":"imageinfo","iiprop":"url|size|mime","iiurlwidth":1000,"format":"json"}
+    r=get(COMMONS+"?"+__import__("urllib.parse").parse.urlencode(params))
+    if not r: return []
+    return list(r.json().get("query",{}).get("pages",{}).values())
+
+def process_person(item):
+    name,cat=item
+    if cat=="drivers":
+        r=get(WIKI+quote(name.replace(" ","_")))
+        if r:
+            data=r.json(); src=(data.get("originalimage") or data.get("thumbnail") or {}).get("source")
+            if src:
+                rec={"category":cat,"name":name,"source":"Wikipedia page summary","source_page":data.get("content_urls",{}).get("desktop",{}).get("page"),"source_url":src}
+                saved=save_url(src,OUT/cat/slug(name),rec)
+                if saved: return saved
+    pages=commons_image(name,cat); best=None
+    for pg in pages:
+        info=(pg.get("imageinfo") or [{}])[0]; title=pg.get("title","").replace("File:","")
+        if not info.get("mime","").startswith("image/"): continue
+        sc=score(name,title)
+        if cat=="drivers" and any(x in title.lower() for x in ("logo","race car","car number","track","speedway")): sc-=.25
+        if best is None or sc>best[0]: best=(sc,title,info.get("thumburl") or info.get("url"))
+    if not best or best[0] < (0.48 if cat=="drivers" else 0.42):
+        return {"category":cat,"name":name,"status":"not_found","source":"Wikipedia/Wikimedia search"}
+    sc,title,url=best
+    rec={"category":cat,"name":name,"source":"Wikimedia Commons","source_url":url,"matched_title":title,"match_score":round(sc,3)}
+    saved=save_url(url,OUT/cat/slug(name),rec)
+    return saved or {"category":cat,"name":name,"status":"download_failed","source_url":url}
+
+drivers,teams,makes,tracks=inventory()
+print(f"Inventory: {len(drivers)} drivers, {len(teams)} teams, {len(makes)} manufacturers, {len(tracks)} tracks.",flush=True)
+team_results,team_pages=scrape_asphalt()
+items=[(x,"drivers") for x in drivers]+[(x,"manufacturers") for x in makes]+[(x,"tracks") for x in tracks]
+results=list(team_results)
+with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+    for i,res in enumerate(pool.map(process_person,items),1):
+        results.append(res)
+        if i%50==0: print(f"Other assets processed {i}/{len(items)}",flush=True)
+downloaded=sum("file" in x for x in results)
+counts={"drivers":len(drivers),"teams":len(teams),"manufacturers":len(makes),"tracks":len(tracks),
+        "team_profile_pages_scraped":team_pages,"downloaded_files":downloaded,
+        "drivers_downloaded":sum(x.get("category")=="drivers" and "file" in x for x in results),
+        "team_images_downloaded":sum(x.get("category")=="teams" and "file" in x for x in results),
+        "manufacturer_images_downloaded":sum(x.get("category")=="manufacturers" and "file" in x for x in results),
+        "track_images_downloaded":sum(x.get("category")=="tracks" and "file" in x for x in results)}
+manifest={"project":"NASCAR Rewritten","inventory_basis":"1949-1991 committed season schedules and tracks catalog.",
+          "method":"Team image assets collected from linked Asphalt Archives historical team pages; driver, manufacturer and track images from Wikipedia and Wikimedia Commons. Automated matching; inspect before use.",
+          "counts":counts,"results":results}
+(OUT/"manifest.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
+(OUT/"README.txt").write_text("NASCAR REWRITTEN HISTORICAL IMAGE COLLECTION\n\nFolders: drivers, teams, manufacturers, tracks.\nmanifest.json records sources and download details. Team images are collected from The Asphalt Archives team-history pages; other categories use Wikipedia/Wikimedia Commons. Review matches before adding to the live site.\n")
+zip_path=Path("nascar-rewritten-historical-assets.zip")
+with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
     for p in OUT.rglob("*"):
-        if p.is_file(): z.write(p, p.relative_to(OUT.parent))
-print(json.dumps(manifest["counts"], indent=2))
-print(f"Created {zip_path} ({zip_path.stat().st_size} bytes)")
+        if p.is_file(): z.write(p,p.relative_to(OUT.parent))
+print(json.dumps(counts,indent=2),flush=True)
+print(f"Created {zip_path} ({zip_path.stat().st_size} bytes)",flush=True)
