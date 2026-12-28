@@ -2,6 +2,7 @@ import "server-only";
 import { db, type Tx } from "@/lib/db";
 import { DomainError } from "@/lib/validation/form";
 import type { SimulationReport, SimulationSnapshot } from "@/simulation/run";
+import { CLEARED_NOTE } from "./stale-beats";
 import { audited, type Actor, type ChangeLog } from "./audit";
 
 /**
@@ -197,7 +198,7 @@ export async function clearSimulatedSeason(actor: Actor, seasonId: string, reaso
         const before = await tx.simulationRun.findUniqueOrThrow({ where: { id: r.id }, select: { id: true, status: true, archivedAt: true, reviewNote: true } });
         const after = await tx.simulationRun.update({
           where: { id: r.id },
-          data: { status: "ARCHIVED", archivedAt: new Date(), reviewNote: [before.reviewNote, `Cleared from the archive: ${reason}`].filter(Boolean).join("\n").slice(0, 2000) },
+          data: { status: "ARCHIVED", archivedAt: new Date(), reviewNote: [before.reviewNote, `${CLEARED_NOTE} ${reason}`].filter(Boolean).join("\n").slice(0, 2000) },
           select: { id: true, status: true, archivedAt: true, reviewNote: true },
         });
         await log.updated("SimulationRun", before, after);

@@ -20,6 +20,8 @@
  *   8. no simulation wording on the public site: published articles, storylines
  *      and race reasons that still say "simulated" are reworded, as the
  *      administrator asked on December 28, 2026 (scripts/public-wording-cleanup.ts --commit)
+ *   9. storyline chapters of simulations later cleared or replaced are removed,
+ *      as the administrator asked on December 28, 2026 (scripts/stale-beats-cleanup.ts --commit)
  *
  * If an administrator has deleted the 1949 season, it stays deleted:
  * steps 1–3 do not run, and step 4 enters only its schedule.
@@ -58,6 +60,7 @@ async function main() {
   run("scripts/sim-tension-recalc.ts", "--commit");
   run("scripts/sim-points-enter.ts", "--commit");
   run("scripts/real-life-enter.ts", "--commit");
+  run("scripts/stale-beats-cleanup.ts", "--commit");
   run("scripts/public-wording-cleanup.ts", "--commit");
 }
 
