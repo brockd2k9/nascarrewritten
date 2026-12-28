@@ -237,10 +237,12 @@ test("public archive respects the universe clock", async ({ browser }) => {
   await expect(pub.getByRole("link", { name: `Test 500 ${RUN}` })).toBeVisible(); // 1992 schedule
   await expect(pub.getByRole("link", { name: `Test 200 ${RUN}` }).first()).toBeVisible(); // this week in history
 
+  // The driver index lists only drivers who have raced (active, then not active); Testy has no races.
   await pub.goto("/drivers");
-  await expect(pub.getByRole("link", { name: `Driver${RUN}, Testy` })).toBeVisible();
+  await expect(pub.getByRole("heading", { name: "Active" })).toBeVisible();
+  await expect(pub.getByRole("heading", { name: "Not active" })).toBeVisible();
   await expect(pub.getByText(`Prospect${RUN}`)).toHaveCount(0);
-  await pub.getByRole("link", { name: `Driver${RUN}, Testy` }).click();
+  expect((await pub.goto(`/drivers/testy-driver${RUN.toLowerCase()}`))?.status()).toBe(200);
   await expect(pub.locator("aside").getByText("1937")).toBeVisible();
   await expect(pub.getByText("Wins local modified title")).toBeVisible();
   await pub.close();
