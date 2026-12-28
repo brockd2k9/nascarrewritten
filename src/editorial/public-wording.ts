@@ -18,6 +18,7 @@ export function withoutSimulationWording(text: string | null): string | null {
     .replace(/\bSimulated\s+([a-z])/g, (_, c: string) => c.toUpperCase())
     .replace(/\bsimulated\s+/gi, "")
     .replace(/[ \t]+([:;,.])/g, "$1")
+    .replace(/:\./g, ":")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+\n/g, "\n")
     .trim();

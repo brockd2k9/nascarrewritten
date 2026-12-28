@@ -40,7 +40,7 @@ function publicText(s: string): string {
     .trim();
 }
 
-const sentence = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
+const sentence = (s: string) => (/[.!?:]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 
 export function storylineArticle(s: StoryInput): GeneratedDoc | null {
   const beats = [...s.beats].sort((a, b) => a.year - b.year);

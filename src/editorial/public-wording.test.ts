@@ -6,6 +6,7 @@ describe("withoutSimulationWording", () => {
     ["Dale Earnhardt vs. Geoff Bodine: the 1987 season (simulated)", "Dale Earnhardt vs. Geoff Bodine: the 1987 season"],
     ["Bill Elliott's Breakthrough: Daytona 500, 1987 (simulated).", "Bill Elliott's Breakthrough: Daytona 500, 1987."],
     ["Contact between them (simulated racing incidents):", "Contact between them:"],
+    ["Contact between them (simulated racing incidents):. Daytona 500, lap 15: touched.", "Contact between them: Daytona 500, lap 15: touched."],
     ["Lap 40: contact (a simulated racing incident).", "Lap 40: contact."],
     ["Rain (simulated)", "Rain"],
     ["Race stopped by rain after 200 of 400 laps (simulated).", "Race stopped by rain after 200 of 400 laps."],
