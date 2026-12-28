@@ -17,6 +17,9 @@
  *   7. the real-life reference figures for /compare/real-life, imported and
  *      approved once, as the administrator asked on December 27, 2026
  *      (scripts/real-life-enter.ts --commit): a reference only, never results
+ *   8. no simulation wording on the public site: published articles, storylines
+ *      and race reasons that still say "simulated" are reworded, as the
+ *      administrator asked on December 28, 2026 (scripts/public-wording-cleanup.ts --commit)
  *
  * If an administrator has deleted the 1949 season, it stays deleted:
  * steps 1–3 do not run, and step 4 enters only its schedule.
@@ -55,6 +58,7 @@ async function main() {
   run("scripts/sim-tension-recalc.ts", "--commit");
   run("scripts/sim-points-enter.ts", "--commit");
   run("scripts/real-life-enter.ts", "--commit");
+  run("scripts/public-wording-cleanup.ts", "--commit");
 }
 
 async function approved1949() {

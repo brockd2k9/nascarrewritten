@@ -64,7 +64,8 @@ describe("storylines formed by a simulation", () => {
     const [r] = formStorylines(contact);
     expect(r).toMatchObject({ autoKey: "rivalry:a|b", kind: "RIVALRY", title: "Driver a vs. Driver b", raceIds: ["r1", "r2"] });
     expect(r!.summary).toMatch(/made contact 2 times in 1949.*nothing about the drivers' personal relationship is implied/);
-    expect(r!.beat.description).toContain("a simulated racing incident");
+    expect(r!.beat.description).toContain("contact.");
+    expect(r!.beat.description).not.toMatch(/simulat/i);
     expect(keys({ ...contact, knownRivals: ["a|b"] })).toEqual([]);
     // One touch in a season is not a rivalry; three 1–2 finishes, both leading laps, are.
     expect(keys(input({ races: [race("r1", ["a", "b"], [hit(10)])] }))).toEqual([]);

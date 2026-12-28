@@ -239,14 +239,14 @@ describe("race simulation", () => {
     expect(r.assumptions.some((a) => /Temperature unknown/.test(a))).toBe(true);
   });
 
-  it("can stop a race for heavy rain, and says it is simulated", () => {
+  it("can stop a race for heavy rain, giving rain as the reason (no simulation wording: it is shown publicly)", () => {
     let stopped = null as ReturnType<typeof simulateRace> | null;
     for (let i = 0; i < 20 && !stopped; i++) {
       const r = simulateRace(raceInput({ seed: `W${i}`, race: raceConfig({ conditions: { temperatureF: 70, precipitation: "HEAVY", trackCondition: "WET", visibility: "REDUCED", wind: "CALM" } }) }));
       if (r.shortened) stopped = r;
     }
     expect(stopped).not.toBeNull();
-    expect(stopped!.shortenedReason).toMatch(/simulated/);
+    expect(stopped!.shortenedReason).toBe("Rain");
     expect(stopped!.actualLaps).toBeLessThan(200);
     expect(checkRace(stopped!)).toEqual([]);
   });

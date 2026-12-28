@@ -815,7 +815,7 @@ describe("storylines and the simulator", () => {
     expect(snap.relationships.some((r) => [r.fromId, r.toId].sort().join() === [lyle!.id, dewey!.id].sort().join())).toBe(true);
 
     const beat = await db.consequenceProposal.findFirstOrThrow({ where: { runId: run.id, kind: "STORYLINE_BEAT", payload: { path: ["storylineId"], equals: st.id } } });
-    expect(beat.title).toBe("Lyle and Dewey: the 1987 season (simulated)");
+    expect(beat.title).toBe("Lyle and Dewey: the 1987 season");
     await submitForReview(actor, run.id);
     await decideRun(actor, run.id, "APPROVED", "Canon");
     await decideConsequence(actor, beat.id, "APPROVE", null);

@@ -6,6 +6,7 @@
  * else: no feelings, motives or what happens next. Admin-only notes and
  * decision notes are never used.
  */
+import { withoutSimulationWording } from "./public-wording";
 import type { GeneratedDoc, RelationInput } from "./sim-news";
 
 export interface StoryBeat {
@@ -33,9 +34,8 @@ export interface StoryInput {
 
 /** Wording meant for the administrators that the public article leaves out. */
 function publicText(s: string): string {
-  return s
+  return withoutSimulationWording(s)
     .replace(/\s*An on-track rivalry only(:[^.]*)?\./g, "")
-    .replace(/\s*\(a simulated racing incident\)/g, "")
     .replace(/[ \t]+\n/g, "\n")
     .trim();
 }
@@ -54,7 +54,7 @@ export function storylineArticle(s: StoryInput): GeneratedDoc | null {
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean);
-    const head = `${b.year === year ? "" : `**${b.year}.** `}${sentence(b.title)}`;
+    const head = `${b.year === year ? "" : `**${b.year}.** `}${sentence(publicText(b.title))}`;
     year = b.year;
     paras.push([head, ...lines.map(sentence), b.raceText && ![b.title, ...lines].some((l) => l.includes(b.trackName ?? b.raceText!)) ? `(${b.raceText}.)` : ""].filter(Boolean).join(" "));
   }
@@ -62,7 +62,7 @@ export function storylineArticle(s: StoryInput): GeneratedDoc | null {
   return {
     key: `storyline:${s.id}`,
     kind: "ARTICLE",
-    title: s.title,
+    title: publicText(s.title),
     subtitle: span,
     category: "FEATURE",
     tags: ["storyline", ...(s.kind === "RIVALRY" ? ["rivalry"] : [])],
