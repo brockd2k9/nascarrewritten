@@ -10,6 +10,7 @@ import { refreshStorylineArticleSafely } from "./storyline-news";
 import { publishProposalNewsSafely } from "./universe-news";
 import { measureByKey } from "@/simulation/safety";
 import { audited, type Actor } from "./audit";
+import { nonPremierSeriesOf, racesOf, seriesSeasonTitle } from "./beat-series";
 import { applyLineupChange, LINEUP_KINDS, lineupChangeSchema } from "./silly-season";
 
 /**
@@ -266,8 +267,11 @@ async function apply(tx: Tx, log: Parameters<Parameters<typeof audited>[2]>[1], 
       ? await tx.contentDocument.findFirst({ where: { kind: "RACE_RECAP", raceId: race.id }, select: { id: true } })
       : await tx.contentDocument.findFirst({ where: { kind: "SEASON_SUMMARY", season: { year: d.year, series: { isPremier: true } } }, select: { id: true } });
     const last = await tx.storylineBeat.aggregate({ where: { storylineId: story.id, year: d.year }, _max: { sortOrder: true } });
+    // A Grand National season's chapter says so, beside the Cup chapter of the same year.
+    const run = !race && p.runId ? await tx.simulationRun.findUnique({ where: { id: p.runId }, select: { raceId: true, inputSnapshot: true } }) : null;
+    const title = run ? seriesSeasonTitle(d.title, d.year, await nonPremierSeriesOf(racesOf(run), tx)) : d.title;
     const beat = await tx.storylineBeat.create({
-      data: { storylineId: story.id, year: d.year, title: d.title, description: d.description ?? null, raceId: race?.id ?? null, documentId: doc?.id ?? null, sortOrder: (last._max.sortOrder ?? -1) + 1 },
+      data: { storylineId: story.id, year: d.year, title, description: d.description ?? null, raceId: race?.id ?? null, documentId: doc?.id ?? null, sortOrder: (last._max.sortOrder ?? -1) + 1 },
     });
     await log.created("StorylineBeat", beat);
     return null;

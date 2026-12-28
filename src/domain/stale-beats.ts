@@ -2,6 +2,9 @@ import { db } from "@/lib/db";
 import { audited, type Actor } from "@/domain/audit";
 import { withoutSimulationWording } from "@/editorial/public-wording";
 import { refreshStorylineArticleSafely } from "./storyline-news";
+import { nonPremierSeriesOf, racesOf, seriesSeasonTitle } from "./beat-series";
+
+export { racesOf };
 
 /**
  * Storyline chapters whose results are gone (the administrator's request of
@@ -9,33 +12,40 @@ import { refreshStorylineArticleSafely } from "./storyline-news";
  * proposed by a simulation and approved records that run's results. When the
  * run is cleared from the archive, or a later approved run replaces its
  * results, the chapter describes races that no longer happened that way and
- * is removed; the storyline's article is rewritten. Chapters written by hand,
- * or from a run whose results stand, are never touched.
+ * is removed; the storyline's article is rewritten. A run's results are
+ * replaced when every archive race it was entered on was entered again by a
+ * later run (season runs record their races, not always their season).
+ * Chapters written by hand, or from a run whose results stand, are never
+ * removed. A Grand National season's chapter, titled like the Cup chapter of
+ * the same year, is retitled for its series.
  */
 
 /** Marks a run that clearSimulatedSeason took out of the archive (its review note). */
 export const CLEARED_NOTE = "Cleared from the archive:";
 
-type Run = { id: string; type: "RACE" | "SEASON"; status: string; raceId: string | null; seasonId: string | null; appliedAt: Date | null; reviewNote: string | null };
+type Run = { id: string; type: "RACE" | "SEASON"; raceId: string | null; seasonId: string | null; appliedAt: Date | null; reviewNote: string | null; inputSnapshot: unknown };
 
 const norm = (s: string | null | undefined) => withoutSimulationWording(s ?? "").replace(/\s+/g, " ").trim();
-const key = (storylineId: string, year: number, title: string, description: string | null | undefined) => `${storylineId}|${year}|${norm(title)}|${norm(description)}`;
 
-/** Why a run's results no longer stand, or null when they do. */
-export function runGone(run: Run, runs: Run[], seasonOfRace: Map<string, string>): string | null {
-  if (run.reviewNote?.includes(CLEARED_NOTE)) return "its simulation was cleared from the archive";
-  if (!run.appliedAt) return null;
-  const season = run.seasonId ?? (run.raceId ? seasonOfRace.get(run.raceId) : undefined);
-  const later = runs.find(
-    (o) =>
-      o.id !== run.id &&
-      o.appliedAt &&
-      o.appliedAt > run.appliedAt! &&
-      !o.reviewNote?.includes(CLEARED_NOTE) &&
-      // A later season run replaces every race of the season; a later race run, that race.
-      ((o.type === "SEASON" && season && (o.seasonId ?? null) === season) || (o.type === "RACE" && run.type === "RACE" && o.raceId && o.raceId === run.raceId)),
-  );
-  return later ? "a later simulation replaced its results" : null;
+const cleared = (r: Pick<Run, "reviewNote">) => !!r.reviewNote?.includes(CLEARED_NOTE);
+
+/**
+ * Why a run's results no longer stand, or null when they do: it was cleared
+ * from the archive, every archive race it was entered on was entered
+ * again by a later run that still stands, or it was never entered and other
+ * runs' results stand for all its races.
+ */
+export function runGone(run: Run, runs: Run[]): string | null {
+  if (cleared(run)) return "its simulation was cleared from the archive";
+  const mine = racesOf(run);
+  if (!mine.length) return null;
+  if (!run.appliedAt) {
+    // Never entered in the archive: another run's results stand for those races.
+    const entered = new Set(runs.filter((o) => o.id !== run.id && o.appliedAt && !cleared(o)).flatMap((o) => racesOf(o)));
+    return mine.every((id) => entered.has(id)) ? "another simulation's results were entered instead" : null;
+  }
+  const later = new Set(runs.filter((o) => o.id !== run.id && o.appliedAt && o.appliedAt > run.appliedAt! && !cleared(o)).flatMap((o) => racesOf(o)));
+  return mine.every((id) => later.has(id)) ? "a later simulation replaced its results" : null;
 }
 
 export interface StaleBeat {
@@ -47,59 +57,112 @@ export interface StaleBeat {
   why: string;
 }
 
-export async function findStaleBeats(): Promise<StaleBeat[]> {
-  const proposals = await db.consequenceProposal.findMany({ where: { kind: "STORYLINE_BEAT", status: "APPROVED", runId: { not: null } }, select: { runId: true, payload: true } });
-  if (!proposals.length) return [];
+type Payload = { storylineId?: string; year?: number; title?: string; description?: string | null } | null;
+
+type Pair = { beat: { id: string; storylineId: string; year: number; title: string; storyline: { title: string } }; runId: string; why: string | null };
+
+/** Each approved chapter proposal from a run, paired with the chapter its approval made. */
+async function pairChapters(): Promise<{ pairs: Pair[]; runs: Run[] }> {
+  const proposals = await db.consequenceProposal.findMany({
+    where: { kind: "STORYLINE_BEAT", status: "APPROVED", runId: { not: null } },
+    select: { runId: true, payload: true, decidedAt: true, createdAt: true },
+  });
+  if (!proposals.length) return { pairs: [], runs: [] };
   const runs = (await db.simulationRun.findMany({
-    where: { appliedAt: { not: null } },
-    select: { id: true, type: true, status: true, raceId: true, seasonId: true, appliedAt: true, reviewNote: true },
+    where: { OR: [{ appliedAt: { not: null } }, { id: { in: proposals.map((p) => p.runId!) } }] },
+    select: { id: true, type: true, raceId: true, seasonId: true, appliedAt: true, reviewNote: true, inputSnapshot: true },
   })) as Run[];
-  const cleared = (await db.simulationRun.findMany({ where: { id: { in: proposals.map((p) => p.runId!) } }, select: { id: true, type: true, status: true, raceId: true, seasonId: true, appliedAt: true, reviewNote: true } })) as Run[];
-  const byId = new Map([...runs, ...cleared].map((r) => [r.id, r]));
-  const raceIds = [...byId.values()].map((r) => r.raceId).filter((x): x is string => !!x);
-  const seasonOfRace = new Map((await db.race.findMany({ where: { id: { in: raceIds } }, select: { id: true, seasonId: true } })).map((r) => [r.id, r.seasonId]));
-  // How many chapters each gone run's approved proposals account for, by their text.
-  const gone = new Map<string, { count: number; why: string }>();
-  const standing = new Map<string, number>();
+  const byId = new Map(runs.map((r) => [r.id, r]));
+  // Paired by storyline, year and title (a series label aside), the same
+  // description first, then in the order they were approved.
+  const group = (storylineId: string, year: number, title: string) => `${storylineId}|${year}|${norm(title).replace(/: the (\d{4}) .+ season$/, ": the $1 season")}`;
+  const props = new Map<string, { description: string; at: number; runId: string; why: string | null }[]>();
   for (const p of proposals) {
-    const d = p.payload as { storylineId?: string; year?: number; title?: string; description?: string | null } | null;
+    const d = p.payload as Payload;
     if (!d?.storylineId || d.year == null || !d.title) continue;
     const run = byId.get(p.runId!);
-    const k = key(d.storylineId, d.year, d.title, d.description);
-    const why = run ? runGone(run, runs, seasonOfRace) : null;
-    if (why) gone.set(k, { count: (gone.get(k)?.count ?? 0) + 1, why });
-    else standing.set(k, (standing.get(k) ?? 0) + 1);
+    const k = group(d.storylineId, d.year, d.title);
+    props.set(k, [...(props.get(k) ?? []), { description: norm(d.description), at: (p.decidedAt ?? p.createdAt).getTime(), runId: p.runId!, why: run ? runGone(run, runs) : null }]);
   }
-  if (!gone.size) return [];
-  const beats = await db.storylineBeat.findMany({ include: { storyline: { select: { title: true } } }, orderBy: [{ createdAt: "asc" }] });
-  const out: StaleBeat[] = [];
-  const seen = new Map<string, number>();
+  const beats = await db.storylineBeat.findMany({ include: { storyline: { select: { title: true } } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
+  const byGroup = new Map<string, typeof beats>();
   for (const b of beats) {
-    const k = key(b.storylineId, b.year, b.title, b.description);
-    const g = gone.get(k);
-    if (!g) continue;
-    // The same text from a run that still stands keeps that many chapters (the newest ones).
-    const n = (seen.get(k) ?? 0) + 1;
-    seen.set(k, n);
-    const total = beats.filter((x) => key(x.storylineId, x.year, x.title, x.description) === k).length;
-    const removable = Math.min(g.count, total - (standing.get(k) ?? 0));
-    if (n <= removable) out.push({ id: b.id, storylineId: b.storylineId, storyline: b.storyline.title, year: b.year, title: b.title, why: g.why });
+    const k = group(b.storylineId, b.year, b.title);
+    if (props.has(k)) byGroup.set(k, [...(byGroup.get(k) ?? []), b]);
+  }
+  const pairs: Pair[] = [];
+  for (const [k, list] of byGroup) {
+    const open = [...props.get(k)!].sort((a, b) => a.at - b.at);
+    const unpaired: typeof list = [];
+    for (const b of list) {
+      const i = open.findIndex((p) => p.description === norm(b.description));
+      if (i >= 0) {
+        const p = open.splice(i, 1)[0]!;
+        pairs.push({ beat: b, runId: p.runId, why: p.why });
+      } else unpaired.push(b);
+    }
+    for (const b of unpaired) {
+      const p = open.shift();
+      if (p) pairs.push({ beat: b, runId: p.runId, why: p.why });
+    }
+  }
+  return { pairs, runs };
+}
+
+export async function findStaleBeats(): Promise<StaleBeat[]> {
+  const { pairs } = await pairChapters();
+  return pairs.filter((p) => p.why).map(({ beat: b, why }) => ({ id: b.id, storylineId: b.storylineId, storyline: b.storyline.title, year: b.year, title: b.title, why: why! }));
+}
+
+export interface SeriesTitle {
+  id: string;
+  storylineId: string;
+  from: string;
+  to: string;
+}
+
+/** Chapters of a non-premier season, still titled like the Cup chapter of the same year. */
+export async function findSeriesTitles(): Promise<SeriesTitle[]> {
+  const { pairs, runs } = await pairChapters();
+  const byId = new Map(runs.map((r) => [r.id, r]));
+  const out: SeriesTitle[] = [];
+  const seriesOf = new Map<string, string | null>();
+  for (const { beat, runId, why } of pairs) {
+    if (why || !beat.title.endsWith(`: the ${beat.year} season`)) continue;
+    const run = byId.get(runId);
+    if (!run) continue;
+    if (!seriesOf.has(runId)) seriesOf.set(runId, await nonPremierSeriesOf(racesOf(run)));
+    const to = seriesSeasonTitle(beat.title, beat.year, seriesOf.get(runId)!);
+    if (to !== beat.title) out.push({ id: beat.id, storylineId: beat.storylineId, from: beat.title, to });
   }
   return out;
 }
 
-/** Remove the stale chapters in one audited change set, then rewrite their storylines' articles. */
-export async function removeStaleBeats(actor: Actor): Promise<StaleBeat[]> {
-  const stale = await findStaleBeats();
-  if (!stale.length) return stale;
-  await audited(actor, `Removed ${stale.length} storyline chapters whose results were cleared or replaced`, async (tx, log) => {
-    for (const s of stale) {
-      const b = await tx.storylineBeat.findUnique({ where: { id: s.id } });
-      if (!b) continue;
-      await tx.storylineBeat.delete({ where: { id: b.id } });
-      await log.deleted("StorylineBeat", b);
-    }
-  }, { reason: "The chapters described simulation results that were later cleared from the archive or replaced by a later approved simulation, so the same season appeared more than once." });
-  for (const id of new Set(stale.map((s) => s.storylineId))) await refreshStorylineArticleSafely(actor, id);
-  return stale;
+/**
+ * Remove the stale chapters and retitle the Grand National ones, in one
+ * audited change set each, then rewrite the storylines' articles.
+ */
+export async function removeStaleBeats(actor: Actor): Promise<{ removed: StaleBeat[]; retitled: SeriesTitle[] }> {
+  const removed = await findStaleBeats();
+  if (removed.length)
+    await audited(actor, `Removed ${removed.length} storyline chapters whose results were cleared or replaced`, async (tx, log) => {
+      for (const s of removed) {
+        const b = await tx.storylineBeat.findUnique({ where: { id: s.id } });
+        if (!b) continue;
+        await tx.storylineBeat.delete({ where: { id: b.id } });
+        await log.deleted("StorylineBeat", b);
+      }
+    }, { reason: "The chapters described simulation results that were later cleared from the archive or replaced by another simulation, so the same season appeared more than once." });
+  const retitled = await findSeriesTitles();
+  if (retitled.length)
+    await audited(actor, `Titled ${retitled.length} Grand National storyline chapters for their series`, async (tx, log) => {
+      for (const r of retitled) {
+        const b = await tx.storylineBeat.findUnique({ where: { id: r.id } });
+        if (!b || b.title !== r.from) continue;
+        const after = await tx.storylineBeat.update({ where: { id: b.id }, data: { title: r.to } });
+        await log.updated("StorylineBeat", b, after);
+      }
+    }, { reason: "A Grand National season's chapter had the same title as the Cup chapter of that year and read as a duplicate." });
+  for (const id of new Set([...removed, ...retitled].map((s) => s.storylineId))) await refreshStorylineArticleSafely(actor, id);
+  return { removed, retitled };
 }
