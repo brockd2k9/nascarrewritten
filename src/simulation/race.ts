@@ -267,7 +267,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
   let shortenedReason: string | null = null;
   if (c.precipitation === "HEAVY" && lrng.chance(0.55 + 0.3 * weatherSens)) {
     stopLap = Math.max(1, Math.floor(laps * (0.5 + 0.45 * lrng.next())));
-    shortenedReason = "Rain (simulated)";
+    shortenedReason = "Rain";
   }
   const cautionsOn = era.cautionsUsed;
   let cautionLeft = 0;
@@ -459,7 +459,7 @@ export function simulateRace(input: RaceSimInput): RaceSimResult {
 
   // ── Classification ─────────────────────────────────────────────────
   const actualLaps = Math.min(stopLap, laps);
-  if (shortenedReason) addEvent(actualLaps, "RAIN_STOP", "WEATHER", [], `Race stopped by rain after ${actualLaps} of ${laps} laps (simulated).`, { precipitation: c.precipitation }, { actualLaps });
+  if (shortenedReason) addEvent(actualLaps, "RAIN_STOP", "WEATHER", [], `Race stopped by rain after ${actualLaps} of ${laps} laps.`, { precipitation: c.precipitation }, { actualLaps });
   const leadT = posOrder()[0]?.T ?? 0;
   // Classified by laps completed (a car that retired late can rank ahead of a
   // running car many laps down); then running cars before retired ones, then

@@ -14,13 +14,13 @@ export interface BookRecord {
   unit: string;
   minimum: string | null;
   lowerIsBetter: boolean;
-  rows: { id: string; rank: number; value: number; display: string; holder: Ref; context: Ref | null; subjectType: string }[];
+  rows: { id: string; rank: number; value: number; display: string; holder: Ref; context: Ref | null; subjectType: string; series: string | null }[];
 }
 
 const R = ({ r }: { r: Ref }) => (r.href ? <Link className="link" href={r.href}>{r.name}</Link> : <span>{r.name}</span>);
 type Sort = "rank" | "holder" | "context";
 
-function RecordTable({ rec, limit }: { rec: BookRecord; limit: number }) {
+function RecordTable({ rec, limit, showSeries }: { rec: BookRecord; limit: number; showSeries: boolean }) {
   const [sort, setSort] = useState<Sort>("rank");
   const [dir, setDir] = useState<1 | -1>(1);
   const rows = useMemo(() => {
@@ -47,6 +47,7 @@ function RecordTable({ rec, limit }: { rec: BookRecord; limit: number }) {
           {head("rank", "Rank", "r w-12")}
           {head("holder", rec.rows[0]?.subjectType === "SEASON" ? "Season" : "Holder")}
           {hasContext && head("context", "When")}
+          {showSeries && <th>Series</th>}
           <th className="r">{rec.unit}</th>
         </tr>
       </thead>
@@ -56,6 +57,7 @@ function RecordTable({ rec, limit }: { rec: BookRecord; limit: number }) {
             <td className="r">{r.rank}{rec.rows.filter((x) => x.rank === r.rank).length > 1 ? "T" : ""}</td>
             <td><R r={r.holder} /></td>
             {hasContext && <td>{r.context ? <R r={r.context} /> : ""}</td>}
+            {showSeries && <td className="text-xs whitespace-nowrap">{r.series}</td>}
             <td className="r font-semibold">{r.display}</td>
           </tr>
         ))}
@@ -65,7 +67,7 @@ function RecordTable({ rec, limit }: { rec: BookRecord; limit: number }) {
 }
 
 /** Searchable record book. All figures arrive pre-calculated from the server. */
-export function RecordBook({ records }: { records: BookRecord[] }) {
+export function RecordBook({ records, showSeries = false }: { records: BookRecord[]; showSeries?: boolean }) {
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("");
   const [limit, setLimit] = useState(10);
@@ -115,7 +117,7 @@ export function RecordBook({ records }: { records: BookRecord[] }) {
                       {r.title}
                       {r.minimum && <span className="text-xs text-ink-3 normal-case"> (min. {r.minimum})</span>}
                     </h3>
-                    <RecordTable rec={r} limit={limit} />
+                    <RecordTable rec={r} limit={limit} showSeries={showSeries} />
                   </div>
                 ))}
               </div>

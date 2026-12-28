@@ -8,10 +8,12 @@ import { db } from "@/lib/db";
 import { formatPartialDate } from "@/lib/dates";
 import { displayName, fmtMoney, humanize } from "@/lib/format";
 import { visible } from "@/lib/queries/visibility";
+import { getAllSeries, getSeriesBySlug } from "@/lib/queries/public";
+import { racePath, seriesLabel } from "@/lib/series";
 import { getUniverse } from "@/lib/universe";
 import { STATUS_SHORT, type ResultStatus } from "@/lib/validation/results";
 
-type Props = { params: Promise<{ slug: string; trackSlug: string }> };
+type Props = { params: Promise<{ slug: string; trackSlug: string }>; searchParams: Promise<{ series?: string }> };
 
 async function load(slug: string, trackSlug: string) {
   const u = await getUniverse();
@@ -29,13 +31,17 @@ export async function generateMetadata({ params }: Props) {
 }
 
 /** A driver's race-by-race log at one track. Rows come from entries the engine counted (EntryStat). */
-export default async function DriverTrackPage({ params }: Props) {
+export default async function DriverTrackPage({ params, searchParams }: Props) {
   const { slug, trackSlug } = await params;
+  const { series: seriesSlug } = await searchParams;
   const { person, track } = await load(slug, trackSlug);
-  if (!person || !track) notFound();
+  // One series at a time (default: the premier series); never a combined log.
+  const series = seriesSlug ? await getSeriesBySlug(seriesSlug) : (await getAllSeries()).find((s) => s.isPremier);
+  if (!person || !track || !series) notFound();
+  const seasonIds = (await db.season.findMany({ where: { seriesId: series.id }, select: { id: true } })).map((s) => s.id);
   const [line, stats] = await Promise.all([
-    db.statLine.findFirst({ where: { scope: "TRACK", subjectType: "DRIVER", subjectId: person.id, trackId: track.id } }),
-    db.entryStat.findMany({ where: { driverId: person.id, trackId: track.id } }),
+    db.statLine.findFirst({ where: { scope: "TRACK", subjectType: "DRIVER", subjectId: person.id, trackId: track.id, seriesId: series.id } }),
+    db.entryStat.findMany({ where: { driverId: person.id, trackId: track.id, seasonId: { in: seasonIds } } }),
   ]);
   const entries = await db.raceEntry.findMany({
     where: { id: { in: stats.map((s) => s.entryId) } },
@@ -52,7 +58,7 @@ export default async function DriverTrackPage({ params }: Props) {
       <nav className="display text-sm tracking-wider mb-2 text-ink-3">
         <Link className="hover:text-red" href={`/drivers/${person.slug}`}>← {displayName(person)}</Link>
       </nav>
-      <SectionHeading as="h1" kicker={displayName(person)}>
+      <SectionHeading as="h1" kicker={series.isPremier ? displayName(person) : `${displayName(person)} · ${seriesLabel(series)}`}>
         At {track.name}
       </SectionHeading>
       {line && (
@@ -90,7 +96,7 @@ export default async function DriverTrackPage({ params }: Props) {
                   <tr key={e.id}>
                     <td className="whitespace-nowrap">{formatPartialDate(e.race.date, e.race.datePrecision, "short") ?? e.race.season.year}</td>
                     <td>
-                      <Link className="link" href={`/seasons/${e.race.season.year}/races/${e.race.slug}`}>{e.race.name}</Link>
+                      <Link className="link" href={racePath(series, e.race.season.year, e.race.slug)}>{e.race.name}</Link>
                       {s?.isWin && <span className="ml-1 text-xs display text-red">Win</span>}
                       {s?.isPole && <span className="ml-1 text-xs display text-red">Pole</span>}
                       {!s?.countsForStats && <span className="ml-1 text-xs display text-ink-3">non-stat</span>}

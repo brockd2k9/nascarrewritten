@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { fmtMoney } from "@/lib/format";
 import { RefCollector } from "@/lib/queries/stats";
 import { RECORD_BY_KEY } from "@/stats/records";
+import { racePath, seasonPath, seriesLabel, standingsPath, type SeriesRef } from "@/lib/series";
 
 type Line = Awaited<ReturnType<typeof db.statLine.findMany>>[number];
 
@@ -38,24 +39,32 @@ const LineHead = () => (
   </>
 );
 
-/** Statistics on a driver's public profile. Every number is read from the engine's derived tables. */
-export async function DriverStatistics({ personId, slug }: { personId: string; slug: string }) {
+/**
+ * Statistics on a driver's public profile for ONE series. Every number is
+ * read from the engine's derived tables for that series; a driver who raced
+ * in two series gets two separate sections, never a combined total.
+ */
+export async function DriverStatistics({ personId, slug, series, showEmpty = true }: { personId: string; slug: string; series: SeriesRef; showEmpty?: boolean }) {
+  const seasonIds = (await db.season.findMany({ where: { seriesId: series.id }, select: { id: true } })).map((s) => s.id);
   const [lines, records, wins, poles, fastestAll] = await Promise.all([
-    db.statLine.findMany({ where: { subjectType: "DRIVER", subjectId: personId } }),
-    db.recordEntry.findMany({ where: { subjectType: "DRIVER", subjectId: personId, rank: { lte: 3 }, period: "ALL" }, orderBy: [{ rank: "asc" }, { recordKey: "asc" }] }),
-    db.entryStat.findMany({ where: { driverId: personId, isWin: true, countsForStats: true }, select: { raceId: true } }),
-    db.entryStat.findMany({ where: { driverId: personId, isPole: true, countsForStats: true }, select: { raceId: true } }),
-    db.race.findMany({ where: { fastestLapEntry: { driverId: personId }, resultsState: "PUBLISHED" }, select: { id: true, fastestLapEntryId: true, fastestLapSpeedMph: true } }),
+    db.statLine.findMany({ where: { subjectType: "DRIVER", subjectId: personId, seriesId: series.id } }),
+    db.recordEntry.findMany({ where: { seriesId: series.id, subjectType: "DRIVER", subjectId: personId, rank: { lte: 3 }, period: "ALL" }, orderBy: [{ rank: "asc" }, { recordKey: "asc" }] }),
+    db.entryStat.findMany({ where: { driverId: personId, isWin: true, countsForStats: true, seasonId: { in: seasonIds } }, select: { raceId: true } }),
+    db.entryStat.findMany({ where: { driverId: personId, isPole: true, countsForStats: true, seasonId: { in: seasonIds } }, select: { raceId: true } }),
+    db.race.findMany({ where: { fastestLapEntry: { driverId: personId }, resultsState: "PUBLISHED", seasonId: { in: seasonIds } }, select: { id: true, fastestLapEntryId: true, fastestLapSpeedMph: true } }),
   ]);
+  const label = seriesLabel(series);
+  const heading = (t: string) => (series.isPremier ? t : `${label}: ${t}`);
   // Only races the engine counted (published, inside the universe clock, counting for stats).
   const counted = new Set((await db.entryStat.findMany({ where: { entryId: { in: fastestAll.map((f) => f.fastestLapEntryId!) }, countsForStats: true }, select: { raceId: true } })).map((r) => r.raceId));
   const fastest = fastestAll.filter((f) => counted.has(f.id));
   const career = lines.find((l) => l.scope === "CAREER");
   if (!career || career.entries === 0) {
+    if (!showEmpty) return null;
     return (
       <section>
-        <SectionHeading>Career Statistics</SectionHeading>
-        <EmptyState title="No premier-series results are on file for this driver yet." />
+        <SectionHeading>{heading("Career Statistics")}</SectionHeading>
+        <EmptyState title={`No ${series.isPremier ? "premier-series" : label} results are on file for this driver yet.`} />
       </section>
     );
   }
@@ -89,7 +98,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
             {list.map((r) => (
               <li key={r.id} className="break-inside-avoid">
                 <span className="num text-ink-3">{r.season.year}</span>{" "}
-                <Link className="link" href={`/seasons/${r.season.year}/races/${r.slug}`}>{r.name}</Link>
+                <Link className="link" href={racePath(series, r.season.year, r.slug)}>{r.name}</Link>
                 <span className="text-ink-3"> · {r.track.name}{extra?.(r.id) ? ` · ${extra(r.id)}` : ""}</span>
               </li>
             ))}
@@ -102,7 +111,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
   return (
     <>
       <section>
-        <SectionHeading>Career Statistics</SectionHeading>
+        <SectionHeading kicker={series.isPremier ? undefined : series.name}>{heading("Career Statistics")}</SectionHeading>
         <div className="grid grid-cols-3 sm:grid-cols-6 border border-ink divide-x divide-rule text-center mb-4">
           {[
             ["Starts", career.starts],
@@ -150,7 +159,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
 
       {seasonLines.length > 0 && (
         <section>
-          <SectionHeading>Season by Season</SectionHeading>
+          <SectionHeading>{heading("Season by Season")}</SectionHeading>
           <div className="overflow-x-auto">
             <table className="agate">
               <thead>
@@ -167,10 +176,10 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
                   const y = yearOf.get(l.seasonId!);
                   return (
                     <tr key={l.key}>
-                      <td><Link className="link" href={`/seasons/${y}`}>{y}</Link></td>
+                      <td><Link className="link" href={seasonPath(series, y!)}>{y}</Link></td>
                       <LineCells l={l} />
                       <td className="r"><Val v={pts(l.points)} /></td>
-                      <td className="r">{l.finalPosition ? <Link className="link" href={`/seasons/${y}/standings`}>{l.finalPosition}</Link> : <Val v={null} />}{l.championships ? <span className="text-gold ml-1" title="Champion">★</span> : null}</td>
+                      <td className="r">{l.finalPosition ? <Link className="link" href={standingsPath(series, y!)}>{l.finalPosition}</Link> : <Val v={null} />}{l.championships ? <span className="text-gold ml-1" title="Champion">★</span> : null}</td>
                       <td className="r"><Val v={l.prizeMoneyKnown ? fmtMoney(l.prizeMoney) : null} /></td>
                     </tr>
                   );
@@ -183,7 +192,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
 
       {trackLines.length > 0 && (
         <section>
-          <SectionHeading>Track by Track</SectionHeading>
+          <SectionHeading>{heading("Track by Track")}</SectionHeading>
           <div className="overflow-x-auto">
             <table className="agate">
               <thead>
@@ -200,7 +209,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
                     <tr key={l.key}>
                       <td>{t ? <Link className="link" href={`/tracks/${t.slug}`}>{t.name}</Link> : "Unknown"}</td>
                       <LineCells l={l} />
-                      <td>{t && <Link className="link text-xs display tracking-wider" href={`/drivers/${slug}/tracks/${t.slug}`}>Races →</Link>}</td>
+                      <td>{t && <Link className="link text-xs display tracking-wider" href={`/drivers/${slug}/tracks/${t.slug}${series.isPremier ? "" : `?series=${series.slug}`}`}>Races →</Link>}</td>
                     </tr>
                   );
                 })}
@@ -212,7 +221,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
 
       {records.length > 0 && (
         <section>
-          <SectionHeading>In the Record Book</SectionHeading>
+          <SectionHeading>{heading("In the Record Book")}</SectionHeading>
           <ul className="text-sm space-y-1">
             {records.map((r) => (
               <li key={r.id}>
@@ -228,7 +237,7 @@ export async function DriverStatistics({ personId, slug }: { personId: string; s
 
       {(winSet.size > 0 || poleSet.size > 0 || fastSet.size > 0) && (
         <section className="space-y-6">
-          <SectionHeading>Wins, Poles &amp; Fastest Laps</SectionHeading>
+          <SectionHeading>{heading("Wins, Poles & Fastest Laps")}</SectionHeading>
           {raceList("Wins", winSet)}
           {raceList("Poles", poleSet)}
           {raceList("Fastest race laps", fastSet, (id) => (fastSet.get(id) ? `${dec(fastSet.get(id) as never, 3)} mph` : null))}

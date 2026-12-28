@@ -83,7 +83,7 @@ describe("season planning and canon approval", () => {
 
   it("approves canon, records it in the change history, and makes the plan read-only", async () => {
     await setPlanStandings(actor, 1987, [{ position: 1, personId: ids.dewey! }, { position: 2, personId: ids.alton! }]);
-    await addPlanItem(actor, 1987, { kind: "RIVALRY", title: "Brisco vs Hargrove", description: null, personId: ids.alton!, person2Id: ids.dewey!, teamId: null, manufacturerId: null, trackId: null, raceId: null, divergenceNoteId: null, storylineId: null });
+    await addPlanItem(actor, 1987, { seriesId: null, kind: "RIVALRY", title: "Brisco vs Hargrove", description: null, personId: ids.alton!, person2Id: ids.dewey!, teamId: null, manufacturerId: null, trackId: null, raceId: null, divergenceNoteId: null, storylineId: null });
     expect((await stage(1987)).stage).toBe("CANON_PLANNING");
     await approveSeasonPlan(actor, 1987, "Agreed at the planning meeting");
     const cs = await db.changeSet.findFirstOrThrow({ where: { summary: "Approved 1987 canon" } });
@@ -338,7 +338,7 @@ describe("storylines carry canon across seasons", () => {
     const before = await db.storylineBeat.count();
     expect(await codesFor(1986)).toContain("STORYLINE_NOT_CARRIED");
     expect(await db.storylineBeat.count()).toBe(before);
-    await addPlanItem(actor, 1986, { kind: "RIVALRY", title: null, description: "Continues", personId: null, person2Id: null, teamId: null, manufacturerId: null, trackId: null, raceId: null, divergenceNoteId: null, storylineId: stId });
+    await addPlanItem(actor, 1986, { seriesId: null, kind: "RIVALRY", title: null, description: "Continues", personId: null, person2Id: null, teamId: null, manufacturerId: null, trackId: null, raceId: null, divergenceNoteId: null, storylineId: stId });
     expect(await codesFor(1986)).not.toContain("STORYLINE_NOT_CARRIED");
   });
 

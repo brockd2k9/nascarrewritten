@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import type { Db, Tx } from "@/lib/db";
-import { ENGINE_VERSION, computeAll, reachedMinimumDistance } from "./engine";
+import { ENGINE_VERSION, computeAll, computeSeries, reachedMinimumDistance } from "./engine";
+export { computeSeries };
 import { normalizeRules } from "./rules";
 import { analyzeRace } from "./race";
 import { scoreEntry, type PointsRules } from "./rules";
@@ -103,15 +104,37 @@ async function universeCutoff(client: Client) {
   return { currentDate, currentYear: currentDate.getUTCFullYear() };
 }
 
+/**
+ * One engine input per series. Every series is computed on its own: a Grand
+ * National race can never reach a Cup statistic, standing or record, and the
+ * other way round. The premier series comes first.
+ */
+export async function loadEngineInputs(client: Client): Promise<EngineInput[]> {
+  const all = await client.series.findMany({ orderBy: [{ isPremier: "desc" }, { sortOrder: "asc" }, { id: "asc" }] });
+  const out: EngineInput[] = [];
+  for (const series of all) {
+    const input = await loadSeriesInput(client, series);
+    if (input) out.push(input);
+  }
+  return out;
+}
+
+/** The premier series' input (kept for callers that only need the premier series). */
 export async function loadEngineInput(client: Client): Promise<EngineInput | null> {
   const series = await client.series.findFirst({ where: { isPremier: true }, orderBy: { sortOrder: "asc" } });
-  if (!series) return null;
+  return series ? loadSeriesInput(client, series) : null;
+}
+
+async function loadSeriesInput(client: Client, series: { id: string; isPremier: boolean }): Promise<EngineInput | null> {
   const { currentDate, currentYear } = await universeCutoff(client);
   const seasons = await client.season.findMany({
     where: { seriesId: series.id, year: { lte: currentYear } },
     include: { driverPointsSystem: true, ownerPointsSystem: true, pointsAdjustments: { orderBy: { id: "asc" } } },
     orderBy: { year: "asc" },
   });
+  // A series with no seasons adds nothing (and the premier series keeps its
+  // stored rows exactly as before other series existed).
+  if (!seasons.length && !series.isPremier) return null;
   const seasonIds = seasons.map((s) => s.id);
   const races = await client.race.findMany({
     where: {
@@ -128,6 +151,7 @@ export async function loadEngineInput(client: Client): Promise<EngineInput | nul
   const entries = await client.raceEntry.findMany({ where: { raceId: { in: raceIds } }, orderBy: { id: "asc" } });
   return {
     seriesId: series.id,
+    keyPrefix: series.isPremier ? "" : `${series.id}|`,
     seasons: seasons.map((s) => ({
       id: s.id,
       year: s.year,
@@ -160,6 +184,8 @@ const EMPTY: EngineOutput = { entryStats: [], raceStats: [], standings: [], stat
 export function compute(input: EngineInput | null): EngineOutput {
   return input ? computeAll(input) : EMPTY;
 }
+
+
 
 const jsonReq = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
 const json = (v: unknown) => (v === null || v === undefined ? Prisma.DbNull : (JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue));
@@ -236,8 +262,9 @@ export async function rebuildStats(tx: Tx, trigger: string, options: { /** Rewri
   // Serialise rebuilds: a second one waits for the first to commit.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(7240192)`;
   const started = Date.now();
-  const input = await loadEngineInput(tx);
-  const output = compute(input);
+  const inputs = await loadEngineInputs(tx);
+  const output = computeSeries(inputs);
+  const input = inputs.length === 1 ? inputs[0] : inputs;
   const rows = toRows(output);
   for (const t of DERIVED) {
     if (t === "standingsRow") continue;
@@ -246,8 +273,9 @@ export async function rebuildStats(tx: Tx, trigger: string, options: { /** Rewri
   }
   const standingsBySeason = await writeStandings(tx, rows.standingsRow, options.full ?? false);
   const summary = {
-    races: input?.races.length ?? 0,
-    entries: input?.entries.length ?? 0,
+    races: inputs.reduce((n, i) => n + i.races.length, 0),
+    entries: inputs.reduce((n, i) => n + i.entries.length, 0),
+    series: inputs.length,
     statLines: rows.statLine.length,
     standings: rows.standingsRow.length,
     records: rows.recordEntry.length,
@@ -288,7 +316,7 @@ const KEYS: Record<(typeof DERIVED)[number], (r: Row) => string> = {
   standingsRow: (r) => `${r.seasonId}|${r.championship}|${r.round}|${r.subjectKey}`,
   statLine: (r) => String(r.key),
   eventAggregate: (r) => String(r.key),
-  recordEntry: (r) => `${r.recordKey}|${r.period}|${r.trackId}|${r.layoutId}|${r.subjectType}|${r.subjectId}|${r.raceId}|${r.seasonId}`,
+  recordEntry: (r) => `${r.seriesId}|${r.recordKey}|${r.period}|${r.trackId}|${r.layoutId}|${r.subjectType}|${r.subjectId}|${r.raceId}|${r.seasonId}`,
 };
 
 export interface Discrepancy {
@@ -302,8 +330,9 @@ export interface Discrepancy {
  * Recompute in memory and compare with what is stored. Read-only.
  */
 export async function verifyStats(client: Db) {
-  const input = await loadEngineInput(client);
-  const fresh = toRows(compute(input));
+  const inputs = await loadEngineInputs(client);
+  const fresh = toRows(computeSeries(inputs));
+  const input = inputs.length === 1 ? inputs[0] : inputs;
   const lastRun = await client.statsRun.findFirst({ where: { status: "SUCCEEDED" }, orderBy: { startedAt: "desc" } });
   const discrepancies: Discrepancy[] = [];
   const counts: Record<string, { stored: number; expected: number }> = {};

@@ -64,6 +64,8 @@ export async function loadSharedFacts(client: Client): Promise<SharedFacts> {
  * the subject, related records and the race's entrants.
  */
 export async function loadFactContext(client: Client, u: Universe, doc: DocInput, shared?: SharedFacts): Promise<{ ctx: FactContext; deps: Set<string> }> {
+  // Editorial facts cover the premier series only (Grand National figures are never mixed in).
+  const premierId = (await client.series.findFirst({ where: { isPremier: true }, select: { id: true } }))?.id ?? "-";
   const deps = new Set<string>();
   const text = [doc.title, doc.subtitle ?? "", ...Object.values(doc.sections)].join("\n");
   const words = [...new Set([...text.matchAll(/\b[A-Z][A-Za-z'’-]{2,}\b/g)].map((m) => m[0].replace(/['’]s$/, "")))];
@@ -172,7 +174,7 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
 
 
   const lines = await client.statLine.findMany({
-    where: { subjectType: "DRIVER", subjectId: { in: ids }, scope: { in: ["CAREER", "SEASON"] } },
+    where: { subjectType: "DRIVER", subjectId: { in: ids }, scope: { in: ["CAREER", "SEASON"] }, seriesId: premierId },
     select: { scope: true, subjectId: true, seasonId: true, starts: true, wins: true, poles: true, top5: true, top10: true, championships: true, finalPosition: true, points: true },
   });
   const careers: FactContext["careers"] = {};
@@ -204,7 +206,7 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
   const subjectTotals: FactContext["subjectTotals"] = {};
   if (doc.teamId) {
     deps.add(`team:${doc.teamId}`);
-    const l = await client.statLine.findFirst({ where: { scope: "CAREER", subjectType: "TEAM", subjectId: doc.teamId } });
+    const l = await client.statLine.findFirst({ where: { scope: "CAREER", subjectType: "TEAM", subjectId: doc.teamId, seriesId: premierId } });
     const titles = await client.standingsRow.count({ where: { isFinal: true, position: 1, championship: "OWNER", teamId: doc.teamId, seasonId: { in: seasons.filter((s) => s.status === "COMPLETE").map((s) => s.id) } } });
     subjectTotals["Team starts"] = l?.starts ?? null;
     subjectTotals["Team wins"] = l?.wins ?? null;
@@ -218,7 +220,7 @@ export async function loadFactContext(client: Client, u: Universe, doc: DocInput
   }
   if (doc.manufacturerId) {
     deps.add(`manufacturer:${doc.manufacturerId}`);
-    const l = await client.statLine.findFirst({ where: { scope: "CAREER", subjectType: "MANUFACTURER", subjectId: doc.manufacturerId } });
+    const l = await client.statLine.findFirst({ where: { scope: "CAREER", subjectType: "MANUFACTURER", subjectId: doc.manufacturerId, seriesId: premierId } });
     subjectTotals["Manufacturer wins"] = l?.wins ?? null;
   }
   for (const r of doc.relations) {

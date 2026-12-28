@@ -15,6 +15,7 @@ import { estimatedSpeedMph } from "./lap-time";
 import { effectiveRelationships, storylineRivalries, type RelationshipRow, type SnapStoryline } from "./relationships";
 import type { SimulationSnapshot } from "./run";
 import { MODEL_VERSION, type RaceConditions, type SimCar, type SimRaceConfig, type Surface } from "./types";
+import { isOpenSeat } from "@/lib/expansion";
 
 /**
  * Builds a simulation's input snapshot from the archive. READ ONLY: this
@@ -279,9 +280,10 @@ const died = (e: EntryRow, raceDate: Date | null) => !!(raceDate && e.driver?.de
 function carsFromEntries(entries: EntryRow[], raceDate: Date | null = null, notes: string[] = []): SimCar[] {
   for (const e of entries) {
     if (died(e, raceDate) && e.entryOutcome !== "WITHDRAWN" && e.entryOutcome !== "DID_NOT_START") notes.push(`${displayName(e.driver!)} died on ${e.driver!.deathDate!.toISOString().slice(0, 10)}, before this race: the entry is left out (it is entered as did not start).`);
+    if (isOpenSeat(e) && e.entryOutcome !== "WITHDRAWN" && e.entryOutcome !== "DID_NOT_START") notes.push(`The ${e.team?.name ?? "unknown team"}${e.carNumber ? ` No. ${e.carNumber}` : ""} has no driver yet (an open seat to fill in the silly season): the car is left out (it is entered as did not start).`);
   }
   return entries
-    .filter((e) => e.entryOutcome !== "WITHDRAWN" && e.entryOutcome !== "DID_NOT_START" && !died(e, raceDate))
+    .filter((e) => e.entryOutcome !== "WITHDRAWN" && e.entryOutcome !== "DID_NOT_START" && !died(e, raceDate) && !isOpenSeat(e))
     .map((e) => ({
       key: `e${e.id}`,
       personId: e.driverId,
@@ -495,7 +497,7 @@ async function assemble(
 
   // Points: the chosen system, else the season's, else the approved plan's.
   let points: SimulationSnapshot["points"] = { driver: null, owner: null, systemName: null };
-  const plan = await client.seasonPlan.findUnique({ where: { year: a.year }, include: { pointsSystem: true, standings: { where: { position: 1 }, select: { personId: true } } } });
+  const plan = await client.seasonPlan.findUnique({ where: { year: a.year }, include: { pointsSystem: true, standings: { where: { position: 1, seriesId: null }, select: { personId: true } } } });
   const toRules = (p: { kind: string; rules: unknown } | null): PointsRules | null => (p ? normalizeRules(p.kind, p.rules) : null);
   if (a.pointsSystemId) {
     const ps = await client.pointsSystem.findUnique({ where: { id: a.pointsSystemId } });

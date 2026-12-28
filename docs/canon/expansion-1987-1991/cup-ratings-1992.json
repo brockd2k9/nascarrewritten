@@ -1,0 +1,574 @@
+{
+ "year": 1992,
+ "drivers": {
+  "jeff-fuller": {
+   "name": "Jeff Fuller",
+   "starts": 1,
+   "rawSpeed": [
+    [
+     1992,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     49
+    ]
+   ]
+  },
+  "graham-taylor": {
+   "name": "Graham Taylor",
+   "starts": 2,
+   "rawSpeed": [
+    [
+     1992,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     48
+    ]
+   ]
+  },
+  "rick-carelli": {
+   "name": "Rick Carelli",
+   "starts": 2,
+   "rawSpeed": [
+    [
+     1992,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     48
+    ]
+   ]
+  },
+  "rick-scribner": {
+   "name": "Rick Scribner",
+   "starts": 2,
+   "rawSpeed": [
+    [
+     1992,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     47
+    ]
+   ]
+  },
+  "ron-hornaday-jr": {
+   "name": "Ron Hornaday Jr.",
+   "starts": 2,
+   "rawSpeed": [
+    [
+     1992,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     49
+    ]
+   ]
+  },
+  "mark-thompson": {
+   "name": "Mark Thompson",
+   "starts": 1,
+   "rawSpeed": [
+    [
+     1992,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     48
+    ]
+   ]
+  },
+  "stan-fox": {
+   "name": "Stan Fox",
+   "starts": 2,
+   "rawSpeed": [
+    [
+     1992,
+     45
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     48
+    ]
+   ]
+  },
+  "tw-taylor": {
+   "name": "T.W. Taylor",
+   "starts": 1,
+   "rawSpeed": [
+    [
+     1992,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     48
+    ]
+   ]
+  },
+  "scott-sharp": {
+   "name": "Scott Sharp",
+   "starts": 1,
+   "rawSpeed": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     49
+    ]
+   ]
+  },
+  "denny-wilson": {
+   "name": "Denny Wilson",
+   "starts": 1,
+   "rawSpeed": [
+    [
+     1992,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     48
+    ]
+   ]
+  },
+  "dave-blaney": {
+   "name": "Dave Blaney",
+   "starts": 1,
+   "rawSpeed": [
+    [
+     1992,
+     46
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     49
+    ]
+   ]
+  },
+  "jeff-davis": {
+   "name": "Jeff Davis",
+   "starts": 1,
+   "rawSpeed": [
+    [
+     1992,
+     47
+    ]
+   ],
+   "qualifying": [
+    [
+     1992,
+     48
+    ]
+   ]
+  }
+ },
+ "teams": {
+  "hl-waters-owner": {
+   "name": "HL Waters (Owner)",
+   "starts": 4,
+   "equipment": [
+    [
+     1992,
+     47
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     50
+    ]
+   ]
+  },
+  "clint-folsom-owner": {
+   "name": "Clint Folsom (Owner)",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     49
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     57
+    ]
+   ]
+  },
+  "joe-gibbs-racing": {
+   "name": "Joe Gibbs Racing",
+   "starts": 31,
+   "equipment": [
+    [
+     1992,
+     50
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     54
+    ]
+   ]
+  },
+  "pat-rissi-owner": {
+   "name": "Pat Rissi (Owner)",
+   "starts": 9,
+   "equipment": [
+    [
+     1992,
+     45
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     21
+    ]
+   ]
+  },
+  "steve-balogh-owner": {
+   "name": "Steve Balogh (Owner)",
+   "starts": 12,
+   "equipment": [
+    [
+     1992,
+     46
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     36
+    ]
+   ]
+  },
+  "clay-young-owner": {
+   "name": "Clay Young (Owner)",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     57
+    ]
+   ]
+  },
+  "nelson-malloch-owner": {
+   "name": "Nelson Malloch (Owner)",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     57
+    ]
+   ]
+  },
+  "john-collins-racing": {
+   "name": "John Collins Racing",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     47
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     57
+    ]
+   ]
+  },
+  "sheba-racing": {
+   "name": "Sheba Racing",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     40
+    ]
+   ]
+  },
+  "active-motorsports": {
+   "name": "Active Motorsports",
+   "starts": 10,
+   "equipment": [
+    [
+     1992,
+     47
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     45
+    ]
+   ]
+  },
+  "ttc-motorsports": {
+   "name": "TTC Motorsports",
+   "starts": 5,
+   "equipment": [
+    [
+     1992,
+     47
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     42
+    ]
+   ]
+  },
+  "porter-racing": {
+   "name": "Porter Racing",
+   "starts": 2,
+   "equipment": [
+    [
+     1992,
+     47
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     44
+    ]
+   ]
+  },
+  "chesrown-racing": {
+   "name": "Chesrown Racing",
+   "starts": 2,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     44
+    ]
+   ]
+  },
+  "rick-scribner": {
+   "name": "Rick Scribner",
+   "starts": 2,
+   "equipment": [
+    [
+     1992,
+     47
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     44
+    ]
+   ]
+  },
+  "kaylan-young-owner": {
+   "name": "Kaylan Young (Owner)",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     57
+    ]
+   ]
+  },
+  "bob-fisher-owner": {
+   "name": "Bob Fisher (Owner)",
+   "starts": 2,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     59
+    ]
+   ]
+  },
+  "cicci-welliver-racing": {
+   "name": "Cicci-Welliver Racing",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     49
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     57
+    ]
+   ]
+  },
+  "ferree-racing": {
+   "name": "Ferree Racing",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     57
+    ]
+   ]
+  },
+  "stringer-motorsports": {
+   "name": "Stringer Motorsports",
+   "starts": 2,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     44
+    ]
+   ]
+  },
+  "stan-hover-motorsports": {
+   "name": "Stan Hover Motorsports",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     57
+    ]
+   ]
+  },
+  "barry-owen-racing": {
+   "name": "Barry Owen Racing",
+   "starts": 2,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     59
+    ]
+   ]
+  },
+  "jeff-davis": {
+   "name": "Jeff Davis",
+   "starts": 1,
+   "equipment": [
+    [
+     1992,
+     48
+    ]
+   ],
+   "reliability": [
+    [
+     1992,
+     57
+    ]
+   ]
+  }
+ },
+ "scale": {
+  "rawSpeed": {
+   "intercept": 47.84,
+   "slope": 15.68,
+   "fittedOn": 43
+  },
+  "qualifying": {
+   "intercept": 49.63,
+   "slope": 8.07,
+   "fittedOn": 43
+  },
+  "equipment": {
+   "intercept": 48.8,
+   "slope": 9.96,
+   "fittedOn": 35
+  },
+  "reliability": {
+   "intercept": -30.73,
+   "slope": 100.77,
+   "fittedOn": 35
+  }
+ },
+ "source": "Estimated from the real 1992 Cup results on DriverAverages.com (real-1992-driveraverages.json) for drivers and teams with no rating on file by 1992. Simulation inputs, never public statistics."
+}

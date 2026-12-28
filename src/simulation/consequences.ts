@@ -330,8 +330,8 @@ function storylineBeat(
   }
   // A race run with nothing between the storyline's drivers and none in the top five is not a development.
   if (!season && !contact.length && !drivers.some((id) => (started(race, id)?.finishPosition ?? 99) <= 5)) return [];
-  const what = [...lines, ...ahead, ...(contact.length ? ["Contact between them (simulated racing incidents):", ...contact] : [])].join("\n");
-  const title = season ? `${s.title}: the ${year} season (simulated)` : `${s.title}: ${race.name}, ${year} (simulated)`;
+  const what = [...lines, ...ahead, ...(contact.length ? ["Contact between them:", ...contact] : [])].join("\n");
+  const title = season ? `${s.title}: the ${year} season` : `${s.title}: ${race.name}, ${year}`;
   return [
     {
       kind: "STORYLINE_BEAT",

@@ -40,9 +40,9 @@ export async function savePlanAction(year: number, _p: ActionState, fd: FormData
   });
 }
 
-export async function savePlanStandingsAction(year: number, _p: ActionState, fd: FormData) {
+export async function savePlanStandingsAction(year: number, seriesId: string | null, _p: ActionState, fd: FormData) {
   return handleForm(fd, planStandingsSchema, async (rows, actor) => {
-    await setPlanStandings(actor, year, rows);
+    await setPlanStandings(actor, year, rows, seriesId);
     return ws(year, "#plan");
   });
 }

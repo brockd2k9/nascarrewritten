@@ -3,19 +3,21 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Count, dec } from "@/components/ui/StatBits";
 import { Val } from "@/components/ui/Val";
 import { db } from "@/lib/db";
+import { seasonPath, seriesLabel, type SeriesRef } from "@/lib/series";
 
 /** Career and season-by-season statistics for a team or manufacturer, read from the engine's stat lines. */
-export async function SubjectStatistics({ subjectType, subjectId }: { subjectType: "TEAM" | "MANUFACTURER"; subjectId: string }) {
-  const lines = await db.statLine.findMany({ where: { subjectType, subjectId, scope: { in: ["CAREER", "SEASON"] } } });
+export async function SubjectStatistics({ subjectType, subjectId, series }: { subjectType: "TEAM" | "MANUFACTURER"; subjectId: string; series: SeriesRef }) {
+  // One series per table: team and manufacturer totals never mix series.
+  const lines = await db.statLine.findMany({ where: { subjectType, subjectId, seriesId: series.id, scope: { in: ["CAREER", "SEASON"] } } });
   const career = lines.find((l) => l.scope === "CAREER");
   if (!career || career.entries === 0) return null;
   const seasons = await db.season.findMany({ where: { id: { in: lines.filter((l) => l.seasonId).map((l) => l.seasonId!) } }, select: { id: true, year: true } });
   const yearOf = new Map(seasons.map((s) => [s.id, s.year]));
   const rows = lines.filter((l) => l.scope === "SEASON").sort((a, b) => (yearOf.get(a.seasonId!) ?? 0) - (yearOf.get(b.seasonId!) ?? 0));
-  const all = [...rows.map((l) => ({ l, label: String(yearOf.get(l.seasonId!) ?? "?"), href: `/seasons/${yearOf.get(l.seasonId!)}` })), { l: career, label: "Total", href: null }];
+  const all = [...rows.map((l) => ({ l, label: String(yearOf.get(l.seasonId!) ?? "?"), href: seasonPath(series, yearOf.get(l.seasonId!)!) })), { l: career, label: "Total", href: null }];
   return (
     <section>
-      <SectionHeading>Statistics</SectionHeading>
+      <SectionHeading kicker={series.isPremier ? undefined : series.name}>{series.isPremier ? "Statistics" : `${seriesLabel(series)} Statistics`}</SectionHeading>
       <div className="overflow-x-auto">
         <table className="agate">
           <thead>

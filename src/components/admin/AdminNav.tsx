@@ -29,6 +29,7 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
     items: [
       { href: "/admin/editorial", label: "Editorial Desk" },
       { href: "/admin/content", label: "Recaps, Bios & Articles" },
+      { href: "/admin/content/backups", label: "Article Backups" },
       { href: "/admin/media", label: "Media Library" },
       { href: "/admin/timeline", label: "Timeline" },
       { href: "/admin/front-page", label: "Front Page" },
@@ -42,6 +43,7 @@ const GROUPS: { label: string; items: { href: string; label: string }[] }[] = [
       { href: "/admin/divergence", label: "Decisions & Divergence" },
       { href: "/admin/storylines", label: "Storylines & Rivalries" },
       { href: "/admin/research", label: "Research" },
+      { href: "/admin/historical", label: "Real-Life Reference Data" },
       { href: "/admin/history", label: "Change History" },
     ],
   },

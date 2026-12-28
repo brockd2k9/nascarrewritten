@@ -15,7 +15,7 @@ import { db } from "@/lib/db";
 import { chiefCareers } from "@/domain/crew-chiefs";
 import { ageOn, formatPartialDate } from "@/lib/dates";
 import { displayName, fullName, humanize } from "@/lib/format";
-import { findRedirect, publishedContent } from "@/lib/queries/public";
+import { findRedirect, getAllSeries, publishedContent } from "@/lib/queries/public";
 import { visible } from "@/lib/queries/visibility";
 import { getUniverse } from "@/lib/universe";
 
@@ -49,12 +49,13 @@ export default async function DriverPage({ params }: Props) {
     notFound();
   }
 
-  const [bio, timeline, photos, articles, chiefJobs] = await Promise.all([
+  const [bio, timeline, photos, articles, chiefJobs, allSeries] = await Promise.all([
     publishedContent(u, { kind: "BIOGRAPHY", personId: person.id }),
     loadTimeline(u, { personId: person.id }),
     photosFor(u, { personId: person.id }),
     articlesAbout(u, { personId: person.id }),
     chiefCareers(db, [person.id]),
+    getAllSeries(),
   ]);
   const portrait = photos.find((p) => p.role === "PRIMARY") ?? null;
   const alive = !person.deathDate || person.deathDate > u.currentDate;
@@ -79,7 +80,10 @@ export default async function DriverPage({ params }: Props) {
             {bio ? <EditorialDoc doc={bio} /> : <EmptyState title="A biography has not been published yet." />}
           </section>
 
-          <DriverStatistics personId={person.id} slug={person.slug} />
+          {/* One section per series: a Grand National career is never added to a Cup career. */}
+          {allSeries.map((s) => (
+            <DriverStatistics key={s.id} personId={person.id} slug={person.slug} series={s} showEmpty={s.isPremier} />
+          ))}
           <CrownJewelStatistics subject="driverId" id={person.id} />
 
           {chiefJobs.length > 0 && (

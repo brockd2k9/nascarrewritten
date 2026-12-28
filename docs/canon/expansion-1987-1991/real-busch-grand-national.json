@@ -1,0 +1,3071 @@
+{
+ "source": "Wikipedia season articles '<year> NASCAR Busch Series' (wikitext, retrieved 2026-12-26; 1992 retrieved 2026-12-27), which cite ESPN and Racing-Reference season results. Research reference only: real-life history, not canon.",
+ "retrieved": "2026-12-26",
+ "seasons": {
+  "1988": {
+   "url": "https://en.wikipedia.org/wiki/1988_NASCAR_Busch_Series",
+   "races": [
+    {
+     "title": "Goody's 300 powered by Sprite",
+     "date": "February 13",
+     "track": "Daytona International Speedway",
+     "topTen": [
+      "#12-Bobby Allison",
+      "#15-Geoff Bodine",
+      "#17-Darrell Waltrip",
+      "#06-Mark Martin",
+      "#32-Dale Jarrett",
+      "#28-Davey Allison",
+      "#84-Mike Alexander",
+      "#7-Harry Gant",
+      "#25-Rob Moroso",
+      "#22-Rick Mast"
+     ]
+    },
+    {
+     "title": "Mountain Dew 400",
+     "date": "February 28",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#84-Mike Alexander",
+      "#6-Tommy Houston",
+      "#11-Jack Ingram",
+      "#99-Tommy Ellis",
+      "#32-Dale Jarrett",
+      "#21-Larry Pearson",
+      "#5-Jimmy Hensley",
+      "#8-Dale Earnhardt",
+      "#00-Larry Pollard",
+      "#25-Rob Moroso"
+     ]
+    },
+    {
+     "title": "Goodwrench 200",
+     "date": "March 5",
+     "track": "North Carolina Motor Speedway",
+     "topTen": [
+      "#06-Mark Martin",
+      "#84-Mike Alexander",
+      "#32-Dale Jarrett",
+      "#81-Bobby Hillin Jr.",
+      "#7-Harry Gant",
+      "#99-Tommy Ellis",
+      "#22-Rick Mast",
+      "#97-Morgan Shepherd",
+      "#00-Larry Pollard",
+      "#5-Jimmy Hensley"
+     ]
+    },
+    {
+     "title": "Miller Classic",
+     "date": "March 13",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#5-Jimmy Hensley",
+      "#2-L. D. Ottinger",
+      "#25-Rob Moroso",
+      "#84-Mike Alexander",
+      "#11-Jack Ingram",
+      "#41-Max Prestwood",
+      "#22-Rick Mast",
+      "#34-Jimmy Spencer",
+      "#02-Kenny Burks",
+      "#00-Larry Pollard"
+     ]
+    },
+    {
+     "title": "Country Squire 200",
+     "date": "March 26",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#15-Geoff Bodine",
+      "#7-Harry Gant",
+      "#32-Dale Jarrett",
+      "#8-Dale Earnhardt",
+      "#81-Bobby Hillin Jr.",
+      "#25-Rob Moroso",
+      "#21-Larry Pearson",
+      "#72-Rusty Wallace",
+      "#06-Mark Martin",
+      "#17-Darrell Waltrip"
+     ]
+    },
+    {
+     "title": "Budweiser 200",
+     "date": "April 9",
+     "track": "Bristol Motor Speedway",
+     "topTen": [
+      "#8-Dale Earnhardt",
+      "#99-Tommy Ellis",
+      "#11-Jack Ingram",
+      "#25-Rob Moroso",
+      "#34-Jimmy Spencer",
+      "#90-Ed Berrier",
+      "#6-Tommy Houston",
+      "#7-Harry Gant",
+      "#22-Rick Mast",
+      "#75-Brad Teague"
+     ]
+    },
+    {
+     "title": "Hampton 200",
+     "date": "April 30",
+     "track": "Langley Speedway",
+     "topTen": [
+      "#99-Tommy Ellis",
+      "#21-Larry Pearson",
+      "#11-Jack Ingram",
+      "#6-Tommy Houston",
+      "#00-Larry Pollard",
+      "#42-Elton Sawyer",
+      "#07-Tommy Sigmon",
+      "#34-Jimmy Spencer",
+      "#84-Mike Alexander",
+      "#14-Ronnie Silver"
+     ]
+    },
+    {
+     "title": "Pennsylvania 300",
+     "date": "May 7",
+     "track": "Nazareth Speedway",
+     "topTen": [
+      "#22-Rick Mast",
+      "#25-Rob Moroso",
+      "#12-Bobby Allison",
+      "#11-Jack Ingram",
+      "#5-Jimmy Hensley",
+      "#8-Dale Earnhardt",
+      "#00-Larry Pollard",
+      "#34-Jimmy Spencer",
+      "#39-Steve Grissom",
+      "#99-Tommy Ellis"
+     ]
+    },
+    {
+     "title": "Busch 200",
+     "date": "May 14",
+     "track": "South Boston Speedway",
+     "topTen": [
+      "#21-Larry Pearson",
+      "#84-Mike Alexander",
+      "#99-Tommy Ellis",
+      "#14-Ronnie Silver",
+      "#6-Tommy Houston",
+      "#2-L. D. Ottinger",
+      "#25-Rob Moroso",
+      "#07-Tommy Sigmon",
+      "#24-Joe Thurman",
+      "#22-Rick Mast"
+     ]
+    },
+    {
+     "title": "CarQuest 200",
+     "date": "May 21",
+     "track": "Nashville Speedway USA",
+     "topTen": [
+      "#17-Darrell Waltrip",
+      "#11-Jack Ingram",
+      "#34-Jimmy Spencer",
+      "#21-Larry Pearson",
+      "#90-Ed Berrier",
+      "#5-Jimmy Hensley",
+      "#6-Tommy Houston",
+      "#14-Ronnie Silver",
+      "#84-Mike Alexander",
+      "#2-L. D. Ottinger"
+     ]
+    },
+    {
+     "title": "Winn-Dixie 300",
+     "date": "May 28",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#32-Dale Jarrett",
+      "#81-Bobby Hillin Jr.",
+      "#12-Bobby Allison",
+      "#25-Rob Moroso",
+      "#8-Dale Earnhardt",
+      "#7-Harry Gant",
+      "#9-Bill Elliott",
+      "#97-Morgan Shepherd",
+      "#84-Mike Alexander",
+      "#90-Ed Berrier"
+     ]
+    },
+    {
+     "title": "Budweiser 200",
+     "date": "June 4",
+     "track": "Dover International Speedway",
+     "topTen": [
+      "#81-Bobby Hillin Jr.",
+      "#21-Larry Pearson",
+      "#52-Ken Schrader",
+      "#90-Ed Berrier",
+      "#75-Brad Teague",
+      "#99-Tommy Ellis",
+      "#4-Kelly Moore",
+      "#39-Steve Grissom",
+      "#96-Tom Peck",
+      "#84-Mike Alexander"
+     ]
+    },
+    {
+     "title": "Roses Stores 150",
+     "date": "June 11",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#21-Larry Pearson",
+      "#34-Jimmy Spencer",
+      "#25-Rob Moroso",
+      "#84-Mike Alexander",
+      "#99-Tommy Ellis",
+      "#5-Jimmy Hensley",
+      "#84-Ronnie Silver",
+      "#2-L. D. Ottinger",
+      "#47-Billy Standridge"
+     ]
+    },
+    {
+     "title": "Big Star/Coca-Cola 200",
+     "date": "June 19",
+     "track": "Lanier Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#5-Jimmy Hensley",
+      "#21-Larry Pearson",
+      "#2-L. D. Ottinger",
+      "#84-Mike Alexander",
+      "#02-Kenny Burks",
+      "#47-Billy Standridge",
+      "#34-Jimmy Spencer",
+      "#00-Ronnie Silver",
+      "#63-Mike Swaim"
+     ]
+    },
+    {
+     "title": "Granger Select 200",
+     "date": "June 25",
+     "track": "Louisville Motor Speedway",
+     "topTen": [
+      "#99-Tommy Ellis",
+      "#2-L. D. Ottinger",
+      "#5-Jimmy Hensley",
+      "#84-Mike Alexander",
+      "#34-Jimmy Spencer",
+      "#90-Ed Berrier",
+      "#14-Ronnie Silver",
+      "#39-Steve Grissom",
+      "#07-Tommy Sigmon",
+      "#63-Mike Swaim"
+     ]
+    },
+    {
+     "title": "Myrtle Beach 200",
+     "date": "July 2",
+     "track": "Myrtle Beach Speedway",
+     "topTen": [
+      "#25-Rob Moroso",
+      "#21-Larry Pearson",
+      "#6-Tommy Houston",
+      "#41-Max Prestwood",
+      "#11-Jack Ingram",
+      "#22-Rick Mast",
+      "#42-Elton Sawyer",
+      "#75-Brad Teague",
+      "#81-Bobby Hillin Jr.",
+      "#63-Mike Swaim"
+     ]
+    },
+    {
+     "title": "Oxford 250",
+     "date": "July 10",
+     "track": "Oxford Plains Speedway",
+     "topTen": [
+      "#0-Dick McCabe",
+      "#47-Kelly Moore",
+      "#66-Randy LaJoie",
+      "#71-Bobby Dragon",
+      "#88-Larry Caron",
+      "#26-Darren Bernier",
+      "#99-Tommy Ellis",
+      "#11-Jack Ingram",
+      "#33-Joey Kourafas",
+      "#7-Chuck Bown"
+     ]
+    },
+    {
+     "title": "Coors 200",
+     "date": "July 16",
+     "track": "South Boston Speedway",
+     "topTen": [
+      "#21-Larry Pearson",
+      "#99-Tommy Ellis",
+      "#6-Tommy Houston",
+      "#11-Jack Ingram",
+      "#22-Rick Mast",
+      "#56-Ronald Cooper",
+      "#90-Ed Berrier",
+      "#42-Elton Sawyer",
+      "#07-Tommy Sigmon",
+      "#00-Ronnie Silver"
+     ]
+    },
+    {
+     "title": "Pepsi 200",
+     "date": "July 23",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#5-Jimmy Hensley",
+      "#99-Tommy Ellis",
+      "#11-Jack Ingram",
+      "#21-Larry Pearson",
+      "#79-Bobby Dotter",
+      "#00-Ronnie Silver",
+      "#22-Rick Mast",
+      "#25-Rob Moroso",
+      "#07-Tommy Sigmon"
+     ]
+    },
+    {
+     "title": "Busch 200",
+     "date": "July 30",
+     "track": "Langley Speedway",
+     "topTen": [
+      "#99-Tommy Ellis",
+      "#11-Jack Ingram",
+      "#5-Jimmy Hensley",
+      "#6-Tommy Houston",
+      "#22-Rick Mast",
+      "#25-Rob Moroso",
+      "#21-Larry Pearson",
+      "#84-Mike Alexander",
+      "#34-Jimmy Spencer",
+      "#90-Ed Berrier"
+     ]
+    },
+    {
+     "title": "Kroger 200",
+     "date": "August 6",
+     "track": "Indianapolis Raceway Park",
+     "topTen": [
+      "#97-Morgan Shepherd",
+      "#6-Tommy Houston",
+      "#99-Tommy Ellis",
+      "#21-Larry Pearson",
+      "#17-Darrell Waltrip",
+      "#79-Bobby Dotter",
+      "#06-Mark Martin",
+      "#30-Kyle Petty",
+      "#91-Tom Harrington",
+      "#4-Kelly Moore"
+     ]
+    },
+    {
+     "title": "Poole Equipment 150",
+     "date": "August 13",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#22-Rick Mast",
+      "#84-Mike Alexander",
+      "#25-Rob Moroso",
+      "#90-Ed Berrier",
+      "#2-L. D. Ottinger",
+      "#6-Tommy Houston",
+      "#99-Tommy Ellis",
+      "#56-Ronald Cooper",
+      "#42-Elton Sawyer",
+      "#02-Kenny Burks"
+     ]
+    },
+    {
+     "title": "Tri-City Pontiac 200",
+     "date": "August 26",
+     "track": "Bristol International Speedway",
+     "topTen": [
+      "#21-Larry Pearson",
+      "#84-Mike Alexander",
+      "#8-Dale Earnhardt",
+      "#7-Harry Gant",
+      "#5-Jimmy Hensley",
+      "#34-Jimmy Spencer",
+      "#28-Davey Allison",
+      "#6-Tommy Houston",
+      "#2-L. D. Ottinger",
+      "#06-Mark Martin"
+     ]
+    },
+    {
+     "title": "Gatorade 200",
+     "date": "September 3",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#15-Geoff Bodine",
+      "#17-Michael Waltrip",
+      "#28-Davey Allison",
+      "#97-Morgan Shepherd",
+      "#34-Jimmy Spencer",
+      "#84-Mike Alexander",
+      "#25-Rob Moroso",
+      "#66-Rusty Wallace",
+      "#75-Brad Teague"
+     ]
+    },
+    {
+     "title": "Commonwealth 200",
+     "date": "September 10",
+     "track": "Richmond International Raceway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#21-Larry Pearson",
+      "#25-Rob Moroso",
+      "#99-Tommy Ellis",
+      "#39-Steve Grissom",
+      "#5-Jimmy Hensley",
+      "#07-Tommy Sigmon",
+      "#2-L. D. Ottinger",
+      "#06-Mark Martin",
+      "#90-Ed Berrier"
+     ]
+    },
+    {
+     "title": "Grand National 200",
+     "date": "September 17",
+     "track": "Dover International Speedway",
+     "topTen": [
+      "#17-Michael Waltrip",
+      "#99-Tommy Ellis",
+      "#97-Morgan Shepherd",
+      "#81-Bobby Hillin Jr.",
+      "#56-Ronald Cooper",
+      "#34-Jimmy Spencer",
+      "#7-Harry Gant",
+      "#2-L. D. Ottinger",
+      "#11-Jack Ingram",
+      "#28-Davey Allison"
+     ]
+    },
+    {
+     "title": "Advance Auto 150",
+     "date": "September 24",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#84-Mike Alexander",
+      "#42-Elton Sawyer",
+      "#21-Larry Pearson",
+      "#34-Jimmy Spencer",
+      "#22-Rick Mast",
+      "#56-Ronald Cooper",
+      "#0-Joe Millikan",
+      "#6-Tommy Houston",
+      "#25-Rob Moroso"
+     ]
+    },
+    {
+     "title": "All Pro 300",
+     "date": "October 8",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#25-Rob Moroso",
+      "#15-Geoff Bodine",
+      "#81-Bobby Hillin Jr.",
+      "#52-Ken Schrader",
+      "#17-Darrell Waltrip",
+      "#99-Tommy Ellis",
+      "#5-Jimmy Hensley",
+      "#47-Billy Standridge",
+      "#66-Rusty Wallace",
+      "#32-Dale Jarrett"
+     ]
+    },
+    {
+     "title": "AC-Delco 200",
+     "date": "October 22",
+     "track": "North Carolina Motor Speedway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#8-Dale Earnhardt",
+      "#28-Davey Allison",
+      "#17-Darrell Waltrip",
+      "#6-Tommy Houston",
+      "#15-Geoff Bodine",
+      "#81-Bobby Hillin Jr.",
+      "#52-Ken Schrader",
+      "#99-Tommy Ellis",
+      "#79-Dave Rezendes"
+     ]
+    },
+    {
+     "title": "Winston Classic",
+     "date": "October 30",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#25-Rob Moroso",
+      "#99-Tommy Ellis",
+      "#2-L. D. Ottinger",
+      "#22-Rick Mast",
+      "#97-Morgan Shepherd",
+      "#42-Elton Sawyer",
+      "#75-Brad Teague",
+      "#6-Tommy Houston",
+      "#81-Bobby Hillin Jr."
+     ]
+    }
+   ],
+   "standingsOrder": [
+    "Tommy Ellis",
+    "Rob Moroso",
+    "Larry Pearson",
+    "Mike Alexander",
+    "Tommy Houston",
+    "Jimmy Hensley",
+    "Jimmy Spencer",
+    "Rick Mast",
+    "L. D. Ottinger",
+    "Jack Ingram",
+    "Ed Berrier",
+    "Billy Standridge",
+    "Steve Grissom",
+    "Mike Swaim",
+    "Ronald Cooper",
+    "Elton Sawyer",
+    "Harry Gant",
+    "Ronnie Silver",
+    "Bobby Hillin Jr.",
+    "Kenny Burks",
+    "Brad Teague",
+    "Morgan Shepherd",
+    "Dale Earnhardt",
+    "Dale Jarrett",
+    "Bobby Dotter",
+    "Larry Pollard",
+    "Darrell Waltrip",
+    "Mark Martin",
+    "Geoff Bodine",
+    "Davey Allison",
+    "Ken Schrader",
+    "Patty Moise",
+    "Max Prestwood",
+    "Dale Shaw",
+    "Bobby Allison",
+    "Tom Peck",
+    "Jamie Aube",
+    "Jeff Burton",
+    "Bosco Lowe",
+    "Kelly Moore",
+    "Kyle Petty",
+    "Joe Millikan",
+    "Sterling Marlin",
+    "Joe Bessey",
+    "Brett Hearn",
+    "Dave Rezendes",
+    "Chuck Bown",
+    "Bobby Labonte",
+    "Rusty Wallace",
+    "Dick McCabe",
+    "Ben Hess",
+    "Andy Petree",
+    "Bill Elliott",
+    "Michael Waltrip",
+    "Donnie Allison",
+    "Hut Stricklin",
+    "Frank Fleming",
+    "Neil Bonnett",
+    "John Linville",
+    "Jeff McClure",
+    "Kenny Wallace",
+    "Rich Vogler",
+    "Ken Bouchard",
+    "Bobby Dragon",
+    "Ed Ferree",
+    "Brian Weber",
+    "Glenn Jarrett",
+    "Randy LaJoie",
+    "Bobby Hamilton",
+    "Dave Dion",
+    "Mike Rowe",
+    "Rodney Combs",
+    "Jimmy Horton",
+    "Jeff Spraker",
+    "Mike Potter",
+    "Brett Bodine",
+    "Bill Ingle",
+    "Jim Sauter"
+   ]
+  },
+  "1989": {
+   "url": "https://en.wikipedia.org/wiki/1989_NASCAR_Busch_Series",
+   "races": [
+    {
+     "title": "Goody's 300",
+     "date": "February 18",
+     "track": "Daytona International Speedway",
+     "topTen": [
+      "#17-Darrell Waltrip",
+      "#72-Rusty Wallace",
+      "#25-Rob Moroso",
+      "#3-Dale Earnhardt",
+      "#15-Geoff Bodine",
+      "#75-Rick Wilson",
+      "#11-Jack Ingram",
+      "#30-Michael Waltrip",
+      "#52-Ken Schrader",
+      "#36-Kenny Wallace"
+     ]
+    },
+    {
+     "title": "Goodwrench 200",
+     "date": "March 4",
+     "track": "North Carolina Motor Speedway",
+     "topTen": [
+      "#25-Rob Moroso",
+      "#3-Dale Earnhardt",
+      "#99-Tommy Ellis",
+      "#44-Bobby Labonte",
+      "#6-Tommy Houston 1 lap down",
+      "#2-L. D. Ottinger 1 lap down",
+      "#11-Jack Ingram 1 lap down",
+      "#34-Jimmy Spencer 1 lap down",
+      "#56-Ronald Cooper 1 lap down",
+      "#86-Dana Patten 1 lap down"
+     ]
+    },
+    {
+     "title": "Miller Classic",
+     "date": "March 10",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#99-Tommy Ellis",
+      "#6-Tommy Houston",
+      "#42-Elton Sawyer",
+      "#4-Max Prestwood",
+      "#49-Ed Ferree",
+      "#34-Jimmy Spencer 1 lap down",
+      "#36-Kenny Wallace 1 lap down",
+      "#63-Chuck Bown 1 lap down",
+      "#1-Mark Martin 1 lap down",
+      "#12-Jeff Burton 1 lap down"
+     ]
+    },
+    {
+     "title": "Mountain Dew 400",
+     "date": "March 25",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#34-Jimmy Spencer*",
+      "#99-Tommy Ellis",
+      "#25-Rob Moroso",
+      "#11-Jack Ingram",
+      "#32-Dale Jarrett* 1 lap down",
+      "#7-Harry Gant 1 lap down",
+      "#22-Rick Mast 1 lap down",
+      "#36-Kenny Wallace 1 lap down",
+      "#24-Joe Thurman 1 lap down",
+      "#3-Dale Earnhardt 2 laps down"
+     ]
+    },
+    {
+     "title": "Country Squire 200",
+     "date": "April 1",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#15-Geoff Bodine",
+      "#1-Mark Martin",
+      "#7-Harry Gant",
+      "#55-Phil Parsons",
+      "#75-Rick Wilson",
+      "#3-Dale Earnhardt",
+      "#28-Davey Allison",
+      "#52-Ken Schrader",
+      "#25-Rob Moroso 1 lap down",
+      "#56-Ronald Cooper 1 lap down"
+     ]
+    },
+    {
+     "title": "Budweiser 200",
+     "date": "April 10",
+     "track": "Bristol Motor Speedway",
+     "topTen": [
+      "#75-Rick Wilson*",
+      "#1-Mark Martin",
+      "#22-Rick Mast",
+      "#9-Steve Grissom",
+      "#36-Kenny Wallace",
+      "#25-Rob Moroso 1 lap down",
+      "#2-L. D. Ottinger 1 lap down",
+      "#30-Michael Waltrip 2 laps down",
+      "#34-Jimmy Spencer 2 laps down",
+      "#6-Tommy Houston 2 laps down"
+     ]
+    },
+    {
+     "title": "GM Parts 300",
+     "date": "April 30",
+     "track": "Nazareth Speedway",
+     "topTen": [
+      "#81-Bobby Hillin Jr.*",
+      "#99-Tommy Ellis",
+      "#30-Michael Waltrip",
+      "#86-Tom Peck",
+      "#28-Davey Allison",
+      "#52-Ken Schrader 1 lap down",
+      "#79-Dave Rezendes 3 laps down",
+      "#11-Jack Ingram 5 laps down",
+      "#34-Jimmy Spencer 6 laps down",
+      "#60-Dale Shaw 11 laps down"
+     ]
+    },
+    {
+     "title": "Busch 200",
+     "date": "May 6",
+     "track": "South Boston Speedway",
+     "topTen": [
+      "#99-Tommy Ellis",
+      "#11-Jack Ingram",
+      "#6-Tommy Houston",
+      "#25-Rob Moroso",
+      "#22-Rick Mast",
+      "#36-Kenny Wallace",
+      "#56-Ronald Cooper",
+      "#63-Chuck Bown 1 lap down",
+      "#30-Ronnie Silver 1 lap down",
+      "#32-Robert Powell 1 lap down"
+     ]
+    },
+    {
+     "title": "Big Star/Nestle 200",
+     "date": "May 13",
+     "track": "Lanier Raceway",
+     "topTen": [
+      "#56-Ronald Cooper",
+      "#25-Rob Moroso",
+      "#6-Tommy Houston",
+      "#32-Robert Powell",
+      "#11-Jack Ingram",
+      "#99-Tommy Ellis",
+      "#22-Rick Mast",
+      "#47-Billy Standridge",
+      "#12-Jeff Burton 1 lap down",
+      "#81-Bobby Hillin Jr. 1 lap down"
+     ]
+    },
+    {
+     "title": "Granger Select 200",
+     "date": "May 20",
+     "track": "Nashville Speedway USA",
+     "topTen": [
+      "#22-Rick Mast",
+      "#8-Bobby Hamilton",
+      "#36-Kenny Wallace",
+      "#11-Jack Ingram 1 lap down",
+      "#56-Ronald Cooper 1 lap down",
+      "#30-Ronnie Silver 1 lap down",
+      "#99-Tommy Ellis 2 laps down",
+      "#63-Chuck Bown 2 laps down",
+      "#34-Jimmy Spencer 2 laps down",
+      "#2-L. D. Ottinger 3 laps down"
+     ]
+    },
+    {
+     "title": "Champion 300",
+     "date": "May 27",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#25-Rob Moroso",
+      "#17-Darrell Waltrip",
+      "#30-Michael Waltrip",
+      "#33-Brad Teague",
+      "#22-Rick Mast",
+      "#32-Dale Jarrett",
+      "#6-Tommy Houston",
+      "#11-Jack Ingram",
+      "#72-Rusty Wallace",
+      "#15-Geoff Bodine"
+     ]
+    },
+    {
+     "title": "Budweiser 200",
+     "date": "June 3",
+     "track": "Dover International Speedway",
+     "topTen": [
+      "#75-Rick Wilson*",
+      "#55-Phil Parsons",
+      "#87-Dale Earnhardt",
+      "#1-Mark Martin",
+      "#99-Tommy Ellis",
+      "#63-Chuck Bown",
+      "#36-Kenny Wallace",
+      "#52-Ken Schrader",
+      "#86-Dana Patten",
+      "#71-Randy LaJoie 1 lap down"
+     ]
+    },
+    {
+     "title": "Roses Stores 200",
+     "date": "June 10",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#34-Jimmy Spencer*",
+      "#6-Tommy Houston 1 lap down",
+      "#22-Rick Mast 1 lap down",
+      "#36-Kenny Wallace 1 lap down",
+      "#30-Ronnie Silver 1 lap down",
+      "#42-Elton Sawyer 1 lap down",
+      "#81-Kyle Petty 2 laps down",
+      "#12-Jeff Burton 3 laps down",
+      "#59-Robert Pressley 3 laps down",
+      "#56-Ronald Cooper 5 laps down"
+     ]
+    },
+    {
+     "title": "Granger Select 200",
+     "date": "June 24",
+     "track": "Louisville Motor Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#30-Michael Waltrip",
+      "#42-Elton Sawyer",
+      "#2-L. D. Ottinger",
+      "#63-Chuck Bown",
+      "#02-Kenny Burks",
+      "#36-Kenny Wallace",
+      "#96-Tom Peck",
+      "#25-Rob Moroso 1 lap down",
+      "#9-Steve Grissom 1 lap down"
+     ]
+    },
+    {
+     "title": "Firecracker 200",
+     "date": "July 1",
+     "track": "Volusia County Speedway",
+     "topTen": [
+      "#25-Rob Moroso",
+      "#99-Tommy Ellis",
+      "#63-Chuck Bown",
+      "#2-L. D. Ottinger",
+      "#11-Jack Ingram",
+      "#56-Ronald Cooper",
+      "#22-Rick Mast",
+      "#36-Kenny Wallace",
+      "#30-Ronnie Silver",
+      "#79-Dave Rezendes"
+     ]
+    },
+    {
+     "title": "Carolina Pride/Budweiser 200",
+     "date": "July 4",
+     "track": "Myrtle Beach Speedway",
+     "topTen": [
+      "#34-Jimmy Spencer",
+      "#11-Jack Ingram",
+      "#8-Bobby Hamilton",
+      "#12-Jeff Burton",
+      "#42-Elton Sawyer",
+      "#02-Kenny Burks",
+      "#25-Rob Moroso",
+      "#32-Robert Powell",
+      "#99-Tommy Ellis",
+      "#96-Tom Peck −1 lap"
+     ]
+    },
+    {
+     "title": "Coors 200",
+     "date": "July 15",
+     "track": "South Boston Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#99-Tommy Ellis",
+      "#63-Chuck Bown",
+      "#2-L. D. Ottinger",
+      "#25-Rob Moroso",
+      "#90-Larry Pearson",
+      "#70-Jimmy Hensley",
+      "#56-Ronald Cooper",
+      "#36-Kenny Wallace",
+      "#24-Joe Thurman"
+     ]
+    },
+    {
+     "title": "Pepsi 200",
+     "date": "July 22",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#99-Tommy Ellis",
+      "#34-Randy LaJoie*",
+      "#11-Jack Ingram",
+      "#22-Rick Mast",
+      "#6-Tommy Houston",
+      "#70-Jimmy Hensley 1 lap down",
+      "#41-Max Prestwood 1 lap down",
+      "#2-L. D. Ottinger 1 lap down",
+      "#36-Kenny Wallace 1 lap down",
+      "#32-Robert Powell 2 laps down"
+     ]
+    },
+    {
+     "title": "Old Milwaukee 200",
+     "date": "July 29",
+     "track": "New River Valley Speedway",
+     "topTen": [
+      "#22-Rick Mast",
+      "#63-Chuck Bown",
+      "#9-Steve Grissom",
+      "#02-Kenny Burks",
+      "#2-L. D. Ottinger",
+      "#8-Bobby Hamilton",
+      "#6-Tommy Houston",
+      "#11-Jack Ingram",
+      "#36-Kenny Wallace 1 lap down",
+      "#59-Robert Pressley 1 lap down"
+     ]
+    },
+    {
+     "title": "Kroger 200",
+     "date": "August 5",
+     "track": "Indianapolis Raceway Park",
+     "topTen": [
+      "#30-Michael Waltrip",
+      "#1-Mark Martin",
+      "#6-Tommy Houston",
+      "#86-Dana Patten",
+      "#3-Dale Earnhardt",
+      "#9-Steve Grissom",
+      "#2-L. D. Ottinger 1 lap down",
+      "#63-Chuck Bown 1 lap down",
+      "#96-Tom Peck 1 lap down",
+      "#90-Morgan Shepherd 1 lap down"
+     ]
+    },
+    {
+     "title": "Texas Pete 200",
+     "date": "August 12",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#59-Robert Pressley*",
+      "#6-Tommy Houston",
+      "#99-Tommy Ellis",
+      "#22-Rick Mast",
+      "#30-Ronnie Silver",
+      "#2-L. D. Ottinger",
+      "#12-Jeff Burton 1 lap down",
+      "#14-Wayne Patterson 1 lap down",
+      "#96-Tom Peck 1 lap down",
+      "#90-Davey Johnson 1 lap down"
+     ]
+    },
+    {
+     "title": "Jay Johnson 200",
+     "date": "August 25",
+     "track": "Bristol Motor Speedway",
+     "topTen": [
+      "#1-Mark Martin",
+      "#2-L. D. Ottinger",
+      "#22-Rick Mast",
+      "#32-Dale Jarrett",
+      "#3-Dale Earnhardt",
+      "#87-Jimmy Spencer",
+      "#02-Kenny Burks 1 lap down",
+      "#99-Tommy Ellis 2 laps down",
+      "#36-Kenny Wallace 2 laps down",
+      "#6-Tommy Houston 2 laps down"
+     ]
+    },
+    {
+     "title": "Gatorade 200",
+     "date": "September 2",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#55-Phil Parsons",
+      "#01-Jack Pennington",
+      "#3-Dale Earnhardt",
+      "#96-Tom Peck",
+      "#99-Tommy Ellis",
+      "#44-Bobby Labonte",
+      "#2-L. D. Ottinger",
+      "#4-Ed Berrier",
+      "#92-Jimmy Means"
+     ]
+    },
+    {
+     "title": "Commonwealth 200",
+     "date": "September 9",
+     "track": "Richmond International Raceway",
+     "topTen": [
+      "#8-Bobby Hamilton*",
+      "#99-Tommy Ellis",
+      "#36-Kenny Wallace",
+      "#25-Rob Moroso",
+      "#3-Dale Earnhardt",
+      "#11-Jack Ingram",
+      "#6-Tommy Houston",
+      "#1-Mark Martin 1 lap down",
+      "#2-L. D. Ottinger 1 lap down",
+      "#81-Bobby Hillin Jr. 1 lap down"
+     ]
+    },
+    {
+     "title": "Ames/Peak 200",
+     "date": "September 16",
+     "track": "Dover International Speedway",
+     "topTen": [
+      "#52-Ken Schrader",
+      "#1-Mark Martin",
+      "#56-Ronald Cooper",
+      "#82-Kyle Petty",
+      "#17-Darrell Waltrip 1 lap down",
+      "#63-Chuck Bown 1 lap down",
+      "#22-Rick Mast 1 lap down",
+      "#2-L. D. Ottinger 1 lap down",
+      "#96-Tom Peck 1 lap down",
+      "#86-Dana Patten 2 laps down"
+     ]
+    },
+    {
+     "title": "Zerex 150",
+     "date": "September 23",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#25-Rob Moroso",
+      "#12-Jeff Burton",
+      "#56-Ronald Cooper",
+      "#2-L. D. Ottinger",
+      "#47-Billy Standridge",
+      "#79-Dave Rezendes",
+      "#63-Chuck Bown",
+      "#75-Butch Miller 1 lap down",
+      "#87-Jimmy Spencer 1 lap down"
+     ]
+    },
+    {
+     "title": "All Pro 300",
+     "date": "October 7",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#25-Rob Moroso*",
+      "#30-Michael Waltrip",
+      "#32-Dale Jarrett",
+      "#01-Jack Pennington",
+      "#87-Jimmy Spencer",
+      "#44-Bobby Labonte",
+      "#7-Harry Gant",
+      "#36-Kenny Wallace 1 lap down",
+      "#9-Steve Grissom 1 lap down",
+      "#55-Phil Parsons 2 laps down"
+     ]
+    },
+    {
+     "title": "AC-Delco 200",
+     "date": "October 21",
+     "track": "North Carolina Motor Speedway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#55-Phil Parsons",
+      "#8-Bobby Hamilton",
+      "#17-Darrell Waltrip",
+      "#6-Tommy Houston",
+      "#81-Bobby Hillin Jr.",
+      "#3-Michael Waltrip",
+      "#34-Randy LaJoie",
+      "#52-Ken Schrader",
+      "#99-Tommy Ellis 1 lap down"
+     ]
+    },
+    {
+     "title": "Winston Classic",
+     "date": "October 29",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#2-L. D. Ottinger",
+      "#7-Harry Gant",
+      "#25-Rob Moroso",
+      "#1-Geoff Bodine",
+      "#63-Chuck Bown",
+      "#77-Morgan Shepherd",
+      "#11-Jack Ingram",
+      "#8-Bobby Hamilton",
+      "#08-Bobby Dotter",
+      "#99-Tommy Ellis"
+     ]
+    }
+   ],
+   "standingsOrder": [
+    "Rob Moroso",
+    "Tommy Houston",
+    "Tommy Ellis",
+    "L. D. Ottinger",
+    "Jack Ingram",
+    "Kenny Wallace",
+    "Rick Mast",
+    "Chuck Bown",
+    "Tom Peck",
+    "Bobby Hamilton",
+    "Steve Grissom",
+    "Jeff Burton",
+    "Billy Standridge",
+    "Jimmy Spencer",
+    "Dave Rezendes",
+    "Elton Sawyer",
+    "Robert Pressley",
+    "Harry Gant",
+    "Mark Martin",
+    "Jimmy Hensley",
+    "Michael Waltrip",
+    "Kenny Burks",
+    "Dale Earnhardt",
+    "Randy LaJoie",
+    "Bobby Hillin Jr.",
+    "Max Prestwood",
+    "Rick Wilson",
+    "Ronnie Silver",
+    "Ken Schrader",
+    "Phil Parsons",
+    "Dale Jarrett",
+    "Patty Moise",
+    "Darrell Waltrip",
+    "Ed Berrier",
+    "Davey Allison",
+    "Robert Powell",
+    "Bobby Labonte",
+    "John Linville",
+    "Jamie Aube",
+    "Joe Bessey",
+    "Jack Pennington",
+    "Brad Teague",
+    "Morgan Shepherd",
+    "Geoff Bodine",
+    "Kelly Moore",
+    "Ed Ferree",
+    "Rusty Wallace",
+    "Larry Pollard",
+    "Jeff Spraker",
+    "Kyle Petty",
+    "Jimmy Means",
+    "Randy Baker",
+    "Greg Sacks",
+    "Curtis Markham",
+    "Jeff McClure",
+    "Ken Bouchard",
+    "Eric Wilson",
+    "Dale Shaw",
+    "Sterling Marlin",
+    "Ted Musgrave",
+    "Grant Adcox",
+    "Dave Marcis",
+    "Ben Hess",
+    "Brett Hearn",
+    "Dick McCabe",
+    "Martin Truex Sr.",
+    "Joe Nemechek",
+    "Hut Stricklin",
+    "Donnie Allison",
+    "Thierry Tassin",
+    "Jeff Purvis",
+    "Jack Sprague",
+    "David Green",
+    "Jimmy Horton",
+    "Butch Miller",
+    "Bobby Dotter",
+    "Larry Pearson",
+    "Frank Fleming",
+    "Jim Sauter",
+    "Randy MacDonald",
+    "Brian Ross"
+   ]
+  },
+  "1990": {
+   "url": "https://en.wikipedia.org/wiki/1990_NASCAR_Busch_Series",
+   "races": [
+    {
+     "title": "Goody's 300",
+     "date": "February 17",
+     "track": "Daytona International Speedway",
+     "topTen": [
+      "#3-Dale Earnhardt",
+      "#7-Harry Gant",
+      "#46-Greg Sacks*",
+      "#25-Jimmy Hensley",
+      "#41-Elton Sawyer",
+      "#44-Bobby Labonte",
+      "#58-Ernie Irvan",
+      "#87-Joe Nemechek",
+      "#32-Dale Jarrett",
+      "#2-L. D. Ottinger"
+     ]
+    },
+    {
+     "title": "Pontiac 200",
+     "date": "February 24",
+     "track": "Richmond International Raceway",
+     "topTen": [
+      "#30-Michael Waltrip",
+      "#3-Dale Earnhardt",
+      "#44-Bobby Labonte",
+      "#32-Dale Jarrett",
+      "#36-Kenny Wallace",
+      "#63-Chuck Bown",
+      "#96-Tom Peck",
+      "#4-Elton Sawyer",
+      "#8-Bobby Hamilton",
+      "#99-Tommy Ellis"
+     ]
+    },
+    {
+     "title": "Goodwrench 200",
+     "date": "March 3",
+     "track": "North Carolina Speedway",
+     "topTen": [
+      "#3-Dale Earnhardt",
+      "#42-Kyle Petty",
+      "#36-Kenny Wallace",
+      "#7-Harry Gant",
+      "#58-Ernie Irvan",
+      "#99-Tommy Ellis",
+      "#32-Dale Jarrett",
+      "#1-Mark Martin 1 lap down",
+      "#44-Bobby Labonte 1 lap down",
+      "#25-Jimmy Hensley 1 lap down"
+     ]
+    },
+    {
+     "title": "Miller Classic",
+     "date": "March 11",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#27-Elton Sawyer",
+      "#32-Dale Jarrett",
+      "#25-Jimmy Hensley",
+      "#8-Bobby Hamilton",
+      "#08-Bobby Dotter",
+      "#96-Tom Peck",
+      "#42-Todd Bodine",
+      "#99-Tommy Ellis",
+      "#63-Chuck Bown"
+     ]
+    },
+    {
+     "title": "Mountain Dew 400",
+     "date": "March 25",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#99-Tommy Ellis",
+      "#63-Chuck Bown",
+      "#59-Robert Pressley",
+      "#44-Bobby Labonte",
+      "#36-Kenny Wallace 1 lap down",
+      "#11-Jack Ingram 1 lap down",
+      "#31-Steve Grissom 1 lap down",
+      "#7-Harry Gant 1 lap down",
+      "#27-Elton Sawyer 2 laps down"
+     ]
+    },
+    {
+     "title": "Pontiac 200",
+     "date": "March 31",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#44-Bobby Labonte",
+      "#52-Ken Schrader",
+      "#2-L. D. Ottinger",
+      "#25-Jimmy Hensley",
+      "#17-Darrell Waltrip",
+      "#6-Tommy Houston",
+      "#36-Kenny Wallace 1 lap down",
+      "#12-Jeff Burton 1 lap down",
+      "#4-Ed Berrier 1 lap down"
+     ]
+    },
+    {
+     "title": "Budweiser 250",
+     "date": "April 7",
+     "track": "Bristol Motor Speedway",
+     "topTen": [
+      "#2-L. D. Ottinger",
+      "#32-Dale Jarrett",
+      "#42-Kyle Petty",
+      "#1-Mark Martin",
+      "#3-Dale Earnhardt",
+      "#25-Jimmy Hensley 1 lap down",
+      "#96-Tom Peck 2 laps down",
+      "#44-Bobby Labonte 2 laps down",
+      "#87-Joe Nemechek 2 laps down",
+      "#63-Chuck Bown 2 laps down"
+     ]
+    },
+    {
+     "title": "U-Can-Rent 200",
+     "date": "April 28",
+     "track": "Lanier National Speedway",
+     "topTen": [
+      "#63-Chuck Bown*",
+      "#36-Kenny Wallace",
+      "#99-Tommy Ellis",
+      "#8-Bobby Hamilton 1 lap down",
+      "#31-Steve Grissom 1 lap down",
+      "#79-Dave Rezendes 1 lap down",
+      "#44-Bobby Labonte 1 lap down",
+      "#08-Bobby Dotter 1 lap down",
+      "#25-Jimmy Hensley 1 lap down",
+      "#59-Robert Pressley 2 laps down"
+     ]
+    },
+    {
+     "title": "Roses Stores 200",
+     "date": "May 5",
+     "track": "South Boston Speedway",
+     "topTen": [
+      "#63-Chuck Bown",
+      "#12-Jeff Burton",
+      "#31-Steve Grissom",
+      "#25-Jimmy Hensley",
+      "#22-Rick Mast",
+      "#6-Tommy Houston",
+      "#8-Bobby Hamilton",
+      "#11-Jack Ingram",
+      "#59-Robert Pressley",
+      "#27-Elton Sawyer"
+     ]
+    },
+    {
+     "title": "Pontiac 300",
+     "date": "May 12",
+     "track": "Nazareth Speedway",
+     "topTen": [
+      "#25-Jimmy Hensley",
+      "#79-Dave Rezendes",
+      "#63-Chuck Bown",
+      "#9-Morgan Shepherd",
+      "#31-Steve Grissom",
+      "#26-Davey Johnson",
+      "#36-Kenny Wallace",
+      "#8-Bobby Hamilton",
+      "#6-Tommy Houston",
+      "#28-Davey Allison"
+     ]
+    },
+    {
+     "title": "Granger Select 200",
+     "date": "May 19",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#63-Chuck Bown",
+      "#6-Tommy Houston",
+      "#77-Jimmy Spencer",
+      "#59-Robert Pressley",
+      "#44-Bobby Labonte",
+      "#8-Bobby Hamilton",
+      "#31-Steve Grissom",
+      "#22-Rick Mast",
+      "#7-Harry Gant 1 lap down",
+      "#36-Kenny Wallace 1 lap down"
+     ]
+    },
+    {
+     "title": "Champion 300",
+     "date": "May 26",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#32-Dale Jarrett",
+      "#92-Dick Trickle",
+      "#7-Harry Gant",
+      "#48-Sterling Marlin",
+      "#99-Tommy Ellis",
+      "#28-Davey Allison",
+      "#25-Jimmy Hensley",
+      "#3-Dale Earnhardt",
+      "#36-Kenny Wallace",
+      "#44-Bobby Labonte"
+     ]
+    },
+    {
+     "title": "Budweiser 200",
+     "date": "June 2",
+     "track": "Dover International Speedway",
+     "topTen": [
+      "#30-Michael Waltrip",
+      "#7-Harry Gant",
+      "#44-Bobby Labonte",
+      "#96-Tom Peck",
+      "#56-Ronald Cooper",
+      "#6-Tommy Houston",
+      "#33-Dick Trickle",
+      "#63-Chuck Bown",
+      "#27-Elton Sawyer",
+      "#11-Jack Ingram"
+     ]
+    },
+    {
+     "title": "Roses Stores 200",
+     "date": "June 9",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#63-Chuck Bown",
+      "#79-Dave Rezendes",
+      "#11-Jack Ingram",
+      "#8-Bobby Hamilton",
+      "#12-Jeff Burton",
+      "#34-Jack Sprague",
+      "#42-Todd Bodine",
+      "#86-Dana Patten",
+      "#96-Tom Peck",
+      "#44-Bobby Labonte 1 lap down"
+     ]
+    },
+    {
+     "title": "Firecracker 200",
+     "date": "June 23",
+     "track": "Volusia County Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#27-Elton Sawyer",
+      "#8-Bobby Hamilton",
+      "#31-Steve Grissom",
+      "#63-Chuck Bown",
+      "#87-Joe Nemechek",
+      "#11-Jack Ingram",
+      "#25-Jimmy Hensley",
+      "#08-Bobby Dotter",
+      "#79-Dave Rezendes"
+     ]
+    },
+    {
+     "title": "Carolina Pride/Budweiser 200",
+     "date": "June 30",
+     "track": "Myrtle Beach Speedway",
+     "topTen": [
+      "#1-Mark Martin",
+      "#2-L. D. Ottinger",
+      "#36-Kenny Wallace",
+      "#08-Bobby Dotter",
+      "#87-Joe Nemechek",
+      "#56-Dave Mader III",
+      "#99-Tommy Ellis",
+      "#96-Tom Peck -1 lap",
+      "#63-Chuck Bown -1 lap",
+      "#44-Bobby Labonte -1 lap"
+     ]
+    },
+    {
+     "title": "True Value Oxford 250",
+     "date": "July 8",
+     "track": "Oxford Plains Speedway",
+     "topTen": [
+      "#63-Chuck Bown",
+      "#6-Tommy Houston",
+      "#01-Joey Kourafas",
+      "#22-Rick Mast",
+      "#79-Dave Rezendes 1 lap down",
+      "#41-Jamie Aube 1 lap down",
+      "#44-Bobby Labonte 1 lap down",
+      "#31-Steve Grissom 2 laps down",
+      "#7-Billy Clark 2 laps down",
+      "#15-Mike Rowe 3 laps down"
+     ]
+    },
+    {
+     "title": "Budweiser 300",
+     "date": "July 15",
+     "track": "New Hampshire International Speedway",
+     "topTen": [
+      "#99-Tommy Ellis",
+      "#7-Harry Gant",
+      "#63-Chuck Bown",
+      "#9-Morgan Shepherd",
+      "#22-Rick Mast",
+      "#51-Mike McLaughlin",
+      "#3-Dale Earnhardt",
+      "#32-Dale Jarrett",
+      "#08-Bobby Dotter",
+      "#96-Tom Peck"
+     ]
+    },
+    {
+     "title": "Coors 200",
+     "date": "July 21",
+     "track": "South Boston Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#63-Chuck Bown",
+      "#8-Bobby Hamilton",
+      "#22-Rick Mast",
+      "#31-Steve Grissom",
+      "#9-Ward Burton 1 lap down",
+      "#99-Tommy Ellis 1 lap down",
+      "#44-Bobby Labonte 2 laps down",
+      "#21-Tommy Sigmon 2 laps down",
+      "#33-Ed Berrier 2 laps down"
+     ]
+    },
+    {
+     "title": "Granger Select 200",
+     "date": "July 28",
+     "track": "New River Valley Speedway",
+     "topTen": [
+      "#31-Steve Grissom*",
+      "#63-Chuck Bown",
+      "#25-Jimmy Hensley",
+      "#6-Tommy Houston",
+      "#87-Joe Nemechek",
+      "#79-Dave Rezendes",
+      "#9-Ward Burton",
+      "#59-Robert Pressley",
+      "#36-Kenny Wallace",
+      "#35-Mike Porter"
+     ]
+    },
+    {
+     "title": "Kroger 200",
+     "date": "August 4",
+     "track": "Indianapolis Raceway Park",
+     "topTen": [
+      "#31-Steve Grissom",
+      "#75-Ernie Irvan",
+      "#3-Dale Earnhardt",
+      "#63-Chuck Bown",
+      "#59-Robert Pressley",
+      "#27-Elton Sawyer",
+      "#96-Tom Peck",
+      "#33-Ed Berrier",
+      "#79-Dave Rezendes",
+      "#56-Dave Mader III"
+     ]
+    },
+    {
+     "title": "Texas Pete 200",
+     "date": "August 11",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#63-Chuck Bown",
+      "#2-L. D. Ottinger",
+      "#59-Robert Pressley",
+      "#25-Jimmy Hensley",
+      "#27-Elton Sawyer",
+      "#8-Bobby Hamilton 1 lap down",
+      "#08-Bobby Dotter 1 lap down",
+      "#85-Bobby Moon 1 lap down",
+      "#99-Tommy Ellis 1 lap down",
+      "#22-Rick Mast 2 laps down"
+     ]
+    },
+    {
+     "title": "Jay Johnson 250",
+     "date": "August 24",
+     "track": "Bristol Motor Speedway",
+     "topTen": [
+      "#22-Rick Mast",
+      "#32-Dale Jarrett",
+      "#31-Steve Grissom",
+      "#79-Dave Rezendes",
+      "#6-Tommy Houston",
+      "#1-Mark Martin",
+      "#8-Bobby Hamilton",
+      "#28-Davey Allison 1 lap down",
+      "#99-Tommy Ellis 1 lap down",
+      "#25-Jimmy Hensley 1 lap down"
+     ]
+    },
+    {
+     "title": "Gatorade 200",
+     "date": "September 1",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#32-Dale Jarrett",
+      "#7-Harry Gant",
+      "#30-Michael Waltrip",
+      "#42-Bobby Hillin Jr.",
+      "#25-Jimmy Hensley",
+      "#9-Morgan Shepherd",
+      "#28-Davey Allison",
+      "#56-Dave Mader III 1 lap down",
+      "#36-Kenny Wallace 1 lap down",
+      "#44-Bobby Labonte 1 lap down"
+     ]
+    },
+    {
+     "title": "Autolite 200",
+     "date": "September 8",
+     "track": "Richmond International Raceway",
+     "topTen": [
+      "#22-Rick Mast",
+      "#31-Steve Grissom",
+      "#30-Michael Waltrip",
+      "#3-Dale Earnhardt",
+      "#25-Jimmy Hensley",
+      "#36-Kenny Wallace",
+      "#59-Robert Pressley",
+      "#32-Dale Jarrett",
+      "#96-Tom Peck",
+      "#7-Harry Gant"
+     ]
+    },
+    {
+     "title": "Ames/Splitfire 200",
+     "date": "September 15",
+     "track": "Dover International Speedway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#22-Rick Mast",
+      "#81-Todd Bodine",
+      "#32-Dale Jarrett",
+      "#8-Bobby Hamilton",
+      "#96-Tom Peck 1 lap down",
+      "#31-Steve Grissom 2 laps down",
+      "#36-Kenny Wallace 2 laps down",
+      "#56-Dave Mader III 2 laps down",
+      "#25-Jimmy Hensley 2 laps down"
+     ]
+    },
+    {
+     "title": "Zerex 150",
+     "date": "September 22",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#12-Jeff Burton*",
+      "#59-Robert Pressley",
+      "#32-Dale Jarrett",
+      "#85-Bobby Moon",
+      "#2-L. D. Ottinger",
+      "#75-Jimmy Spencer",
+      "#25-Jimmy Hensley",
+      "#36-Kenny Wallace",
+      "#08-Bobby Dotter",
+      "#56-Dave Mader III"
+     ]
+    },
+    {
+     "title": "All Pro 300",
+     "date": "October 6",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#48-Sterling Marlin*",
+      "#15-Greg Sacks",
+      "#32-Dale Jarrett",
+      "#3-Dale Earnhardt",
+      "#8-Bobby Hamilton",
+      "#6-Tommy Houston",
+      "#9-Ward Burton",
+      "#56-Dave Mader III",
+      "#96-Tom Peck",
+      "#52-Ken Schrader"
+     ]
+    },
+    {
+     "title": "NE Chevy 250",
+     "date": "October 14",
+     "track": "New Hampshire International Speedway",
+     "topTen": [
+      "#22-Rick Mast",
+      "#44-Bobby Labonte",
+      "#51-Mike McLaughlin",
+      "#25-Ricky Craven",
+      "#99-Tommy Ellis 1 lap down",
+      "#27-Elton Sawyer 1 lap down",
+      "#08-Bobby Dotter 1 lap down",
+      "#85-Bobby Moon 1 lap down",
+      "#12-Jeff Burton 1 lap down",
+      "#33-Ed Berrier 1 lap down"
+     ]
+    },
+    {
+     "title": "AC-Delco 200",
+     "date": "October 20",
+     "track": "North Carolina Speedway",
+     "topTen": [
+      "#31-Steve Grissom",
+      "#3-Dale Earnhardt",
+      "#97-Morgan Shepherd",
+      "#1-Mark Martin",
+      "#56-Dave Mader III",
+      "#28-Davey Allison",
+      "#7-Harry Gant 1 lap down",
+      "#99-Tommy Ellis 1 lap down",
+      "#32-Dale Jarrett 1 lap down",
+      "#42-Bobby Hillin Jr. 1 lap down"
+     ]
+    },
+    {
+     "title": "Winston Classic",
+     "date": "October 28",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#31-Steve Grissom",
+      "#6-Tommy Houston",
+      "#96-Tom Peck",
+      "#51-Mike McLaughlin",
+      "#11-Jack Ingram",
+      "#40-Mike Wallace",
+      "#44-Bobby Labonte",
+      "#8-Bobby Hamilton",
+      "#2-L. D. Ottinger",
+      "#62-John Linville"
+     ]
+    }
+   ],
+   "standingsOrder": [
+    "Chuck Bown",
+    "Jimmy Hensley",
+    "Steve Grissom",
+    "Bobby Labonte",
+    "Tom Peck",
+    "Tommy Ellis",
+    "Kenny Wallace",
+    "L. D. Ottinger",
+    "Tommy Houston",
+    "Rick Mast",
+    "Bobby Hamilton",
+    "Robert Pressley",
+    "Elton Sawyer",
+    "Bobby Dotter",
+    "Jeff Burton",
+    "Dave Rezendes",
+    "Joe Nemechek",
+    "Jack Ingram",
+    "Dale Jarrett",
+    "Ward Burton",
+    "Patty Moise",
+    "Harry Gant",
+    "Jack Sprague",
+    "Dale Earnhardt",
+    "Ed Berrier",
+    "Billy Standridge",
+    "Dave Mader III",
+    "Mark Martin",
+    "Jamie Aube",
+    "Michael Waltrip",
+    "Morgan Shepherd",
+    "Kyle Petty",
+    "Davey Allison",
+    "Ken Schrader",
+    "Todd Bodine",
+    "Ed Ferree",
+    "Ernie Irvan",
+    "Greg Sacks",
+    "Jimmy Spencer",
+    "Mike McLaughlin",
+    "Sterling Marlin",
+    "Brad Teague",
+    "Darrell Waltrip",
+    "Frank Fleming",
+    "Clifford Allison",
+    "Kelly Moore",
+    "Ken Bouchard",
+    "Jeff Spraker",
+    "Ben Hess",
+    "Randy LaJoie",
+    "Dick Trickle",
+    "Mike Rowe",
+    "Randy Porter",
+    "Ricky Craven",
+    "Joe Bessey",
+    "Gary Balough",
+    "Jeff Purvis",
+    "Stanley Smith",
+    "Mike Wallace",
+    "Bobby Dragon",
+    "David Green",
+    "John Linville",
+    "Dick McCabe",
+    "Tommy Kendall",
+    "Dave Dion",
+    "Martin Truex Sr.",
+    "Jeff McClure",
+    "Jeff Green",
+    "Richard Lasater",
+    "Rick Ware",
+    "Randy Baker",
+    "Geoff Bodine",
+    "Steve Park",
+    "Randy MacDonald",
+    "Larry Pearson",
+    "Robert Powell",
+    "Derrike Cope",
+    "Larry Pollard",
+    "Hut Stricklin",
+    "Dale Shaw",
+    "Rick Wilson",
+    "Bobby Hillin Jr.",
+    "Tim Bender",
+    "Jeff Gordon",
+    "Max Prestwood",
+    "Rodney Combs",
+    "Rich Bickle",
+    "Rick Carelli",
+    "Mike Olsen",
+    "Ricky Miller",
+    "Peter Sospenzo",
+    "Doug Didero",
+    "Mark Beard"
+   ]
+  },
+  "1991": {
+   "url": "https://en.wikipedia.org/wiki/1991_NASCAR_Busch_Series",
+   "races": [
+    {
+     "title": "Goody's 300",
+     "date": "February 16",
+     "track": "Daytona International Speedway",
+     "topTen": [
+      "#3-Dale Earnhardt",
+      "#30-Michael Waltrip",
+      "#28-Davey Allison",
+      "#15-Ken Schrader",
+      "#7-Harry Gant",
+      "#96-Tom Peck",
+      "#97-Morgan Shepherd",
+      "#45-Jimmy Spencer",
+      "#16-Randy MacDonald",
+      "#36-Kenny Wallace"
+     ]
+    },
+    {
+     "title": "Pontiac 200",
+     "date": "February 23",
+     "track": "Richmond International Raceway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#3-Dale Earnhardt",
+      "#36-Kenny Wallace",
+      "#32-Dale Jarrett",
+      "#30-Michael Waltrip",
+      "#97-Morgan Shepherd",
+      "#44-Bobby Labonte",
+      "#25-Jimmy Hensley",
+      "#87-Joe Nemechek",
+      "#28-Davey Allison"
+     ]
+    },
+    {
+     "title": "Goodwrench 200",
+     "date": "March 2",
+     "track": "North Carolina Speedway",
+     "topTen": [
+      "#32-Dale Jarrett",
+      "#36-Kenny Wallace",
+      "#3-Dale Earnhardt",
+      "#34-Todd Bodine",
+      "#7-Harry Gant",
+      "#44-Bobby Labonte",
+      "#5-Ed Berrier",
+      "#99-Jeff Burton",
+      "#59-Robert Pressley",
+      "#25-Jimmy Hensley"
+     ]
+    },
+    {
+     "title": "Miller Classic",
+     "date": "March 10",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#25-Jimmy Hensley",
+      "#32-Dale Jarrett",
+      "#36-Kenny Wallace",
+      "#44-Bobby Labonte",
+      "#27-Elton Sawyer",
+      "#31-Steve Grissom",
+      "#63-Chuck Bown",
+      "#6-Tommy Houston",
+      "#75-Ward Burton",
+      "#19-Cecil Eunice"
+     ]
+    },
+    {
+     "title": "Spring 200",
+     "date": "March 24",
+     "track": "Volusia County Speedway",
+     "topTen": [
+      "#36-Kenny Wallace",
+      "#6-Tommy Houston",
+      "#52-Butch Miller",
+      "#25-Jimmy Hensley",
+      "#8-David Green",
+      "#86-Jeff Green",
+      "#44-Bobby Labonte",
+      "#34-Todd Bodine",
+      "#31-Steve Grissom",
+      "#63-Chuck Bown"
+     ]
+    },
+    {
+     "title": "Mountain Dew 400",
+     "date": "March 31",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#52-Butch Miller",
+      "#25-Jimmy Hensley",
+      "#87-Joe Nemechek",
+      "#15-Ken Schrader",
+      "#49-Ed Ferree",
+      "#59-Robert Pressley",
+      "#44-Bobby Labonte",
+      "#34-Todd Bodine",
+      "#08-Bobby Dotter",
+      "#96-Tom Peck"
+     ]
+    },
+    {
+     "title": "Pontiac 200",
+     "date": "April 6",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#32-Dale Jarrett",
+      "#44-Bobby Labonte",
+      "#3-Dale Earnhardt",
+      "#29-Phil Parsons",
+      "#34-Todd Bodine",
+      "#25-Jimmy Hensley",
+      "#87-Joe Nemechek",
+      "#99-Jeff Burton",
+      "#1-Jeff Gordon",
+      "#96-Tom Peck"
+     ]
+    },
+    {
+     "title": "Budweiser 250",
+     "date": "April 13",
+     "track": "Bristol Motor Speedway",
+     "topTen": [
+      "#44-Bobby Labonte",
+      "#8-David Green",
+      "#3-Dale Earnhardt",
+      "#45-Jimmy Spencer",
+      "#33-Ed Berrier",
+      "#23-Clifford Allison",
+      "#7-Harry Gant",
+      "#72-Tracy Leslie",
+      "#36-Kenny Wallace",
+      "#63-Chuck Bown"
+     ]
+    },
+    {
+     "title": "Nestle 200",
+     "date": "April 27",
+     "track": "Lanier Raceway",
+     "topTen": [
+      "#8-David Green",
+      "#1-Jeff Gordon",
+      "#18-Mike Wallace",
+      "#59-Robert Pressley",
+      "#63-Chuck Bown",
+      "#6-Tommy Houston",
+      "#99-Jeff Burton",
+      "#34-Todd Bodine",
+      "#56-Dave Mader III",
+      "#75-Ward Burton"
+     ]
+    },
+    {
+     "title": "Carquest 300",
+     "date": "May 4",
+     "track": "South Boston Speedway",
+     "topTen": [
+      "#99-Jeff Burton",
+      "#87-Joe Nemechek",
+      "#33-Ed Berrier",
+      "#08-Bobby Dotter",
+      "#31-Steve Grissom",
+      "#44-Bobby Labonte",
+      "#27-Elton Sawyer",
+      "#96-Tom Peck",
+      "#79-Dave Rezendes",
+      "#34-Todd Bodine"
+     ]
+    },
+    {
+     "title": "Pontiac Pacesetters 200",
+     "date": "May 11",
+     "track": "Pennsylvania International Raceway",
+     "topTen": [
+      "#63-Chuck Bown",
+      "#31-Steve Grissom",
+      "#36-Kenny Wallace",
+      "#8-David Green",
+      "#1-Jeff Gordon",
+      "#18-Mike Wallace",
+      "#44-Bobby Labonte",
+      "#6-Tommy Houston",
+      "#25-Jimmy Hensley",
+      "#59-Robert Pressley"
+     ]
+    },
+    {
+     "title": "Champion 300",
+     "date": "May 25",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#3-Dale Earnhardt",
+      "#92-Dick Trickle",
+      "#7-Harry Gant",
+      "#25-Jimmy Hensley",
+      "#48-Jack Sprague",
+      "#17-Darrell Waltrip",
+      "#6-Tommy Houston",
+      "#44-Bobby Labonte",
+      "#75-Ward Burton",
+      "#94-Terry Labonte"
+     ]
+    },
+    {
+     "title": "Budweiser 200",
+     "date": "June 1",
+     "track": "Dover International Speedway",
+     "topTen": [
+      "#34-Todd Bodine*",
+      "#1-Jeff Gordon",
+      "#17-Darrell Waltrip",
+      "#75-Ward Burton",
+      "#44-Bobby Labonte",
+      "#28-Davey Allison",
+      "#25-Jimmy Hensley",
+      "#31-Steve Grissom",
+      "#96-Tom Peck",
+      "#87-Joe Nemechek"
+     ]
+    },
+    {
+     "title": "Roses Stores 300",
+     "date": "June 8",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#59-Robert Pressley",
+      "#25-Jimmy Hensley",
+      "#8-David Green",
+      "#36-Kenny Wallace",
+      "#99-Jeff Burton",
+      "#44-Bobby Labonte",
+      "#6-Tommy Houston",
+      "#96-Tom Peck",
+      "#1-Jeff Gordon",
+      "#49-Ed Ferree"
+     ]
+    },
+    {
+     "title": "Granger Select 400",
+     "date": "June 15",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#25-Jimmy Hensley",
+      "#1-Jeff Gordon",
+      "#44-Bobby Labonte",
+      "#33-Ed Berrier",
+      "#31-Steve Grissom",
+      "#59-Robert Pressley",
+      "#96-Tom Peck",
+      "#72-Tracy Leslie",
+      "#08-Bobby Dotter",
+      "#87-Joe Nemechek"
+     ]
+    },
+    {
+     "title": "Carolina Pride/Budweiser 250",
+     "date": "June 22",
+     "track": "Myrtle Beach Speedway",
+     "topTen": [
+      "#63-Chuck Bown",
+      "#59-Robert Pressley",
+      "#31-Steve Grissom",
+      "#36-Kenny Wallace",
+      "#87-Joe Nemechek",
+      "#34-Todd Bodine",
+      "#96-Tom Peck",
+      "#75-Ward Burton",
+      "#8-David Green",
+      "#33-Ed Berrier"
+     ]
+    },
+    {
+     "title": "Fay's 150",
+     "date": "June 29",
+     "track": "Watkins Glen International Raceway",
+     "topTen": [
+      "#94-Terry Labonte",
+      "#87-Joe Nemechek",
+      "#4-Ernie Irvan",
+      "#99-Jeff Burton",
+      "#34-Todd Bodine",
+      "#1-Jeff Gordon",
+      "#63-Chuck Bown",
+      "#75-Curtis Markham",
+      "#31-Steve Grissom",
+      "#8-David Green"
+     ]
+    },
+    {
+     "title": "True Value 250",
+     "date": "July 7",
+     "track": "Oxford Plains Speedway",
+     "topTen": [
+      "#25N (#28)-Ricky Craven*",
+      "#6S-Tommy Houston",
+      "#34S-Todd Bodine",
+      "#72S-Tracy Leslie",
+      "#08S-Bobby Dotter",
+      "#99S-Jeff Burton",
+      "#44S-Bobby Labonte",
+      "#36S-Kenny Wallace",
+      "#31S-Steve Grissom",
+      "#87S-Joe Nemechek"
+     ]
+    },
+    {
+     "title": "Budweiser 300",
+     "date": "July 14",
+     "track": "New Hampshire International Speedway",
+     "topTen": [
+      "#36-Kenny Wallace",
+      "#63-Chuck Bown",
+      "#31-Steve Grissom",
+      "#30-Michael Waltrip",
+      "#10-Ernie Irvan",
+      "#87-Joe Nemechek",
+      "#59-Robert Pressley",
+      "#8-David Green",
+      "#0-Dick McCabe",
+      "#16-Stub Fadden"
+     ]
+    },
+    {
+     "title": "Coors Light 300",
+     "date": "July 20",
+     "track": "South Boston Speedway",
+     "topTen": [
+      "#31-Steve Grissom",
+      "#36-Kenny Wallace",
+      "#6-Tommy Houston",
+      "#96-Tom Peck",
+      "#11-Jack Ingram",
+      "#34-Todd Bodine",
+      "#67-Elton Sawyer",
+      "#5-Jay Fogleman",
+      "#25-Jimmy Hensley",
+      "#75-Butch Miller"
+     ]
+    },
+    {
+     "title": "Granger Select 200",
+     "date": "July 27",
+     "track": "New River Valley Speedway",
+     "topTen": [
+      "#63-Chuck Bown",
+      "#36-Kenny Wallace",
+      "#59-Robert Pressley",
+      "#8-David Green",
+      "#6-Tommy Houston",
+      "#31-Steve Grissom",
+      "#25-Jimmy Hensley",
+      "#87-Joe Nemechek",
+      "#96-Tom Peck",
+      "#75-Butch Miller"
+     ]
+    },
+    {
+     "title": "Kroger 200",
+     "date": "August 3",
+     "track": "Indianapolis Raceway Park",
+     "topTen": [
+      "#44-Bobby Labonte",
+      "#72-Tracy Leslie",
+      "#92-Dick Trickle",
+      "#63-Chuck Bown",
+      "#6-Tommy Houston",
+      "#97-Joe Nemechek",
+      "#32-Dale Jarrett",
+      "#33-Ed Berrier",
+      "#11-Jack Ingram*",
+      "#9-Troy Beebe"
+     ]
+    },
+    {
+     "title": "Texas Pete 300",
+     "date": "August 10",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#25-Jimmy Hensley",
+      "#59-Robert Pressley",
+      "#75-Butch Miller",
+      "#31-Steve Grissom",
+      "#63-Chuck Bown",
+      "#87-Joe Nemechek",
+      "#36-Kenny Wallace",
+      "#5-Jay Fogleman",
+      "#44-Bobby Labonte",
+      "#72-Tracy Leslie"
+     ]
+    },
+    {
+     "title": "Jay Johnson 250",
+     "date": "August 23",
+     "track": "Bristol Motor Speedway",
+     "topTen": [
+      "#32-Dale Jarrett",
+      "#44-Bobby Labonte",
+      "#1-Jeff Gordon",
+      "#28-Davey Allison",
+      "#25-Jimmy Hensley",
+      "#36-Kenny Wallace",
+      "#59-Robert Pressley",
+      "#63-Chuck Bown",
+      "#99-Jeff Burton",
+      "#75-Butch Miller"
+     ]
+    },
+    {
+     "title": "Gatorade 200",
+     "date": "August 31",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#3-Dale Earnhardt",
+      "#30-Michael Waltrip",
+      "#34-Todd Bodine",
+      "#18-Dick Trickle",
+      "#44-Bobby Labonte",
+      "#17-Darrell Waltrip",
+      "#7-Harry Gant",
+      "#96-Tom Peck",
+      "#79-Dave Rezendes",
+      "#15-Ken Schrader"
+     ]
+    },
+    {
+     "title": "Autolite 200",
+     "date": "September 6",
+     "track": "Richmond International Raceway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#59-Robert Pressley",
+      "#32-Dale Jarrett",
+      "#30-Michael Waltrip",
+      "#97-Morgan Shepherd",
+      "#17-Darrell Waltrip",
+      "#3-Dale Earnhardt",
+      "#87-Joe Nemechek",
+      "#27-Ward Burton",
+      "#4-Ernie Irvan"
+     ]
+    },
+    {
+     "title": "SplitFire 200",
+     "date": "September 14",
+     "track": "Dover Downs International Speedway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#59-Robert Pressley",
+      "#27-Ward Burton",
+      "#18-Dick Trickle",
+      "#17-Ken Schrader",
+      "#87-Joe Nemechek",
+      "#12-Tommy Ellis",
+      "#1-Jeff Gordon",
+      "#96-Tom Peck",
+      "#6-Tommy Houston"
+     ]
+    },
+    {
+     "title": "All Pro 300",
+     "date": "October 5",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#15-Ken Schrader",
+      "#25-Jimmy Hensley",
+      "#12-Tommy Ellis",
+      "#96-Tom Peck",
+      "#17-Darrell Waltrip",
+      "#36-Kenny Wallace",
+      "#34-Todd Bodine",
+      "#29-Phil Parsons",
+      "#84-Bill Elliott"
+     ]
+    },
+    {
+     "title": "NE Chevy 250",
+     "date": "October 13",
+     "track": "New Hampshire International Speedway",
+     "topTen": [
+      "#25N-Ricky Craven",
+      "#63S-Chuck Bown",
+      "#7S-Harry Gant",
+      "#44S-Bobby Labonte",
+      "#59S-Robert Pressley",
+      "#75S-Butch Miller",
+      "#99S-Jeff Burton",
+      "#41N-Jamie Aube",
+      "#47N-Kelly Moore",
+      "#0N-Dick McCabe"
+     ]
+    },
+    {
+     "title": "AC-Delco 200",
+     "date": "October 19",
+     "track": "North Carolina Speedway",
+     "topTen": [
+      "#10-Ernie Irvan",
+      "#32-Dale Jarrett",
+      "#36-Kenny Wallace",
+      "#87-Joe Nemechek",
+      "#7-Harry Gant",
+      "#3-Dale Earnhardt",
+      "#59-Robert Pressley",
+      "#44-Bobby Labonte",
+      "#84-Bill Elliott",
+      "#34-Todd Bodine"
+     ]
+    },
+    {
+     "title": "Winston Classic",
+     "date": "October 27",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#63-Chuck Bown",
+      "#32-Dale Jarrett",
+      "#34-Todd Bodine",
+      "#44-Bobby Labonte",
+      "#27-Ward Burton",
+      "#99-Jeff Burton",
+      "#1-Jeff Gordon",
+      "#79-Dave Rezendes",
+      "#25-Jimmy Hensley"
+     ]
+    }
+   ],
+   "standingsOrder": [
+    "Bobby Labonte",
+    "Kenny Wallace",
+    "Robert Pressley",
+    "Chuck Bown",
+    "Jimmy Hensley",
+    "Joe Nemechek",
+    "Todd Bodine",
+    "Tommy Houston",
+    "Tom Peck",
+    "Steve Grissom",
+    "Jeff Gordon",
+    "Jeff Burton",
+    "David Green",
+    "Bobby Dotter",
+    "Tracy Leslie",
+    "Butch Miller",
+    "Dave Rezendes",
+    "Ward Burton",
+    "Ed Berrier",
+    "Elton Sawyer",
+    "Harry Gant",
+    "Troy Beebe",
+    "Dale Jarrett",
+    "Richard Lasater",
+    "Ed Ferree",
+    "Dale Earnhardt",
+    "Ernie Irvan",
+    "Jeff Green",
+    "Darrell Waltrip",
+    "Davey Allison",
+    "Morgan Shepherd",
+    "Tommy Ellis",
+    "Michael Waltrip",
+    "Ken Schrader",
+    "Jack Ingram",
+    "Dick Trickle",
+    "Mike Wallace",
+    "Ricky Craven",
+    "Jim Bown",
+    "Jimmy Spencer",
+    "Jack Sprague",
+    "Joe Bessey",
+    "Mike McLaughlin",
+    "Phil Parsons",
+    "Jamie Aube",
+    "Terry Labonte",
+    "Patty Moise",
+    "Shawna Robinson",
+    "Lonnie Rush Jr.",
+    "Ken Bouchard",
+    "Dave Mader III",
+    "Tony Hirschman",
+    "Curtis Markham",
+    "Clifford Allison",
+    "Mike Rowe",
+    "Dick McCabe",
+    "Jeff Purvis",
+    "Kelly Moore",
+    "Dale Shaw",
+    "Bill Elliott",
+    "Bobby Hillin Jr.",
+    "Robert Powell",
+    "Billy Standridge",
+    "Robert Huffman",
+    "Dave Dion",
+    "Mike Swaim",
+    "Randy MacDonald",
+    "Peter Daniels",
+    "Hut Stricklin",
+    "L. D. Ottinger",
+    "Jeff Spraker",
+    "John Linville",
+    "Doug Didero",
+    "Bobby Hamilton",
+    "Brad Teague",
+    "Frank Fleming",
+    "Mark Martin",
+    "Jason Keller",
+    "Randy Porter",
+    "Peter Sospenzo",
+    "Tim Bender",
+    "Dennis Setzer",
+    "Jamie Tomaino",
+    "Steve Park",
+    "Gary Balough",
+    "Mike Stefanik",
+    "Bobby Dragon",
+    "Mike Garvey",
+    "Jeff McClure",
+    "Tony Siscone"
+   ]
+  },
+  "1987": {
+   "url": null,
+   "races": null,
+   "note": "No 1987 season article exists (the title redirects to the series article). The real 1987 schedule is NOT verified here: research task R-GN-1987."
+  },
+  "1992": {
+   "url": "https://en.wikipedia.org/wiki/1992_NASCAR_Busch_Series",
+   "races": [
+    {
+     "title": "Goody's 300",
+     "date": "February 15",
+     "track": "Daytona International Speedway",
+     "topTen": [
+      "#3-Dale Earnhardt",
+      "#4-Ernie Irvan",
+      "#27-Ward Burton",
+      "#45-Jimmy Spencer",
+      "#59-Robert Pressley",
+      "#0-Rick Mast",
+      "#60-Mark Martin",
+      "#17-Darrell Waltrip",
+      "#15-Ken Schrader",
+      "#31-Steve Grissom"
+     ]
+    },
+    {
+     "title": "Goodwrench 200",
+     "date": "February 29",
+     "track": "North Carolina Speedway",
+     "topTen": [
+      "#27-Ward Burton",
+      "#60-Mark Martin",
+      "#28-Davey Allison",
+      "#3-Dale Earnhardt",
+      "#36-Kenny Wallace",
+      "#72-Tracy Leslie",
+      "#31-Steve Grissom",
+      "#99-Ricky Craven",
+      "#1-Jeff Gordon",
+      "#19-Tom Peck"
+     ]
+    },
+    {
+     "title": "Hardee's 200",
+     "date": "March 7",
+     "track": "Richmond International Raceway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#36-Kenny Wallace",
+      "#44-Bobby Labonte",
+      "#17-Darrell Waltrip",
+      "#87-Joe Nemechek",
+      "#0-Rick Mast",
+      "#25-Jimmy Hensley",
+      "#1-Jeff Gordon",
+      "#63-Chuck Bown",
+      "#91-Joe Bessey"
+     ]
+    },
+    {
+     "title": "Atlanta 300",
+     "date": "March 14",
+     "track": "Atlanta Motor Speedway",
+     "topTen": [
+      "#1-Jeff Gordon",
+      "#7-Harry Gant",
+      "#92-Hut Stricklin",
+      "#28-Davey Allison",
+      "#97-Morgan Shepherd",
+      "#56-Dave Mader III",
+      "#72-Tracy Leslie",
+      "#60-Mark Martin",
+      "#18-Dale Jarrett",
+      "#29-Phil Parsons"
+     ]
+    },
+    {
+     "title": "Miller 500",
+     "date": "March 22",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#36-Kenny Wallace",
+      "#87-Joe Nemechek",
+      "#63-Chuck Bown",
+      "#99-Robert Pressley",
+      "#72-Tracy Leslie",
+      "#1-Jeff Gordon",
+      "#75-Butch Miller",
+      "#25-Jimmy Hensley",
+      "#79-Dave Rezendes",
+      "#20-Mike Wallace"
+     ]
+    },
+    {
+     "title": "Mark III Vans 200",
+     "date": "March 28",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#59-Robert Pressley",
+      "#7-Harry Gant",
+      "#75-Butch Miller",
+      "#2-Dick Trickle",
+      "#34-Todd Bodine",
+      "#31-Steve Grissom",
+      "#27-Ward Burton",
+      "#72-Tracy Leslie",
+      "#92-Hut Stricklin",
+      "#6-Tommy Houston"
+     ]
+    },
+    {
+     "title": "Budweiser 250",
+     "date": "April 4",
+     "track": "Bristol Motor Speedway",
+     "topTen": [
+      "#7-Harry Gant",
+      "#28-Davey Allison",
+      "#08-Bobby Dotter",
+      "#18-Dale Jarrett",
+      "#1-Jeff Gordon",
+      "#44-Bobby Labonte",
+      "#25-Jimmy Hensley",
+      "#59-Robert Pressley",
+      "#36-Kenny Wallace",
+      "#87-Joe Nemechek"
+     ]
+    },
+    {
+     "title": "Mountain Dew 500",
+     "date": "April 18",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#6-Tommy Houston",
+      "#44-Bobby Labonte",
+      "#63-Chuck Bown",
+      "#87-Joe Nemechek",
+      "#17-Darrell Waltrip",
+      "#31-Steve Grissom",
+      "#27-Ward Burton",
+      "#25-Jimmy Hensley",
+      "#75-Butch Miller",
+      "#48-Jack Sprague"
+     ]
+    },
+    {
+     "title": "Nestle 300",
+     "date": "April 25",
+     "track": "Lanier Raceway",
+     "topTen": [
+      "#44-Bobby Labonte",
+      "#63-Chuck Bown",
+      "#36-Kenny Wallace",
+      "#59-Robert Pressley",
+      "#87-Joe Nemechek",
+      "#34-Todd Bodine",
+      "#8-Jeff Burton",
+      "#19-Tom Peck",
+      "#1-Jeff Gordon"
+     ]
+    },
+    {
+     "title": "Granger Select 200",
+     "date": "May 5",
+     "track": "New River Valley Speedway",
+     "topTen": [
+      "#08-Bobby Dotter",
+      "#48-Jack Sprague",
+      "#19-Tom Peck",
+      "#31-Steve Grissom",
+      "#1-Jeff Gordon",
+      "#87-Joe Nemechek",
+      "#16-Jeff Green",
+      "#36-Kenny Wallace",
+      "#27-Ward Burton",
+      "#25-Johnny Rumley"
+     ]
+    },
+    {
+     "title": "Pontiac 200",
+     "date": "May 9",
+     "track": "Nazareth Speedway",
+     "topTen": [
+      "#34-Todd Bodine",
+      "#44-Bobby Labonte",
+      "#60-Mark Martin",
+      "#63-Chuck Bown",
+      "#25-Jimmy Hensley",
+      "#30-Michael Waltrip",
+      "#36-Kenny Wallace",
+      "#59-Robert Pressley",
+      "#72-Tracy Leslie",
+      "#99-Ricky Craven"
+     ]
+    },
+    {
+     "title": "Champion 300",
+     "date": "May 23",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#1-Jeff Gordon",
+      "#44-Bobby Labonte",
+      "#21-Morgan Shepherd",
+      "#10-Sterling Marlin",
+      "#18-Dale Jarrett",
+      "#27-Ward Burton",
+      "#34-Todd Bodine",
+      "#2-Dick Trickle",
+      "#59-Robert Pressley",
+      "#29-Phil Parsons"
+     ]
+    },
+    {
+     "title": "Goodwrench 200",
+     "date": "June 1",
+     "track": "Dover International Speedway",
+     "topTen": [
+      "#59-Robert Pressley",
+      "#8-Jeff Burton",
+      "#94-Terry Labonte",
+      "#11-Bill Elliott",
+      "#87-Joe Nemechek",
+      "#27-Ward Burton",
+      "#75-Butch Miller",
+      "#34-Todd Bodine",
+      "#9-Clifford Allison",
+      "#72-Tracy Leslie"
+     ]
+    },
+    {
+     "title": "Roses Stores 300",
+     "date": "June 6",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#59-Robert Pressley",
+      "#87-Joe Nemechek",
+      "#44-Bobby Labonte",
+      "#36-Kenny Wallace",
+      "#1-Jeff Gordon",
+      "#34-Todd Bodine",
+      "#19-Tom Peck",
+      "#75-Butch Miller",
+      "#25-Johnny Rumley",
+      "#8-Jeff Burton"
+     ]
+    },
+    {
+     "title": "Carolina Pride/Budweiser 250",
+     "date": "June 20",
+     "track": "Myrtle Beach Speedway",
+     "topTen": [
+      "#20-Jimmy Spencer",
+      "#44-Bobby Labonte",
+      "#36-Kenny Wallace",
+      "#72-Tracy Leslie",
+      "#1-Jeff Gordon",
+      "#19-Tom Peck",
+      "#27-Ward Burton",
+      "#6-Tommy Houston",
+      "#63-Chuck Bown",
+      "#99-Ricky Craven"
+     ]
+    },
+    {
+     "title": "Fay's 150",
+     "date": "June 27",
+     "track": "Watkins Glen International",
+     "topTen": [
+      "#4-Ernie Irvan",
+      "#34-Todd Bodine",
+      "#94-Terry Labonte",
+      "#87-Joe Nemechek",
+      "#79-Dave Rezendes",
+      "#36-Kenny Wallace",
+      "#63-Chuck Bown",
+      "#75-Butch Miller",
+      "#8-Jeff Burton",
+      "#49-Ed Ferree"
+     ]
+    },
+    {
+     "title": "Firecracker 200",
+     "date": "July 4",
+     "track": "Volusia County Speedway",
+     "topTen": [
+      "#31-Steve Grissom",
+      "#20-Jimmy Spencer",
+      "#59-Robert Pressley",
+      "#87-Joe Nemechek",
+      "#34-Todd Bodine",
+      "#19-Tom Peck",
+      "#72-Tracy Leslie",
+      "#63-Chuck Bown",
+      "#3-David Bonnett",
+      "#44-Bobby Labonte"
+     ]
+    },
+    {
+     "title": "Budweiser 300",
+     "date": "July 12",
+     "track": "New Hampshire International Speedway",
+     "topTen": [
+      "#8-Jeff Burton",
+      "#59-Robert Pressley",
+      "#44-Bobby Labonte",
+      "#19-Tom Peck",
+      "#7-Curtis Markham",
+      "#34-Todd Bodine",
+      "#25-Jimmy Hensley",
+      "#74-Mike Stefanik",
+      "#87-Joe Nemechek",
+      "#6-Tommy Houston"
+     ]
+    },
+    {
+     "title": "Fram Filter 500K",
+     "date": "July 25",
+     "track": "Talladega Superspeedway",
+     "topTen": [
+      "#4-Ernie Irvan",
+      "#30-Michael Waltrip",
+      "#34-Todd Bodine",
+      "#3-Dale Earnhardt",
+      "#92-Hut Stricklin",
+      "#72-Tracy Leslie",
+      "#51-Jeff Purvis",
+      "#15-Ken Schrader",
+      "#6-Tommy Houston",
+      "#44-Bobby Labonte"
+     ]
+    },
+    {
+     "title": "Kroger 200",
+     "date": "August 1",
+     "track": "Indianapolis Raceway Park",
+     "topTen": [
+      "#87-Joe Nemechek",
+      "#59-Robert Pressley",
+      "#6-Tommy Houston",
+      "#75-Butch Miller",
+      "#4-Ernie Irvan",
+      "#21-Morgan Shepherd",
+      "#20-Jimmy Spencer",
+      "#34-Todd Bodine",
+      "#08-Bobby Dotter",
+      "#49-Ed Ferree"
+     ]
+    },
+    {
+     "title": "Texas Pete 300",
+     "date": "August 8",
+     "track": "Orange County Speedway",
+     "topTen": [
+      "#20-Jimmy Spencer",
+      "#87-Joe Nemechek",
+      "#98-Jim Bown",
+      "#34-Todd Bodine",
+      "#8-Jeff Burton",
+      "#59-Robert Pressley",
+      "#99-Ricky Craven",
+      "#27-Ward Burton",
+      "#1-Jeff Gordon",
+      "#44-Bobby Labonte"
+     ]
+    },
+    {
+     "title": "Detroit Gasket 200",
+     "date": "August 15",
+     "track": "Michigan International Speedway",
+     "topTen": [
+      "#34-Todd Bodine",
+      "#92-Hut Stricklin",
+      "#3-Dale Earnhardt",
+      "#11-Bill Elliott",
+      "#7-Harry Gant",
+      "#18-Dale Jarrett",
+      "#29-Phil Parsons",
+      "#30-Michael Waltrip",
+      "#15-Ken Schrader",
+      "#87-Joe Nemechek"
+     ]
+    },
+    {
+     "title": "NE Chevy 250",
+     "date": "August 23",
+     "track": "New Hampshire International Speedway",
+     "topTen": [
+      "#87-Joe Nemechek",
+      "#3-Dale Earnhardt",
+      "#34-Todd Bodine",
+      "#1-Jeff Gordon",
+      "#15-Ken Schrader",
+      "#44-Bobby Labonte",
+      "#6-Tommy Houston",
+      "#8-Jeff Burton",
+      "#99-Ricky Craven",
+      "#20-Jimmy Spencer"
+     ]
+    },
+    {
+     "title": "Food City 250",
+     "date": "August 28",
+     "track": "Bristol Motor Speedway",
+     "topTen": [
+      "#34-Todd Bodine",
+      "#63-Chuck Bown",
+      "#8-Jeff Burton",
+      "#90-Lonnie Rush Jr.",
+      "#27-Ward Burton",
+      "#77-Rick Wilson",
+      "#36-Kenny Wallace",
+      "#5-Richard Lasater",
+      "#59-Robert Pressley",
+      "#75-Butch Miller"
+     ]
+    },
+    {
+     "title": "Gatorade 200",
+     "date": "September 5",
+     "track": "Darlington Raceway",
+     "topTen": [
+      "#30-Michael Waltrip",
+      "#18-Dale Jarrett",
+      "#1-Jeff Gordon",
+      "#3-Dale Earnhardt",
+      "#22-Ed Berrier",
+      "#60-Mark Martin",
+      "#21-Morgan Shepherd",
+      "#72-Tracy Leslie",
+      "#29-Phil Parsons",
+      "#34-Todd Bodine"
+     ]
+    },
+    {
+     "title": "Autolite 200",
+     "date": "September 11",
+     "track": "Richmond International Raceway",
+     "topTen": [
+      "#59-Robert Pressley",
+      "#17-Darrell Waltrip",
+      "#60-Mark Martin",
+      "#44-Bobby Labonte",
+      "#87-Joe Nemechek",
+      "#8-Jeff Burton",
+      "#34-Todd Bodine",
+      "#20-Jimmy Spencer",
+      "#7-Harry Gant",
+      "#36-Kenny Wallace"
+     ]
+    },
+    {
+     "title": "SplitFire 200",
+     "date": "September 19",
+     "track": "Dover International Speedway",
+     "topTen": [
+      "#59-Robert Pressley",
+      "#44-Bobby Labonte",
+      "#7-Harry Gant",
+      "#20-Jimmy Spencer",
+      "#36-Kenny Wallace",
+      "#92-Hut Stricklin",
+      "#11-Bill Elliott",
+      "#30-Michael Waltrip",
+      "#9-Mike Wallace",
+      "#63-Chuck Bown"
+     ]
+    },
+    {
+     "title": "All Pro 300",
+     "date": "October 10",
+     "track": "Charlotte Motor Speedway",
+     "topTen": [
+      "#1-Jeff Gordon",
+      "#30-Michael Waltrip",
+      "#44-Bobby Labonte",
+      "#14-Terry Labonte",
+      "#15-Ken Schrader",
+      "#20-Jimmy Spencer",
+      "#7-Harry Gant",
+      "#79-Dave Rezendes",
+      "#6-Tommy Houston",
+      "#29-Phil Parsons"
+     ]
+    },
+    {
+     "title": "Winston Classic",
+     "date": "October 18",
+     "track": "Martinsville Speedway",
+     "topTen": [
+      "#44-Bobby Labonte",
+      "#9-Mike Wallace",
+      "#75-Butch Miller",
+      "#20-Jimmy Spencer",
+      "#87-Joe Nemechek",
+      "#8-Jeff Burton",
+      "#60-Mark Martin",
+      "#0-Rick Mast",
+      "#08-Bobby Dotter",
+      "#6-Tommy Houston"
+     ]
+    },
+    {
+     "title": "AC-Delco 200",
+     "date": "October 24",
+     "track": "North Carolina Speedway",
+     "topTen": [
+      "#60-Mark Martin",
+      "#1-Jeff Gordon",
+      "#34-Todd Bodine",
+      "#17-Darrell Waltrip",
+      "#7-Harry Gant",
+      "#63-Chuck Bown",
+      "#36-Kenny Wallace",
+      "#44-Bobby Labonte",
+      "#15-Ken Schrader",
+      "#79-Dave Rezendes"
+     ]
+    },
+    {
+     "title": "The Pantry 300",
+     "date": "November 8",
+     "track": "Hickory Motor Speedway",
+     "topTen": [
+      "#44-Bobby Labonte",
+      "#75-Butch Miller",
+      "#34-Todd Bodine",
+      "#98-Jim Bown",
+      "#60-Mark Martin",
+      "#87-Joe Nemechek",
+      "#63-Chuck Bown",
+      "#36-Kenny Wallace",
+      "#31-Steve Grissom",
+      "#6-Tommy Houston"
+     ]
+    }
+   ],
+   "standingsOrder": [
+    "Joe Nemechek",
+    "Bobby Labonte",
+    "Todd Bodine",
+    "Jeff Gordon",
+    "Robert Pressley",
+    "Kenny Wallace",
+    "Butch Miller",
+    "Ward Burton",
+    "Jeff Burton",
+    "Tommy Houston",
+    "Chuck Bown",
+    "Steve Grissom",
+    "Tom Peck",
+    "Ricky Craven",
+    "Tracy Leslie",
+    "Bobby Dotter",
+    "Jimmy Spencer",
+    "Richard Lasater",
+    "Harry Gant",
+    "Jim Bown",
+    "Mark Martin",
+    "Mike Wallace",
+    "Dale Earnhardt",
+    "Jack Sprague",
+    "Hut Stricklin",
+    "Michael Waltrip",
+    "Clifford Allison",
+    "Dale Jarrett",
+    "Ken Schrader",
+    "Jeff Green",
+    "Ernie Irvan",
+    "Dave Rezendes",
+    "Troy Beebe",
+    "Bill Elliott",
+    "Rick Mast",
+    "Darrell Waltrip",
+    "Morgan Shepherd",
+    "Jimmy Hensley",
+    "Ed Ferree",
+    "Ed Berrier",
+    "Joe Bessey",
+    "Tommy Ellis",
+    "Davey Allison",
+    "Phil Parsons",
+    "Terry Labonte",
+    "Lonnie Rush Jr.",
+    "Mike McLaughlin",
+    "Jeff Purvis",
+    "Hermie Sadler",
+    "Jason Keller",
+    "Dick Trickle",
+    "Jamie Aube",
+    "David Donohue",
+    "John Linville",
+    "Nathan Buttke",
+    "Robert Huffman",
+    "Tim Fedewa",
+    "Jerry Glanville",
+    "Johnny Rumley",
+    "Mike Stefanik",
+    "Curtis Markham",
+    "Michael Ritch",
+    "Dick McCabe",
+    "Red Farmer",
+    "Sterling Marlin",
+    "Bobby Hillin Jr.",
+    "David Bonnett",
+    "Robert Powell",
+    "Doug Didero",
+    "Stanley Smith",
+    "Elton Sawyer",
+    "Bobby Dragon",
+    "Tony Hirschman",
+    "Martin Truex Sr.",
+    "Kelly Moore",
+    "Dave Mader III",
+    "Rick Wilson",
+    "Dale Shaw",
+    "Patty Moise",
+    "Mike Rowe",
+    "George Crenshaw",
+    "David Rogers",
+    "Billy Standridge",
+    "Andy Hillenburg",
+    "Bobby Hamilton",
+    "Dennis Setzer",
+    "Jeff Fuller",
+    "Stanton Barrett",
+    "Brett Bodine",
+    "Mike Skinner",
+    "Chad Little",
+    "Andy Belmont",
+    "Jeff Spraker",
+    "Glenn Allen Jr.",
+    "Greg Trammell",
+    "Mike Garvey",
+    "Doug Heveron",
+    "Tim Steele",
+    "Lee Tissot",
+    "Casey Elliott"
+   ]
+  }
+ }
+}

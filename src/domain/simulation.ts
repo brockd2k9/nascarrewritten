@@ -12,6 +12,7 @@ import { checksum, runSimulation, SimulationCancelled, type SimulationReport, ty
 import { MODEL_VERSION } from "@/simulation/types";
 import { audited, type Actor, type ChangeLog } from "./audit";
 import { applyRunInTx, whyNotApplicable } from "./sim-apply";
+import { removeStaleBeats } from "./stale-beats";
 import { publishRunNews, publishRunNewsSafely } from "./sim-news";
 import { formRunStorylinesSafely } from "./sim-storylines";
 import { openRipples } from "./ripples";
@@ -426,6 +427,12 @@ async function afterEntering(actor: Actor, id: string, changeSetId: string | nul
   const task = async () => {
     await publishRunNewsSafely(actor, id);
     await formRunStorylinesSafely(actor, id);
+    // Chapters from earlier runs whose results this one replaced.
+    try {
+      await removeStaleBeats(actor);
+    } catch (e) {
+      console.error("Removing storyline chapters of replaced results failed:", e);
+    }
     if (changeSetId) {
       try {
         await flagStaleContent(db, { changeSetId, concurrency: 6 });

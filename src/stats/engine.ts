@@ -31,7 +31,7 @@ import type { EngineInput, EngineOutput, EntryInput, EntryStatOut, RaceInput, Se
  * Bump ENGINE_VERSION whenever a definition changes; `stats:verify` reports
  * stored output from another version as stale.
  */
-export const ENGINE_VERSION = "2.2.0";
+export const ENGINE_VERSION = "2.3.0";
 
 export function ownerKey(teamId: string | null, carNumber: string | null) {
   return teamId && carNumber ? `${teamId}#${carNumber}` : null;
@@ -273,8 +273,8 @@ export function computeAll(input: EngineInput): EngineOutput {
     raceStats: races.map((r) => analyses.get(r.id)!.stat),
     standings,
     statLines,
-    eventAggregates,
-    records,
+    eventAggregates: eventAggregates.map((e) => ({ ...e, seriesId: input.seriesId })),
+    records: records.map((r) => ({ ...r, seriesId: input.seriesId })),
   };
 }
 
@@ -345,4 +345,33 @@ function applyWinningSeasonStreaks(lines: Map<string, StatLineOut>, seasons: Sea
     const won = winsBy.get(l.subjectId);
     l.winningSeasonStreak = won ? longestRun(ordered.map((s) => won.has(s.id))) : 0;
   }
+}
+
+/**
+ * Run the engine for every series and merge the rows. Keys of a non-premier
+ * series are prefixed with its id, so the same driver's Cup career line and
+ * Grand National career line are two different rows. The premier series
+ * keeps its keys unchanged.
+ */
+export function computeSeries(inputs: readonly EngineInput[]): EngineOutput {
+  // A single series (the archive before other series existed) passes through untouched.
+  if (inputs.length === 1 && !inputs[0]!.keyPrefix) return computeAll(inputs[0]!);
+  const out: EngineOutput = { entryStats: [], raceStats: [], standings: [], statLines: [], eventAggregates: [], records: [] };
+  for (const input of inputs) {
+    const o = computeAll(input);
+    const p = input.keyPrefix ?? "";
+    // Appended one by one: push(...rows) passes every row as an argument and
+    // overflows the call stack once a series has a few hundred thousand rows.
+    append(out.entryStats, o.entryStats);
+    append(out.raceStats, o.raceStats);
+    append(out.standings, o.standings);
+    append(out.statLines, p ? o.statLines.map((l) => ({ ...l, key: p + l.key })) : o.statLines);
+    append(out.eventAggregates, p ? o.eventAggregates.map((e) => ({ ...e, key: p + e.key })) : o.eventAggregates);
+    append(out.records, o.records);
+  }
+  return out;
+}
+
+export function append<T>(target: T[], rows: readonly T[]) {
+  for (const r of rows) target.push(r);
 }

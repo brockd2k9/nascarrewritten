@@ -1,0 +1,5682 @@
+{
+ "year": 1992,
+ "series": "grand-national",
+ "races": [
+  {
+   "name": "Goody's 300",
+   "date": "1992-02-15",
+   "track": "Daytona International Speedway",
+   "layout": "2.5-mile paved tri-oval",
+   "laps": 120,
+   "miles": 300.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Goody's 300, February 15)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-02-16",
+   "entries": [
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Chevrolet"
+    ],
+    [
+     "Sterling Marlin",
+     "Triad Motorsports",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "45",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Ford"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Randy MacDonald",
+     null,
+     "01",
+     "Pontiac"
+    ],
+    [
+     "Scott Herberg",
+     null,
+     "09",
+     "Pontiac"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Chevrolet"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Will Spencer (Owner)",
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Robert Huffman",
+     null,
+     "39",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "91",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Chevrolet"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "21",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Ford"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Barry",
+     null,
+     "82",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SUPERSPEEDWAY",
+   "entriesFrom": "real 1992 race (Goody's 300, February 15, 1992): its starting field"
+  },
+  {
+   "name": "Goodwrench 200",
+   "date": "1992-02-29",
+   "track": "North Carolina Motor Speedway",
+   "layout": "1.017-mile paved oval",
+   "laps": 197,
+   "miles": 200.35,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Goodwrench 200, February 29)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-03-01",
+   "entries": [
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Ford"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "23",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Barry",
+     null,
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Rich Burgess",
+     null,
+     "37",
+     "Oldsmobile"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "7",
+     "Pontiac"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "21",
+     "Oldsmobile"
+    ],
+    [
+     "Barry Bostick",
+     null,
+     "39",
+     "Buick"
+    ],
+    [
+     "Glenn Sullivan",
+     null,
+     "84",
+     "Chevrolet"
+    ],
+    [
+     "Mark Whitaker",
+     null,
+     "61",
+     "Pontiac"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Buick"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1992 race (Goodwrench 200, February 29, 1992): its starting field",
+   "entryNote": "Car number repeated in the real field: 84."
+  },
+  {
+   "name": "Hardee's 200",
+   "date": "1992-03-07",
+   "track": "Richmond International Raceway",
+   "layout": "¾-mile paved oval",
+   "laps": 200,
+   "miles": 150.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Hardee's 200, March 7)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-03-08",
+   "entries": [
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "45",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Ford"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "91",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Jeff Barry",
+     null,
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Tony Hirschman",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Glenn Sullivan",
+     null,
+     "84",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1992 race (Hardee's 200, March 7, 1992): its starting field",
+   "entryNote": "Car number repeated in the real field: 84."
+  },
+  {
+   "name": "Atlanta 300",
+   "date": "1992-03-14",
+   "track": "Atlanta Motor Speedway",
+   "layout": "1.522-mile paved oval",
+   "laps": 197,
+   "miles": 299.83,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Atlanta 300, March 14)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-03-15",
+   "entries": [
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Chevrolet"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Phil Parsons",
+     "MSRP Motorsports",
+     "29",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Ford"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "45",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Chevrolet"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Dave Mader III",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Robert Huffman",
+     null,
+     "39",
+     "Buick"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "91",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "21",
+     "Oldsmobile"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Will Spencer (Owner)",
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1992 race (Atlanta Motor Speedway 300, March 14, 1992): its starting field"
+  },
+  {
+   "name": "Miller 500",
+   "date": "1992-03-21",
+   "track": "Martinsville Speedway",
+   "layout": "0.526-mile paved oval",
+   "laps": 200,
+   "miles": 105.2,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Miller 500, March 22)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "14",
+     "Chevrolet"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Buick"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "35",
+     "Chevrolet"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Barry Owen Racing",
+     "77",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "62",
+     "Chevrolet"
+    ],
+    [
+     "Steve Boley",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1992 race (Miller Genuine Draft 500, March 22, 1992): its starting field"
+  },
+  {
+   "name": "Mark III Vans 200",
+   "date": "1992-03-28",
+   "track": "Darlington Raceway",
+   "layout": "1.366-mile paved oval",
+   "laps": 147,
+   "miles": 200.8,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Mark III Vans 200, March 28)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-03-29",
+   "entries": [
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "97",
+     "Ford"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Phil Parsons",
+     "MSRP Motorsports",
+     "29",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Ford"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Dick Trickle",
+     "Team SABCO",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Will Spencer (Owner)",
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Tim Fedewa",
+     "Jasper Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Randy MacDonald",
+     null,
+     "01",
+     "Chevrolet"
+    ],
+    [
+     "Greg Trammell",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1992 race (Mark III Vans 200, March 28, 1992): its starting field"
+  },
+  {
+   "name": "Budweiser 250",
+   "date": "1992-04-04",
+   "track": "Bristol International Raceway",
+   "layout": "0.533-mile paved oval",
+   "laps": 250,
+   "miles": 133.25,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Budweiser 250, April 4)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-04-05",
+   "entries": [
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "45",
+     "Chevrolet"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Ford"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Dick Trickle",
+     "Team SABCO",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "35",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1992 race (Budweiser 250, April 4, 1992): its starting field"
+  },
+  {
+   "name": "North Wilkesboro 200",
+   "date": "1992-04-11",
+   "track": "North Wilkesboro Speedway",
+   "layout": "⅝-mile paved oval",
+   "laps": 200,
+   "miles": 125.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": "1992-04-12",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Dale Earnhardt",
+     null,
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "45",
+     "Chevrolet"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Budweiser 250, April 4, 1992 and Mountain Dew 400, April 18, 1992)"
+  },
+  {
+   "name": "Mountain Dew 500",
+   "date": "1992-04-18",
+   "track": "Hickory Speedway",
+   "layout": "0.363-mile paved oval",
+   "laps": 300,
+   "miles": 108.9,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Mountain Dew 500, April 18)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     null,
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "77",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Buick"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Scott Kilby",
+     null,
+     "23",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Jay Fogleman",
+     null,
+     "00",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Boley",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1992 race (Mountain Dew 400, April 18, 1992): its starting field"
+  },
+  {
+   "name": "Martinsville 200",
+   "date": "1992-04-25",
+   "track": "Martinsville Speedway",
+   "layout": "0.526-mile paved oval",
+   "laps": 200,
+   "miles": 105.2,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": "1992-04-26",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     null,
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "77",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Mountain Dew 400, April 18, 1992 and Granger Select 200, May 2, 1992)"
+  },
+  {
+   "name": "Nashville 200",
+   "date": "1992-05-09",
+   "track": "Fairgrounds Speedway",
+   "layout": "0.596-mile paved oval",
+   "laps": 200,
+   "miles": 119.2,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: standalone short-track date in place of the Detroit Gasket 200 (Michigan International Speedway), so that short tracks stay a majority",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": null,
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "45",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "21",
+     "Ford"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Granger Select 200, May 2, 1992 and Champion Spark Plug 300, May 23, 1992)"
+  },
+  {
+   "name": "Champion 300",
+   "date": "1992-05-23",
+   "track": "Charlotte Motor Speedway",
+   "layout": "1.5-mile paved tri-oval",
+   "laps": 200,
+   "miles": 300.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Champion 300, May 23)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-05-24",
+   "entries": [
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "48",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Chevrolet"
+    ],
+    [
+     "Dick Trickle",
+     "Team SABCO",
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Phil Parsons",
+     "MSRP Motorsports",
+     "29",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Mike Wallace",
+     null,
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Sterling Marlin",
+     "Triad Motorsports",
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Tim Fedewa",
+     "Jasper Motorsports",
+     "24",
+     "Ford"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "45",
+     "Chevrolet"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Cecil Eunice",
+     null,
+     "02",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "21",
+     "Ford"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Will Spencer (Owner)",
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Scott Herberg",
+     null,
+     "09",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1992 race (Champion Spark Plug 300, May 23, 1992): its starting field"
+  },
+  {
+   "name": "Goodwrench 200",
+   "date": "1992-05-30",
+   "track": "Dover Downs International Speedway",
+   "layout": "1-mile paved oval",
+   "laps": 200,
+   "miles": 200,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Goodwrench 200, June 1)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-05-31",
+   "entries": [
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Terry Labonte",
+     "Labonte Motorsports",
+     "94",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "14",
+     "Buick"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "28",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "64",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Buick"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Urciuoli",
+     null,
+     "2",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1992 race (GM Goodwrench/Delco Freedom Battery 200, June 1, 1992): its starting field"
+  },
+  {
+   "name": "Hampton 200",
+   "date": "1992-06-13",
+   "track": "Langley Field Speedway",
+   "layout": "0.395-mile paved oval",
+   "laps": 200,
+   "miles": 79.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: standalone short-track date in place of the Fram Filter 500K (Talladega Superspeedway), so that short tracks stay a majority",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": null,
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Roses Stores 300, June 6, 1992 and Carolina Pride / Budweiser 200, June 20, 1992)"
+  },
+  {
+   "name": "South Boston 200",
+   "date": "1992-07-04",
+   "track": "South Boston Speedway",
+   "layout": "0.357-mile paved oval",
+   "laps": 200,
+   "miles": 71.4,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: standalone short-track date in place of the Fay's 150 (Watkins Glen International), so that short tracks stay a majority",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": null,
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "21",
+     "Ford"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Fay's 150, June 27, 1992 and Budweiser 300, July 12, 1992)"
+  },
+  {
+   "name": "Texas World 200",
+   "date": "1992-07-25",
+   "track": "Texas World Speedway",
+   "layout": "2-mile paved oval",
+   "laps": 100,
+   "miles": 200,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend (Texas World Speedway, the administrator's requirement)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1992-07-26",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "21",
+     "Ford"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Clifford Allison",
+     null,
+     "91",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SUPERSPEEDWAY",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Kroger 200, August 1, 1992 and Budweiser 300, July 12, 1992)"
+  },
+  {
+   "name": "Food City 250",
+   "date": "1992-08-29",
+   "track": "Bristol International Raceway",
+   "layout": "0.533-mile paved oval",
+   "laps": 250,
+   "miles": 133.25,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Food City 250, August 28)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-08-30",
+   "entries": [
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "21",
+     "Ford"
+    ],
+    [
+     "Rick Wilson",
+     null,
+     "77",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Lonnie Rush Jr.",
+     null,
+     "90",
+     "Pontiac"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Will Spencer (Owner)",
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Jeff Green",
+     "Day Enterprises",
+     "16",
+     "Chevrolet"
+    ],
+    [
+     "Stanton Barrett",
+     null,
+     "9",
+     "Buick"
+    ],
+    [
+     "Mike Oliver",
+     null,
+     "29",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1992 race (Food City 250, August 28, 1992): its starting field"
+  },
+  {
+   "name": "Gatorade 200",
+   "date": "1992-09-05",
+   "track": "Darlington Raceway",
+   "layout": "1.366-mile paved oval",
+   "laps": 147,
+   "miles": 200.8,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Gatorade 200, September 5)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-09-06",
+   "entries": [
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Chevrolet"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Phil Parsons",
+     "MSRP Motorsports",
+     "29",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "21",
+     "Ford"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Purvis",
+     "Phoenix Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Will Spencer (Owner)",
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Andy Belmont",
+     null,
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1992 race (Gatorade 200, September 5, 1992): its starting field"
+  },
+  {
+   "name": "Autolite 200",
+   "date": "1992-09-12",
+   "track": "Richmond International Raceway",
+   "layout": "¾-mile paved oval",
+   "laps": 200,
+   "miles": 150.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Autolite 200, September 11)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-09-13",
+   "entries": [
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Glenn Allen Jr.",
+     "Laughlin Racing",
+     "45",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Purvis",
+     "Phoenix Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Michael Ritch",
+     null,
+     "02",
+     "Oldsmobile"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Oldsmobile"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Hermie Sadler",
+     null,
+     "32",
+     "Oldsmobile"
+    ],
+    [
+     "Lonnie Rush Jr.",
+     null,
+     "90",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Doug Didero",
+     null,
+     "46",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1992 race (Autolite Platinum 200, September 11, 1992): its starting field"
+  },
+  {
+   "name": "SplitFire 200",
+   "date": "1992-09-19",
+   "track": "Dover Downs International Speedway",
+   "layout": "1-mile paved oval",
+   "laps": 200,
+   "miles": 200,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (SplitFire 200, September 19)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-09-20",
+   "entries": [
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Oldsmobile"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "12",
+     "Buick"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Wallace",
+     "Barry Owen Racing",
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Will Spencer (Owner)",
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Stanley Smith",
+     null,
+     "45",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Ford"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "64",
+     "Pontiac"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Hermie Sadler",
+     null,
+     "32",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "David Donohue",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Larry Carroll",
+     null,
+     "62",
+     "Chevrolet"
+    ],
+    [
+     "John Linville",
+     null,
+     "82",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1992 race (SplitFire Spark Plugs 200, September 19, 1992): its starting field"
+  },
+  {
+   "name": "North Wilkesboro 200",
+   "date": "1992-10-03",
+   "track": "North Wilkesboro Speedway",
+   "layout": "⅝-mile paved oval",
+   "laps": 200,
+   "miles": 125.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": "1992-10-04",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Chevrolet"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Troy Beebe",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "64",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "21",
+     "Ford"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Mike Wallace",
+     "Barry Owen Racing",
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (All Pro Auto Parts 300, October 10, 1992 and SplitFire Spark Plugs 200, September 19, 1992)"
+  },
+  {
+   "name": "All Pro 300",
+   "date": "1992-10-10",
+   "track": "Charlotte Motor Speedway",
+   "layout": "1.5-mile paved tri-oval",
+   "laps": 200,
+   "miles": 300.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (All Pro 300, October 10)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-10-11",
+   "entries": [
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Powell",
+     null,
+     "84",
+     "Chevrolet"
+    ],
+    [
+     "Mike Skinner",
+     null,
+     "91",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Chevrolet"
+    ],
+    [
+     "Phil Parsons",
+     "MSRP Motorsports",
+     "29",
+     "Oldsmobile"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Chevrolet"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Chevrolet"
+    ],
+    [
+     "Mike McLaughlin",
+     "Mike Greci (Owner)",
+     "51",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Chevrolet"
+    ],
+    [
+     "Robert Huffman",
+     null,
+     "39",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Robert Yates Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     "Faith Motorsports (Shepherd)",
+     "21",
+     "Ford"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Mike Wallace",
+     "Barry Owen Racing",
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Terry Labonte",
+     "Labonte Motorsports",
+     "14",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Tim Fedewa",
+     "Jasper Motorsports",
+     "55",
+     "Ford"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1992 race (All Pro Auto Parts 300, October 10, 1992): its starting field",
+   "entryNote": "Car number repeated in the real field: 84."
+  },
+  {
+   "name": "Winston Classic",
+   "date": "1992-10-17",
+   "track": "Martinsville Speedway",
+   "layout": "0.526-mile paved oval",
+   "laps": 200,
+   "miles": 105.2,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (Winston Classic, October 18)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Mike Wallace",
+     "Barry Owen Racing",
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "12",
+     "Chevrolet"
+    ],
+    [
+     "Michael Ritch",
+     null,
+     "02",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "21",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Mark Whitaker",
+     null,
+     "61",
+     "Pontiac"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Jim Keeker",
+     null,
+     "2",
+     "Oldsmobile"
+    ],
+    [
+     "Nathan Buttke",
+     null,
+     "82",
+     "Oldsmobile"
+    ],
+    [
+     "Robbie Stanley",
+     null,
+     "62",
+     "Chevrolet"
+    ],
+    [
+     "Bill Gratton",
+     null,
+     "64",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1992 race (Winston Classic, October 18, 1992): its starting field"
+  },
+  {
+   "name": "AC-Delco 200",
+   "date": "1992-10-24",
+   "track": "North Carolina Motor Speedway",
+   "layout": "1.017-mile paved oval",
+   "laps": 197,
+   "miles": 200.35,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (AC-Delco 200, October 24)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": "1992-10-25",
+   "entries": [
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Harry Gant",
+     "Whitaker Racing",
+     "7",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "92",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "0",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Chevrolet"
+    ],
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "93",
+     "Pontiac"
+    ],
+    [
+     "Bill Elliott",
+     null,
+     "11",
+     "Ford"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Ernie Irvan",
+     null,
+     "4",
+     "Chevrolet"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Hermie Sadler",
+     null,
+     "32",
+     "Chevrolet"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Fuller",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Terry Labonte",
+     "Labonte Motorsports",
+     "14",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "28",
+     "Ford"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Will Spencer (Owner)",
+     "22",
+     "Oldsmobile"
+    ],
+    [
+     "David Bonnett",
+     null,
+     "2",
+     "Chevrolet"
+    ],
+    [
+     "Mike Wallace",
+     "Barry Owen Racing",
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Ritch",
+     null,
+     "02",
+     "Oldsmobile"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Pontiac"
+    ],
+    [
+     "Jason Keller",
+     "KEL Racing",
+     "45",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Shawna Robinson",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "David Donohue",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Andy Hillenburg",
+     null,
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1992 race (ACDelco 200, October 24, 1992): its starting field"
+  },
+  {
+   "name": "The Pantry 300",
+   "date": "1992-11-07",
+   "track": "Hickory Speedway",
+   "layout": "0.363-mile paved oval",
+   "laps": 300,
+   "miles": 108.9,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1992 race (The Pantry 300, November 8)",
+   "distanceBasis": "the real race's laps (DriverAverages)",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Hermie Sadler",
+     null,
+     "10",
+     "Chevrolet"
+    ],
+    [
+     "Mike McLaughlin",
+     "Mike Greci (Owner)",
+     "51",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Huffman",
+     null,
+     "39",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "12",
+     "Buick"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Nathan Buttke",
+     null,
+     "82",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Sigmon",
+     null,
+     "21",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Dennis Setzer",
+     "Bill Davis Racing",
+     "4",
+     "Ford"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Lonnie Rush Jr.",
+     null,
+     "90",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Wallace",
+     "Barry Owen Racing",
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1992 race (The Pantry 300, November 8, 1992): its starting field"
+  },
+  {
+   "name": "Atlanta 300",
+   "date": "1992-11-14",
+   "track": "Atlanta Motor Speedway",
+   "layout": "1.522-mile paved oval",
+   "laps": 200,
+   "miles": 304.4,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1992-11-15",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Jim Bown",
+     "Bown Racing",
+     "98",
+     "Buick"
+    ],
+    [
+     "Jeff Gordon",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Roush Fenway Racing",
+     "60",
+     "Ford"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Dotter",
+     "Team R Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Todd Bodine",
+     "Cicci-Welliver Racing",
+     "34",
+     "Chevrolet"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "87",
+     "Chevrolet"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Ward Burton",
+     null,
+     "27",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Filmar Racing",
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "18",
+     "Chevrolet"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Moroso Racing",
+     "20",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "31",
+     "Oldsmobile"
+    ],
+    [
+     "Richard Lasater",
+     null,
+     "5",
+     "Chevrolet"
+    ],
+    [
+     "Ricky Craven",
+     "J&J Racing",
+     "99",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tracy Leslie",
+     "Ron Parker (Owner)",
+     "72",
+     "Oldsmobile"
+    ],
+    [
+     "Mike Wallace",
+     "Barry Owen Racing",
+     "9",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Cicci-Welliver Racing",
+     "84",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "the season's regulars at the real races either side of this date (The Pantry 300, November 8, 1992)"
+  }
+ ],
+ "rides": [
+  {
+   "driver": "Blake Roberts",
+   "team": "Cicci-Welliver Racing",
+   "carNumber": "84",
+   "make": "Buick",
+   "why": "Blake keeps the Cicci-Welliver No. 84 Buick, the team's second car beside Todd Bodine's No. 34 (which in reality ran full-time again in 1992). A carry-forward of the 1991 ride; a Cup offer from the silly season would replace it.",
+   "secondCar": true,
+   "decision": "Carried forward from the administrator's decision to keep him in the No. 84 (December 27, 2026); 1992 not yet reviewed.",
+   "displaced": {},
+   "approved": false
+  }
+ ],
+ "fictionalDrivers": [
+  {
+   "name": "Blake Roberts",
+   "firstSeason": 1989,
+   "lastSeason": null,
+   "why": "The administrator's fictional driver (December 27, 2026): Fireball Roberts's son, a driver of big potential working his way up, entering the Grand National Series in 1989."
+  }
+ ]
+}

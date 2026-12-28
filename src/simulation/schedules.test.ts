@@ -9,11 +9,11 @@ const read = (f: string) => JSON.parse(readFileSync(`docs/canon/schedules/${f}.j
 const layouts = new Map<string, Set<string>>(
   read("tracks").tracks.map((t: { name: string; layouts: { name: string }[] }) => [t.name, new Set(t.layouts.map((l) => l.name))]),
 );
-const years = Array.from({ length: 43 }, (_, i) => 1949 + i);
+const years = Array.from({ length: 44 }, (_, i) => 1949 + i);
 const races = new Map<number, Race[]>(years.map((y) => [y, read(String(y)).races]));
 const isExhibition = (r: Race) => /^(Busch Clash|The Winston|Daytona Twin \d+ No\. [12]|Daytona 100 Qualifier)$/.test(r.name);
 
-describe("real schedules, 1949-1991", () => {
+describe("real schedules, 1949-1992", () => {
   it.each(years)("%i: every race can be simulated", (year) => {
     const list = races.get(year)!;
     expect(list.length).toBeGreaterThanOrEqual(8);
@@ -43,7 +43,12 @@ describe("real schedules, 1949-1991", () => {
 
 describe("starting ratings", () => {
   const ratings = read("ratings") as Record<"drivers" | "teams", Record<string, Record<string, [number, number][]>>>;
-  const rated = (group: "drivers" | "teams", name: string, attribute: string, year: number) => (ratings[group][slugify(name)]?.[attribute]?.[0]?.[0] ?? Infinity) <= year;
+  // From 1992 the expansion adds Grand National ratings and ratings for the 1992 Cup newcomers.
+  const extra = (f: string) => JSON.parse(readFileSync(`docs/canon/expansion-1987-1991/${f}.json`, "utf8")) as Partial<Record<"drivers" | "teams", Record<string, Record<string, unknown>>>>;
+  const later = [extra("gn-ratings"), extra("cup-ratings-1992")];
+  const first = (periods: unknown) => (Array.isArray(periods) ? ((periods[0] as [number, number] | undefined)?.[0] ?? Infinity) : Infinity);
+  const rated = (group: "drivers" | "teams", name: string, attribute: string, year: number) =>
+    (ratings[group][slugify(name)]?.[attribute]?.[0]?.[0] ?? Infinity) <= year || (year >= 1992 && later.some((f) => first(f[group]?.[slugify(name)]?.[attribute]) <= year));
 
   it("are whole numbers from 1 to 100 for known attributes, in season order", () => {
     for (const [group, subject] of [["drivers", "DRIVER"], ["teams", "TEAM"]] as const) {

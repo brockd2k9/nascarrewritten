@@ -79,7 +79,7 @@ export async function loadWorld(client: Client): Promise<World> {
       },
     }),
     client.standingsRow.findMany({ where: { isFinal: true }, select: { seasonId: true, position: true, driverId: true, championship: true, teamId: true, carNumber: true } }),
-    client.seasonPlan.findMany({ select: { id: true, year: true, status: true, plannedRaceCount: true, pointsSystemId: true, standings: { select: { position: true, personId: true } }, items: { where: { storylineId: { not: null } }, select: { storylineId: true } } } }),
+    client.seasonPlan.findMany({ select: { id: true, year: true, status: true, plannedRaceCount: true, pointsSystemId: true, standings: { where: { seriesId: null }, select: { position: true, personId: true } }, items: { where: { storylineId: { not: null } }, select: { storylineId: true } } } }),
     client.divergenceNote.findMany({ select: { id: true, title: true, year: true, affectedYears: true, decision: true } }),
     client.contentDocument.findMany({
       where: { publishedRevisionId: { not: null }, needsReview: true },

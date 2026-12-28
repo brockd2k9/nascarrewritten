@@ -44,6 +44,8 @@ export const planStandingsSchema = z
 export const planItemSchema = z
   .object({
     kind: enumField(CANON_ENUMS.planItemKind),
+    /** Blank = the premier (Cup) series. */
+    seriesId: optId(),
     title: optText(200),
     description: optText(4000),
     personId: optId(),

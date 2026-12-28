@@ -3,7 +3,7 @@ import { SPONSOR_GAIN, SPONSOR_LOSS, sponsorEquipmentDelta } from "./sponsors";
 import { enterChance, factoryDeltas, factoryState, withdrawChance } from "./factories";
 import { makeLimitDeltas, parityWeight, scheduleDate } from "./rules";
 import { chiefPreparationDelta, chiefRating } from "./crew-chiefs";
-import { finishScore, formOf, proposeSillySeason, sponsorLeaveChance, teamChangeChance, type SillyDriver, type SillyInput, type SillyMake, type SillyTeam, type SillyChief } from "./silly-season";
+import { finishScore, formOf, PROMOTION_RACES, promotionChance, promotionStrength, proposeSillySeason, sponsorLeaveChance, type SillyProspect, teamChangeChance, type SillyDriver, type SillyInput, type SillyMake, type SillyTeam, type SillyChief } from "./silly-season";
 
 const form = (starts: number, wins: number, avg: number) => ({ starts, wins, score: starts * avg });
 const ride = (teamId: string, carNumber: string, races = 20) => ({ teamId, carNumber, manufacturerId: null, races });
@@ -329,5 +329,42 @@ describe("teams switching makes", () => {
     const p = all(input({ makes, teams: [team("t", { makeId: "gone" })] }));
     expect(p.length).toBeGreaterThan(0);
     for (const x of p) expect(x.change).toMatchObject({ fromManufacturerId: "gone", toManufacturerId: "ok" });
+  });
+
+  describe("Grand National drivers earn Cup opportunities", () => {
+    const prospect = (id: string, over: Partial<SillyProspect> = {}): SillyProspect => ({ id, name: `Prospect ${id}`, form: form(26, 6, 80), position: 1, races: 26, ride: ride("gnteam", "22", 26), teamName: "GN Team", cupNextRaces: 0, series: "Grand National", ...over });
+    // A Cup driver who struggled, in a car he does not own.
+    const strugglers = () => [driver("s", { universe: form(20, 0, 25), real: form(20, 0, 50), ride: ride("cup", "5"), next: ride("cup", "5") })];
+    // Many seeds: a champion's case is acted on most offseasons, a weak season never.
+    const seeds = Array.from({ length: 40 }, (_, i) => `seed-${i}`);
+
+    it("weighs form, wins and the championship; too few starts or an ordinary season make no case", () => {
+      expect(promotionStrength({ form: form(26, 6, 80), position: 1, races: 26 })).toBeGreaterThan(20);
+      expect(promotionStrength({ form: form(26, 0, 48), position: 12, races: 26 })).toBe(0);
+      expect(promotionStrength({ form: form(5, 3, 95), position: null, races: 26 })).toBe(0);
+      expect(promotionChance(2, 1)).toBe(0.6);
+      expect(promotionChance(40, 2)).toBe(0.9);
+    });
+    it("puts a strong Grand National driver in a struggling Cup driver's seat", () => {
+      const out = seeds.map((seed) => proposeSillySeason(input({ seed, drivers: strugglers(), teams: [team("cup")], prospects: [prospect("p")] })));
+      const seat = out.flat().find((x) => x.change.lineup === "SEAT");
+      expect(seat?.change).toEqual({ lineup: "SEAT", season: 1956, driverId: "p", teamId: "cup", carNumber: "5" });
+      expect(seat?.kind).toBe("DRIVER_TEAM_CHANGE");
+      expect(out.filter((p) => p.length).length).toBeGreaterThan(seeds.length / 2);
+    });
+    it("offers a part-time Cup schedule with the Grand National team when no seat opens", () => {
+      const out = seeds.flatMap((seed) => proposeSillySeason(input({ seed, prospects: [prospect("p")] })));
+      expect(out[0]?.change).toEqual({ lineup: "ADD", season: 1956, driverId: "p", teamId: "gnteam", carNumber: "22", manufacturerId: null, races: PROMOTION_RACES });
+      expect(out[0]?.title).toContain("Cup chance");
+    });
+    it("passes over ordinary seasons, Cup regulars and decided drivers", () => {
+      const none = (p: SillyProspect, settled: string[] = []) => seeds.every((seed) => proposeSillySeason(input({ seed, drivers: strugglers(), teams: [team("cup")], prospects: [p], settledIds: settled })).every((x) => x.personId !== p.id));
+      expect(none(prospect("p", { form: form(26, 0, 46), position: 9 }))).toBe(true);
+      expect(none(prospect("p", { cupNextRaces: 20 }))).toBe(true);
+      expect(none(prospect("p"), ["p"])).toBe(true);
+    });
+    it("changes nothing for a season without Grand National drivers", () => {
+      expect(proposeSillySeason({ ...rise(), prospects: [] })).toEqual(proposeSillySeason(rise()));
+    });
   });
 });

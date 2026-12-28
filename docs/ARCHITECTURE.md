@@ -44,7 +44,7 @@ reveals that the universe is alternate-history.
 
 | # | Decision |
 |---|---|
-| 1 | Premier series only for the initial build; schema supports additional series. |
+| 1 | Premier series only for the initial build; schema supports additional series. **Superseded December 26, 2026:** the NASCAR Grand National Series (1987–) is a second national series; see §14. |
 | 2 | Standings are always calculated from results + the applicable points system. Historical corrections are `PointsAdjustment` rows with a mandatory documented reason. No manual standings overrides. |
 | 3 | Both drivers' and owners' championships. Owner points accrue per car (team + car number) per season, matching historical practice. |
 | 4 | Alternate-history divergence markers (`canonStatus`, `DivergenceNote`) are **admin-only**. |
@@ -283,8 +283,8 @@ Every row is replaced by each rebuild; nothing here is edited by hand.
 | **RaceStat** | race | winner and pole entry, starters, cautions, caution laps, red flags and minutes, leaders, lead changes, weather delays and minutes, delayed / shortened / postponed / cancelled, completeness per category, validation issues |
 | **StatLine** | scope, subject, id, season, track | one line per (CAREER / SEASON / TRACK) × (DRIVER / TEAM / MANUFACTURER, plus OWNER_CAR season lines): entries, starts, wins, poles, top 5/10, DNF, DQ, DNQ, average start/finish with known counts, laps completed and led with known counts, races led, prize money, percentages, points, final position, behind, championships, wins from pole / outside top 10, fastest laps, shortened/delayed wins, streaks, best qualifying and race-lap speeds |
 | **StandingsRow** | season, championship, round, subject | position (ties share), points, unknown-points races, starts, wins, poles, top 5/10, DNF, laps led, behind, change, tied, tiebreak text, final flag |
-| **EventAggregate** | ALL / SEASON / TRACK / LAYOUT scope | races; delayed, shortened, postponed, cancelled (with a weather-known count); cautions, caution laps, red flags, red-flag minutes, lead changes (each with a known count); averages and maxima |
-| **RecordEntry** | record, track, layout, period, rank | ranked holders with display value, subject, season and race context |
+| **EventAggregate** | series, ALL / SEASON / TRACK / LAYOUT scope | races; delayed, shortened, postponed, cancelled (with a weather-known count); cautions, caution laps, red flags, red-flag minutes, lead changes (each with a known count); averages and maxima |
+| **RecordEntry** | series, record, track, layout, period, rank | ranked holders with display value, subject, season and race context |
 | **StatsRun** | run | status, trigger (ChangeSet or script), engine version, input checksum, timings, summary |
 
 ### 5.5 Key integrity rules
@@ -311,8 +311,10 @@ exactly one place where any statistic is defined.
 
 ### 6.1 What the engine reads
 
-- Premier-series races whose results are **PUBLISHED** (plus CANCELLED races, for
-  weather counts). Draft results never reach any statistic.
+- Races whose results are **PUBLISHED** (plus CANCELLED races, for weather
+  counts), **one series at a time**: `computeSeries()` runs `computeAll()` once
+  per series and merges the output (§14.2). Draft results never reach any
+  statistic.
 - The universe clock: a race counts if its date is on or before `currentDate`;
   an undated race counts if its season is before the current year.
 - `countsForStats = false` (exhibitions by default) keeps a race out of career,
@@ -905,7 +907,8 @@ P-3, awaiting approval).
 | 4 | **Done.** Editorial system: sectioned biographies, recaps, season summaries, team/track/manufacturer histories; live statistic tokens; fact checker that blocks contradictions; review flags when results change; news archive with dateline gating; media library; historical timeline; AI-assisted drafting with mandatory approval; front-page features. |
 | 5 | **Done.** Canon management: season plans and approval, computed season stages, cross-season continuity checker with exceptions, decision management with impact tracing, research references, archive completion dashboard, import checks against canon. |
 | 6 | Population of the archive, one approved season at a time, starting with the pilot season. |
-| 7 | Record progression, full-text search, driver comparison; draft ChangeSets and shadow impact diffs; performance, deployment. |
+| 7 | Record progression, full-text search; draft ChangeSets and shadow impact diffs; performance, deployment. (Driver comparison: done, §14.5.) |
+| 1987–1991 | **Done, schedules and planning only.** Multi-series archive, the Grand National Series, Texas World Speedway, series-aware Record Book, driver comparisons, real-life reference data, the 1987–1991 article cleanup (§14). Results for these seasons are still to be simulated and approved. |
 | Sim | **Initial implementation.** Simulation Center (§13): run and job models, season-specific ratings for drivers, teams, makes and track layouts, era framework, driver relationships, deterministic race engine, season simulator scored by the statistics engine, background processing, run history and reproduction, consequence review. World simulation is planned, not built. |
 
 ## 13. Simulation Center
@@ -1617,3 +1620,176 @@ own, among them `RACES`: how many points races a driver runs, adding or removing
 entries spread over the schedule (non-points races are left alone). Approval edits N+1 only, in races with no results, marks the entries
 ALTERED and is audited; later seasons are asked about in their own offseason.
 Running it again replaces only suggestions nobody has acted on.
+
+
+## 14. Multiple series and the 1987–1991 expansion
+
+Requested by the administrator on December 26, 2026. The working paper for the
+seasons is `docs/canon/expansion-1987-1991/README.md`.
+
+### 14.1 Model
+
+- `Series` already existed. The premier series (`isPremier`) is the Cup Series.
+  The **NASCAR Grand National Series** (slug `grand-national`, sort order 1) is
+  created by the expansion loader.
+- Every `Season` belongs to exactly one series (`@@unique([seriesId, year])`),
+  so every race, entry and result does too. No row is shared between series.
+- **`RaceWeekend`** (migration `20261226090000_multi_series`) groups the
+  separate races of one weekend at one track: a Grand National race on
+  Saturday and a Cup race on Sunday. A shared weekend is never a shared race.
+  Each race keeps its own entries, so a driver running both has two entries,
+  with their own team, number and make. `Race.weekendId` is optional.
+- Season plans stay one per year. `SeasonPlanStanding` and `SeasonPlanItem`
+  carry an optional `seriesId` (null = premier; migration
+  `20261226100000_multi_series_plans`), so each year has a separate Grand
+  National championship plan. Partial unique indexes keep premier rows unique.
+  Canon approval still turns on the Cup champion.
+
+### 14.2 Statistics by series
+
+- `loadEngineInputs()` loads one engine input per series that has seasons, and
+  `computeSeries()` (pure) runs `computeAll()` on each and merges the output.
+  The engine cannot see two series at once, so nothing can be added across
+  them.
+- `StatLine`, `EventAggregate` and `RecordEntry` carry `seriesId`. Premier keys
+  are unchanged. Another series' stat-line and event keys are prefixed with
+  `<seriesId>|`, so the 1949 archive's stored statistics are identical:
+  checked by rebuilding a fresh bootstrap on both codes, with 823 stat lines,
+  1,853 record entries and all standings equal.
+- Engine version 2.3.0.
+- Public pages read one series. Driver, team, manufacturer and track pages show
+  a block per series (`DriverStatistics`, `SubjectStatistics`, `?series=gn` on
+  track pages). Editorial facts read the premier series.
+
+### 14.3 Public structure
+
+- Cup keeps `/seasons/...`. The Grand National Series is under
+  `/grand-national`:
+  - a landing page: overview, season selector, schedule with track class and
+    shared-weekend links, winners and champions, links to its records;
+  - `/grand-national/[year]`, `/standings` and `/races/[slug]`.
+  Both series use the shared views in `src/components/public/views/`.
+- Record Book: `?series=cup|gn|all`. All Series ranks each series' own figures
+  side by side, with a Series column, and never adds them together (`rerank()`
+  in `src/lib/series.ts`).
+- Navigation: Grand National, Compare.
+- Track classes (`src/lib/track-class.ts`): short track under 1 mile,
+  intermediate 1 to under 2, superspeedway 2 and over, road courses by shape.
+  The project had no classification before.
+
+### 14.4 The 1987–1991 seasons
+
+`scripts/expansion-1987-1991-enter.ts` runs on deploy, once per step:
+
+- the series and the decisions;
+- each Cup season: Texas World Speedway on the last Sunday of July; summer
+  Talladega moved to the first Sunday of August; Saturday and Monday points
+  races moved to Sunday;
+- each Grand National season: 26 Saturday races, mostly short tracks;
+- shared weekends;
+- a draft plan per year.
+
+Cup lineups are the real ones less anyone the universe rules out (dead,
+retired, team closed: `src/lib/expansion.ts`). Their seats are listed in the
+plan as open, never filled. The Texas World race and the Grand National Series
+are approved decisions (the administrator's requirements); every other change
+is a proposal. Each season keeps the previous Cup season's points systems: no
+new system. Missing venues are research tasks. `scripts/schedules-enter.ts`
+now stops at 1986.
+
+**Grand National lineups** (added December 27, 2026, with the same loader).
+`real-gn-results.json` holds every real second-series result for 1987–1991,
+from DriverAverages.com; it is research, never canon.
+`scripts/research/expansion-1987-1991/build-gn-entries.py` writes each race's
+lineup into `gn-YYYY.json`:
+
+- A race held in reality takes that race's starting field, with real numbers
+  and makes. It is matched by date, or else by the same track within 45 days.
+- A race added in this universe takes the season's regulars (35% of the starts
+  or more) from the real races either side of its date.
+- The source names a team for about a third of the cars. Others take the team
+  the same driver ran with the same number that season; otherwise the team stays
+  unknown.
+
+The loader enters the lineups into races still open (no results, no entries).
+It applies the same exclusions as Cup and lists open seats in the plan's Grand
+National section.
+
+**Blake Roberts** is the administrator's fictional driver: Fireball Roberts's
+son, of big potential, in every Grand National race from 1989.
+
+- **In the archive:** a Person marked INVENTED, an approved family link to
+  Fireball Roberts, and an approved decision.
+- **Ratings:** ALTERNATE_HISTORY, rising each season. Raw speed is 47, 51 and
+  54 for 1989–1991, where Grand National regulars rate about 43.
+- **1989 ride:** the Frank Cicci Racing No. 34 Buick, picked at the
+  administrator's request. In reality that car had no settled driver in 1989
+  (Jimmy Spencer in 17 races, then Randy LaJoie in 12). It is written into the
+  lineup file (`RIDES` in `build-gn-entries.py`). On an archive whose lineups
+  were already entered, a loader step hands him the car in races still open.
+  The plan lists Spencer's and LaJoie's lost entries as open questions.
+- **1990 and 1991:** the administrator kept him at Cicci. In 1990 he keeps
+  the No. 34, which again had no settled driver in reality (Jack Sprague,
+  Clifford Allison). In 1991 the real team, now Cicci-Welliver Racing, put
+  Todd Bodine in the No. 34 full-time, so instead of pushing Bodine out it
+  runs a second Buick for Blake, the No. 84 (a number it really used once
+  that year). A ride marked `secondCar` displaces nobody.
+- **Still open:** his birth date.
+
+**Ratings for Grand National drivers** with no Cup estimate come from
+`build-gn-ratings.py`:
+
+- Finishes give raw speed and starts give qualifying, as for Cup.
+- The values are put on the Cup scale by a straight line through the drivers
+  rated in both series.
+- Drivers with fewer than 3 starts stay unknown.
+
+**Cup opportunities.** The silly season (`proposeSillySeason`, step 3b) weighs
+each second-series driver's season: form, wins and the final standings. With
+6 or more starts (and at least 40% of the races), it calls a season strong
+enough when its form, plus 12 for a title, 6 for the top three and 3 for the
+top five, and up to 7.5 for wins, passes 55. A champion's case is acted on at
+least 60% of the time.
+
+- **Seat:** the driver takes the seat of a struggling Cup driver: form under
+  40, below their real season, not the car's owner.
+- **Part-time:** when no seat opens, the driver gets a 6-race Cup schedule with
+  their Grand National team.
+- At most 3 a year. Each is a proposal for approval, and the driver's Grand
+  National entries stay.
+
+### 14.5 Comparisons
+
+- `/compare/drivers` (`src/stats/compare.ts`, pure, tested) compares two drivers:
+  - Scope: Cup, Grand National or both side by side; career, one season or a
+    range.
+  - Sections: career, performance, consistency, championships, season by
+    season, tracks both raced, teams and makes.
+  - Head to head over races both started, with every race listed.
+  - Figures come from EntryStat (published results only). Unknown figures
+    show how many races they rest on.
+- `/compare/real-life` sets archive figures beside real-world reference
+  figures. Its picker offers every driver with a counted archive race plus any
+  driver with approved real figures, and flags the latter; with none approved
+  it says so above the picker:
+  - The figures are stored in `HistoricalStatLine`, never in result tables.
+  - They are imported in `Admin → Real-Life Reference Data` (preview with
+    validation and matching, then audited approval or rejection; history).
+  - A line is public only when approved **and** its confidence is VERIFIED or
+    SINGLE_SOURCE. Otherwise the page says "Not verified" or "Historical data
+    unavailable".
+  - The difference column states which side is higher, never which is right.
+
+### 14.6 Article cleanup
+
+`src/domain/article-cleanup.ts` deletes the articles of a span of years. It
+touches only `ContentDocument` rows of kind ARTICLE.
+
+- **Year:** the in-universe dateline, or, undated, the attached season or race.
+  Anything uncertain is reported and kept.
+- **Backup:** each article is copied whole to `ContentBackup` (revisions,
+  relations, media links, flags, feature slots, storyline links, and which
+  timeline events and beats pointed at it) in the same audited change set,
+  which checks that none remain.
+- **Run:** `scripts/articles-1987-1991-cleanup.ts` runs once on deploy.
+- **Restore:** `Admin → Article Backups` restores a batch.

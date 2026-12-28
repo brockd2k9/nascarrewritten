@@ -1,0 +1,5632 @@
+{
+ "year": 1989,
+ "series": "grand-national",
+ "races": [
+  {
+   "name": "Goody's 300",
+   "date": "1989-02-18",
+   "track": "Daytona International Speedway",
+   "layout": "2.5-mile paved tri-oval",
+   "laps": 120,
+   "miles": 300.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Goody's 300, February 18)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-02-19",
+   "entries": [
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "97",
+     "Chevrolet"
+    ],
+    [
+     "Geoff Bodine",
+     null,
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Jimmy Means",
+     null,
+     "92",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Ben Hess",
+     null,
+     "40",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "5",
+     "Buick"
+    ],
+    [
+     "Kelly Moore",
+     null,
+     "74",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Brett Hearn",
+     null,
+     "20",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Pontiac"
+    ],
+    [
+     "Randy LaJoie",
+     "LaJoie Racing",
+     "71",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Donnie Allison",
+     null,
+     "23",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Dave Simpson",
+     null,
+     "38",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "0",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "62",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Brad Teague",
+     null,
+     "33",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SUPERSPEEDWAY",
+   "entriesFrom": "real 1989 race (Goody's 300, February 18, 1989): its starting field"
+  },
+  {
+   "name": "Goodwrench 200",
+   "date": "1989-03-04",
+   "track": "North Carolina Motor Speedway",
+   "layout": "1.017-mile paved oval",
+   "laps": 197,
+   "miles": 200.35,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Goodwrench 200, March 4)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-03-05",
+   "entries": [
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Greg Sacks",
+     null,
+     "87",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Dave Simpson",
+     null,
+     "38",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Lee Faulk",
+     null,
+     "51",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Buick"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "10",
+     "Pontiac"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Jack Pennington",
+     null,
+     "01",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "09",
+     "Pontiac"
+    ],
+    [
+     "Dave Davis",
+     null,
+     "02",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1989 race (Goodwrench 200, March 4, 1989): its starting field"
+  },
+  {
+   "name": "Miller Classic",
+   "date": "1989-03-11",
+   "track": "Martinsville Speedway",
+   "layout": "0.526-mile paved oval",
+   "laps": 200,
+   "miles": 105.2,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Miller Classic, March 10)",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Tom Harrington",
+     null,
+     "91",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Kelly Moore",
+     null,
+     "74",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Martin Truex Sr.",
+     "Truex Motorsports",
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Pontiac"
+    ],
+    [
+     "Jeff Spraker",
+     null,
+     "69",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Mike Porter",
+     null,
+     "35",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "62",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Davis",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Miller Classic, March 12, 1989): its starting field"
+  },
+  {
+   "name": "Atlanta 300",
+   "date": "1989-03-18",
+   "track": "Atlanta Motor Speedway",
+   "layout": "1.522-mile paved oval",
+   "laps": 200,
+   "miles": 304.4,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-03-19",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "4",
+     "Oldsmobile"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "62",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Miller Classic, March 12, 1989 and Mountain Dew 400, March 25, 1989)"
+  },
+  {
+   "name": "Mountain Dew 400",
+   "date": "1989-03-25",
+   "track": "Hickory Speedway",
+   "layout": "0.363-mile paved oval",
+   "laps": 400,
+   "miles": 145.2,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Mountain Dew 400, March 25)",
+   "distanceBasis": "the race title's lap count",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "03",
+     "Pontiac"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "62",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Dave Simpson",
+     null,
+     "38",
+     "Buick"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Pontiac"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "89",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Mountain Dew 400, March 25, 1989): its starting field"
+  },
+  {
+   "name": "Country Squire 200",
+   "date": "1989-04-01",
+   "track": "Darlington Raceway",
+   "layout": "1.366-mile paved oval",
+   "laps": 147,
+   "miles": 200.8,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Country Squire 200, April 1)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-04-02",
+   "entries": [
+    [
+     "Geoff Bodine",
+     null,
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Greg Sacks",
+     null,
+     "87",
+     "Pontiac"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Randy LaJoie",
+     "LaJoie Racing",
+     "71",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "58",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Jack Pennington",
+     null,
+     "01",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Dave Marcis",
+     null,
+     "70",
+     "Buick"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Dave Simpson",
+     null,
+     "38",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Lee Faulk",
+     null,
+     "51",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "62",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1989 race (Country Squire 200, April 1, 1989): its starting field"
+  },
+  {
+   "name": "Budweiser 200",
+   "date": "1989-04-08",
+   "track": "Bristol International Raceway",
+   "layout": "0.533-mile paved oval",
+   "laps": 200,
+   "miles": 106.6,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Budweiser 200, April 10)",
+   "distanceBasis": "the race title's lap count",
+   "sharedWithCup": "1989-04-09",
+   "entries": [
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Bill Gratton",
+     null,
+     "83",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Simpson",
+     null,
+     "38",
+     "Buick"
+    ],
+    [
+     "Tom Harrington",
+     null,
+     "91",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "70",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Budweiser 200, April 10, 1989): its starting field"
+  },
+  {
+   "name": "North Wilkesboro 200",
+   "date": "1989-04-15",
+   "track": "North Wilkesboro Speedway",
+   "layout": "⅝-mile paved oval",
+   "laps": 200,
+   "miles": 125.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": "1989-04-16",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "70",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Budweiser 200, April 10, 1989 and GM Parts 300, April 30, 1989)"
+  },
+  {
+   "name": "Nashville 200",
+   "date": "1989-04-22",
+   "track": "Fairgrounds Speedway",
+   "layout": "0.596-mile paved oval",
+   "laps": 200,
+   "miles": 119.2,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: standalone short-track date (replaces a real race at a venue the register does not yet verify)",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": null,
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Robert Powell",
+     null,
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Harrington",
+     null,
+     "91",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Allen Applegate",
+     null,
+     "0",
+     "Chevrolet"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Granger Select 200, May 20, 1989): its starting field"
+  },
+  {
+   "name": "Busch 200",
+   "date": "1989-05-06",
+   "track": "South Boston Speedway",
+   "layout": "0.357-mile paved oval",
+   "laps": 200,
+   "miles": 71.4,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Busch 200, May 6)",
+   "distanceBasis": "the race title's lap count",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Robert Powell",
+     null,
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Spraker",
+     null,
+     "69",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Busch 200, May 6, 1989): its starting field"
+  },
+  {
+   "name": "Granger Select 200",
+   "date": "1989-05-20",
+   "track": "Fairgrounds Speedway",
+   "layout": "0.596-mile paved oval",
+   "laps": 200,
+   "miles": 119.2,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Granger Select 200, May 20)",
+   "distanceBasis": "the race title's lap count",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "4",
+     "Buick"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "70",
+     "Oldsmobile"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "70",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Big Star / Nestle 200, May 13, 1989 and Champion 300, May 27, 1989)",
+   "entryNote": "Car number repeated in the real field: 70."
+  },
+  {
+   "name": "Champion 300",
+   "date": "1989-05-27",
+   "track": "Charlotte Motor Speedway",
+   "layout": "1.5-mile paved tri-oval",
+   "laps": 200,
+   "miles": 300.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Champion 300, May 27)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-05-28",
+   "entries": [
+    [
+     "Greg Sacks",
+     null,
+     "87",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Geoff Bodine",
+     null,
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Brad Teague",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     null,
+     "92",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Hut Stricklin",
+     null,
+     "57",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "4",
+     "Buick"
+    ],
+    [
+     "Jack Pennington",
+     null,
+     "01",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Don Jenkins",
+     null,
+     "89",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Buick"
+    ],
+    [
+     "Kyle Petty",
+     null,
+     "82",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "70",
+     "Buick"
+    ],
+    [
+     "Lee Faulk",
+     null,
+     "31",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1989 race (Champion 300, May 27, 1989): its starting field"
+  },
+  {
+   "name": "Budweiser 200",
+   "date": "1989-06-03",
+   "track": "Dover Downs International Speedway",
+   "layout": "1-mile paved oval",
+   "laps": 200,
+   "miles": 200,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Budweiser 200, June 3)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-06-04",
+   "entries": [
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Earnhardt",
+     null,
+     "87",
+     "Pontiac"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "4",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Randy LaJoie",
+     "Frank Cicci Racing",
+     "71",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "70",
+     "Buick"
+    ],
+    [
+     "Curtis Markham",
+     null,
+     "88",
+     "Buick"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Brad Teague",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Pennington",
+     null,
+     "01",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Donny Ling Jr.",
+     "Ling Racing",
+     "66",
+     "Oldsmobile"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "19",
+     "Pontiac"
+    ],
+    [
+     "Dave Davis",
+     null,
+     "02",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1989 race (Budweiser 200, June 3, 1989): its starting field"
+  },
+  {
+   "name": "Coors 200",
+   "date": "1989-07-15",
+   "track": "South Boston Speedway",
+   "layout": "0.357-mile paved oval",
+   "laps": 200,
+   "miles": 71.4,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Coors 200, July 15)",
+   "distanceBasis": "the race title's lap count",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "70",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Jay Fogleman",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Larry Pearson",
+     "Pearson Racing",
+     "90",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Oldsmobile"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Coors 200, July 15, 1989): its starting field"
+  },
+  {
+   "name": "Pepsi 200",
+   "date": "1989-07-22",
+   "track": "Hickory Speedway",
+   "layout": "0.363-mile paved oval",
+   "laps": 200,
+   "miles": 72.6,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Pepsi 200, July 22)",
+   "distanceBasis": "the race title's lap count",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Jimmy Hensley",
+     null,
+     "70",
+     "Buick"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Jay Fogleman",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "30",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Oldsmobile"
+    ],
+    [
+     "David Green",
+     "Day Enterprises",
+     "16",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Robert Powell",
+     null,
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Eric Wilson",
+     null,
+     "19",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Larry Pollard",
+     null,
+     "95",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "80",
+     "Pontiac"
+    ],
+    [
+     "Don Satterfield",
+     null,
+     "89",
+     "Chevrolet"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Pepsi 200, July 22, 1989): its starting field"
+  },
+  {
+   "name": "Texas World 200",
+   "date": "1989-07-29",
+   "track": "Texas World Speedway",
+   "layout": "2-mile paved oval",
+   "laps": 100,
+   "miles": 200,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend (Texas World Speedway, the administrator's requirement)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-07-30",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Jimmy Hensley",
+     null,
+     "70",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Max Prestwood",
+     null,
+     "41",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "80",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SUPERSPEEDWAY",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Pepsi 200, July 22, 1989 and Kroger 200, August 5, 1989)"
+  },
+  {
+   "name": "Jay Johnson 200",
+   "date": "1989-08-26",
+   "track": "Bristol International Raceway",
+   "layout": "0.533-mile paved oval",
+   "laps": 200,
+   "miles": 106.6,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Jay Johnson 200, August 25)",
+   "distanceBasis": "the race title's lap count",
+   "sharedWithCup": "1989-08-27",
+   "entries": [
+    [
+     "Morgan Shepherd",
+     null,
+     "90",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Jimmy Spencer",
+     "Frank Cicci Racing",
+     "87",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "70",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Jay Johnson 200, August 25, 1989): its starting field"
+  },
+  {
+   "name": "Gatorade 200",
+   "date": "1989-09-02",
+   "track": "Darlington Raceway",
+   "layout": "1.366-mile paved oval",
+   "laps": 147,
+   "miles": 200.8,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Gatorade 200, September 2)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-09-03",
+   "entries": [
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Buick"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Ford"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Jay Fogleman",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "4",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Jimmy Spencer",
+     "Frank Cicci Racing",
+     "87",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Curtis Markham",
+     null,
+     "88",
+     "Buick"
+    ],
+    [
+     "Jack Pennington",
+     null,
+     "01",
+     "Buick"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "97",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Means",
+     null,
+     "92",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Sterling Marlin",
+     "Hagan Enterprises",
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Horton",
+     null,
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "80",
+     "Pontiac"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Randy Baker",
+     null,
+     "13",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Buick"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Don Satterfield",
+     null,
+     "89",
+     "Chevrolet"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1989 race (Gatorade 200, September 2, 1989): its starting field"
+  },
+  {
+   "name": "Commonwealth 200",
+   "date": "1989-09-09",
+   "track": "Richmond International Raceway",
+   "layout": "¾-mile paved oval",
+   "laps": 200,
+   "miles": 150.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Commonwealth 200, September 9)",
+   "distanceBasis": "the race title's lap count",
+   "sharedWithCup": "1989-09-10",
+   "entries": [
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Ford"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "19",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Kelly Moore",
+     null,
+     "74",
+     "Chevrolet"
+    ],
+    [
+     "Wayne Patterson",
+     null,
+     "14",
+     "Pontiac"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "70",
+     "Buick"
+    ],
+    [
+     "Donny Ling Jr.",
+     "Ling Racing",
+     "66",
+     "Oldsmobile"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Frank Cicci Racing",
+     "87",
+     "Pontiac"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Billy Clark",
+     null,
+     "71",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Dick McCabe",
+     "Dick McCabe (Owner)",
+     "0",
+     "Buick"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Commonwealth 200, September 9, 1989): its starting field"
+  },
+  {
+   "name": "Ames/Peak 200",
+   "date": "1989-09-16",
+   "track": "Dover Downs International Speedway",
+   "layout": "1-mile paved oval",
+   "laps": 200,
+   "miles": 200,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Ames/Peak 200, September 16)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-09-17",
+   "entries": [
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Dana Patten",
+     null,
+     "86",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Kyle Petty",
+     null,
+     "82",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Kelly Moore",
+     null,
+     "74",
+     "Chevrolet"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Jim Sauter",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "80",
+     "Pontiac"
+    ],
+    [
+     "Ken Bouchard",
+     null,
+     "18",
+     "Oldsmobile"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Ron Lamell",
+     null,
+     "98",
+     "Buick"
+    ],
+    [
+     "Jamie Aube",
+     null,
+     "41",
+     "Buick"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Joe Bessey",
+     null,
+     "19",
+     "Pontiac"
+    ],
+    [
+     "Eddie St. Angelo Jr.",
+     null,
+     "38",
+     "Buick"
+    ],
+    [
+     "Lloyd Gillie",
+     null,
+     "39",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1989 race (Ames / Peak 200, September 16, 1989): its starting field"
+  },
+  {
+   "name": "Zerex 150",
+   "date": "1989-09-23",
+   "track": "Martinsville Speedway",
+   "layout": "0.526-mile paved oval",
+   "laps": 150,
+   "miles": 78.9,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Zerex 150, September 23)",
+   "distanceBasis": "the race title's lap count",
+   "sharedWithCup": "1989-09-24",
+   "entries": [
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Buick"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Butch Miller",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "70",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Tom Harrington",
+     null,
+     "91",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Kenny Burks",
+     null,
+     "02",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Todd Cray",
+     null,
+     "06",
+     "Buick"
+    ],
+    [
+     "Brad Teague",
+     null,
+     "27",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Oldsmobile"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jimmy Spencer",
+     "Frank Cicci Racing",
+     "87",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "80",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Zerex 150, September 23, 1989): its starting field"
+  },
+  {
+   "name": "All Pro 300",
+   "date": "1989-10-07",
+   "track": "Charlotte Motor Speedway",
+   "layout": "1.5-mile paved tri-oval",
+   "laps": 200,
+   "miles": 300.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (All Pro 300, October 7)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-10-08",
+   "entries": [
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Rusty Wallace",
+     null,
+     "72",
+     "Pontiac"
+    ],
+    [
+     "Sterling Marlin",
+     "Hagan Enterprises",
+     "48",
+     "Oldsmobile"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Jack Pennington",
+     null,
+     "01",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Jeff Purvis",
+     "Phoenix Racing",
+     "49",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Randy Baker",
+     null,
+     "13",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "09",
+     "Ford"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Jack Sprague",
+     null,
+     "78",
+     "Chevrolet"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "80",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Ted Musgrave",
+     null,
+     "98",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Frank Fleming",
+     null,
+     "33",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "4",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Frank Cicci Racing",
+     "87",
+     "Pontiac"
+    ],
+    [
+     "Donny Ling Jr.",
+     "Ling Racing",
+     "66",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff McClure",
+     null,
+     "83",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1989 race (All Pro 300, October 7, 1989): its starting field"
+  },
+  {
+   "name": "North Wilkesboro 200",
+   "date": "1989-10-14",
+   "track": "North Wilkesboro Speedway",
+   "layout": "⅝-mile paved oval",
+   "laps": 200,
+   "miles": 125.0,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": "1989-10-15",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Michael Waltrip",
+     "Bahari' Racing",
+     "30",
+     "Pontiac"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "15",
+     "Chevrolet"
+    ],
+    [
+     "Rick Wilson",
+     "Henderson Motorsports",
+     "75",
+     "Oldsmobile"
+    ],
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Dale Earnhardt",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "80",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "4",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Jimmy Spencer",
+     "Frank Cicci Racing",
+     "87",
+     "Pontiac"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "the season's regulars at the real races either side of this date (All Pro 300, October 7, 1989 and ACDelco 200, October 21, 1989)"
+  },
+  {
+   "name": "AC-Delco 200",
+   "date": "1989-10-21",
+   "track": "North Carolina Motor Speedway",
+   "layout": "1.017-mile paved oval",
+   "laps": 197,
+   "miles": 200.35,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (AC-Delco 200, October 21)",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-10-22",
+   "entries": [
+    [
+     "Mark Martin",
+     "Bill Davis Racing",
+     "1",
+     "Ford"
+    ],
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Darrell Waltrip",
+     null,
+     "17",
+     "Chevrolet"
+    ],
+    [
+     "Bobby Hillin Jr.",
+     "Team SABCO",
+     "81",
+     "Buick"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Dale Jarrett",
+     "Isenhower Brothers Racing",
+     "32",
+     "Pontiac"
+    ],
+    [
+     "Bobby Labonte",
+     "Labonte Motorsports",
+     "44",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Ed Berrier",
+     "Ray Hill (Owner)",
+     "4",
+     "Buick"
+    ],
+    [
+     "Phil Parsons",
+     "Beverly Racing",
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Michael Waltrip",
+     "Dale Earnhardt Inc.",
+     "3",
+     "Chevrolet"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Davey Allison",
+     null,
+     "28",
+     "Buick"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Randy Baker",
+     null,
+     "13",
+     "Pontiac"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Ken Schrader",
+     "Ken Schrader Racing",
+     "52",
+     "Chevrolet"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "09",
+     "Ford"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Ted Musgrave",
+     null,
+     "98",
+     "Buick"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Grant Adcox",
+     null,
+     "21",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Pontiac"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Ronnie Silver",
+     null,
+     "03",
+     "Pontiac"
+    ],
+    [
+     "Robert Powell",
+     null,
+     "5",
+     "Buick"
+    ],
+    [
+     "Brandon Baker",
+     null,
+     "80",
+     "Pontiac"
+    ],
+    [
+     "Larry Pollard",
+     null,
+     "95",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff McClure",
+     null,
+     "83",
+     "Pontiac"
+    ],
+    [
+     "Joe Nemechek",
+     "NEMCO Motorsports",
+     "88",
+     "Buick"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "real 1989 race (ACDelco 200, October 21, 1989): its starting field"
+  },
+  {
+   "name": "Winston Classic",
+   "date": "1989-10-28",
+   "track": "Martinsville Speedway",
+   "layout": "0.526-mile paved oval",
+   "laps": 200,
+   "miles": 105.2,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "real 1989 race (Winston Classic, October 29)",
+   "distanceBasis": "estimated: 200 laps",
+   "sharedWithCup": null,
+   "entries": [
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Geoff Bodine",
+     null,
+     "1",
+     "Ford"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Larry Pearson",
+     "Penske Racing",
+     "16",
+     "Buick"
+    ],
+    [
+     "Bobby Moon",
+     null,
+     "85",
+     "Buick"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Bobby Dotter",
+     "Dotter Racing",
+     "08",
+     "Buick"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Morgan Shepherd",
+     null,
+     "77",
+     "Buick"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Larry Pollard",
+     null,
+     "95",
+     "Oldsmobile"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Ed Ferree",
+     null,
+     "49",
+     "Pontiac"
+    ],
+    [
+     "John Linville",
+     null,
+     "62",
+     "Oldsmobile"
+    ],
+    [
+     "Martin Truex Sr.",
+     "Truex Motorsports",
+     "58",
+     "Pontiac"
+    ],
+    [
+     "Donny Ling Jr.",
+     "Ling Racing",
+     "66",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ]
+   ],
+   "trackClass": "SHORT_TRACK",
+   "entriesFrom": "real 1989 race (Winston Classic, October 29, 1989): its starting field"
+  },
+  {
+   "name": "Atlanta 300",
+   "date": "1989-11-18",
+   "track": "Atlanta Motor Speedway",
+   "layout": "1.522-mile paved oval",
+   "laps": 200,
+   "miles": 304.4,
+   "purse": null,
+   "purseSource": "UNKNOWN",
+   "basis": "added in this universe: Saturday support race on the Cup weekend",
+   "distanceBasis": "standard distance at the track",
+   "sharedWithCup": "1989-11-19",
+   "alternateHistory": true,
+   "entries": [
+    [
+     "Rick Mast",
+     null,
+     "22",
+     "Buick"
+    ],
+    [
+     "Rob Moroso",
+     null,
+     "25",
+     "Oldsmobile"
+    ],
+    [
+     "Chuck Bown",
+     null,
+     "63",
+     "Pontiac"
+    ],
+    [
+     "Bobby Hamilton",
+     null,
+     "8",
+     "Oldsmobile"
+    ],
+    [
+     "Tommy Houston",
+     null,
+     "6",
+     "Buick"
+    ],
+    [
+     "Kenny Wallace",
+     null,
+     "36",
+     "Pontiac"
+    ],
+    [
+     "Jimmy Hensley",
+     null,
+     "55",
+     "Oldsmobile"
+    ],
+    [
+     "Harry Gant",
+     null,
+     "7",
+     "Buick"
+    ],
+    [
+     "Jack Ingram",
+     null,
+     "11",
+     "Chevrolet"
+    ],
+    [
+     "Tommy Ellis",
+     null,
+     "99",
+     "Buick"
+    ],
+    [
+     "Elton Sawyer",
+     "Sawyer Racing",
+     "42",
+     "Chevrolet"
+    ],
+    [
+     "L.D. Ottinger",
+     null,
+     "2",
+     "Pontiac"
+    ],
+    [
+     "Patty Moise",
+     "Patty Moise (Owner)",
+     "45",
+     "Buick"
+    ],
+    [
+     "Tom Peck",
+     null,
+     "96",
+     "Oldsmobile"
+    ],
+    [
+     "Ronald Cooper",
+     null,
+     "56",
+     "Buick"
+    ],
+    [
+     "Steve Grissom",
+     "Grissom Racing",
+     "9",
+     "Pontiac"
+    ],
+    [
+     "Billy Standridge",
+     null,
+     "47",
+     "Pontiac"
+    ],
+    [
+     "Robert Pressley",
+     null,
+     "59",
+     "Oldsmobile"
+    ],
+    [
+     "Blake Roberts",
+     "Frank Cicci Racing",
+     "34",
+     "Buick"
+    ],
+    [
+     "Dave Rezendes",
+     null,
+     "79",
+     "Oldsmobile"
+    ],
+    [
+     "Jeff Burton",
+     "Burton Autosports",
+     "12",
+     "Pontiac"
+    ],
+    [
+     "Joe Thurman",
+     null,
+     "24",
+     "Ford"
+    ]
+   ],
+   "trackClass": "INTERMEDIATE",
+   "entriesFrom": "the season's regulars at the real races either side of this date (Winston Classic, October 29, 1989)"
+  }
+ ],
+ "fictionalDrivers": [
+  {
+   "name": "Blake Roberts",
+   "firstSeason": 1989,
+   "lastSeason": null,
+   "why": "The administrator's fictional driver (December 27, 2026): Fireball Roberts's son, a driver of big potential working his way up, entering the Grand National Series in 1989."
+  }
+ ],
+ "rides": [
+  {
+   "driver": "Blake Roberts",
+   "team": "Frank Cicci Racing",
+   "carNumber": "34",
+   "make": "Buick",
+   "why": "In reality the No. 34 had no settled driver in 1989 (Jimmy Spencer in 17 races, then Randy LaJoie in 12), so a team already rotating drivers signs the rookie. A winning car: Spencer won three races in it.",
+   "secondCar": false,
+   "decision": "Picked by Claude at the administrator's request (December 27, 2026).",
+   "displaced": {
+    "Jimmy Spencer": 14,
+    "Randy LaJoie": 12
+   }
+  }
+ ]
+}

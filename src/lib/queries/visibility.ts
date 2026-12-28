@@ -6,8 +6,11 @@ import type { Universe } from "@/lib/universe";
  * filtered through these predicates; the admin sees everything.
  */
 export const visible = {
-  season: (u: Universe): Prisma.SeasonWhereInput => ({ year: { lte: u.currentYear }, series: { isPremier: true } }),
-  race: (u: Universe): Prisma.RaceWhereInput => ({ season: visible.season(u) }),
+  /** Seasons of one series (default: the premier series) the clock has reached. */
+  season: (u: Universe, seriesId?: string): Prisma.SeasonWhereInput => ({ year: { lte: u.currentYear }, ...(seriesId ? { seriesId } : { series: { isPremier: true } }) }),
+  /** Seasons of any series the clock has reached. */
+  anySeason: (u: Universe): Prisma.SeasonWhereInput => ({ year: { lte: u.currentYear } }),
+  race: (u: Universe, seriesId?: string): Prisma.RaceWhereInput => ({ season: visible.season(u, seriesId) }),
   person: (u: Universe): Prisma.PersonWhereInput => ({
     isPublic: true,
     OR: [{ birthDate: null }, { birthDate: { lte: u.currentDate } }],

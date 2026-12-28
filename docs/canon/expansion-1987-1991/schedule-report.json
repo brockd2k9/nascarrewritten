@@ -1,0 +1,1229 @@
+{
+ "years": {
+  "1987": {
+   "cupPointsRaces": 30,
+   "texasWorld": {
+    "date": "1987-07-26",
+    "laps": 200,
+    "miles": 400.0,
+    "layout": "2-mile paved oval"
+   },
+   "cupMoves": [
+    {
+     "race": "Talladega 500",
+     "from": "1987-07-26",
+     "to": "1987-08-02",
+     "why": "Texas World Speedway takes the last Sunday of July; the summer Talladega race moves to the open first Sunday of August, where it ran through 1982."
+    },
+    {
+     "race": "Pepsi Firecracker 400",
+     "from": "1987-07-04",
+     "to": "1987-07-05",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Bud at Glen",
+     "from": "1987-08-10",
+     "to": "1987-08-09",
+     "why": "the real Monday date was a rain postponement; the race returns to its scheduled Sunday"
+    },
+    {
+     "race": "Busch 500",
+     "from": "1987-08-22",
+     "to": "1987-08-23",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    }
+   ],
+   "gnRaces": 26,
+   "gnClasses": {
+    "SUPERSPEEDWAY": 2,
+    "SHORT_TRACK": 16,
+    "INTERMEDIATE": 8
+   },
+   "gnShortTrackPct": 61.5,
+   "sharedWeekends": [
+    {
+     "saturday": "1987-02-14",
+     "sunday": "1987-02-15",
+     "track": "Daytona International Speedway"
+    },
+    {
+     "saturday": "1987-03-28",
+     "sunday": "1987-03-29",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1987-04-04",
+     "sunday": "1987-04-05",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1987-04-11",
+     "sunday": "1987-04-12",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1987-07-25",
+     "sunday": "1987-07-26",
+     "track": "Texas World Speedway"
+    },
+    {
+     "saturday": "1987-08-22",
+     "sunday": "1987-08-23",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1987-09-05",
+     "sunday": "1987-09-06",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1987-09-12",
+     "sunday": "1987-09-13",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1987-09-19",
+     "sunday": "1987-09-20",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1987-09-26",
+     "sunday": "1987-09-27",
+     "track": "Martinsville Speedway"
+    },
+    {
+     "saturday": "1987-10-03",
+     "sunday": "1987-10-04",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1987-10-10",
+     "sunday": "1987-10-11",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1987-10-24",
+     "sunday": "1987-10-25",
+     "track": "North Carolina Motor Speedway"
+    }
+   ],
+   "gnSource": "real 1988 schedule (1987 unverified)",
+   "dropped": [
+    {
+     "race": "Pennsylvania 300",
+     "track": "Nazareth Speedway",
+     "date": "1988-05-07"
+    },
+    {
+     "race": "Roses Stores 150",
+     "track": "Orange County Speedway",
+     "date": "1988-06-11"
+    },
+    {
+     "race": "Big Star/Coca-Cola 200",
+     "track": "Lanier Speedway",
+     "date": "1988-06-19"
+    },
+    {
+     "race": "Granger Select 200",
+     "track": "Louisville Motor Speedway",
+     "date": "1988-06-25"
+    },
+    {
+     "race": "Myrtle Beach 200",
+     "track": "Myrtle Beach Speedway",
+     "date": "1988-07-02"
+    },
+    {
+     "race": "Kroger 200",
+     "track": "Indianapolis Raceway Park",
+     "date": "1988-08-06"
+    },
+    {
+     "race": "Poole Equipment 150",
+     "track": "Orange County Speedway",
+     "date": "1988-08-13"
+    }
+   ]
+  },
+  "1988": {
+   "cupPointsRaces": 30,
+   "texasWorld": {
+    "date": "1988-07-31",
+    "laps": 200,
+    "miles": 400.0,
+    "layout": "2-mile paved oval"
+   },
+   "cupMoves": [
+    {
+     "race": "Talladega DieHard 500",
+     "from": "1988-07-31",
+     "to": "1988-08-07",
+     "why": "Texas World Speedway takes the last Sunday of July; the summer Talladega race moves to the open first Sunday of August, where it ran through 1982."
+    },
+    {
+     "race": "Pepsi Firecracker 400",
+     "from": "1988-07-02",
+     "to": "1988-07-03",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Busch 500",
+     "from": "1988-08-27",
+     "to": "1988-08-28",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    }
+   ],
+   "gnRaces": 26,
+   "gnClasses": {
+    "SUPERSPEEDWAY": 2,
+    "SHORT_TRACK": 16,
+    "INTERMEDIATE": 8
+   },
+   "gnShortTrackPct": 61.5,
+   "sharedWeekends": [
+    {
+     "saturday": "1988-02-13",
+     "sunday": "1988-02-14",
+     "track": "Daytona International Speedway"
+    },
+    {
+     "saturday": "1988-03-05",
+     "sunday": "1988-03-06",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1988-03-26",
+     "sunday": "1988-03-27",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1988-04-09",
+     "sunday": "1988-04-10",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1988-04-16",
+     "sunday": "1988-04-17",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1988-05-28",
+     "sunday": "1988-05-29",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1988-06-04",
+     "sunday": "1988-06-05",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1988-07-30",
+     "sunday": "1988-07-31",
+     "track": "Texas World Speedway"
+    },
+    {
+     "saturday": "1988-08-27",
+     "sunday": "1988-08-28",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1988-09-03",
+     "sunday": "1988-09-04",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1988-09-10",
+     "sunday": "1988-09-11",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1988-09-17",
+     "sunday": "1988-09-18",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1988-09-24",
+     "sunday": "1988-09-25",
+     "track": "Martinsville Speedway"
+    },
+    {
+     "saturday": "1988-10-08",
+     "sunday": "1988-10-09",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1988-10-15",
+     "sunday": "1988-10-16",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1988-10-22",
+     "sunday": "1988-10-23",
+     "track": "North Carolina Motor Speedway"
+    }
+   ],
+   "gnSource": "real 1988 schedule",
+   "dropped": [
+    {
+     "race": "Pennsylvania 300",
+     "track": "Nazareth Speedway",
+     "date": "1988-05-07"
+    },
+    {
+     "race": "Roses Stores 150",
+     "track": "Orange County Speedway",
+     "date": "1988-06-11"
+    },
+    {
+     "race": "Big Star/Coca-Cola 200",
+     "track": "Lanier Speedway",
+     "date": "1988-06-19"
+    },
+    {
+     "race": "Granger Select 200",
+     "track": "Louisville Motor Speedway",
+     "date": "1988-06-25"
+    },
+    {
+     "race": "Myrtle Beach 200",
+     "track": "Myrtle Beach Speedway",
+     "date": "1988-07-02"
+    },
+    {
+     "race": "Kroger 200",
+     "track": "Indianapolis Raceway Park",
+     "date": "1988-08-06"
+    },
+    {
+     "race": "Poole Equipment 150",
+     "track": "Orange County Speedway",
+     "date": "1988-08-13"
+    }
+   ]
+  },
+  "1989": {
+   "cupPointsRaces": 30,
+   "texasWorld": {
+    "date": "1989-07-30",
+    "laps": 200,
+    "miles": 400.0,
+    "layout": "2-mile paved oval"
+   },
+   "cupMoves": [
+    {
+     "race": "DieHard 500",
+     "from": "1989-07-30",
+     "to": "1989-08-06",
+     "why": "Texas World Speedway takes the last Sunday of July; the summer Talladega race moves to the open first Sunday of August, where it ran through 1982."
+    },
+    {
+     "race": "Pepsi 400",
+     "from": "1989-07-01",
+     "to": "1989-07-02",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Busch 500",
+     "from": "1989-08-26",
+     "to": "1989-08-27",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    }
+   ],
+   "gnRaces": 26,
+   "gnClasses": {
+    "SUPERSPEEDWAY": 2,
+    "INTERMEDIATE": 10,
+    "SHORT_TRACK": 14
+   },
+   "gnShortTrackPct": 53.8,
+   "sharedWeekends": [
+    {
+     "saturday": "1989-02-18",
+     "sunday": "1989-02-19",
+     "track": "Daytona International Speedway"
+    },
+    {
+     "saturday": "1989-03-04",
+     "sunday": "1989-03-05",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1989-03-18",
+     "sunday": "1989-03-19",
+     "track": "Atlanta Motor Speedway"
+    },
+    {
+     "saturday": "1989-04-01",
+     "sunday": "1989-04-02",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1989-04-08",
+     "sunday": "1989-04-09",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1989-04-15",
+     "sunday": "1989-04-16",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1989-05-27",
+     "sunday": "1989-05-28",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1989-06-03",
+     "sunday": "1989-06-04",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1989-07-29",
+     "sunday": "1989-07-30",
+     "track": "Texas World Speedway"
+    },
+    {
+     "saturday": "1989-08-26",
+     "sunday": "1989-08-27",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1989-09-02",
+     "sunday": "1989-09-03",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1989-09-09",
+     "sunday": "1989-09-10",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1989-09-16",
+     "sunday": "1989-09-17",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1989-09-23",
+     "sunday": "1989-09-24",
+     "track": "Martinsville Speedway"
+    },
+    {
+     "saturday": "1989-10-07",
+     "sunday": "1989-10-08",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1989-10-14",
+     "sunday": "1989-10-15",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1989-10-21",
+     "sunday": "1989-10-22",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1989-11-18",
+     "sunday": "1989-11-19",
+     "track": "Atlanta Motor Speedway"
+    }
+   ],
+   "gnSource": "real 1989 schedule",
+   "dropped": [
+    {
+     "race": "GM Parts 300",
+     "track": "Nazareth Speedway",
+     "date": "1989-04-30"
+    },
+    {
+     "race": "Big Star/Nestle 200",
+     "track": "Lanier Raceway",
+     "date": "1989-05-13"
+    },
+    {
+     "race": "Roses Stores 200",
+     "track": "Orange County Speedway",
+     "date": "1989-06-10"
+    },
+    {
+     "race": "Granger Select 200",
+     "track": "Louisville Motor Speedway",
+     "date": "1989-06-24"
+    },
+    {
+     "race": "Firecracker 200",
+     "track": "Volusia County Speedway",
+     "date": "1989-07-01"
+    },
+    {
+     "race": "Carolina Pride/Budweiser 200",
+     "track": "Myrtle Beach Speedway",
+     "date": "1989-07-04"
+    },
+    {
+     "race": "Old Milwaukee 200",
+     "track": "New River Valley Speedway",
+     "date": "1989-07-29"
+    },
+    {
+     "race": "Kroger 200",
+     "track": "Indianapolis Raceway Park",
+     "date": "1989-08-05"
+    },
+    {
+     "race": "Texas Pete 200",
+     "track": "Orange County Speedway",
+     "date": "1989-08-12"
+    }
+   ]
+  },
+  "1990": {
+   "cupPointsRaces": 30,
+   "texasWorld": {
+    "date": "1990-07-29",
+    "laps": 200,
+    "miles": 400.0,
+    "layout": "2-mile paved oval"
+   },
+   "cupMoves": [
+    {
+     "race": "DieHard 500",
+     "from": "1990-07-29",
+     "to": "1990-08-05",
+     "why": "Texas World Speedway takes the last Sunday of July; the summer Talladega race moves to the open first Sunday of August, where it ran through 1982."
+    },
+    {
+     "race": "Pepsi 400",
+     "from": "1990-07-07",
+     "to": "1990-07-08",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Busch 500",
+     "from": "1990-08-25",
+     "to": "1990-08-26",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    }
+   ],
+   "gnRaces": 26,
+   "gnClasses": {
+    "SUPERSPEEDWAY": 2,
+    "SHORT_TRACK": 14,
+    "INTERMEDIATE": 10
+   },
+   "gnShortTrackPct": 53.8,
+   "sharedWeekends": [
+    {
+     "saturday": "1990-02-17",
+     "sunday": "1990-02-18",
+     "track": "Daytona International Speedway"
+    },
+    {
+     "saturday": "1990-02-24",
+     "sunday": "1990-02-25",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1990-03-03",
+     "sunday": "1990-03-04",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1990-03-17",
+     "sunday": "1990-03-18",
+     "track": "Atlanta Motor Speedway"
+    },
+    {
+     "saturday": "1990-03-31",
+     "sunday": "1990-04-01",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1990-04-07",
+     "sunday": "1990-04-08",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1990-04-21",
+     "sunday": "1990-04-22",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1990-05-26",
+     "sunday": "1990-05-27",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1990-06-02",
+     "sunday": "1990-06-03",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1990-07-28",
+     "sunday": "1990-07-29",
+     "track": "Texas World Speedway"
+    },
+    {
+     "saturday": "1990-08-25",
+     "sunday": "1990-08-26",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1990-09-01",
+     "sunday": "1990-09-02",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1990-09-08",
+     "sunday": "1990-09-09",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1990-09-15",
+     "sunday": "1990-09-16",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1990-09-22",
+     "sunday": "1990-09-23",
+     "track": "Martinsville Speedway"
+    },
+    {
+     "saturday": "1990-09-29",
+     "sunday": "1990-09-30",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1990-10-06",
+     "sunday": "1990-10-07",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1990-10-20",
+     "sunday": "1990-10-21",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1990-11-17",
+     "sunday": "1990-11-18",
+     "track": "Atlanta Motor Speedway"
+    }
+   ],
+   "gnSource": "real 1990 schedule",
+   "dropped": [
+    {
+     "race": "U-Can-Rent 200",
+     "track": "Lanier National Speedway",
+     "date": "1990-04-28"
+    },
+    {
+     "race": "Pontiac 300",
+     "track": "Nazareth Speedway",
+     "date": "1990-05-12"
+    },
+    {
+     "race": "Roses Stores 200",
+     "track": "Orange County Speedway",
+     "date": "1990-06-09"
+    },
+    {
+     "race": "Firecracker 200",
+     "track": "Volusia County Speedway",
+     "date": "1990-06-23"
+    },
+    {
+     "race": "Carolina Pride/Budweiser 200",
+     "track": "Myrtle Beach Speedway",
+     "date": "1990-06-30"
+    },
+    {
+     "race": "Budweiser 300",
+     "track": "New Hampshire International Speedway",
+     "date": "1990-07-15"
+    },
+    {
+     "race": "Granger Select 200",
+     "track": "New River Valley Speedway",
+     "date": "1990-07-28"
+    },
+    {
+     "race": "Kroger 200",
+     "track": "Indianapolis Raceway Park",
+     "date": "1990-08-04"
+    },
+    {
+     "race": "Texas Pete 200",
+     "track": "Orange County Speedway",
+     "date": "1990-08-11"
+    },
+    {
+     "race": "NE Chevy 250",
+     "track": "New Hampshire International Speedway",
+     "date": "1990-10-14"
+    }
+   ]
+  },
+  "1991": {
+   "cupPointsRaces": 30,
+   "texasWorld": {
+    "date": "1991-07-28",
+    "laps": 200,
+    "miles": 400.0,
+    "layout": "2-mile paved oval"
+   },
+   "cupMoves": [
+    {
+     "race": "DieHard 500",
+     "from": "1991-07-28",
+     "to": "1991-08-04",
+     "why": "Texas World Speedway takes the last Sunday of July; the summer Talladega race moves to the open first Sunday of August, where it ran through 1982."
+    },
+    {
+     "race": "Motorcraft 500",
+     "from": "1991-03-18",
+     "to": "1991-03-17",
+     "why": "the real Monday date was a rain postponement; the race returns to its scheduled Sunday"
+    },
+    {
+     "race": "Winston 500",
+     "from": "1991-05-06",
+     "to": "1991-05-05",
+     "why": "the real Monday date was a rain postponement; the race returns to its scheduled Sunday"
+    },
+    {
+     "race": "Pepsi 400",
+     "from": "1991-07-06",
+     "to": "1991-07-07",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Bud 500",
+     "from": "1991-08-24",
+     "to": "1991-08-25",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Miller 400",
+     "from": "1991-09-07",
+     "to": "1991-09-08",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    }
+   ],
+   "gnRaces": 26,
+   "gnClasses": {
+    "SUPERSPEEDWAY": 2,
+    "SHORT_TRACK": 14,
+    "INTERMEDIATE": 10
+   },
+   "gnShortTrackPct": 53.8,
+   "sharedWeekends": [
+    {
+     "saturday": "1991-02-16",
+     "sunday": "1991-02-17",
+     "track": "Daytona International Speedway"
+    },
+    {
+     "saturday": "1991-02-23",
+     "sunday": "1991-02-24",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1991-03-02",
+     "sunday": "1991-03-03",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1991-03-16",
+     "sunday": "1991-03-17",
+     "track": "Atlanta Motor Speedway"
+    },
+    {
+     "saturday": "1991-04-06",
+     "sunday": "1991-04-07",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1991-04-13",
+     "sunday": "1991-04-14",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1991-04-20",
+     "sunday": "1991-04-21",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1991-04-27",
+     "sunday": "1991-04-28",
+     "track": "Martinsville Speedway"
+    },
+    {
+     "saturday": "1991-05-25",
+     "sunday": "1991-05-26",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1991-06-01",
+     "sunday": "1991-06-02",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1991-07-27",
+     "sunday": "1991-07-28",
+     "track": "Texas World Speedway"
+    },
+    {
+     "saturday": "1991-08-24",
+     "sunday": "1991-08-25",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1991-08-31",
+     "sunday": "1991-09-01",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1991-09-07",
+     "sunday": "1991-09-08",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1991-09-14",
+     "sunday": "1991-09-15",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1991-09-28",
+     "sunday": "1991-09-29",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1991-10-05",
+     "sunday": "1991-10-06",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1991-10-19",
+     "sunday": "1991-10-20",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1991-11-16",
+     "sunday": "1991-11-17",
+     "track": "Atlanta Motor Speedway"
+    }
+   ],
+   "gnSource": "real 1991 schedule",
+   "dropped": [
+    {
+     "race": "Spring 200",
+     "track": "Volusia County Speedway",
+     "date": "1991-03-24"
+    },
+    {
+     "race": "Nestle 200",
+     "track": "Lanier Raceway",
+     "date": "1991-04-27"
+    },
+    {
+     "race": "Pontiac Pacesetters 200",
+     "track": "Pennsylvania International Raceway",
+     "date": "1991-05-11"
+    },
+    {
+     "race": "Roses Stores 300",
+     "track": "Orange County Speedway",
+     "date": "1991-06-08"
+    },
+    {
+     "race": "Carolina Pride/Budweiser 250",
+     "track": "Myrtle Beach Speedway",
+     "date": "1991-06-22"
+    },
+    {
+     "race": "Fay's 150",
+     "track": "Watkins Glen International Raceway",
+     "date": "1991-06-29"
+    },
+    {
+     "race": "Budweiser 300",
+     "track": "New Hampshire International Speedway",
+     "date": "1991-07-14"
+    },
+    {
+     "race": "Granger Select 200",
+     "track": "New River Valley Speedway",
+     "date": "1991-07-27"
+    },
+    {
+     "race": "Kroger 200",
+     "track": "Indianapolis Raceway Park",
+     "date": "1991-08-03"
+    },
+    {
+     "race": "Texas Pete 300",
+     "track": "Orange County Speedway",
+     "date": "1991-08-10"
+    },
+    {
+     "race": "NE Chevy 250",
+     "track": "New Hampshire International Speedway",
+     "date": "1991-10-13"
+    }
+   ]
+  },
+  "1992": {
+   "cupPointsRaces": 30,
+   "texasWorld": {
+    "date": "1992-07-26",
+    "laps": 200,
+    "miles": 400.0,
+    "layout": "2-mile paved oval"
+   },
+   "cupMoves": [
+    {
+     "race": "DieHard 500",
+     "from": "1992-07-26",
+     "to": "1992-08-02",
+     "why": "Texas World Speedway takes the last Sunday of July; the summer Talladega race moves to the open first Sunday of August, where it ran through 1982."
+    },
+    {
+     "race": "Pepsi 400",
+     "from": "1992-07-04",
+     "to": "1992-07-05",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Bud 500",
+     "from": "1992-08-29",
+     "to": "1992-08-30",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Miller 400",
+     "from": "1992-09-12",
+     "to": "1992-09-13",
+     "why": "Cup races run on Sundays (the administrator's rule): the Saturday race moves to Sunday"
+    },
+    {
+     "race": "Goody's 500",
+     "from": "1992-09-28",
+     "to": "1992-09-27",
+     "why": "the real Monday date was a rain postponement; the race returns to its scheduled Sunday"
+    },
+    {
+     "race": "Holly Farms 400",
+     "from": "1992-10-05",
+     "to": "1992-10-04",
+     "why": "the real Monday date was a rain postponement; the race returns to its scheduled Sunday"
+    }
+   ],
+   "gnRaces": 26,
+   "gnClasses": {
+    "SUPERSPEEDWAY": 2,
+    "INTERMEDIATE": 10,
+    "SHORT_TRACK": 14
+   },
+   "gnShortTrackPct": 53.8,
+   "sharedWeekends": [
+    {
+     "saturday": "1992-02-15",
+     "sunday": "1992-02-16",
+     "track": "Daytona International Speedway"
+    },
+    {
+     "saturday": "1992-02-29",
+     "sunday": "1992-03-01",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1992-03-07",
+     "sunday": "1992-03-08",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1992-03-14",
+     "sunday": "1992-03-15",
+     "track": "Atlanta Motor Speedway"
+    },
+    {
+     "saturday": "1992-03-28",
+     "sunday": "1992-03-29",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1992-04-04",
+     "sunday": "1992-04-05",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1992-04-11",
+     "sunday": "1992-04-12",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1992-04-25",
+     "sunday": "1992-04-26",
+     "track": "Martinsville Speedway"
+    },
+    {
+     "saturday": "1992-05-23",
+     "sunday": "1992-05-24",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1992-05-30",
+     "sunday": "1992-05-31",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1992-07-25",
+     "sunday": "1992-07-26",
+     "track": "Texas World Speedway"
+    },
+    {
+     "saturday": "1992-08-29",
+     "sunday": "1992-08-30",
+     "track": "Bristol International Raceway"
+    },
+    {
+     "saturday": "1992-09-05",
+     "sunday": "1992-09-06",
+     "track": "Darlington Raceway"
+    },
+    {
+     "saturday": "1992-09-12",
+     "sunday": "1992-09-13",
+     "track": "Richmond International Raceway"
+    },
+    {
+     "saturday": "1992-09-19",
+     "sunday": "1992-09-20",
+     "track": "Dover Downs International Speedway"
+    },
+    {
+     "saturday": "1992-10-03",
+     "sunday": "1992-10-04",
+     "track": "North Wilkesboro Speedway"
+    },
+    {
+     "saturday": "1992-10-10",
+     "sunday": "1992-10-11",
+     "track": "Charlotte Motor Speedway"
+    },
+    {
+     "saturday": "1992-10-24",
+     "sunday": "1992-10-25",
+     "track": "North Carolina Motor Speedway"
+    },
+    {
+     "saturday": "1992-11-14",
+     "sunday": "1992-11-15",
+     "track": "Atlanta Motor Speedway"
+    }
+   ],
+   "gnSource": "real 1992 schedule",
+   "dropped": [
+    {
+     "race": "Nestle 300",
+     "track": "Lanier Raceway",
+     "date": "1992-04-25"
+    },
+    {
+     "race": "Granger Select 200",
+     "track": "New River Valley Speedway",
+     "date": "1992-05-05"
+    },
+    {
+     "race": "Pontiac 200",
+     "track": "Nazareth Speedway",
+     "date": "1992-05-09"
+    },
+    {
+     "race": "Roses Stores 300",
+     "track": "Orange County Speedway",
+     "date": "1992-06-06"
+    },
+    {
+     "race": "Carolina Pride/Budweiser 250",
+     "track": "Myrtle Beach Speedway",
+     "date": "1992-06-20"
+    },
+    {
+     "race": "Firecracker 200",
+     "track": "Volusia County Speedway",
+     "date": "1992-07-04"
+    },
+    {
+     "race": "Budweiser 300",
+     "track": "New Hampshire International Speedway",
+     "date": "1992-07-12"
+    },
+    {
+     "race": "Kroger 200",
+     "track": "Indianapolis Raceway Park",
+     "date": "1992-08-01"
+    },
+    {
+     "race": "Texas Pete 300",
+     "track": "Orange County Speedway",
+     "date": "1992-08-08"
+    },
+    {
+     "race": "NE Chevy 250",
+     "track": "New Hampshire International Speedway",
+     "date": "1992-08-23"
+    },
+    {
+     "race": "Detroit Gasket 200",
+     "track": "Michigan International Speedway",
+     "date": "1992-08-15",
+     "why": "a big track new to the schedule this season, dropped so that short tracks stay a majority (the administrator's rule)"
+    },
+    {
+     "race": "Fram Filter 500K",
+     "track": "Talladega Superspeedway",
+     "date": "1992-08-01",
+     "why": "a big track new to the schedule this season, dropped so that short tracks stay a majority (the administrator's rule)"
+    },
+    {
+     "race": "Fay's 150",
+     "track": "Watkins Glen International",
+     "date": "1992-06-27",
+     "why": "a big track new to the schedule this season, dropped so that short tracks stay a majority (the administrator's rule)"
+    }
+   ]
+  }
+ },
+ "researchTasks": [
+  {
+   "venue": "Indianapolis Raceway Park",
+   "realSeasons": [
+    1988,
+    1989,
+    1990,
+    1991,
+    1992
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Lanier National Speedway",
+   "realSeasons": [
+    1990
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Lanier Raceway",
+   "realSeasons": [
+    1989,
+    1991,
+    1992
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Lanier Speedway",
+   "realSeasons": [
+    1988
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Louisville Motor Speedway",
+   "realSeasons": [
+    1988,
+    1989
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Myrtle Beach Speedway",
+   "realSeasons": [
+    1988,
+    1989,
+    1990,
+    1991,
+    1992
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Nazareth Speedway",
+   "realSeasons": [
+    1988,
+    1989,
+    1990,
+    1992
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "New Hampshire International Speedway",
+   "realSeasons": [
+    1990,
+    1991,
+    1992
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "New River Valley Speedway",
+   "realSeasons": [
+    1989,
+    1990,
+    1991,
+    1992
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Orange County Speedway",
+   "realSeasons": [
+    1988,
+    1989,
+    1990,
+    1991,
+    1992
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Pennsylvania International Raceway",
+   "realSeasons": [
+    1991
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Volusia County Speedway",
+   "realSeasons": [
+    1989,
+    1990,
+    1991,
+    1992
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "Watkins Glen International Raceway",
+   "realSeasons": [
+    1991
+   ],
+   "task": "Not in the verified track register (docs/canon/schedules/tracks.json). Research the configuration (length, surface, shape, years) before it can be scheduled."
+  },
+  {
+   "venue": "1987 second-division schedule",
+   "task": "No verified source for the real 1987 schedule; 1987 uses the real 1988 venues on the matching 1987 weekends, with neutral race names."
+  }
+ ],
+ "rules": [
+  "Grand National races run on Saturdays; Cup races on Sundays.",
+  "A Grand National race at a Cup venue within ten days of the Cup race there joins that weekend (Saturday before the Sunday race).",
+  "Short track = a layout under 1 mile (src/lib/track-class.ts). A majority of every Grand National schedule is short tracks.",
+  "No venue is scheduled more than three times in a season."
+ ]
+}

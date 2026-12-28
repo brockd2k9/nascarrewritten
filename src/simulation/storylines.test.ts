@@ -44,7 +44,7 @@ describe("storylines in the simulator", () => {
     const [a, b] = race.results;
     const s = story({ personIds: [a!.personId!, b!.personId!] });
     const beat = deriveProposals({ ...args, races: [race], relationships: [], storylines: [s], archiveRaceIds: { [race.key]: "race-1" } }).find((p) => p.kind === "STORYLINE_BEAT")!;
-    expect(beat.title).toBe(`The Driver 1–Driver 2 rivalry: ${race.name}, 1955 (simulated)`);
+    expect(beat.title).toBe(`The Driver 1–Driver 2 rivalry: ${race.name}, 1955`);
     expect(beat.payload).toMatchObject({ storylineId: "s1", year: 1955, raceId: "race-1" });
     expect(beat.whatHappened).toContain(`${a!.driverName}: started`);
     expect(beat.whatHappened).toContain("finished 1st");
@@ -62,7 +62,7 @@ describe("storylines in the simulator", () => {
     const rep = await runSimulation(snap);
     const beats = rep.proposals.filter((p) => p.kind === "STORYLINE_BEAT");
     expect(beats).toHaveLength(1);
-    expect(beats[0]!.title).toBe("The Driver 1–Driver 2 rivalry: the 1955 season (simulated)");
+    expect(beats[0]!.title).toBe("The Driver 1–Driver 2 rivalry: the 1955 season");
     expect(beats[0]!.payload).toMatchObject({ raceId: null });
     expect(beats[0]!.whatHappened).toMatch(/Driver 1: 3 starts, \d+ wins?, \d+ top-five finish/);
     expect(beats[0]!.whatHappened).toMatch(/in the final standings/);

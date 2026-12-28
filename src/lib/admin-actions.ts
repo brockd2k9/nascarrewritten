@@ -25,7 +25,7 @@ export async function handleForm<S extends z.ZodType>(
   } catch (e) {
     if (e instanceof DomainError) return errorState(e.message, fd, e.fieldErrors);
     console.error(e);
-    return errorState("Something went wrong while saving. Nothing was changed.", fd);
+    return errorState(`Something went wrong while saving. Nothing was changed. (${technicalDetail(e)})`, fd);
   }
   if (destination) redirect(destination);
   return { ok: true, message: "Saved.", submission: Date.now() };
@@ -40,10 +40,22 @@ export async function handleCommand(fn: (actor: Actor) => Promise<string | void>
   } catch (e) {
     if (e instanceof DomainError) return { ok: false, message: e.message, submission: Date.now() };
     console.error(e);
-    return { ok: false, message: "Something went wrong. Nothing was changed.", submission: Date.now() };
+    return { ok: false, message: `Something went wrong. Nothing was changed. (${technicalDetail(e)})`, submission: Date.now() };
   }
   if (destination) redirect(destination);
   return { ok: true, message: "Done.", submission: Date.now() };
+}
+
+/**
+ * A short, admin-only description of an unexpected error (its kind and the
+ * first line of its message), so a failure can be reported and traced
+ * without the server log.
+ */
+export function technicalDetail(e: unknown): string {
+  const name = e instanceof Error ? e.name : "Error";
+  const code = typeof e === "object" && e && "code" in e && typeof (e as { code: unknown }).code === "string" ? ` ${(e as { code: string }).code}` : "";
+  const first = (e instanceof Error ? e.message : String(e)).split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+  return `${name}${code}: ${first.length > 160 ? `${first.slice(0, 157)}...` : first}`;
 }
 
 /** Options for <Select> from enum values. */

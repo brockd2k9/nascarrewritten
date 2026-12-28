@@ -197,7 +197,7 @@ export function formStorylines(f: FormInput): FormedStoryline[] {
     if (!enough) continue;
     const [a, b] = [nameOf(p.a), nameOf(p.b)];
     const lines = [
-      ...p.contact.map((c) => `${c.race.name}, lap ${c.e.lap}: contact (a simulated racing incident).`),
+      ...p.contact.map((c) => `${c.race.name}, lap ${c.e.lap}: contact.`),
       ...(p.duels.length ? [`First and second, both leading laps: ${p.duels.map((r) => r.name).join("; ")}.`] : []),
     ];
     const first = p.contact[0]?.race ?? p.duels[0]!;

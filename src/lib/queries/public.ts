@@ -37,3 +37,22 @@ export async function publishedContent(
 export async function findRedirect(entityType: string, oldSlug: string) {
   return db.slugRedirect.findUnique({ where: { entityType_oldSlug: { entityType, oldSlug } } });
 }
+
+/** Every series with its name history, premier first. */
+export const getAllSeries = cache(async () => {
+  return db.series.findMany({
+    orderBy: [{ isPremier: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
+    include: { names: { orderBy: { startYear: "asc" } } },
+  });
+});
+
+/** A series by its public slug (the premier series also answers to "cup"). */
+export async function getSeriesBySlug(slug: string) {
+  const all = await getAllSeries();
+  return all.find((s) => s.slug === slug) ?? (slug === "cup" ? (all.find((s) => s.isPremier) ?? null) : null);
+}
+
+/** The series a public page shows: the given slug, else the premier series. */
+export async function seriesFor(slug?: string) {
+  return slug ? getSeriesBySlug(slug) : getPremierSeries();
+}
