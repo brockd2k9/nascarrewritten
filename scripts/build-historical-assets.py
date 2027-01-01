@@ -109,9 +109,9 @@ def scrape_racersreunion_search(name):
     for sc,href,label in sorted(candidates,reverse=True)[:8]:
         detail=get(href)
         if not detail: continue
-        og=re.search(r'<meta[^>]+property=["\\']og:image["\\'][^>]+content=["\\']([^"\\']+)',detail.text,re.I)
+        og=re.search(r"""<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)""",detail.text,re.I)
         if not og:
-            og=re.search(r'<meta[^>]+content=["\\']([^"\\']+)["\\'][^>]+property=["\\']og:image["\\']',detail.text,re.I)
+            og=re.search(r"""<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']""",detail.text,re.I)
         if not og: continue
         image_url=html.unescape(og.group(1))
         if image_url in seen: continue
@@ -151,17 +151,18 @@ def scrape_racersreunion(drivers):
             profiles[key]=(next(n for n in drivers if norm(n)==key),href)
     print(f"RacersReunion: exact-name profiles matched {len(profiles)} of {len(drivers)} inventory drivers.",flush=True)
     out=[]
-    for i,(name,url) in enumerate(profiles.values(),1):
-        photo_url=url+"?post_type=rr_photo"
-        page=get(photo_url)
-        if not page: continue
+    def fetch_profile(item):
+        name,url=item
+        page=get(url+"?post_type=rr_photo")
+        found=[]
+        if not page: return found
         parser=RRParser(); parser.feed(page.text)
         seen=set(); n=0
         for image_url,alt in parser.images:
             low=image_url.lower()
             if not any(x in low for x in ("racersreunion","wp-content","uploads")): continue
             if any(x in low for x in ("avatar","logo","icon","gravatar")): continue
-            canonical=re.sub(r"[-_]\d+x\d+(?=\.(?:jpg|jpeg|png|webp))","",image_url,flags=re.I)
+            canonical=re.sub(r"[-_]\\d+x\\d+(?=\\.(?:jpg|jpeg|png|webp))","",image_url,flags=re.I)
             if canonical in seen: continue
             seen.add(canonical)
             rec={"category":"drivers","name":name,"status":"photo_candidate",
@@ -169,9 +170,13 @@ def scrape_racersreunion(drivers):
                  "source_url":image_url,"alt":alt,"match_method":"exact driver profile"}
             saved=save_url(image_url,OUT/"drivers"/(slug(name)+"-racersreunion-"+str(n+1)),rec)
             if saved:
-                out.append(saved); n+=1
+                found.append(saved); n+=1
             if n>=4: break
-        if i%25==0: print(f"RacersReunion profiles processed {i}/{len(profiles)}; candidates saved {len(out)}",flush=True)
+        return found
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+        for i,found in enumerate(pool.map(fetch_profile,profiles.values()),1):
+            out.extend(found)
+            if i%25==0: print(f"RacersReunion profiles processed {i}/{len(profiles)}; candidates saved {len(out)}",flush=True)
     profile_names={norm(n) for n,u in profiles.values()}
     missing=[n for n in drivers if norm(n) not in profile_names]
     print(f"RacersReunion photo-index fallback: searching {len(missing)} remaining driver names.",flush=True)
