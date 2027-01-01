@@ -144,3 +144,5 @@ with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
         if p.is_file(): z.write(p,p.relative_to(OUT.parent))
 print(json.dumps(counts,indent=2),flush=True)
 print(f"Created {zip_path} ({zip_path.stat().st_size} bytes)",flush=True)
+
+# Trigger dedicated driver-photo collection build.
