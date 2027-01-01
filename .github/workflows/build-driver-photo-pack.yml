@@ -1,0 +1,35 @@
+name: Build NASCAR Rewritten driver photo pack
+
+on:
+  push:
+    branches:
+      - assets/historical-image-collection
+    paths:
+      - scripts/build-driver-photo-pack.py
+      - docs/canon/schedules/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect-drivers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade requests
+      - name: Collect exact-match driver photo candidates
+        run: python scripts/build-driver-photo-pack.py
+      - name: Upload driver photo ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: nascar-rewritten-driver-photo-candidates
+          path: |
+            NASCAR-Rewritten-Driver-Photo-Candidates.zip
+            driver-photo-pack/manifest.json
+          if-no-files-found: error
+          retention-days: 14
