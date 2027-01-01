@@ -87,6 +87,22 @@ describe("storyline chapters whose results are gone", () => {
     expect(kept.id).not.toBe(gone.id);
   });
 
+  it("trusts the archive's winners over the order runs were entered in", async () => {
+    const people = await Promise.all(["Winner", "Other"].map((n, i) => db.person.create({ data: { slug: `p-${i}`, firstName: n, lastName: "X" } })));
+    const report = (w: string) => ({ races: cupRaces.map((_, i) => ({ key: `r${i}`, results: [{ personId: w, finishPosition: 1 }] })) });
+    // The archive has Winner winning both races.
+    for (const raceId of cupRaces) await db.raceEntry.create({ data: { raceId, driverId: people[0]!.id, finishPosition: 1 } });
+    // Entered later, but its results are not the ones on file (the races were rebuilt since).
+    const stale = await run("later, not on file", new Date("2026-12-22"), { report: report(people[1]!.id) });
+    const current = await run("on file", new Date("2026-12-20"), { report: report(people[0]!.id) });
+    const gone = await chapter(stale.id, "A vs. B: the 1987 season", "other");
+    const kept = await chapter(current.id, "A vs. B: the 1987 season", "winner");
+    const found = await findStaleBeats();
+    expect(found.map((s) => s.id)).toEqual([gone.id]);
+    expect(found[0]!.why).toMatch(/another simulation/);
+    expect(kept.id).not.toBe(gone.id);
+  });
+
   it("pairs a chapter whose text was edited after approval with its proposal", async () => {
     const first = await run("first", new Date("2026-12-20"));
     await run("second", new Date("2026-12-21"));

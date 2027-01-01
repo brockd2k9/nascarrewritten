@@ -23,29 +23,64 @@ export { racesOf };
 /** Marks a run that clearSimulatedSeason took out of the archive (its review note). */
 export const CLEARED_NOTE = "Cleared from the archive:";
 
-type Run = { id: string; type: "RACE" | "SEASON"; raceId: string | null; seasonId: string | null; appliedAt: Date | null; reviewNote: string | null; inputSnapshot: unknown };
+type Run = { id: string; type: "RACE" | "SEASON"; raceId: string | null; seasonId: string | null; appliedAt: Date | null; reviewNote: string | null; inputSnapshot: unknown; report?: unknown };
 
 const norm = (s: string | null | undefined) => withoutSimulationWording(s ?? "").replace(/\s+/g, " ").trim();
 
 const cleared = (r: Pick<Run, "reviewNote">) => !!r.reviewNote?.includes(CLEARED_NOTE);
 
+/** Each race of a run with the driver it had winning: [archive race id, winner]. */
+export function winnersOf(run: Pick<Run, "inputSnapshot" | "report">): [string, string][] {
+  const snap = run.inputSnapshot as { races?: { config?: { key?: string; archiveRaceId?: string | null } }[] } | null;
+  const report = run.report as { races?: { key?: string; results?: { personId?: string | null; finishPosition?: number | null }[] }[] } | null;
+  const archive = new Map((snap?.races ?? []).map((r) => [r.config?.key, r.config?.archiveRaceId]));
+  const out: [string, string][] = [];
+  for (const r of report?.races ?? []) {
+    const raceId = archive.get(r.key);
+    const winner = r.results?.find((c) => c.finishPosition === 1)?.personId;
+    if (raceId && winner) out.push([raceId, winner]);
+  }
+  return out;
+}
+
+/** The winner on file in the archive for each race. */
+export type ArchiveWinners = Map<string, string | null>;
+
 /**
- * Why a run's results no longer stand, or null when they do: it was cleared
- * from the archive, every archive race it was entered on was entered
- * again by a later run that still stands, or it was never entered and other
- * runs' results stand for all its races.
+ * Why a run's results no longer stand, or null when they do. The archive
+ * decides: a run stands while most of its races still have the winners it
+ * had. A run that was cleared, replaced by a later run, never entered, or
+ * whose races were rebuilt since no longer matches. A run with no report to
+ * compare falls back to the races it covered: every one entered again by a
+ * later run that stands.
  */
-export function runGone(run: Run, runs: Run[]): string | null {
+export function runGone(run: Run, runs: Run[], archive: ArchiveWinners = new Map()): string | null {
   if (cleared(run)) return "its simulation was cleared from the archive";
+  const winners = winnersOf(run);
+  if (winners.length) {
+    const same = winners.filter(([raceId, w]) => archive.get(raceId) === w).length;
+    if (same * 2 > winners.length) return null;
+    return winners.some(([raceId]) => archive.get(raceId)) ? "the archive holds another simulation's results for its races" : "its results are no longer in the archive";
+  }
   const mine = racesOf(run);
   if (!mine.length) return null;
   if (!run.appliedAt) {
-    // Never entered in the archive: another run's results stand for those races.
     const entered = new Set(runs.filter((o) => o.id !== run.id && o.appliedAt && !cleared(o)).flatMap((o) => racesOf(o)));
     return mine.every((id) => entered.has(id)) ? "another simulation's results were entered instead" : null;
   }
   const later = new Set(runs.filter((o) => o.id !== run.id && o.appliedAt && o.appliedAt > run.appliedAt! && !cleared(o)).flatMap((o) => racesOf(o)));
   return mine.every((id) => later.has(id)) ? "a later simulation replaced its results" : null;
+}
+
+/** The archive's winners of every race the runs were entered on. */
+async function archiveWinners(runs: Run[]): Promise<ArchiveWinners> {
+  const ids = [...new Set(runs.flatMap((r) => winnersOf(r).map(([id]) => id)))];
+  const out: ArchiveWinners = new Map(ids.map((id) => [id, null]));
+  for (let i = 0; i < ids.length; i += 2000) {
+    const rows = await db.raceEntry.findMany({ where: { raceId: { in: ids.slice(i, i + 2000) }, finishPosition: 1 }, select: { raceId: true, driverId: true } });
+    for (const r of rows) out.set(r.raceId, r.driverId);
+  }
+  return out;
 }
 
 export interface StaleBeat {
@@ -70,9 +105,10 @@ async function pairChapters(): Promise<{ pairs: Pair[]; runs: Run[] }> {
   if (!proposals.length) return { pairs: [], runs: [] };
   const runs = (await db.simulationRun.findMany({
     where: { OR: [{ appliedAt: { not: null } }, { id: { in: proposals.map((p) => p.runId!) } }] },
-    select: { id: true, type: true, raceId: true, seasonId: true, appliedAt: true, reviewNote: true, inputSnapshot: true },
+    select: { id: true, type: true, raceId: true, seasonId: true, appliedAt: true, reviewNote: true, inputSnapshot: true, report: true },
   })) as Run[];
   const byId = new Map(runs.map((r) => [r.id, r]));
+  const archive = await archiveWinners(runs);
   // Paired by storyline, year and title (a series label aside), the same
   // description first, then in the order they were approved.
   const group = (storylineId: string, year: number, title: string) => `${storylineId}|${year}|${norm(title).replace(/: the (\d{4}) .+ season$/, ": the $1 season")}`;
@@ -82,7 +118,7 @@ async function pairChapters(): Promise<{ pairs: Pair[]; runs: Run[] }> {
     if (!d?.storylineId || d.year == null || !d.title) continue;
     const run = byId.get(p.runId!);
     const k = group(d.storylineId, d.year, d.title);
-    props.set(k, [...(props.get(k) ?? []), { description: norm(d.description), at: (p.decidedAt ?? p.createdAt).getTime(), runId: p.runId!, why: run ? runGone(run, runs) : null }]);
+    props.set(k, [...(props.get(k) ?? []), { description: norm(d.description), at: (p.decidedAt ?? p.createdAt).getTime(), runId: p.runId!, why: run ? runGone(run, runs, archive) : null }]);
   }
   const beats = await db.storylineBeat.findMany({ include: { storyline: { select: { title: true } } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
   const byGroup = new Map<string, typeof beats>();
