@@ -83,6 +83,58 @@ class RRParser(HTMLParser):
     def handle_endtag(self,tag):
         if tag=="a": self.cur=None
 
+
+def scrape_racersreunion_search(name):
+    """Search the archive's full photo index for a named driver and extract matching photo pages."""
+    q=quote(name)
+    url=f"https://racersreunion.com/?s={q}&post_type=rr_photo"
+    r=get(url)
+    if not r: return []
+    p=RRParser(); p.feed(r.text)
+    candidates=[]
+    for a in p.links:
+        href=a["href"].split("?")[0]
+        label=re.sub(r"\\s+"," ",a["text"]).strip()
+        if not href.startswith("https://racersreunion.com/") or href.rstrip("/") in ("https://racersreunion.com","https://racersreunion.com/photos"): continue
+        sc=score(name,label)
+        if sc>=0.55:
+            candidates.append((sc,href,label))
+    # Search result page sometimes exposes image URLs directly in alt text.
+    direct=[]
+    for image_url,alt in p.images:
+        sc=score(name,alt)
+        if sc>=0.72 and "racersreunion.com" in image_url:
+            direct.append((sc,image_url,alt))
+    out=[]; seen=set()
+    for sc,href,label in sorted(candidates,reverse=True)[:8]:
+        detail=get(href)
+        if not detail: continue
+        og=re.search(r'<meta[^>]+property=["\\']og:image["\\'][^>]+content=["\\']([^"\\']+)',detail.text,re.I)
+        if not og:
+            og=re.search(r'<meta[^>]+content=["\\']([^"\\']+)["\\'][^>]+property=["\\']og:image["\\']',detail.text,re.I)
+        if not og: continue
+        image_url=html.unescape(og.group(1))
+        if image_url in seen: continue
+        seen.add(image_url)
+        rec={"category":"drivers","name":name,"status":"photo_candidate",
+             "source":"RacersReunion photo archive search","source_page":href,
+             "source_url":image_url,"matched_caption":label,
+             "match_score":round(sc,3),"match_method":"name-matched archive photo result"}
+        saved=save_url(image_url,OUT/"drivers"/(slug(name)+"-rr-search-"+str(len(out)+1)),rec)
+        if saved: out.append(saved)
+        if len(out)>=3: break
+    for sc,image_url,alt in direct:
+        if image_url in seen: continue
+        seen.add(image_url)
+        rec={"category":"drivers","name":name,"status":"photo_candidate",
+             "source":"RacersReunion photo archive search","source_page":url,
+             "source_url":image_url,"alt":alt,"match_score":round(sc,3),
+             "match_method":"exact-name image alt"}
+        saved=save_url(image_url,OUT/"drivers"/(slug(name)+"-rr-search-"+str(len(out)+1)),rec)
+        if saved: out.append(saved)
+        if len(out)>=3: break
+    return out
+
 def scrape_racersreunion(drivers):
     """Collect photo candidates only from exact-name driver archive profiles."""
     base="https://racersreunion.com/driver/"
