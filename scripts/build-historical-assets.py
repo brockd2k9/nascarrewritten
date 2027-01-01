@@ -270,11 +270,17 @@ def process_person(item):
     if cat=="drivers":
         r=get(WIKI+quote(name.replace(" ","_")))
         if r:
-            data=r.json(); src=(data.get("originalimage") or data.get("thumbnail") or {}).get("source")
-            if src:
-                rec={"category":cat,"name":name,"source":"Wikipedia page summary","source_page":data.get("content_urls",{}).get("desktop",{}).get("page"),"source_url":src}
-                saved=save_url(src,OUT/cat/slug(name),rec)
-                if saved: return saved
+            data=r.json()
+            # Do not accept a disambiguation/redirect to an unrelated person.
+            if norm(data.get("title",""))==norm(name):
+                src=(data.get("originalimage") or data.get("thumbnail") or {}).get("source")
+                if src:
+                    rec={"category":cat,"name":name,"source":"Wikipedia page summary",
+                         "source_page":data.get("content_urls",{}).get("desktop",{}).get("page"),
+                         "source_url":src,"matched_title":data.get("title"),
+                         "match_method":"exact Wikipedia article title","status":"photo_candidate"}
+                    saved=save_url(src,OUT/cat/slug(name),rec)
+                    if saved: return saved
     pages=commons_image(name,cat); best=None
     for pg in pages:
         info=(pg.get("imageinfo") or [{}])[0]; title=pg.get("title","").replace("File:","")
@@ -282,10 +288,10 @@ def process_person(item):
         sc=score(name,title)
         if cat=="drivers" and any(x in title.lower() for x in ("logo","race car","car number","track","speedway")): sc-=.25
         if best is None or sc>best[0]: best=(sc,title,info.get("thumburl") or info.get("url"))
-    if not best or best[0] < (0.48 if cat=="drivers" else 0.42):
+    if not best or best[0] < (0.86 if cat=="drivers" else 0.42):
         return {"category":cat,"name":name,"status":"not_found","source":"Wikipedia/Wikimedia search"}
     sc,title,url=best
-    rec={"category":cat,"name":name,"source":"Wikimedia Commons","source_url":url,"matched_title":title,"match_score":round(sc,3)}
+    rec={"category":cat,"name":name,"source":"Wikimedia Commons","source_url":url,"matched_title":title,"match_score":round(sc,3),"status":"photo_candidate" if cat=="drivers" else "downloaded"}
     saved=save_url(url,OUT/cat/slug(name),rec)
     return saved or {"category":cat,"name":name,"status":"download_failed","source_url":url}
 
