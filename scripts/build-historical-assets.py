@@ -145,10 +145,10 @@ def scrape_racersreunion(drivers):
     profiles={}
     for a in directory.links:
         href=a["href"].split("?")[0].rstrip("/")+"/"
-        label=a["text"].strip()
-        key=norm(label)
-        if href.startswith(base) and key in wanted and key not in profiles:
-            profiles[key]=(wanted[key],href)
+        tail=href.rstrip("/").rsplit("/",1)[-1]
+        key=next((norm(n) for n in drivers if slug(n)==tail),None)
+        if href.startswith(base) and key and key not in profiles:
+            profiles[key]=(next(n for n in drivers if norm(n)==key),href)
     print(f"RacersReunion: exact-name profiles matched {len(profiles)} of {len(drivers)} inventory drivers.",flush=True)
     out=[]
     for i,(name,url) in enumerate(profiles.values(),1):
@@ -172,6 +172,13 @@ def scrape_racersreunion(drivers):
                 out.append(saved); n+=1
             if n>=4: break
         if i%25==0: print(f"RacersReunion profiles processed {i}/{len(profiles)}; candidates saved {len(out)}",flush=True)
+    profile_names={norm(n) for n,u in profiles.values()}
+    missing=[n for n in drivers if norm(n) not in profile_names]
+    print(f"RacersReunion photo-index fallback: searching {len(missing)} remaining driver names.",flush=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as pool:
+        for i,found in enumerate(pool.map(scrape_racersreunion_search,missing),1):
+            out.extend(found)
+            if i%100==0: print(f"RacersReunion photo searches {i}/{len(missing)}; candidates saved {len(out)}",flush=True)
     return out,len(profiles)
 
 def inventory():
@@ -280,6 +287,7 @@ def process_person(item):
 drivers,teams,makes,tracks=inventory()
 print(f"Inventory: {len(drivers)} drivers, {len(teams)} teams, {len(makes)} manufacturers, {len(tracks)} tracks.",flush=True)
 team_results,team_pages=scrape_asphalt()
+rr_results,rr_profiles=scrape_racersreunion(drivers)
 items=[(x,"drivers") for x in drivers]+[(x,"manufacturers") for x in makes]+[(x,"tracks") for x in tracks]
 results=list(team_results)+list(rr_results)
 with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
