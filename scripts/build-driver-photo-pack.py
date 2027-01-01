@@ -65,7 +65,9 @@ def rr_driver(item):
     row=slugmap.get(slug(name))
     if not row: return []
     label,url=row
-    if norm(label).lstrip("0123456789 ")!=norm(name): return []
+    clean=re.sub(r"^\\s*\\d+\\s*","",label)
+    clean=re.sub(r"\\s+\\d[\\d,]*\\s*$","",clean)
+    if norm(clean)!=norm(name): return []
     page=get(url)
     if not page: return []
     urls=set()
