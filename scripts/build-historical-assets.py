@@ -62,6 +62,66 @@ class PageParser(HTMLParser):
     def handle_endtag(self,tag):
         if tag=="a": self.cur=None
 
+
+class RRParser(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.links=[]; self.images=[]; self.cur=None
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=="a" and a.get("href"):
+            self.cur={"href":urljoin("https://racersreunion.com",a["href"]),"text":""}
+            self.links.append(self.cur)
+        if tag=="img":
+            src=a.get("data-src") or a.get("data-lazy-src") or a.get("src")
+            if src and not src.startswith("data:"):
+                self.images.append((urljoin("https://racersreunion.com",src),a.get("alt","")))
+            for item in a.get("srcset","").split(","):
+                u=item.strip().split(" ")[0]
+                if u.startswith("http"): self.images.append((u,a.get("alt","")))
+    def handle_data(self,data):
+        if self.cur: self.cur["text"] += data.strip()+" "
+    def handle_endtag(self,tag):
+        if tag=="a": self.cur=None
+
+def scrape_racersreunion(drivers):
+    """Collect photo candidates only from exact-name driver archive profiles."""
+    base="https://racersreunion.com/driver/"
+    r=get(base)
+    if not r: return [],0
+    directory=RRParser(); directory.feed(r.text)
+    wanted={norm(x):x for x in drivers}
+    profiles={}
+    for a in directory.links:
+        href=a["href"].split("?")[0].rstrip("/")+"/"
+        label=a["text"].strip()
+        key=norm(label)
+        if href.startswith(base) and key in wanted and key not in profiles:
+            profiles[key]=(wanted[key],href)
+    print(f"RacersReunion: exact-name profiles matched {len(profiles)} of {len(drivers)} inventory drivers.",flush=True)
+    out=[]
+    for i,(name,url) in enumerate(profiles.values(),1):
+        photo_url=url+"?post_type=rr_photo"
+        page=get(photo_url)
+        if not page: continue
+        parser=RRParser(); parser.feed(page.text)
+        seen=set(); n=0
+        for image_url,alt in parser.images:
+            low=image_url.lower()
+            if not any(x in low for x in ("racersreunion","wp-content","uploads")): continue
+            if any(x in low for x in ("avatar","logo","icon","gravatar")): continue
+            canonical=re.sub(r"[-_]\d+x\d+(?=\.(?:jpg|jpeg|png|webp))","",image_url,flags=re.I)
+            if canonical in seen: continue
+            seen.add(canonical)
+            rec={"category":"drivers","name":name,"status":"photo_candidate",
+                 "source":"RacersReunion driver archive","source_page":url,
+                 "source_url":image_url,"alt":alt,"match_method":"exact driver profile"}
+            saved=save_url(image_url,OUT/"drivers"/(slug(name)+"-racersreunion-"+str(n+1)),rec)
+            if saved:
+                out.append(saved); n+=1
+            if n>=4: break
+        if i%25==0: print(f"RacersReunion profiles processed {i}/{len(profiles)}; candidates saved {len(out)}",flush=True)
+    return out,len(profiles)
+
 def inventory():
     drivers,teams,makes=set(),set(),set()
     for p in sorted(Path("docs/canon/schedules").glob("[12][0-9][0-9][0-9].json")):
@@ -169,23 +229,23 @@ drivers,teams,makes,tracks=inventory()
 print(f"Inventory: {len(drivers)} drivers, {len(teams)} teams, {len(makes)} manufacturers, {len(tracks)} tracks.",flush=True)
 team_results,team_pages=scrape_asphalt()
 items=[(x,"drivers") for x in drivers]+[(x,"manufacturers") for x in makes]+[(x,"tracks") for x in tracks]
-results=list(team_results)
+results=list(team_results)+list(rr_results)
 with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
     for i,res in enumerate(pool.map(process_person,items),1):
         results.append(res)
         if i%50==0: print(f"Other assets processed {i}/{len(items)}",flush=True)
 downloaded=sum("file" in x for x in results)
 counts={"drivers":len(drivers),"teams":len(teams),"manufacturers":len(makes),"tracks":len(tracks),
-        "team_profile_pages_scraped":team_pages,"downloaded_files":downloaded,
+        "team_profile_pages_scraped":team_pages,"racersreunion_driver_profiles_matched":rr_profiles,"racersreunion_photo_candidates":len(rr_results),"downloaded_files":downloaded,
         "drivers_downloaded":sum(x.get("category")=="drivers" and "file" in x for x in results),
         "team_images_downloaded":sum(x.get("category")=="teams" and "file" in x for x in results),
         "manufacturer_images_downloaded":sum(x.get("category")=="manufacturers" and "file" in x for x in results),
         "track_images_downloaded":sum(x.get("category")=="tracks" and "file" in x for x in results)}
 manifest={"project":"NASCAR Rewritten","inventory_basis":"1949-1991 committed season schedules and tracks catalog.",
-          "method":"Team image assets collected from linked Asphalt Archives historical team pages; driver, manufacturer and track images from Wikipedia and Wikimedia Commons. Automated matching; inspect before use.",
+          "method":"Team image assets collected from linked Asphalt Archives historical team pages; driver candidates include exact-name RacersReunion driver profiles plus Wikipedia/Wikimedia Commons. RacersReunion items are archive photo candidates, not guaranteed headshots; inspect before use.",
           "counts":counts,"results":results}
 (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
-(OUT/"README.txt").write_text("NASCAR REWRITTEN HISTORICAL IMAGE COLLECTION\n\nFolders: drivers, teams, manufacturers, tracks.\nmanifest.json records sources and download details. Team images are collected from The Asphalt Archives team-history pages; other categories use Wikipedia/Wikimedia Commons. Review matches before adding to the live site.\n")
+(OUT/"README.txt").write_text("NASCAR REWRITTEN HISTORICAL IMAGE COLLECTION\n\nFolders: drivers, teams, manufacturers, tracks.\nmanifest.json records sources and download details. Driver images from RacersReunion are photo candidates tied to exact-name driver archive profiles, not guaranteed headshots. Review before adding to the live site.\n")
 zip_path=Path("nascar-rewritten-historical-assets.zip")
 with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
     for p in OUT.rglob("*"):
